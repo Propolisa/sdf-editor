@@ -21,4 +21,5 @@ export const FUNCTIONS = {
   opCheapBend: { code: "vec3 opCheapBend(vec3 p, float k) {\n  float s = sin((k * p.x));\n  float c = cos((k * p.x));\n  return vec3(((c * p.x) - (s * p.y)), ((s * p.x) + (c * p.y)), p.z);\n}", uses: [] },
   opRound: { code: "float opRound(float d, float r) {\n  return (d - r);\n}", uses: [] },
   opOnion: { code: "float opOnion(float d, float thickness) {\n  return (abs(d) - thickness);\n}", uses: [] },
+  opAffine: { code: "vec3 opAffine(vec3 p, vec4 r0, vec4 r1, vec4 r2) {\n  return vec3((dot(r0.xyz, p) + r0.w), (dot(r1.xyz, p) + r1.w), (dot(r2.xyz, p) + r2.w));\n}", uses: [] },
 }

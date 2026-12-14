@@ -16,4 +16,8 @@ export const TYPES = {
   opSmoothUnionShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
   opSmoothSubtractShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
   opSmoothIntersectShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
+  opChamferUnionShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
+  opChamferSubtractShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
+  opChamferIntersectShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
+  opDisplaceShare: { params: [{"name":"d1","type":"f32"},{"name":"d2","type":"f32"},{"name":"k","type":"f32"}], returns: 'f32' },
 }

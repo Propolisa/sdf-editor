@@ -20,4 +20,5 @@ export const TYPES = {
   opCheapBend: { params: [{"name":"p","type":"vec3"},{"name":"k","type":"f32"}], returns: 'vec3' },
   opRound: { params: [{"name":"d","type":"f32"},{"name":"r","type":"f32"}], returns: 'f32' },
   opOnion: { params: [{"name":"d","type":"f32"},{"name":"thickness","type":"f32"}], returns: 'f32' },
+  opAffine: { params: [{"name":"p","type":"vec3"},{"name":"r0","type":"vec4"},{"name":"r1","type":"vec4"},{"name":"r2","type":"vec4"}], returns: 'vec3' },
 }

@@ -67,3 +67,19 @@ export function opSmoothSubtractShare(d1 = f32, d2 = f32, k = f32) {
 export function opSmoothIntersectShare(d1 = f32, d2 = f32, k = f32) {
   return clamp(0.5 - (0.5 * (d2 - d1)) / k, 0.0, 1.0)
 }
+
+export function opChamferUnionShare(d1 = f32, d2 = f32, k = f32) {
+  return d1 < d2 ? 1.0 : 0.0
+}
+
+export function opChamferSubtractShare(d1 = f32, d2 = f32, k = f32) {
+  return 1.0
+}
+
+export function opChamferIntersectShare(d1 = f32, d2 = f32, k = f32) {
+  return d1 > d2 ? 1.0 : 0.0
+}
+
+export function opDisplaceShare(d1 = f32, d2 = f32, k = f32) {
+  return 1.0
+}

@@ -162,3 +162,10 @@ export function opRound(d, r) {
 export function opOnion(d, thickness) {
   return (abs(d) - thickness)
 }
+export function opAffine(out, p_x, p_y, p_z, r0_x, r0_y, r0_z, r0_w, r1_x, r1_y, r1_z, r1_w, r2_x, r2_y, r2_z, r2_w) {
+  const t0_x = ((r0_x * p_x + r0_y * p_y + r0_z * p_z) + r0_w), t0_y = ((r1_x * p_x + r1_y * p_y + r1_z * p_z) + r1_w), t0_z = ((r2_x * p_x + r2_y * p_y + r2_z * p_z) + r2_w)
+  out[0] = t0_x
+  out[1] = t0_y
+  out[2] = t0_z
+  return out
+}

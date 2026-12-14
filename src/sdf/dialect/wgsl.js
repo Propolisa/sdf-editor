@@ -1,7 +1,7 @@
 // WGSL for the SDF dialect
 import { ident, float } from './reserved.js'
 
-const TYPE = { f32: 'f32', bool: 'bool', vec2: 'vec2f', vec3: 'vec3f', vec4: 'vec4f', mat4: 'mat4x4f' }
+const TYPE = { f32: 'f32', bool: 'bool', vec2: 'vec2f', vec3: 'vec3f', vec4: 'vec4f', mat4: 'mat4x4f', i32: 'i32' }
 export const wgsl = {
   type: (t) => TYPE[t],
   ident,
@@ -13,4 +13,14 @@ export const wgsl = {
   call: (name, args) => `${name}(${args.join(', ')})`,
   fn: (fn, body) =>
     `fn ${ident(fn.name)}(${fn.params.map((p) => `${ident(p.name)}: ${TYPE[p.type]}`).join(', ')}) -> ${TYPE[fn.returns]} {\n${body(fn.node.body.body, 1).join('\n')}\n}`,
+  define: (name, params, returns, lines) =>
+    `fn ${name}(${params.map(([n, t]) => `${n}: ${TYPE[t] ?? t}`).join(', ')}) -> ${TYPE[returns] ?? returns} {\n${lines.join('\n')}\n}`,
+  int: (e) => `i32(${e})`,
+  array: (t, name, n) => `var ${name}: array<${TYPE[t]}, ${n}>;`,
+  struct: (name, fields) => `struct ${name} { ${fields.map(([n, t]) => `${n}: ${TYPE[t]}`).join(', ')} }`,
+  until: (test, lines) => ['loop {', `  if (${test}) { break; }`, ...lines.map((l) => `  ${l}`), '}'],
+  choose: (e, cases) => [`switch (${e}) {`, ...cases.flatMap(([n, lines]) => [`  case ${n}: {`, ...lines.map((l) => `    ${l}`), '  }']), '  default: {}', '}'],
+  texels: (name, width) => [
+    `fn sdfTexel(i: i32) -> vec4f { return textureLoad(${name}, vec2i(i % ${width}, i / ${width}), 0); }`,
+  ],
 }

@@ -17,4 +17,8 @@ export const FUNCTIONS = {
   opSmoothUnionShare: { code: "fn opSmoothUnionShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return clamp((0.5 + ((0.5 * (d2 - d1)) / k)), 0.0, 1.0);\n}", uses: [] },
   opSmoothSubtractShare: { code: "fn opSmoothSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return 1.0;\n}", uses: [] },
   opSmoothIntersectShare: { code: "fn opSmoothIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return clamp((0.5 - ((0.5 * (d2 - d1)) / k)), 0.0, 1.0);\n}", uses: [] },
+  opChamferUnionShare: { code: "fn opChamferUnionShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return select(0.0, 1.0, (d1 < d2));\n}", uses: [] },
+  opChamferSubtractShare: { code: "fn opChamferSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return 1.0;\n}", uses: [] },
+  opChamferIntersectShare: { code: "fn opChamferIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return select(0.0, 1.0, (d1 > d2));\n}", uses: [] },
+  opDisplaceShare: { code: "fn opDisplaceShare(d1: f32, d2: f32, k: f32) -> f32 {\n  return 1.0;\n}", uses: [] },
 }

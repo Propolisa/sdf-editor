@@ -17,4 +17,8 @@ export const FUNCTIONS = {
   opSmoothUnionShare: { code: "float opSmoothUnionShare(float d1, float d2, float k) {\n  return clamp((0.5 + ((0.5 * (d2 - d1)) / k)), 0.0, 1.0);\n}", uses: [] },
   opSmoothSubtractShare: { code: "float opSmoothSubtractShare(float d1, float d2, float k) {\n  return 1.0;\n}", uses: [] },
   opSmoothIntersectShare: { code: "float opSmoothIntersectShare(float d1, float d2, float k) {\n  return clamp((0.5 - ((0.5 * (d2 - d1)) / k)), 0.0, 1.0);\n}", uses: [] },
+  opChamferUnionShare: { code: "float opChamferUnionShare(float d1, float d2, float k) {\n  return ((d1 < d2) ? 1.0 : 0.0);\n}", uses: [] },
+  opChamferSubtractShare: { code: "float opChamferSubtractShare(float d1, float d2, float k) {\n  return 1.0;\n}", uses: [] },
+  opChamferIntersectShare: { code: "float opChamferIntersectShare(float d1, float d2, float k) {\n  return ((d1 > d2) ? 1.0 : 0.0);\n}", uses: [] },
+  opDisplaceShare: { code: "float opDisplaceShare(float d1, float d2, float k) {\n  return 1.0;\n}", uses: [] },
 }

@@ -93,3 +93,8 @@ export function opRound(d = f32, r = f32) {
 export function opOnion(d = f32, thickness = f32) {
   return abs(d) - thickness
 }
+
+// by a folded affine move: rows r0 to r2 (xyz and translation in w)
+export function opAffine(p = vec3, r0 = vec4, r1 = vec4, r2 = vec4) {
+  return vec3(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w)
+}

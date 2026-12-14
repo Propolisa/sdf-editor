@@ -21,6 +21,7 @@ const write = (file, text) => {
   } else writeFileSync(path, text)
 }
 
+const table = []
 for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
   const module = readModule(readFileSync(join(opsDir, file), 'utf8'))
   const name = file.replace(/\.js$/, '')
@@ -35,8 +36,18 @@ for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
   const signatures = module.functions
     .filter((f) => f.exported)
     .map((f) => `  ${f.name}: { params: ${JSON.stringify(f.params)}, returns: '${f.returns}' },`)
+  for (const f of module.functions.filter((f) => f.exported && !f.name.endsWith('Share'))) table.push({ ...f, file: name })
   write(`${name}.types.js`, `${header(file)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
 }
+
+// each op's kind by its signature: a shape and a warp take p, a combination two distances, a modifier one
+const kindOf = (f) =>
+  f.params[0].name === 'p' ? (f.returns === 'vec3' ? 'warp' : 'shape') : f.params[0].name === 'd1' ? 'combine' : 'modify'
+const rows = table.map((f, code) => {
+  const params = f.params.slice(kindOf(f) === 'combine' ? 2 : 1)
+  return `  ${f.name}: { code: ${code}, kind: '${kindOf(f)}', file: '${f.file}', params: ${JSON.stringify(params.map((p) => [p.name, p.type]))} },`
+})
+write('table.js', `// Generated from src/sdf/ops by scripts/build-sdf.mjs: do not edit.\n// Every op by name: its opcode in a program, its kind and the arguments a program stores for it.\nexport const OPS = {\n${rows.join('\n')}\n}\n`)
 
 if (stale.length) throw new Error(`stale: ${stale.join(', ')}: run node scripts/build-sdf.mjs`)
 console.log(check ? 'sdf: generated files current' : 'sdf: generated')
