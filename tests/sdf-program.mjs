@@ -1,5 +1,7 @@
 // Each example scene compiled to a program and evaluated on the CPU, against the scene tree walked as the earlier
-// interpreter walked it: every modifier applied in turn to the point, distances times the scale reached.
+// interpreter walked it: every modifier applied in turn to the point, distances times the scale reached. Bounds skip
+// only what cannot change the result: with them a program equals itself without them near the surface (within 0.1)
+// and is nowhere less (an approximate field such as the ellipsoid's reads short of its true distance far out).
 import { compile } from '../src/sdf/program.js'
 import { evaluate } from '../src/sdf/evaluate.js'
 import { SCENES } from '../src/lib/scenes.js'
@@ -39,13 +41,19 @@ for (const [name, scene] of Object.entries(SCENES)) {
   const t0 = performance.now()
   evaluate(program, points, distances)
   const ms = performance.now() - t0
+  const full = new Float32Array(n)
+  evaluate(program, points, full, undefined, { bounds: false })
   let worst = 0
+  let near = 0
+  let less = 0
   for (let i = 0; i < n; i++) {
     const want = walk(scene, [...points.subarray(3 * i, 3 * i + 3)], 1)
-    worst = Math.max(worst, Math.abs(distances[i] - want) / (1 + Math.abs(want)))
+    worst = Math.max(worst, Math.abs(full[i] - want) / (1 + Math.abs(want)))
+    if (Math.abs(full[i]) < 0.1) near = Math.max(near, Math.abs(distances[i] - full[i]))
+    if (distances[i] < full[i] - 1e-6) less++
   }
-  const ok = worst < 1e-5
+  const ok = worst < 1e-5 && near < 1e-6 && less === 0
   if (!ok) failed++
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(10)} ${program.length} texels of program, ${program.ops.size} ops; worst ${worst.toExponential(1)}; ${((ms / n) * 1e3).toFixed(2)} µs a point`)
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(10)} ${program.length} texels of program, ${program.ops.size} ops; worst ${worst.toExponential(1)}; bounded near ${near.toExponential(1)}, lower ${less}; ${((ms / n) * 1e3).toFixed(2)} µs a point`)
 }
 if (failed) process.exit(1)

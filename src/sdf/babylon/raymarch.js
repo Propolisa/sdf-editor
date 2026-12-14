@@ -23,7 +23,9 @@ import { LIBRARY as libraryG } from '../gen/library.glsl.js'
 import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light']
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound']
+// a program longer than this (in texels) stays with the interpreter: its own shader would take too long to make
+const SPECIALISE_UP_TO = 2000
 const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline']
 
 const GLUE = {
@@ -32,7 +34,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf) => `varying vUV: vec2f;
-${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 ${sdf}
 ${raymarchW.CODE}
@@ -52,7 +54,9 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     let b = uniforms.camInverse * vec4f(ns, 1.0, 1.0);
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
-  let m = march(origin, dir, 0.0, uniforms.far, uniforms.eps, uniforms.pixel, uniforms.steps, uniforms.relax);
+  let span = clipped(origin, dir, uniforms.bound, uniforms.far);
+  var m = vec4f(0.0);
+  if (span.x < span.y) { m = march(origin, dir, span.x, span.y, uniforms.eps, uniforms.pixel, uniforms.steps, uniforms.relax); }
   var out: FragmentOutputs;
   if (m.y < 0.5) {
     out.color = vec4f(0.0, 0.0, 0.0, 3.0e38);
@@ -116,7 +120,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     march: (sdf) => `precision highp float;
 precision highp int;
 varying vec2 vUV;
-${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4' }[u] ?? 'float'} ${u};`).join('\n')}
 ${sdf}
 ${raymarchG.CODE}
 float packColour(vec3 c) {
@@ -134,7 +138,8 @@ void main(void) {
     vec4 b = camInverse * vec4(ns, 1.0, 1.0);
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
-  vec4 m = march(origin, dir, 0.0, far, eps, pixel, steps, relax);
+  vec2 span = clipped(origin, dir, bound, far);
+  vec4 m = span.x < span.y ? march(origin, dir, span.x, span.y, eps, pixel, steps, relax) : vec4(0.0);
   if (m.y < 0.5) {
     gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
     return;
@@ -224,7 +229,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     if (program.structure !== structure) {
       structure = program.structure
       own?.dispose()
-      own = wrapper(specialised(glue.target, glue.library, program))
+      own = program.length <= SPECIALISE_UP_TO ? wrapper(specialised(glue.target, glue.library, program)) : null
     }
     drawn = ''
   }
@@ -262,6 +267,8 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
     e.setVector3('light', light)
+    const b = program.bound
+    e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
   }
 

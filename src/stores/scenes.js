@@ -1,11 +1,12 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import {  SCENES } from 'src/lib/scenes'
+import { SCENES } from 'src/lib/scenes.js'
+import { IMPORTED } from 'src/lib/scenes/imported/index.js'
 import localforage from 'localforage'
 
 export const useScenesStore = defineStore('scenes', {
   state: () => ({
     // Each scene holds its serialized JSON plus a history of revisions
-    scenes: Object.fromEntries(Object.entries(SCENES).map(([name, scene]) => [name, {current: JSON.stringify(scene),
+    scenes: Object.fromEntries(Object.entries({ ...SCENES, ...IMPORTED }).map(([name, scene]) => [name, {current: JSON.stringify(scene),
         revisions: [],
       }]
     )),

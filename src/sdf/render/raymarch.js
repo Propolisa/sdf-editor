@@ -36,6 +36,19 @@ export function march(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   return vec4(t, hit, taken, 0.0)
 }
 
+/** where a ray from origin along dir is within the sphere bound ([x, y, z, radius]), cut to far: [near, far];
+ * near is not below far only when it misses */
+export function clipped(origin = vec3, dir = vec3, bound = vec4, far = f32) {
+  const oc = origin - bound.xyz
+  const b = dot(oc, dir)
+  const h = b * b - dot(oc, oc) + bound.w * bound.w
+  if (h < 0.0) {
+    return vec2(1.0, 0.0)
+  }
+  const s = sqrt(h)
+  return vec2(max(-b - s, 0.0), min(-b + s, far))
+}
+
 // the gradient's direction from four samples at a tetrahedron's corners
 export function normalAt(p = vec3, h = f32) {
   const a = vec3(1.0, -1.0, -1.0)

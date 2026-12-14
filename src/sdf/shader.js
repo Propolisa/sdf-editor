@@ -4,7 +4,7 @@
 // compile(scene).structure is unchanged. Both come from one description of each instruction below.
 // library: the generated modules of the target (e.g. gen/shapes.wgsl.js), those holding the ops used.
 import { OPS } from './gen/table.js'
-import { REGISTERS, NAMES, WIDTH, floatsOf, texelsOf } from './program.js'
+import { BOUND, CUT, REGISTERS, NAMES, WIDTH, floatsOf, texelsOf } from './program.js'
 
 const FLOATS = { f32: 1, vec2: 2, vec3: 3, vec4: 4 }
 const LANES = 'xyzw'
@@ -73,6 +73,9 @@ function registers(target, surface) {
     'points[0] = p;',
   ]
 }
+// whether the world point lies beyond a bound's sphere by more than the margin and the distance it is against (the
+// result so far, negated for a cutter): its skip
+const far = (sphere, margin, against) => `length(points[0] - ${sphere}.xyz) - ${sphere}.w - ${margin} >= ${against}`
 const ending = (surface) => (surface ? ['return SdfSurface(colours[0], ids[0]);'] : ['return distances[0];'])
 const signature = (target, surface, body) =>
   target.define(surface ? 'sdfSurface' : 'sdfDistance', [['p', 'vec3']], surface ? 'SdfSurface' : 'f32', body.map((l) => `  ${l}`))
@@ -95,9 +98,15 @@ export function interpreter(target, library, ops) {
     ...target.until('false', [
       target.declare(false, 'h', 'vec4', 'sdfTexel(pc)'),
       target.declare(false, 'op', 'i32', target.int('h.x')),
-      `if (op < 0) { break; }`,
       target.declare(false, 'a', 'i32', target.int('h.y')),
       target.declare(false, 'b', 'i32', target.int('h.z')),
+      `if (op == ${BOUND} || op == ${CUT}) {`,
+      `  ${target.declare(false, 'sphere', 'vec4', 'sdfTexel(pc + 1)')}`,
+      '  pc = pc + 2;',
+      `  if (${far('sphere', 'h.w', `${target.pick(`op == ${CUT}`, '-1.0', '1.0')} * distances[a]`)}) { pc = pc + b; }`,
+      '  continue;',
+      '}',
+      `if (op < 0) { break; }`,
       ...target.choose(
         'op',
         names.map((n) => [OPS[n].code, instruction(target, n, { pc: 'pc', a: 'a', b: 'b', c: 'h.w' }, surface)]),
@@ -118,18 +127,29 @@ export function interpreter(target, library, ops) {
 
 /** a shader for programs of this one's structure, its numbers still read from the texture */
 export function specialised(target, library, program) {
-  const steps = []
-  for (let at = 0; at < program.length; ) {
-    const t = program.texels
-    const name = NAMES[t[4 * at]]
-    const kind = OPS[name].kind
-    steps.push({ name, pc: at, a: t[4 * at + 1], b: t[4 * at + 2], c: kind === 'combine' ? `sdfTexel(${at}).w` : t[4 * at + 3] })
-    at += 1 + texelsOf(name)
+  const t = program.texels
+  const names = new Set()
+  // the statements for the instructions from texel at up to end, a bound's skip as an if around what it skips
+  const block = (at, end, surface) => {
+    const lines = []
+    while (at < end) {
+      const [op, a, b, c] = t.subarray(4 * at, 4 * at + 4)
+      if (op === BOUND || op === CUT) {
+        const past = at + 2 + b
+        lines.push(`if (!(${far(`sdfTexel(${at + 1})`, `sdfTexel(${at}).w`, `${op === CUT ? '-' : ''}distances[${a}]`)})) {`, ...block(at + 2, past, surface).map((l) => `  ${l}`), '}')
+        at = past
+        continue
+      }
+      const name = NAMES[op]
+      names.add(name)
+      const step = { pc: at, a, b, c: OPS[name].kind === 'combine' ? `sdfTexel(${at}).w` : c }
+      lines.push('{', ...instruction(target, name, step, surface).map((l) => `  ${l}`), '}')
+      at += 1 + texelsOf(name)
+    }
+    return lines
   }
-  const body = (surface) => [
-    ...registers(target, surface),
-    ...steps.flatMap((s) => ['{', ...instruction(target, s.name, s, surface).map((l) => `  ${l}`), '}']),
-    ...ending(surface),
-  ]
-  return [...preamble(target, library, new Set(steps.map((s) => s.name))), signature(target, false, body(false)), signature(target, true, body(true))].join('\n')
+  const body = (surface) => [...registers(target, surface), ...block(0, program.length, surface), ...ending(surface)]
+  const distance = body(false)
+  const surface = body(true)
+  return [...preamble(target, library, names), signature(target, false, distance), signature(target, true, surface)].join('\n')
 }

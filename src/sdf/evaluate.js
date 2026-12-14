@@ -2,10 +2,11 @@
 // Points and results are flat typed arrays; nothing is made per point.
 import { OPS } from './gen/table.js'
 import { LIBRARY as FUNCTIONS } from './gen/library.cpu.js'
-import { NAMES, REGISTERS, floatsOf, texelsOf } from './program.js'
+import { BOUND, CUT, NAMES, REGISTERS, floatsOf, texelsOf } from './program.js'
 
-/** program: compile()'s; points: x, y, z per point; distances: one per point; colours (optional): r, g, b, a, id */
-export function evaluate(program, points, distances, colours) {
+/** program: compile()'s; points: x, y, z per point; distances: one per point; colours (optional): r, g, b, a, id;
+ * bounds false evaluates every instruction (for checking the skips) */
+export function evaluate(program, points, distances, colours, { bounds = true } = {}) {
   const steps = decode(program)
   const point = new Float64Array(3 * REGISTERS)
   const distance = new Float64Array(REGISTERS)
@@ -16,9 +17,13 @@ export function evaluate(program, points, distances, colours) {
     point[0] = points[3 * i]
     point[1] = points[3 * i + 1]
     point[2] = points[3 * i + 2]
-    for (const s of steps) {
+    for (let at = 0; at < steps.length; at++) {
+      const s = steps[at]
       const { kind, fn, a, b, c, args } = s
-      if (kind === 'warp') {
+      if (kind === 'bound') {
+        const [x, y, z, r] = args
+        if (bounds && Math.hypot(point[0] - x, point[1] - y, point[2] - z) - r - c >= s.sign * distance[a]) at = s.past - 1
+      } else if (kind === 'warp') {
         fn(out, point[3 * b], point[3 * b + 1], point[3 * b + 2], ...args)
         point.set(out, 3 * a)
       } else if (kind === 'shape') {
@@ -44,7 +49,15 @@ export function evaluate(program, points, distances, colours) {
 // the program's instructions with their functions and arguments, read once
 function decode({ texels, length }) {
   const steps = []
+  const index = new Map()
   for (let at = 0; at < length; ) {
+    index.set(at, steps.length)
+    if (texels[4 * at] === BOUND || texels[4 * at] === CUT) {
+      const [a, b, c] = texels.subarray(4 * at + 1, 4 * at + 4)
+      steps.push({ kind: 'bound', sign: texels[4 * at] === CUT ? -1 : 1, a, c, args: Array.from(texels.subarray(4 * at + 4, 4 * at + 8)), past: at + 2 + b })
+      at += 2
+      continue
+    }
     const name = NAMES[texels[4 * at]]
     const { kind } = OPS[name]
     const [a, b, c] = texels.subarray(4 * at + 1, 4 * at + 4)
@@ -55,5 +68,8 @@ function decode({ texels, length }) {
     steps.push(step)
     at += 1 + texelsOf(name)
   }
+  index.set(length, steps.length)
+  // a skip's end as a step
+  for (const s of steps) if (s.kind === 'bound') s.past = index.get(s.past)
   return steps
 }
