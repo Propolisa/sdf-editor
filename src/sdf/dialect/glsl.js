@@ -24,4 +24,5 @@ export const glsl = {
     `uniform highp sampler2D ${name};`,
     `vec4 sdfTexel(int i) { return texelFetch(${name}, ivec2(i % ${width}, i / ${width}), 0); }`,
   ],
+  loop: (name, t, init, test, step) => `for (${TYPE[t]} ${name} = ${init}; ${test}; ${step})`,
 }

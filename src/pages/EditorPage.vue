@@ -26,6 +26,7 @@ import { useScenesStore } from "src/stores/scenes"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
   WebGPUEngine,
+  Engine,
   Scene,
   Vector3,
   MeshBuilder,
@@ -86,8 +87,13 @@ function onResize() {
 async function resetBabylon() {
   if (scene.value) await scene.value.dispose()
   if (engine.value) engine.value?.dispose()
-  engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits:true, enableAllFeatures:true })
-  await engine.value.initAsync()
+  // WebGPU where the browser has it, WebGL 2 otherwise or when asked (?engine=webgl)
+  const webgl = new URLSearchParams(location.search).get("engine") === "webgl" || !navigator.gpu
+  if (webgl) engine.value = new Engine(canvas.value, true)
+  else {
+    engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true })
+    await engine.value.initAsync()
+  }
 
   scene.value = new Scene(engine.value)
   // scene.value.useRightHandedSystem = true
@@ -184,7 +190,7 @@ async function initializeScene() {
   adapter.value = markRaw(bazAdapter)
   sdf.registerAdapter(bazAdapter)
 
-  setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
+  const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
   setupEditorView(scene.value, camera, global_settings, state, sdf)
   let meshing_initialized = false
   let regenerate_mesh, update_grid_and_regenerate_mesh
@@ -207,6 +213,9 @@ async function initializeScene() {
   camera.beta = 1.3
   camera.alpha = Tools.ToRadians(135)
   camera.radius = 11
+
+  // for tests and benchmarks
+  window.__editor = { scene: scene.value, camera, global_settings, raymarcher }
 
   engine.value.runRenderLoop(() => {
     camera.update()

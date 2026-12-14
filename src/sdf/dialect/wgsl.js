@@ -23,4 +23,5 @@ export const wgsl = {
   texels: (name, width) => [
     `fn sdfTexel(i: i32) -> vec4f { return textureLoad(${name}, vec2i(i % ${width}, i / ${width}), 0); }`,
   ],
+  loop: (name, t, init, test, step) => `for (var ${name}: ${TYPE[t]} = ${init}; ${test}; ${step})`,
 }

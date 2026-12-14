@@ -40,6 +40,17 @@ for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
   write(`${name}.types.js`, `${header(file)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
 }
 
+// drawing (src/sdf/render): for the GPU only
+const renderDir = join(root, 'src/sdf/render')
+for (const file of readdirSync(renderDir).filter((f) => f.endsWith('.js'))) {
+  const module = readModule(readFileSync(join(renderDir, file), 'utf8'))
+  const name = file.replace(/\.js$/, '')
+  for (const [target, printer] of [['wgsl', wgsl], ['glsl', glsl]]) {
+    const { constants, functions } = printModule(module, printer)
+    write(`${name}.${target}.js`, `${header(`../render/${file}`)}export const CODE = ${JSON.stringify([...constants, ...functions].join('\n'))}\n`)
+  }
+}
+
 // each op's kind by its signature: a shape and a warp take p, a combination two distances, a modifier one
 const kindOf = (f) =>
   f.params[0].name === 'p' ? (f.returns === 'vec3' ? 'warp' : 'shape') : f.params[0].name === 'd1' ? 'combine' : 'modify'

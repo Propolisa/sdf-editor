@@ -2,6 +2,8 @@
 // builtins), typed once and printed by a target (wgsl.js, glsl.js, js.js), so a function is written once for every
 // backend. A parameter's type is its default (`p = vec3`); a literal is a float; `c ? a : b` picks (both sides are
 // evaluated on the GPU). Types: f32, vec2, vec3, vec4, bool, and mat4 (column-major, as GLSL's: mat4(16 numbers) * vec4).
+// Loops count in floats: for (let i = 0.0; i < n; i += 1.0), with break. A function made elsewhere (a scene's
+// sdfDistance) is declared by its types: const sdfDistance = external(f32, vec3).
 // Runs at build time only.
 import { parse } from '@babel/parser'
 
@@ -37,6 +39,11 @@ export function readModule(source) {
       functions.set(decl.id.name, { name: decl.id.name, params, node: decl, exported: node !== decl })
     } else if (decl?.type === 'VariableDeclaration') {
       for (const d of decl.declarations) {
+        if (d.init?.type === 'CallExpression' && d.init.callee.name === 'external') {
+          const [returns, ...params] = d.init.arguments.map((a) => a.name)
+          functions.set(d.id.name, { name: d.id.name, params: params.map((type, i) => ({ name: `a${i}`, type })), returns, external: true, uses: new Set() })
+          continue
+        }
         if (d.init?.type !== 'NumericLiteral' && !(d.init?.type === 'UnaryExpression' && d.init.argument.type === 'NumericLiteral'))
           fail(d, 'a module constant is a number')
         constants.set(d.id.name, { name: d.id.name, value: d.init.type === 'NumericLiteral' ? d.init.value : -d.init.argument.value })
@@ -46,14 +53,15 @@ export function readModule(source) {
   const typed = new Map()
   const visit = (name, path = []) => {
     if (typed.has(name)) return
+    if (functions.get(name).external) return typed.set(name, functions.get(name))
     if (path.includes(name)) throw new DialectError(`recursion through ${[...path, name].join(' > ')}`)
     const fn = functions.get(name)
     fn.uses = new Set()
-    typeFunction(fn, { functions, constants, typed, need: (callee) => (visit(callee, [...path, name]), fn.uses.add(callee)) })
+    typeFunction(fn, { functions, constants, typed, need: (callee) => (visit(callee, [...path, name]), functions.get(callee).external || fn.uses.add(callee)) })
     typed.set(name, fn)
   }
   for (const name of functions.keys()) visit(name)
-  return { functions: [...typed.values()], constants: [...constants.values()] }
+  return { functions: [...typed.values()].filter((f) => !f.external), constants: [...constants.values()] }
 }
 
 // ---- typing: every expression node gets .t, every function its locals and return type
@@ -107,6 +115,17 @@ function typeFunction(fn, ctx) {
       }
       case 'BlockStatement':
         return block(s.body)
+      case 'ForStatement': {
+        scope.push(new Map())
+        statement(s.init)
+        if (expr(s.test) !== 'bool') fail(s.test, 'a loop runs while a comparison holds')
+        statement({ type: 'ExpressionStatement', expression: s.update, loc: s.loc })
+        block(s.body.type === 'BlockStatement' ? s.body.body : [s.body])
+        scope.pop()
+        return
+      }
+      case 'BreakStatement':
+        return
       default:
         fail(s, `${s.type} is not in the dialect`)
     }
@@ -253,6 +272,16 @@ function printStatements(statements, target, depth) {
         break
       case 'BlockStatement':
         out.push(...printStatements(s.body, target, depth))
+        break
+      case 'ForStatement': {
+        const d = s.init.declarations[0]
+        const body = printStatements(s.body.type === 'BlockStatement' ? s.body.body : [s.body], target, depth + 1)
+        const step = `${printExpr(s.update.left, target)} = ${printExpr(s.update.left, target)} ${s.update.operator.slice(0, -1)} ${printExpr(s.update.right, target)}`
+        out.push(`${pad}${target.loop(d.id.name, d.t, printExpr(d.init, target), printExpr(s.test, target), step)} {`, ...body, `${pad}}`)
+        break
+      }
+      case 'BreakStatement':
+        out.push(`${pad}break;`)
         break
     }
   }
