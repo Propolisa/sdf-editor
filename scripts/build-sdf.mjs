@@ -1,0 +1,42 @@
+// Prints the SDF op library (src/sdf/ops, written once in the dialect) to WGSL, GLSL and scalar JS in src/sdf/gen.
+// node scripts/build-sdf.mjs [--check] (--check fails when a generated file is stale)
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { readModule, printModule } from '../src/sdf/dialect/compile.js'
+import { wgsl } from '../src/sdf/dialect/wgsl.js'
+import { glsl } from '../src/sdf/dialect/glsl.js'
+import { printJsModule } from '../src/sdf/dialect/js.js'
+
+const root = resolve(import.meta.dirname, '..')
+const opsDir = join(root, 'src/sdf/ops')
+const genDir = join(root, 'src/sdf/gen')
+const check = process.argv.includes('--check')
+const header = (from) => `// Generated from src/sdf/ops/${from} by scripts/build-sdf.mjs: do not edit.\n`
+let stale = []
+
+const write = (file, text) => {
+  const path = join(genDir, file)
+  if (check) {
+    if (!existsSync(path) || readFileSync(path, 'utf8') !== text) stale.push(file)
+  } else writeFileSync(path, text)
+}
+
+for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
+  const module = readModule(readFileSync(join(opsDir, file), 'utf8'))
+  const name = file.replace(/\.js$/, '')
+  const source = (target) => {
+    const { constants, functions } = printModule(module, target)
+    const entries = module.functions.map((f, i) => `  ${f.name}: { code: ${JSON.stringify(functions[i])}, uses: ${JSON.stringify([...f.uses])} },`)
+    return `${header(file)}export const CONSTANTS = ${JSON.stringify(constants.join('\n'))}\nexport const FUNCTIONS = {\n${entries.join('\n')}\n}\n`
+  }
+  write(`${name}.wgsl.js`, source(wgsl))
+  write(`${name}.glsl.js`, source(glsl))
+  write(`${name}.cpu.js`, `${header(file)}${printJsModule(module)}\n`)
+  const signatures = module.functions
+    .filter((f) => f.exported)
+    .map((f) => `  ${f.name}: { params: ${JSON.stringify(f.params)}, returns: '${f.returns}' },`)
+  write(`${name}.types.js`, `${header(file)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
+}
+
+if (stale.length) throw new Error(`stale: ${stale.join(', ')}: run node scripts/build-sdf.mjs`)
+console.log(check ? 'sdf: generated files current' : 'sdf: generated')

@@ -1,0 +1,23 @@
+// Generated from src/sdf/ops/warps.js by scripts/build-sdf.mjs: do not edit.
+export const TYPES = {
+  opTranslate: { params: [{"name":"p","type":"vec3"},{"name":"t","type":"vec3"}], returns: 'vec3' },
+  op90RotateX: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  op90RotateY: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  op90RotateZ: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  opRotateX: { params: [{"name":"p","type":"vec3"},{"name":"a","type":"f32"}], returns: 'vec3' },
+  opRotateY: { params: [{"name":"p","type":"vec3"},{"name":"a","type":"f32"}], returns: 'vec3' },
+  opRotateZ: { params: [{"name":"p","type":"vec3"},{"name":"a","type":"f32"}], returns: 'vec3' },
+  opRotateE: { params: [{"name":"p","type":"vec3"},{"name":"e","type":"vec3"},{"name":"a","type":"f32"}], returns: 'vec3' },
+  opScale: { params: [{"name":"p","type":"vec3"},{"name":"s","type":"f32"}], returns: 'vec3' },
+  opTransform: { params: [{"name":"p","type":"vec3"},{"name":"c0","type":"vec4"},{"name":"c1","type":"vec4"},{"name":"c2","type":"vec4"},{"name":"c3","type":"vec4"}], returns: 'vec3' },
+  opSymmetryX: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  opSymmetryY: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  opSymmetryZ: { params: [{"name":"p","type":"vec3"}], returns: 'vec3' },
+  opInfArray: { params: [{"name":"p","type":"vec3"},{"name":"c","type":"vec3"}], returns: 'vec3' },
+  opLimArray: { params: [{"name":"p","type":"vec3"},{"name":"c","type":"f32"},{"name":"lim","type":"vec3"}], returns: 'vec3' },
+  opElongate: { params: [{"name":"p","type":"vec3"},{"name":"h","type":"vec3"}], returns: 'vec3' },
+  opTwist: { params: [{"name":"p","type":"vec3"},{"name":"k","type":"f32"}], returns: 'vec3' },
+  opCheapBend: { params: [{"name":"p","type":"vec3"},{"name":"k","type":"f32"}], returns: 'vec3' },
+  opRound: { params: [{"name":"d","type":"f32"},{"name":"r","type":"f32"}], returns: 'f32' },
+  opOnion: { params: [{"name":"d","type":"f32"},{"name":"thickness","type":"f32"}], returns: 'f32' },
+}
