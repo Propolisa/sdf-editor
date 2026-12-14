@@ -1,13 +1,8 @@
 // A compiled program (program.js) evaluated on the CPU for many points: distances, and colours and ids if asked.
 // Points and results are flat typed arrays; nothing is made per point.
 import { OPS } from './gen/table.js'
-import * as bunny from './gen/bunny.cpu.js'
-import * as combine from './gen/combine.cpu.js'
-import * as shapes from './gen/shapes.cpu.js'
-import * as warps from './gen/warps.cpu.js'
+import { LIBRARY as FUNCTIONS } from './gen/library.cpu.js'
 import { NAMES, REGISTERS, floatsOf, texelsOf } from './program.js'
-
-const FUNCTIONS = { ...bunny, ...combine, ...shapes, ...warps }
 
 /** program: compile()'s; points: x, y, z per point; distances: one per point; colours (optional): r, g, b, a, id */
 export function evaluate(program, points, distances, colours) {

@@ -18,15 +18,9 @@ import { interpreter, specialised } from '../shader.js'
 import { OPS } from '../gen/table.js'
 import { wgsl } from '../dialect/wgsl.js'
 import { glsl } from '../dialect/glsl.js'
-import * as shapesW from '../gen/shapes.wgsl.js'
-import * as combineW from '../gen/combine.wgsl.js'
-import * as warpsW from '../gen/warps.wgsl.js'
-import * as bunnyW from '../gen/bunny.wgsl.js'
+import { LIBRARY as libraryW } from '../gen/library.wgsl.js'
+import { LIBRARY as libraryG } from '../gen/library.glsl.js'
 import * as raymarchW from '../gen/raymarch.wgsl.js'
-import * as shapesG from '../gen/shapes.glsl.js'
-import * as combineG from '../gen/combine.glsl.js'
-import * as warpsG from '../gen/warps.glsl.js'
-import * as bunnyG from '../gen/bunny.glsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
 const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light']
@@ -35,7 +29,7 @@ const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline']
 const GLUE = {
   wgsl: {
     target: wgsl,
-    library: [shapesW, combineW, warpsW, bunnyW],
+    library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf) => `varying vUV: vec2f;
 ${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
@@ -117,7 +111,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   },
   glsl: {
     target: glsl,
-    library: [shapesG, combineG, warpsG, bunnyG],
+    library: libraryG,
     raymarch: raymarchG.CODE,
     march: (sdf) => `precision highp float;
 precision highp int;

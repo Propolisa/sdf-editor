@@ -9,10 +9,8 @@ import { wgsl } from '../src/sdf/dialect/wgsl.js'
 import { glsl } from '../src/sdf/dialect/glsl.js'
 import { SCENES } from '../src/lib/scenes.js'
 
-const FILES = ['shapes', 'combine', 'warps', 'bunny']
-const library = (target) => Promise.all(FILES.map((f) => import(`../src/sdf/gen/${f}.${target}.js`)))
-const W = await library('wgsl')
-const G = await library('glsl')
+import { LIBRARY as W } from '../src/sdf/gen/library.wgsl.js'
+import { LIBRARY as G } from '../src/sdf/gen/library.glsl.js'
 const COUNT = 4096
 
 let seed = 5

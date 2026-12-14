@@ -40,6 +40,14 @@ for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
   write(`${name}.types.js`, `${header(file)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
 }
 
+// every op file's code for a target, for an interpreter of any op
+const opFiles = readdirSync(opsDir).filter((f) => f.endsWith('.js')).map((f) => f.replace(/\.js$/, ''))
+for (const target of ['wgsl', 'glsl', 'cpu']) {
+  const imports = opFiles.map((f, i) => `import * as m${i} from './${f}.${target}.js'`).join('\n')
+  const value = target === 'cpu' ? `{ ${opFiles.map((_, i) => `...m${i}`).join(', ')} }` : `[${opFiles.map((_, i) => `m${i}`).join(', ')}]`
+  write(`library.${target}.js`, `${header('*')}${imports}\nexport const LIBRARY = ${value}\n`)
+}
+
 // drawing (src/sdf/render): for the GPU only
 const renderDir = join(root, 'src/sdf/render')
 for (const file of readdirSync(renderDir).filter((f) => f.endsWith('.js'))) {
