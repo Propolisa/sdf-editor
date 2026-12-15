@@ -91,8 +91,8 @@ const farCell = (target, surface) => [
 // result so far, negated for a cutter): its skip
 const far = (sphere, margin, against) => `length(points[0] - ${sphere}.xyz) - ${sphere}.w - ${margin} >= ${against}`
 const ending = (target, surface) => [`return ${surface ? target.construct('SdfSurface', ['colours[0]', 'ids[0]']) : 'distances[0]'};`]
-const signature = (target, surface, body) =>
-  target.define(surface ? 'sdfSurface' : 'sdfDistance', [['p', 'vec3']], surface ? 'SdfSurface' : 'f32', body.map((l) => `  ${l}`))
+const signature = (target, surface, body, name = '') =>
+  target.define(`${surface ? 'sdfSurface' : 'sdfDistance'}${name}`, [['p', 'vec3']], surface ? 'SdfSurface' : 'f32', body.map((l) => `  ${l}`))
 
 function preamble(target, library, names, { cells, count }) {
   const helpers = [...names].flatMap((n) => (OPS[n].kind === 'combine' ? [n, `${n}Share`] : [n]))
@@ -182,8 +182,10 @@ export function interpreter(target, library, ops, { cells = false, count = false
   return [...preamble(target, library, names, { cells, count }), lengths(target, names), signature(target, false, body(false)), signature(target, true, body(true))].join('\n')
 }
 
-/** a shader for programs of this one's structure, its numbers still read from the texture */
-export function specialised(target, library, program, { cells = false, count = false } = {}) {
+/** a shader for programs of this one's structure, its numbers still read from the texture. Several of them go in one
+ * shader by name (each pair named sdfDistance<name> and sdfSurface<name>), one alone made with shared, the ops of all,
+ * holding the declarations they share */
+export function specialised(target, library, program, { cells = false, count = false, name = '', shared = undefined } = {}) {
   const t = program.texels
   const names = new Set()
   // the statements for the instructions from texel at up to end, a bound's skip as an if around what it skips
@@ -210,5 +212,6 @@ export function specialised(target, library, program, { cells = false, count = f
   const body = (surface) => [...(cells ? farCell(target, surface) : []), ...registers(target, surface), ...block(0, program.length, surface), ...ending(target, surface)]
   const distance = body(false)
   const surface = body(true)
-  return [...preamble(target, library, names, { cells, count }), signature(target, false, distance), signature(target, true, surface)].join('\n')
+  const declared = shared === undefined ? names : shared && new Set([...shared].filter((n) => OPS[n]))
+  return [...(declared ? preamble(target, library, declared, { cells, count }) : []), signature(target, false, distance, name), signature(target, true, surface, name)].join('\n')
 }
