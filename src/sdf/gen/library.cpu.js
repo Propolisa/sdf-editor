@@ -4,4 +4,7 @@ import * as m1 from './combine.cpu.js'
 import * as m2 from './imported.cpu.js'
 import * as m3 from './shapes.cpu.js'
 import * as m4 from './warps.cpu.js'
-export const LIBRARY = { ...m0, ...m1, ...m2, ...m3, ...m4 }
+import * as m5 from './combine-gradients.cpu.js'
+import * as m6 from './shapes-gradients.cpu.js'
+import * as m7 from './warps-gradients.cpu.js'
+export const LIBRARY = { ...m0, ...m1, ...m2, ...m3, ...m4, ...m5, ...m6, ...m7 }

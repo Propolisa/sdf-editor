@@ -1,14 +1,16 @@
 // The C# target compiled by a real C# compiler (C# 9, as Unity takes it) and run against the JS evaluation: every
 // exported op function of the library at random arguments, then each scene's program at random points by the
 // interpreter (made for every op) and by the specialised form, against distanceOf. The compiler is the dotnet SDK's
-// csc, on the PATH's dotnet or one bundled with a Unity editor (or DOTNET_ROOT).
+// csc, on the PATH's dotnet or one bundled with a Unity editor (or DOTNET_ROOT). Scenes of ops safe for collision run
+// sdfNear too, its gradient against the JS evaluator's by angle.
 // node tests/sdf-cs.mjs
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { compile, FIRST, BOUND } from '../src/sdf/program.js'
-import { distanceOf } from '../src/sdf/evaluate.js'
+import { distanceOf, specialisedEvaluator } from '../src/sdf/evaluate.js'
+import { CATALOGUE } from '../src/sdf/catalogue.js'
 import { interpreter, specialised } from '../src/sdf/shader.js'
 import { cs } from '../src/sdf/dialect/cs.js'
 import { LIBRARY } from '../src/sdf/gen/library.cs.js'
@@ -18,6 +20,10 @@ import { SCENES } from '../src/lib/scenes.js'
 import { IMPORTED } from '../src/lib/scenes/imported/index.js'
 
 const COUNT = 4096
+// the most a gradient may turn from the JS evaluator's, in degrees (f32 against f64, away from creases: a shape's
+// differences, where it has no gradient of its own, turn most near one)
+const GRADIENT_DEGREES = 1
+const safe = (program) => [...program.ops].every((op) => op === 'opAffine' || CATALOGUE[op]?.safe)
 const OP_COUNT = 1024
 // specialised C# is one statement block a texel: past this the compiler takes minutes
 const SPECIALISE_UP_TO = 12000
@@ -84,9 +90,13 @@ if (!tool) {
   process.exit(0)
 }
 const everyOp = new Set(Object.keys(OPS))
-const classes = [`public static class Interpreter {\n${interpreter(cs, LIBRARY, everyOp)}\n}`]
+const classes = [`public static class Interpreter {\n${interpreter(cs, LIBRARY, everyOp, { gradient: true })}\n}`]
 const main = []
 const checks = []
+const nears = []
+// (its second point a little aside: the distance there, as the sixth)
+const OTHER = 0.05
+const near5 = (c) => `(x, y, z) => { var s = ${c}.sdfNear(x, y, z, x + ${OTHER}f, y, z, float.PositiveInfinity); return new float[] { s.near.x, s.near.y, s.near.z, s.near.w, s.id, s.other }; }`
 
 const fns = Object.entries(TYPES).filter(([name]) => CPU[name])
 fns.forEach(([name, fn], j) => {
@@ -118,8 +128,22 @@ Object.entries(scenes).forEach(([name, scene], j) => {
   const want = Float64Array.from({ length: COUNT }, (_, i) => sdf(points[3 * i], points[3 * i + 1], points[3 * i + 2]))
   main.push(`Interpreter.sdfProgram = Read("p${j}"); Write("i${j}", Run(Interpreter.sdfDistance, Read("x${j}")));`)
   checks.push({ name, file: `i${j}`, want, kind: 'interpreter', length: program.length })
+  if (safe(program)) {
+    const near = specialisedEvaluator(program, { colours: 'id', gradient: true })
+    const gradients = new Float64Array(6 * COUNT)
+    for (let i = 0; i < COUNT; i++) {
+      const [x, y, z] = [points[3 * i], points[3 * i + 1], points[3 * i + 2]]
+      gradients.set([near(x, y, z), ...near.gradient, near.colour[4], sdf(Math.fround(x + OTHER), y, z)], 6 * i)
+    }
+    main.push(`Write("n${j}", RunNear(${near5('Interpreter')}, Read("x${j}")));`)
+    nears.push({ name, file: `n${j}`, want: gradients, length: program.length })
+  }
   if (program.length > SPECIALISE_UP_TO) return
-  classes.push(`public static class Specialised${j} {\n${specialised(cs, LIBRARY, program)}\n}`)
+  classes.push(`public static class Specialised${j} {\n${specialised(cs, LIBRARY, program, { gradient: safe(program) })}\n}`)
+  if (safe(program)) {
+    main.push(`Specialised${j}.sdfProgram = Read("p${j}"); Write("m${j}", RunNear(${near5(`Specialised${j}`)}, Read("x${j}")));`)
+    nears.push({ name: `${name} specialised`, file: `m${j}`, want: nears.at(-1).want, length: program.length })
+  }
   main.push(`Specialised${j}.sdfProgram = Read("p${j}"); Write("s${j}", Run(Specialised${j}.sdfDistance, Read("x${j}")));`)
   checks.push({ name, file: `s${j}`, want, kind: 'specialised', length: program.length })
 })
@@ -131,9 +155,16 @@ public static class Program {
   static string dir;
   static float[] Read(string name) { var b = File.ReadAllBytes(Path.Combine(dir, name + ".bin")); var a = new float[b.Length / 4]; Buffer.BlockCopy(b, 0, a, 0, b.Length); return a; }
   static void Write(string name, float[] a) { var b = new byte[a.Length * 4]; Buffer.BlockCopy(a, 0, b, 0, b.Length); File.WriteAllBytes(Path.Combine(dir, name + ".bin"), b); }
+  static float[] RunNear(Func<float, float, float, float[]> sdf, float[] p) { var d = new float[6 * (p.Length / 3)]; for (int i = 0; i < p.Length / 3; i++) sdf(p[3 * i], p[3 * i + 1], p[3 * i + 2]).CopyTo(d, 6 * i); return d; }
   static float[] Run(Func<float, float, float, float> sdf, float[] p) { var d = new float[p.Length / 3]; for (int i = 0; i < d.Length; i++) d[i] = sdf(p[3 * i], p[3 * i + 1], p[3 * i + 2]); return d; }
+  // (on a thread of a large stack: the JIT gives a long specialised form a frame with no slot reused)
   public static void Main(string[] args) {
     dir = args[0];
+    var run = new System.Threading.Thread(Run, 1 << 28);
+    run.Start();
+    run.Join();
+  }
+  static void Run() {
     ${main.join('\n    ')}
   }
 }
@@ -177,6 +208,24 @@ for (const c of checks) {
   if (!ok) failed++
   if (!ok || c.kind !== 'op' || max > 1e-5)
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${c.kind.padEnd(11)} ${c.name.padEnd(22)} ${c.length ?? ''} max ${max.toExponential(1)} (absolute ${absolute.toExponential(1)})${mismatched ? `, ${mismatched} NaN apart` : ''}`)
+}
+// a gradient by its angle to the JS evaluator's, where that is a unit (off creases); its distance and id as above
+const angles = []
+for (const c of nears) {
+  const got = new Float32Array(readFileSync(join(dir, `${c.file}.bin`)).buffer.slice(0))
+  let distance = 0, ids = 0, angle = 0
+  for (let i = 0; i < COUNT; i++) {
+    const [d, gx, gy, gz, id, o] = got.subarray(6 * i, 6 * i + 6), w = c.want.subarray(6 * i, 6 * i + 6)
+    distance = Math.max(distance, Math.abs(d - w[0]) / Math.max(1, Math.abs(w[0])), Math.abs(o - w[5]) / Math.max(1, Math.abs(w[5])))
+    if (id !== w[4]) ids++
+    const unit = Math.hypot(w[1], w[2], w[3])
+    if (Math.abs(unit - 1) > 1e-3) continue
+    angle = Math.max(angle, (Math.acos(Math.min(1, (gx * w[1] + gy * w[2] + gz * w[3]) / (Math.hypot(gx, gy, gz) * unit))) * 180) / Math.PI)
+  }
+  const ok = distance < 1e-4 && ids <= 2 && angle < GRADIENT_DEGREES
+  if (!ok) failed++
+  angles.push(angle)
+  console.log(`${ok ? 'ok  ' : 'FAIL'} near        ${c.name.padEnd(22)} ${c.length} distance ${distance.toExponential(1)} gradient ${angle.toFixed(3)} deg, ids differing ${ids}`)
 }
 console.log(`worst: ops ${worst.op.toExponential(1)} over ${fns.length} functions, interpreter ${worst.interpreter.toExponential(1)}, specialised ${worst.specialised.toExponential(1)}`)
 if (failed) process.exit(1)

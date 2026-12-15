@@ -50,7 +50,10 @@ const SLACK = {
   opChamferIntersect: { below: () => 0 },
 }
 // combinations whose result is at least their first child's (less the margin): bounded by that child alone
-const FIRST_ONLY = new Set(['opSubtract', 'opIntersect', 'opSmoothSubtract', 'opSmoothIntersect', 'opChamferSubtract', 'opChamferIntersect'])
+const FIRST_ONLY = new Set(['opSubtract', 'opSmoothSubtract', 'opChamferSubtract'])
+// combinations whose result is at least each child's (a smooth one adds its blend): bounded by the tightest child
+const INTERSECTS = new Set(['opIntersect', 'opSmoothIntersect', 'opChamferIntersect'])
+const tighter = (a, b) => (!a ? b : !b ? a : a[3] <= b[3] ? a : b)
 const NO_BOUND = [0, 0, 0, 3e38]
 export const BOUND_TEXELS = 3
 export const LIPSCHITZ_UNKNOWN = 3e38
@@ -87,10 +90,13 @@ function toWorld(sphere, move) {
   if (!sphere) return null
   const [a, b, c, tx, d, e, f, ty, g, h, i, tz] = move.m
   const det = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
-  const inv = [e * i - f * h, c * h - b * i, b * f - c * e, f * g - d * i, a * i - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d].map((v) => v / det)
-  const q = [sphere[0] - tx, sphere[1] - ty, sphere[2] - tz]
-  const w = [0, 1, 2].map((r) => inv[3 * r] * q[0] + inv[3 * r + 1] * q[1] + inv[3 * r + 2] * q[2])
-  return [...w, sphere[3] * move.scale]
+  const x = sphere[0] - tx, y = sphere[1] - ty, z = sphere[2] - tz
+  return [
+    ((e * i - f * h) * x + (c * h - b * i) * y + (b * f - c * e) * z) / det,
+    ((f * g - d * i) * x + (a * i - c * g) * y + (c * d - a * f) * z) / det,
+    ((d * h - e * g) * x + (b * g - a * h) * y + (a * e - b * d) * z) / det,
+    sphere[3] * move.scale,
+  ]
 }
 // an op's flat argument values by name
 function named(op, values) {
@@ -110,6 +116,8 @@ const argumentsOf = (op, args = {}) =>
     ? args.transform
     : OPS[op].params.flatMap(([name, type]) => argument(args[name], type))
 
+// a free transform (16 floats, four columns) as rows of an affine map with its distance scale
+const transformOf = (t) => ({ m: [t[0], t[4], t[8], t[12], t[1], t[5], t[9], t[13], t[2], t[6], t[10], t[14]], scale: 1 / Math.hypot(t[0], t[1], t[2]) })
 const out = new Float64Array(3)
 // a rigid warp as rows of an affine map with its distance scale, read off the warp itself at the origin and axes
 function affineOf(op, args) {
@@ -160,22 +168,39 @@ export function compile(scene) {
     program.push(skip ?? OPS[op].code, a, b, c, ...values)
     while (program.length % 4) program.push(0)
   }
+  // (where place last wrote an affine's numbers: -1 for none)
+  let placed = -1
   const place = (from, move) => {
+    placed = -1
     if (!move.folded) return from
     const to = claim('point')
+    placed = program.length + 4
     emit('opAffine', to, from, 0, move.m)
     return to
+  }
+  // refilling: the texels each refill writes, and whether the scene's numbers alone can be refilled (no warp but
+  // rigid moves: what a refill recomputes is the affines and bound spheres)
+  let texels = null, refillable = true, pass = 0
+  const write = (at, values) => { for (let k = 0; k < values.length; k++) texels[at + k] = values[k] }
+  // (a node's move recomputed from its moves' arguments as they are, once a pass: a free transform's read off its matrix,
+  // the others' as compiled, their arguments fixed)
+  const moved = (outer, m) => {
+    let at = -1, value = null
+    const fixed = m.op === 'opTransform' ? null : affineOf(m.op, m.args)
+    return () => (at === pass ? value : ((at = pass), (value = then(outer(), fixed ?? transformOf(m.args.transform)))))
   }
 
   // a node's code; answers { sphere: a world sphere its surface lies in, or null; lipschitz }. Bounds hold in the
   // world's space, where no warp other than a fold into move has bent it (from is the world point 0). stretch: how
   // much the warps before move can stretch a distance
-  function node(n, from, move, into, stretch = 1) {
+  // (moveOf: the move recomputed for a refill)
+  function node(n, from, move, into, stretch = 1, moveOf = () => IDENTITY) {
     const savedPoints = points
     const warped = []
     for (const m of n.modifiers ?? []) {
-      if (RIGID.has(m.op)) move = then(move, affineOf(m.op, m.args))
+      if (RIGID.has(m.op)) (move = then(move, affineOf(m.op, m.args))), (moveOf = moved(moveOf, m))
       else if (OPS[m.op]?.kind === 'warp') {
+        refillable = false
         stretch *= (stretchOf(move) / move.scale) * (CONTRACTING.has(m.op) ? 1 : Infinity)
         warped.push({ op: m.op, values: argumentsOf(m.op, m.args), move })
         from = place(from, move)
@@ -186,6 +211,7 @@ export function compile(scene) {
       }
     }
     const kind = OPS[n.op]?.kind
+    let refill = null
     let bound = null
     let holds = null
     let lipschitz = Infinity
@@ -204,42 +230,59 @@ export function compile(scene) {
         program.splice(start + 4, 4, ...(rest.sphere ?? NO_BOUND))
         program[start + 9] = known(rest.lipschitz)
         if (kind !== 'first') program[start + 10] = known(soFar)
-        return rest
+        return { ...rest, refill: () => { const r = rest.refill(); write(start + 4, r.sphere ?? NO_BOUND); return r } }
       }
       const union = skips && !slack.cut ? bounds : -1
-      const firstChild = () => node(n.children[0], from, move, into, stretch)
-      ;({ sphere: bound, holds, lipschitz } = skips && !slack.cut ? bounded(firstChild, 'first') : firstChild())
+      const firstChild = () => node(n.children[0], from, move, into, stretch, moveOf)
+      const first = skips && !slack.cut ? bounded(firstChild, 'first') : firstChild()
+      ;({ sphere: bound, holds, lipschitz } = first)
       const child = (c) =>
         bounded(() => {
           const other = claim('distance')
-          const made = node(c, from, move, other, stretch)
+          const made = node(c, from, move, other, stretch, moveOf)
           emit(n.op, into, other, k, [])
           distances--
           lipschitz = combined(n.op, lipschitz, made.lipschitz)
           return made
         })
-      const both = (a, b) => ({ sphere: merge(a.sphere, b.sphere), holds: merge(a.holds, b.holds), lipschitz: combined(n.op, a.lipschitz, b.lipschitz) })
+      const join = INTERSECTS.has(n.op) ? tighter : merge
+      const joined = (a, b) => ({ sphere: join(a.sphere, b.sphere), holds: join(a.holds, b.holds) })
+      const both = (a, b) => ({ ...joined(a, b), lipschitz: combined(n.op, a.lipschitz, b.lipschitz), refill: () => joined(a.refill(), b.refill()) })
       // a run of children under a balanced tree of bounds, so a far run is skipped in one test
       const run = (list) => {
         if (list.length < 4 || slack?.cut) return list.map(child).reduce(both)
         const half = list.length >> 1
         return bounded(() => both(run(list.slice(0, half)), run(list.slice(half))))
       }
-      const rest = n.children.length > 1 ? run(n.children.slice(1)) : { sphere: bound, holds }
+      const rest = n.children.length > 1 ? run(n.children.slice(1)) : { sphere: bound, holds, refill: null }
       const grown = (sphere, other) => {
-        const both = FIRST_ONLY.has(n.op) ? sphere : merge(sphere, other)
+        const both = FIRST_ONLY.has(n.op) ? sphere : join(sphere, other)
         return both && slack ? [...both.slice(0, 3), both[3] + slack.below(k)] : null
       }
       bound = grown(bound, rest.sphere)
       holds = grown(holds, rest.holds)
+      refill = () => {
+        const f = first.refill(), r = rest.refill?.() ?? f
+        return { sphere: grown(f.sphere, r.sphere), holds: grown(f.holds, r.holds) }
+      }
     } else if (kind === 'shape') {
       const { r = 1, g = 1, b = 1, a = 1 } = n.material ?? {}
       const values = argumentsOf(n.op, n.args)
       shapes.push({ address: materials.length / 4, id: n.id ?? shapes.length })
       materials.push(r, g, b, a, n.id ?? shapes.length - 1, 0, 0, 0)
       emit(n.op, into, place(from, move), shapes.length - 1, [...values, move.scale])
-      bound = toWorld(BOUNDS[n.op]?.(named(n.op, values)) ?? null, move)
-      holds = bound ?? toWorld(SURFACES[n.op]?.(named(n.op, values)) ?? null, move)
+      const local = BOUNDS[n.op]?.(named(n.op, values)) ?? null, surface = local ? null : SURFACES[n.op]?.(named(n.op, values)) ?? null
+      const spheres = (move) => {
+        const sphere = toWorld(local, move)
+        return { sphere, holds: sphere ?? toWorld(surface, move) }
+      }
+      ;({ sphere: bound, holds } = spheres(move))
+      const affine = placed
+      refill = () => {
+        const move = moveOf()
+        if (affine >= 0) write(affine, move.m)
+        return spheres(move)
+      }
       lipschitz = BOUNDS[n.op] ? stretch * stretchOf(move) * (LIPSCHITZ[n.op]?.(named(n.op, values)) ?? 1) : Infinity
     } else throw new Error(`no shape or combination ${n.op}`)
     points = savedPoints
@@ -247,20 +290,41 @@ export function compile(scene) {
     for (const { op, values, move } of warped.reverse()) {
       holds = holds && PREIMAGES[op] ? toWorld(PREIMAGES[op]([...holds.slice(0, 3), holds[3] / move.scale], values), move) : null
     }
-    return { sphere: from === 0 ? bound : null, holds, lipschitz }
+    const own = refill
+    return { sphere: from === 0 ? bound : null, holds, lipschitz, refill: () => { const r = own(); return { sphere: from === 0 ? r.sphere : null, holds: r.holds } } }
   }
 
   const top = claim('distance')
-  const { holds: bound, lipschitz } = node(scene, 0, IDENTITY, top)
+  const root = node(scene, 0, IDENTITY, top)
+  const { holds: bound, lipschitz } = root
   const length = program.length / 4
   program.push(-1, 0, 0, 0)
-  // material addresses: past the program and its end
+  // material addresses: past the program and its end; and its slack, the most the blend widths (each bound's margin)
+  // around any bound sum to
+  let slack = 0
+  const around = []
   for (let i = 0; i < 4 * length; i += 4) {
     const op = program[i]
+    while (around.length && around.at(-1)[0] <= i) around.pop()
     if (SHAPE_CODES.has(op)) program[i + 3] = length + 1 + 2 * program[i + 3]
+    if (SKIPS.has(op)) {
+      const sum = (around.at(-1)?.[1] ?? 0) + program[i + 3]
+      around.push([i + 4 * (BOUND_TEXELS + program[i + 2]), sum])
+      slack = Math.max(slack, sum)
+    }
     i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
   }
-  return { texels: Float32Array.from([...program, ...materials]), length, structure: structure.join(';'), ops, bound, bounds, nodes, lipschitz: known(lipschitz) }
+  texels = Float32Array.from([...program, ...materials])
+  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, lipschitz: known(lipschitz), slack }
+  // its affines and bound spheres recomputed from its scene's rigid moves as they are now, in place (with any other
+  // warp, compiled afresh): the numbers a moved bone changes, with no code made
+  compiled.refill = () => {
+    if (!refillable) return Object.assign(compiled, compile(scene))
+    pass++
+    compiled.bound = root.refill().holds
+    return compiled
+  }
+  return compiled
 }
 
 const NAMES = Object.fromEntries(Object.entries(OPS).map(([name, o]) => [o.code, name]))

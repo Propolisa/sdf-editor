@@ -36,6 +36,7 @@ public struct Vec4 {
   public static Vec4 operator *(Vec4 a, float s) => new Vec4(a.x * s, a.y * s, a.z * s, a.w * s);
 }
 static float length(Vec3 v) => ${M}.Sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+static float dot(Vec3 a, Vec3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
 static int max(int a, int b) => a > b ? a : b;
 static float abs(float x) => ${M}.Abs(x);
 static float sign(float x) => x > 0f ? 1f : x < 0f ? -1f : 0f;

@@ -1,4 +1,5 @@
-// Prints the SDF op library (src/sdf/ops, written once in the dialect) to WGSL, GLSL, scalar JS and C# in src/sdf/gen.
+// Prints the SDF op library (src/sdf/ops, written once in the dialect) and the gradients of those safe for collision
+// (src/sdf/gradients) to WGSL, GLSL, scalar JS and C# in src/sdf/gen.
 // node scripts/build-sdf.mjs [--check] (--check fails when a generated file is stale)
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -10,9 +11,10 @@ import { CS } from '../src/sdf/dialect/cs.js'
 
 const root = resolve(import.meta.dirname, '..')
 const opsDir = join(root, 'src/sdf/ops')
+const gradientsDir = join(root, 'src/sdf/gradients')
 const genDir = join(root, 'src/sdf/gen')
 const check = process.argv.includes('--check')
-const header = (from) => `// Generated from src/sdf/ops/${from} by scripts/build-sdf.mjs: do not edit.\n`
+const header = (from) => `// Generated from src/sdf/${from} by scripts/build-sdf.mjs: do not edit.\n`
 let stale = []
 
 const write = (file, text) => {
@@ -23,31 +25,35 @@ const write = (file, text) => {
 }
 
 const table = []
-for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
-  const module = readModule(readFileSync(join(opsDir, file), 'utf8'))
-  const name = file.replace(/\.js$/, '')
+const sources = [
+  ...readdirSync(opsDir).filter((f) => f.endsWith('.js')).map((f) => [opsDir, f, f.replace(/\.js$/, ''), true]),
+  ...readdirSync(gradientsDir).filter((f) => f.endsWith('.js')).map((f) => [gradientsDir, f, `${f.replace(/\.js$/, '')}-gradients`, false]),
+]
+for (const [dir, file, name, ops] of sources) {
+  const module = readModule(readFileSync(join(dir, file), 'utf8'))
+  const from = `${ops ? 'ops' : 'gradients'}/${file}`
   const source = (print) => {
     const { constants, functions } = print(module)
     const entries = module.functions.map((f, i) => `  ${f.name}: { code: ${JSON.stringify(functions[i])}, uses: ${JSON.stringify([...f.uses])} },`)
-    return `${header(file)}export const CONSTANTS = ${JSON.stringify(constants.join('\n'))}\nexport const FUNCTIONS = {\n${entries.join('\n')}\n}\n`
+    return `${header(from)}export const CONSTANTS = ${JSON.stringify(constants.join('\n'))}\nexport const FUNCTIONS = {\n${entries.join('\n')}\n}\n`
   }
   write(`${name}.wgsl.js`, source((m) => printModule(m, wgsl)))
   write(`${name}.glsl.js`, source((m) => printModule(m, glsl)))
   write(`${name}.cs.js`, source((m) => printScalarModule(m, CS)))
-  write(`${name}.cpu.js`, `${header(file)}${printJsModule(module)}\n`)
+  write(`${name}.cpu.js`, `${header(from)}${printJsModule(module)}\n`)
   const signatures = module.functions
     .filter((f) => f.exported)
     .map((f) => `  ${f.name}: { params: ${JSON.stringify(f.params)}, returns: '${f.returns}' },`)
-  for (const f of module.functions.filter((f) => f.exported && !f.name.endsWith('Share'))) table.push({ ...f, file: name })
-  write(`${name}.types.js`, `${header(file)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
+  if (ops) for (const f of module.functions.filter((f) => f.exported && !f.name.endsWith('Share'))) table.push({ ...f, file: name })
+  write(`${name}.types.js`, `${header(from)}export const TYPES = {\n${signatures.join('\n')}\n}\n`)
 }
 
 // every op file's code for a target, for an interpreter of any op
-const opFiles = readdirSync(opsDir).filter((f) => f.endsWith('.js')).map((f) => f.replace(/\.js$/, ''))
+const opFiles = sources.map(([, , name]) => name)
 for (const target of ['wgsl', 'glsl', 'cs', 'cpu']) {
   const imports = opFiles.map((f, i) => `import * as m${i} from './${f}.${target}.js'`).join('\n')
   const value = target === 'cpu' ? `{ ${opFiles.map((_, i) => `...m${i}`).join(', ')} }` : `[${opFiles.map((_, i) => `m${i}`).join(', ')}]`
-  write(`library.${target}.js`, `${header('*')}${imports}\nexport const LIBRARY = ${value}\n`)
+  write(`library.${target}.js`, `${header('ops/*')}${imports}\nexport const LIBRARY = ${value}\n`)
 }
 
 // drawing (src/sdf/render): for the GPU only
@@ -57,7 +63,7 @@ for (const file of readdirSync(renderDir).filter((f) => f.endsWith('.js'))) {
   const name = file.replace(/\.js$/, '')
   for (const [target, printer] of [['wgsl', wgsl], ['glsl', glsl]]) {
     const { constants, functions } = printModule(module, printer)
-    write(`${name}.${target}.js`, `${header(`../render/${file}`)}export const CODE = ${JSON.stringify([...constants, ...functions].join('\n'))}\n`)
+    write(`${name}.${target}.js`, `${header(`render/${file}`)}export const CODE = ${JSON.stringify([...constants, ...functions].join('\n'))}\n`)
   }
 }
 
