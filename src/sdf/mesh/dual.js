@@ -4,7 +4,7 @@ import { specialised, interpreter } from '../shader.js'
 import { wgsl } from '../dialect/wgsl.js'
 import { LIBRARY } from '../gen/library.wgsl.js'
 import { CODE as RENDER } from '../gen/raymarch.wgsl.js'
-import { createDualContouring } from './dual-contouring.js'
+import { createDualContouring, PASS_NAMES } from './dual-contouring.js'
 import { DISPATCH_ROWS } from './dual-contouring.wgsl.js'
 
 const SPECIALISE_UP_TO = 2000
@@ -80,7 +80,21 @@ export function createProgramMesher(device, { lipschitz = 1 } = {}) {
     return (painted[name] = device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_SRC }))
   }
 
-  async function update(program, { points = 128, region = program.bound ?? UNBOUNDED_REGION } = {}) {
+  const TIMED = [...PASS_NAMES, 'paintVertices']
+  const timing = device.features.has('timestamp-query') && {
+    queries: device.createQuerySet({ type: 'timestamp', count: 2 * TIMED.length }),
+    resolved: device.createBuffer({ size: 16 * TIMED.length, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC }),
+  }
+
+  /** each pass's GPU time in ms, from the timestamps the last timed update wrote */
+  async function passTimes() {
+    const stamps = await readBack(device, timing.resolved, BigUint64Array, 4 * TIMED.length)
+    return Object.fromEntries(TIMED.map((name, i) => [name, Number(stamps[2 * i + 1] - stamps[2 * i]) / 1e6]))
+  }
+
+  /** timed: also measure each pass on the GPU, returned as passes ({ name: ms }) where the device can */
+  async function update(program, { points = 128, region = program.bound ?? UNBOUNDED_REGION, timed = false } = {}) {
+    const timestamps = timed && timing ? timing.queries : undefined
     const { contouring, paint } = await make(program)
     const fieldEntries = [{ binding: 0, resource: programTexture(program).createView() }]
     const [cx, cy, cz, r] = region
@@ -88,11 +102,12 @@ export function createProgramMesher(device, { lipschitz = 1 } = {}) {
     const origin = [cx - r - 2 * spacing, cy - r - 2 * spacing, cz - r - 2 * spacing]
 
     const encoder = device.createCommandEncoder()
-    const { listed } = contouring.encode(encoder, { origin, spacing, points, fieldEntries })
+    const { listed } = contouring.encode(encoder, { origin, spacing, points, fieldEntries, timestamps })
     const { buffers } = contouring
     const colours = paintBuffer('colours', 16 * listed)
     const ids = paintBuffer('ids', 4 * listed)
-    const pass = encoder.beginComputePass()
+    const paintIndex = PASS_NAMES.length
+    const pass = encoder.beginComputePass(timestamps ? { timestampWrites: { querySet: timestamps, beginningOfPassWriteIndex: 2 * paintIndex, endOfPassWriteIndex: 2 * paintIndex + 1 } } : {})
     pass.setPipeline(paint)
     pass.setBindGroup(0, device.createBindGroup({
       layout: paint.getBindGroupLayout(0),
@@ -101,9 +116,11 @@ export function createProgramMesher(device, { lipschitz = 1 } = {}) {
     pass.setBindGroup(1, device.createBindGroup({ layout: paint.getBindGroupLayout(1), entries: fieldEntries }))
     pass.dispatchWorkgroupsIndirect(buffers.listArgs, 12)
     pass.end()
+    if (timestamps) encoder.resolveQuerySet(timestamps, 0, 2 * TIMED.length, timing.resolved, 0)
     device.queue.submit([encoder.finish()])
-    const { vertices, triangles } = await contouring.counted(listed)
+    const [{ vertices, triangles }, passes] = await Promise.all([contouring.counted(listed), timestamps ? passTimes() : null])
     return {
+      passes,
       vertices,
       triangles,
       origin,

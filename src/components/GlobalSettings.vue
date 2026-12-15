@@ -4,7 +4,14 @@
       <q-card-section class="text-h6">Global Settings</q-card-section>
       <q-separator dark />
       <q-card-section class="column q-gutter-md">
-         <q-item dark>
+        <q-item dark>
+          <q-item-section side class="text-white">Device</q-item-section>
+          <q-item-section>
+            <q-btn-toggle v-model="global_settings.device" :options="deviceOptions" dark no-caps toggle-color="primary" />
+          </q-item-section>
+        </q-item>
+        <q-toggle v-model="global_settings.display.stats" dark color="primary" label="Stats: device, engine and each step's timings" />
+        <q-item dark>
           <q-item-section side class="text-white">Meshing</q-item-section>
           <q-item-section>
             <q-toggle
@@ -34,7 +41,38 @@
           </q-item-section>
         </q-item>
 
+        <q-item dark>
+          <q-item-section side class="text-white">Mesh grid</q-item-section>
+          <q-item-section>
+            <q-slider v-model="global_settings.extract.points" :min="32" :max="512" :step="16" dense dark label-always :label-value="`${global_settings.extract.points}³`" />
+          </q-item-section>
+        </q-item>
+
         <div class="text-subtitle1 text-white">Raymarch Settings</div>
+        <q-item dark>
+          <q-item-section side class="text-white">Over-relaxation</q-item-section>
+          <q-item-section>
+            <q-slider v-model="global_settings.display.raymarch.relax" :min="1" :max="2" :step="0.05" dense dark label-always />
+          </q-item-section>
+        </q-item>
+        <q-item dark>
+          <q-item-section side class="text-white">Occlusion samples</q-item-section>
+          <q-item-section>
+            <q-slider v-model="global_settings.display.raymarch.ao_samples" :min="0" :max="32" :step="1" dense dark label-always />
+          </q-item-section>
+        </q-item>
+        <q-item dark>
+          <q-item-section side class="text-white">Debug view</q-item-section>
+          <q-item-section>
+            <q-btn-toggle v-model="global_settings.display.debug" :options="[{ label: 'Off', value: 'none' }, { label: 'Steps', value: 'steps' }, { label: 'Nodes', value: 'nodes' }]" dark no-caps toggle-color="primary" />
+          </q-item-section>
+        </q-item>
+        <q-item dark>
+          <q-item-section side class="text-white">Outline width</q-item-section>
+          <q-item-section>
+            <q-slider v-model="global_settings.display.outline" :min="1" :max="8" :step="0.5" dense dark label-always />
+          </q-item-section>
+        </q-item>
         <q-toggle
           v-model="global_settings.display.raymarch.adaptive_epsilon"
           checked-icon="check"
@@ -158,6 +196,13 @@ export default {
       set(v) {
         this.global_settings.display.resolution_multiplier = 1 / v
       }
+    },
+    deviceOptions() {
+      return [
+        { label: "WebGPU", value: "webgpu", disable: !navigator.gpu },
+        { label: "WebGL", value: "webgl" },
+        { label: "CPU", value: "cpu" },
+      ]
     },
     modeOptions() {
       return     Object.entries(DISPLAY_MODES).map(([label, value]) => ({label, value}))

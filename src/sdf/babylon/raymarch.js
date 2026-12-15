@@ -251,6 +251,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
   let program = null
   let programTexture = null
   let target = null
+  let marches = 0
   let drawn = ''
   let hovered = 0
 
@@ -320,6 +321,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     if (!w) return
     renderer.render(w, target)
     drawn = key
+    marches++
   }
 
   const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
@@ -335,7 +337,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
   compose.onApplyObservable.add((e) => {
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat('hovered', hovered)
-    e.setFloat('outline', 4 / (settings().resolution_multiplier ?? 1))
+    e.setFloat('outline', (settings().outline ?? 4) / (settings().resolution_multiplier ?? 1))
     e.setTexture('sceneDepth', depth.getDepthMap())
     e._bindTexture('sdfMarch', target?.texture)
   })
@@ -375,6 +377,17 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     hovered: () => hovered,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
     drawing: () => (usable(own) ? 'own' : usable(general) ? 'general' : 'none'),
+    /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
+    stats: () => ({
+      marches,
+      texels: program?.length ?? 0,
+      shader: usable(own) ? 'own' : usable(general) ? 'interpreter' : 'compiling',
+      size: size(),
+      gpu: {
+        march: target?.gpuTimeInFrame?.counter.current,
+        depth: depth.getDepthMap().renderTarget?.gpuTimeInFrame?.counter.current,
+      },
+    }),
     program: () => program,
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)

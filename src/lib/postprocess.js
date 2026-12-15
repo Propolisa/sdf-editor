@@ -11,6 +11,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     settings: () => ({
       ...global_settings.display.raymarch,
       resolution_multiplier: global_settings.display.resolution_multiplier,
+      outline: global_settings.display.outline,
+      debug: global_settings.display.debug,
       selected: state.selected_shape_id,
     }),
   })

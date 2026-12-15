@@ -25,8 +25,9 @@ function workerMesher() {
   }
 }
 
-/** Returns { mesh, setTree(tree), dispose() }; meshes the latest tree, skipping edits made while one is meshing. */
-export function createSurfaceMesh({ scene, points = () => 128 }) {
+/** Returns { mesh, setTree(tree), stats(), dispose() }; meshes the latest tree, skipping edits made while one is
+ * meshing. points: the grid's size a side, read at each mesh; timed: whether to time the mesher's passes on the GPU. */
+export function createSurfaceMesh({ scene, points = () => 128, timed = () => false }) {
   const engine = scene.getEngine()
   const device = engine._device
   const mesher = device ? createProgramMesher(device) : workerMesher()
@@ -37,6 +38,7 @@ export function createSurfaceMesh({ scene, points = () => 128 }) {
   const shown = new Map()
   let pending = null
   let running = false
+  let last = null
 
   // a GPU buffer is wrapped once and kept while the mesher keeps it; arrays are uploaded each time
   function vertexData(source) {
@@ -63,15 +65,20 @@ export function createSurfaceMesh({ scene, points = () => 128 }) {
   async function run() {
     running = true
     while (pending) {
+      const start = performance.now()
       const program = compile(pending)
       pending = null
-      show(await mesher.update(program, { points: points() }))
+      const made = await mesher.update(program, { points: points(), timed: timed() })
+      show(made)
+      last = { vertices: made.vertices, triangles: made.triangles, points: points(), ms: performance.now() - start, passes: made.passes ?? null, on: device ? 'GPU' : 'CPU worker' }
     }
     running = false
   }
 
   return {
     mesh,
+    /** the last mesh: its counts, grid size, time from edit to shown, GPU time per pass where measured */
+    stats: () => last,
     setTree(tree) {
       pending = tree
       if (!running) run()

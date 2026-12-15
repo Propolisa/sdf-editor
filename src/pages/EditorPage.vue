@@ -2,7 +2,8 @@
   <q-page class="relative">
     <q-layout class="fill">
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
-        <canvas id="canvas" ref="canvas" class="fit" style="border-radius:16px;"></canvas>
+        <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
+        <StatsOverlay v-if="stats" :stats="stats" />
         <q-resize-observer @resize="onResize" />
       </EditorOverlay>
     </q-layout>
@@ -16,6 +17,7 @@ import {
   watch,
   computed,
   markRaw,
+  nextTick,
   onMounted,
   onBeforeUnmount,
   provide,
@@ -43,6 +45,8 @@ import { ReactiveSDFScene } from "src/lib/reactive-classes"
 import { createHistory } from "src/lib/history.js"
 import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
+import { createStats } from "src/lib/stats.js"
+import StatsOverlay from "src/components/StatsOverlay.vue"
 
 // 1) ALL REFS & STORE
 const canvas = ref(null)
@@ -56,17 +60,27 @@ const adapter = ref(null)
 const store = useScenesStore()
 
 // reactive app-level settings & state
+// webgpu, webgl or cpu (the surface meshed on the CPU and drawn with WebGL); ?engine= picks the first
+const DEVICES = ["webgpu", "webgl", "cpu"]
+const asked = new URLSearchParams(location.search).get("engine")
 const global_settings = reactive({
+  device: DEVICES.includes(asked) ? asked : navigator.gpu ? "webgpu" : "webgl",
   display: {
     mode: DISPLAY_MODES.combined,
-    raymarch: { epsilon: 0.005, adaptive_epsilon: true, max_steps: 70, max_dist: 300 },
+    raymarch: { epsilon: 0.005, adaptive_epsilon: true, max_steps: 70, max_dist: 300, relax: 1, ao_samples: 16 },
     resolution_multiplier: 3,
+    outline: 4,
     show_world_grid: true,
     disable_animations: false,
-    render_only_on_change: false
+    render_only_on_change: false,
+    stats: false,
+    // none, steps or nodes: a heat ramp of the march's steps or nodes evaluated a pixel
+    debug: "none"
   },
-  extract: {enabled: false}
+  extract: { enabled: false, points: 128 }
 })
+const stats = shallowRef(null)
+const canvasKey = ref(0)
 
 const state = reactive({
   selected_shape_id: 0,
@@ -87,8 +101,10 @@ function onResize() {
 async function resetBabylon() {
   if (scene.value) await scene.value.dispose()
   if (engine.value) engine.value?.dispose()
-  // WebGPU where the browser has it, WebGL 2 otherwise or when asked (?engine=webgl)
-  const webgl = new URLSearchParams(location.search).get("engine") === "webgl" || !navigator.gpu
+  // a canvas keeps the first kind of context it gave, so each engine takes a new one
+  canvasKey.value++
+  await nextTick()
+  const webgl = global_settings.device !== "webgpu" || !navigator.gpu
   // an opaque canvas, and on WebGL a desynchronized one, lets the browser show frames without compositing them
   if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: true })
   else {
@@ -225,7 +241,9 @@ function setupScene(sceneData) {
   let surface = null
   const meshSurface = () => surface?.setTree(sdf.root)
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
-    if (enabled && !surface) surface = createSurfaceMesh({ scene: thisScene })
+    if (enabled && !surface) {
+      surface = createSurfaceMesh({ scene: thisScene, points: () => global_settings.extract.points, timed: () => global_settings.display.stats })
+    }
     if (surface) surface.mesh.setEnabled(enabled)
     if (enabled) meshSurface()
   }, { immediate: true })
@@ -240,6 +258,26 @@ function setupScene(sceneData) {
   camera.radius = 11
 
   // for tests and benchmarks
+  watch(() => global_settings.extract.points, () => global_settings.extract.enabled && meshSurface())
+  // on the CPU device only the mesh is drawn
+  if (global_settings.device === "cpu") {
+    global_settings.extract.enabled = true
+    global_settings.display.mode = DISPLAY_MODES.poly
+  }
+  watch(() => global_settings.display.stats, (on) => {
+    stats.value?.dispose()
+    stats.value = on ? markRaw(createStats({
+      scene: thisScene,
+      raymarcher,
+      surface: () => surface,
+      settings: () => ({ marching: global_settings.display.mode === DISPLAY_MODES.combined, meshing: global_settings.extract.enabled }),
+    })) : null
+  }, { immediate: true })
+  thisScene.onDisposeObservable.add(() => {
+    stats.value?.dispose()
+    stats.value = null
+  })
+
   window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface, sdf: () => sdf_scene.value }
 
   engine.value.runRenderLoop(() => {
@@ -258,12 +296,8 @@ onMounted(() => {
   requestAnimationFrame(() => requestAnimationFrame(restartScene))
 
   // re-run on every activeScene change (no immediate)
-  watch(
-    () => store.activeScene,
-    () => {
-      restartScene()
-    }
-  )
+  watch(() => store.activeScene, restartScene)
+  watch(() => global_settings.device, restartScene)
 })
 
 onBeforeUnmount(() => {

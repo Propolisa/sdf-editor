@@ -13,6 +13,8 @@ const PASSES = {
     'crossingPoints', 'crossingNormals'],
   joinQuads: ['grid', 'counts', 'vertexOfCell', 'crossings', 'positions', 'indices'],
 }
+/** the passes in the order encode records them */
+export const PASS_NAMES = Object.keys(PASSES)
 const ARGS_OF = { scanBricks: ['scanArgs', 0], placeCrossings: ['listArgs', 0], placeVertices: ['listArgs', 12], joinQuads: ['listArgs', 0] }
 const MAX_POINTS = 512
 const STORAGE = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST
