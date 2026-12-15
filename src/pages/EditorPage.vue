@@ -66,7 +66,7 @@ const asked = new URLSearchParams(location.search).get("engine")
 const global_settings = reactive({
   device: DEVICES.includes(asked) ? asked : navigator.gpu ? "webgpu" : "webgl",
   display: {
-    mode: DISPLAY_MODES.combined,
+    mode: DISPLAY_MODES.raymarched,
     raymarch: { epsilon: 0.005, adaptive_epsilon: true, max_steps: 70, max_dist: 300, relax: 1, ao_samples: 16 },
     resolution_multiplier: 3,
     outline: 4,
@@ -174,7 +174,8 @@ function setupScene(sceneData) {
 
   // apply resolution immediately
   watch(
-    () => global_settings.display.resolution_multiplier,
+    // the mesh alone draws at full resolution; the multiplier is the raymarch's
+    () => (global_settings.display.mode === DISPLAY_MODES.poly ? 1 : global_settings.display.resolution_multiplier),
     (v) => engine.value.setHardwareScalingLevel(v),
     { immediate: true }
   )
@@ -260,17 +261,14 @@ function setupScene(sceneData) {
   // for tests and benchmarks
   watch(() => global_settings.extract.points, () => global_settings.extract.enabled && meshSurface())
   // on the CPU device only the mesh is drawn
-  if (global_settings.device === "cpu") {
-    global_settings.extract.enabled = true
-    global_settings.display.mode = DISPLAY_MODES.poly
-  }
+  if (global_settings.device === "cpu") global_settings.display.mode = DISPLAY_MODES.poly
   watch(() => global_settings.display.stats, (on) => {
     stats.value?.dispose()
     stats.value = on ? markRaw(createStats({
       scene: thisScene,
       raymarcher,
       surface: () => surface,
-      settings: () => ({ marching: global_settings.display.mode === DISPLAY_MODES.combined, meshing: global_settings.extract.enabled }),
+      settings: () => ({ marching: global_settings.display.mode !== DISPLAY_MODES.poly, meshing: global_settings.extract.enabled }),
     })) : null
   }, { immediate: true })
   thisScene.onDisposeObservable.add(() => {

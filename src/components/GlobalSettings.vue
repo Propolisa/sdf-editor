@@ -12,19 +12,6 @@
         </q-item>
         <q-toggle v-model="global_settings.display.stats" dark color="primary" label="Stats: device, engine and each step's timings" />
         <q-item dark>
-          <q-item-section side class="text-white">Meshing</q-item-section>
-          <q-item-section>
-            <q-toggle
-          v-model="global_settings.extract.enabled"
-          checked-icon="check"
-          unchecked-icon="clear"
-          dark
-          color="primary"
-          label="Enabled"
-        />
-          </q-item-section>
-        </q-item>
-        <q-item dark>
           <q-item-section side class="text-white">Display Mode</q-item-section>
           <q-item-section>
             <q-select v-model="global_settings.display.mode" :options="modeOptions" emit-value map-options dense outlined dark />

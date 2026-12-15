@@ -24,8 +24,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   watch(
     toRef(global_settings.display, 'mode'),
     (mode) => {
-      raymarcher.setEnabled(mode === DISPLAY_MODES.combined)
-      if (mode === DISPLAY_MODES.poly) global_settings.display.resolution_multiplier = 1
+      raymarcher.setEnabled(mode !== DISPLAY_MODES.poly)
+      global_settings.extract.enabled = mode !== DISPLAY_MODES.raymarched
     },
     { immediate: true },
   )
