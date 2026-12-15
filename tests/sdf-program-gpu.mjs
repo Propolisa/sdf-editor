@@ -29,7 +29,7 @@ for (const [name, scene] of Object.entries(SCENES)) {
   cases.push({ name: `${name} specialised`, scene: name, wgsl: specialised(wgsl, W, program), glsl: specialised(glsl, G, program), ...common })
 }
 
-const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
+const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
 await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/spa/')
 const out = await page.evaluate(async (cases) => (await import(new URL('tests/sdf-program.page.js', location.href).href)).run(cases), cases)

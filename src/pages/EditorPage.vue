@@ -124,6 +124,12 @@ function setupCamera(scene, canvas) {
   return camera
 }
 
+// starts run one after another: two at once would build on an engine the other disposed
+let starting = Promise.resolve()
+function restartScene() {
+  starting = starting.then(initializeScene, initializeScene)
+}
+
 async function initializeScene() {
   const activeId = store.activeScene
   if (!activeId) {
@@ -249,13 +255,13 @@ onMounted(() => {
   window.addEventListener("resize", onResize)
 
   // after the page has painted, so it shows styled while Babylon starts
-  requestAnimationFrame(() => requestAnimationFrame(initializeScene))
+  requestAnimationFrame(() => requestAnimationFrame(restartScene))
 
   // re-run on every activeScene change (no immediate)
   watch(
     () => store.activeScene,
     () => {
-      initializeScene()
+      restartScene()
     }
   )
 })

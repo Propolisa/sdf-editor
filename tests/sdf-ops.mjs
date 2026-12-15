@@ -71,7 +71,7 @@ for (const [file, module] of Object.entries(modules)) {
   }
 }
 
-const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
+const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
 await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/spa/')
 const { adapter, out } = await page.evaluate(async (cases) => (await import(new URL('tests/sdf-ops.page.js', location.href).href)).run(cases), cases)

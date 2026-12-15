@@ -10,12 +10,13 @@ import { SCENES } from '../src/lib/scenes.js'
 import { IMPORTED } from '../src/lib/scenes/imported/index.js'
 
 const POINTS = 64
-const SAME_VERTEX = 1e-3
+// in spacings: an f32 plane fit on a nearly flat cell rounds differently on each GPU, by up to about 2e-3
+const SAME_VERTEX = 5e-3
 // share of vertices or triangles allowed to differ, where f32 and f64 disagree on a sign or a weak direction
 const DIFFERING = 2e-3
 const ALL = { ...SCENES, ...IMPORTED }
 
-const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
+const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
 await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/spa/')
 const gpu = await page.evaluate(

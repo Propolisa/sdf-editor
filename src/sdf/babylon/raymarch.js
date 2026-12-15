@@ -39,6 +39,12 @@ ${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPositio
 var sdfProgram: texture_2d<f32>;
 ${sdf}
 ${raymarchW.CODE}
+// a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
+// angle at the view's centre, which narrows by cos² off axis
+fn pixelCone(dir: vec3f) -> vec2f {
+  let c = dot(dir, uniforms.camForward);
+  return select(vec2f(0.0, 0.5 * uniforms.pixel * c * c), vec2f(0.5 * uniforms.pixel, 0.0), uniforms.ortho > 0.5);
+}
 fn packColour(c: vec3f) -> f32 {
   let b = floor(clamp(c, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
   return b.r + b.g * 256.0 + b.b * 65536.0;
@@ -56,8 +62,9 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
   let span = clipped(origin, dir, uniforms.bound, uniforms.far);
+  let cone = pixelCone(dir);
   var m = vec4f(0.0);
-  if (span.x < span.y) { m = march(origin, dir, span.x, span.y, uniforms.eps, uniforms.pixel, uniforms.steps, uniforms.relax); }
+  if (span.x < span.y) { m = march(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax); }
   var out: FragmentOutputs;
   if (m.y < 0.5) {
     out.color = vec4f(0.0, 0.0, 0.0, 3.0e38);
@@ -153,7 +160,9 @@ void main(void) {
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
   vec2 span = clipped(origin, dir, bound, far);
-  vec4 m = span.x < span.y ? march(origin, dir, span.x, span.y, eps, pixel, steps, relax) : vec4(0.0);
+  float c = dot(dir, camForward);
+  vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
+  vec4 m = span.x < span.y ? march(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax) : vec4(0.0);
   if (m.y < 0.5) {
     gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
     return;
@@ -290,7 +299,8 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     e.setFloat('near', camera.minZ)
     e.setFloat('far', s.max_dist)
     e.setFloat('eps', s.epsilon)
-    e.setFloat('pixel', s.adaptive_epsilon ? (2 * Math.tan(camera.fov / 2)) / size().height : 0)
+    const view = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0) : 2 * Math.tan(camera.fov / 2)
+    e.setFloat('pixel', s.adaptive_epsilon ? view / size().height : 0)
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)

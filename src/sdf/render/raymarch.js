@@ -4,9 +4,9 @@
 const sdfDistance = external(f32, vec3)
 
 /** from origin along dir: [distance travelled, 1 on a hit, steps taken, 0]. A hit is within the larger of eps and
- * the width of a pixel there (pixel: that width at unit distance, 0 for eps alone). relax over 1 over-relaxes each
- * step (Keinert et al. 2014), taking back a step that overshot. */
-export function march(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, pixel = f32, steps = f32, relax = f32) {
+ * the radius of the ray's pixel cone there: radius at the origin, growing by spread per unit travelled (both 0 for
+ * eps alone). relax over 1 over-relaxes each step (Keinert et al. 2014), taking back a step that overshot. */
+export function march(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32) {
   let t = near
   let omega = relax
   let previous = 0.0
@@ -16,7 +16,7 @@ export function march(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   for (let i = 0.0; i < steps; i += 1.0) {
     const d = sdfDistance(origin + dir * t)
     taken = i + 1.0
-    if (d < max(eps, pixel * t)) {
+    if (d < max(eps, radius + spread * t)) {
       hit = 1.0
       break
     }
