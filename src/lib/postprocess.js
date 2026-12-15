@@ -1,6 +1,6 @@
 // The editor's SDF view: the raymarcher (src/sdf/babylon/raymarch.js) fed the scene tree and the editor's settings.
 import { watch, toRef } from 'vue'
-import { createRaymarcher } from 'src/sdf/babylon/raymarch.js'
+import { createRaymarcher } from 'src/sdf/babylon/index.js'
 import { DISPLAY_MODES } from './enums'
 
 export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state) {

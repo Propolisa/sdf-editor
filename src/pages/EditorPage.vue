@@ -4,6 +4,7 @@
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
         <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
         <StatsOverlay v-if="stats" :stats="stats" />
+        <DebugLegend v-if="legend" v-bind="legend" />
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
@@ -47,6 +48,7 @@ import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
+import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
 const canvas = ref(null)
@@ -80,6 +82,7 @@ const global_settings = reactive({
   extract: { enabled: false, points: 128 }
 })
 const stats = shallowRef(null)
+const legend = shallowRef(null)
 const canvasKey = ref(0)
 
 const state = reactive({
@@ -262,6 +265,13 @@ function setupScene(sceneData) {
   watch(() => global_settings.extract.points, () => global_settings.extract.enabled && meshSurface())
   // on the CPU device only the mesh is drawn
   if (global_settings.device === "cpu") global_settings.display.mode = DISPLAY_MODES.poly
+  // the legend follows the debug view the raymarcher draws, once that view's shaders are ready
+  thisScene.onAfterRenderObservable.add(() => {
+    const shown = global_settings.display.debug === "none" ? null : raymarcher.debugView()
+    const next = shown?.view === "none" ? null : shown
+    if (next?.view !== legend.value?.view || next?.scale !== legend.value?.scale) legend.value = next
+  })
+  thisScene.onDisposeObservable.add(() => (legend.value = null))
   watch(() => global_settings.display.stats, (on) => {
     stats.value?.dispose()
     stats.value = on ? markRaw(createStats({

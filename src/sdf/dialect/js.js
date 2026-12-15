@@ -4,7 +4,7 @@ import { SIZE, isVector } from './compile.js'
 
 const LANES = 'xyzw'
 export const PRELUDE = `const clamp = (x, a, b) => Math.min(Math.max(x, a), b)
-const mix = (a, b, t) => a + (b - a) * t
+const mix = (a, b, t) => a * (1 - t) + b * t
 const step = (e, x) => (x < e ? 0 : 1)
 const fract = (x) => x - Math.floor(x)
 const { abs, sign, sqrt, sin, cos, acos, round, floor, exp, log, min, max, pow } = Math`

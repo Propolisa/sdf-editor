@@ -58,6 +58,8 @@ export function sdCapsule(p = vec3, a = vec3, b = vec3, r = f32) {
   return length(pa - ba * h) - r
 }
 
+// a capsule whose radius runs from r1 at a to r2 at b, taken where p projects onto ab: how Aya's cloth store measures
+// a Body's capsules. Close to the round cone when the taper is slight; not an exact distance.
 export function sdVerticalCapsule(p = vec3, h = f32, r = f32) {
   return length(vec3(p.x, p.y - clamp(p.y, 0.0, h), p.z)) - r
 }

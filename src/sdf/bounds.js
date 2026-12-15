@@ -39,6 +39,10 @@ export const BOUNDS = {
   sdLpCone: ({ r, h }) => [0, 0, 0, Math.hypot(r, h)],
 }
 
+// each shape's Lipschitz constant where its field is steeper than a distance's 1
+export const LIPSCHITZ = {
+}
+
 /** a sphere holding both */
 export function merge(a, b) {
   if (!a || !b) return null

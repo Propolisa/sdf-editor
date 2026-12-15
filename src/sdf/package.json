@@ -1,0 +1,13 @@
+{
+  "name": "@propolisa/sdf",
+  "version": "0.1.0",
+  "description": "Signed distance scenes without a UI: compile, evaluate, prune, shaders, and headless editing",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./index.js",
+    "./babylon": "./babylon/index.js",
+    "./babylon/raymarch": "./babylon/raymarch.js"
+  },
+  "sideEffects": false
+}

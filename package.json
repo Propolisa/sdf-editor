@@ -5,6 +5,11 @@
   "productName": "SDF Editor",
   "author": "Chris Stanley <chris.stanley@zivver.com>",
   "type": "module",
+  "exports": {
+    "./sdf": "./src/sdf/index.js",
+    "./sdf/babylon": "./src/sdf/babylon/index.js",
+    "./sdf/babylon/raymarch": "./src/sdf/babylon/raymarch.js"
+  },
   "private": true,
   "scripts": {
     "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
@@ -16,7 +21,7 @@
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
     "build:sdf": "node scripts/build-sdf.mjs",
-    "test:sdf": "node scripts/build-sdf.mjs --check && node tests/sdf-program.mjs && node tests/sdf-ops.mjs && node tests/sdf-program-gpu.mjs && node tests/dual-contouring.mjs"
+    "test:sdf": "node scripts/build-sdf.mjs --check && node tests/sdf-program.mjs && node tests/sdf-ops.mjs && node tests/sdf-program-gpu.mjs && node tests/dual-contouring.mjs && node tests/prune.mjs && node tests/prune-gpu.mjs && node tests/edit.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^8.6.1",

@@ -1,6 +1,6 @@
 // Generated from src/sdf/ops/combine.js by scripts/build-sdf.mjs: do not edit.
 const clamp = (x, a, b) => Math.min(Math.max(x, a), b)
-const mix = (a, b, t) => a + (b - a) * t
+const mix = (a, b, t) => a * (1 - t) + b * t
 const step = (e, x) => (x < e ? 0 : 1)
 const fract = (x) => x - Math.floor(x)
 const { abs, sign, sqrt, sin, cos, acos, round, floor, exp, log, min, max, pow } = Math
@@ -22,17 +22,18 @@ export function opChamferSubtract(d1, d2, r) {
 export function opChamferIntersect(d1, d2, r) {
   return max(max(d1, d2), (((d1 + r) + d2) * 0.5))
 }
+export function blend(gap, k) {
+  const h = max((k - abs(gap)), 0)
+  return (((h * h) * 0.25) / max(k, 1e-30))
+}
 export function opSmoothUnion(d1, d2, k) {
-  const h = clamp((0.5 + ((0.5 * (d2 - d1)) / k)), 0, 1)
-  return (mix(d2, d1, h) - ((k * h) * (1 - h)))
+  return (min(d1, d2) - blend((d1 - d2), k))
 }
 export function opSmoothSubtract(d1, d2, k) {
-  const h = clamp((0.5 - ((0.5 * (d1 + d2)) / k)), 0, 1)
-  return (mix(d1, -d2, h) + ((k * h) * (1 - h)))
+  return (max(d1, -d2) + blend((d1 + d2), k))
 }
 export function opSmoothIntersect(d1, d2, k) {
-  const h = clamp((0.5 - ((0.5 * (d2 - d1)) / k)), 0, 1)
-  return (mix(d2, d1, h) + ((k * h) * (1 - h)))
+  return (max(d1, d2) + blend((d1 - d2), k))
 }
 export function opDisplace(d1, d2) {
   return (d1 + d2)
