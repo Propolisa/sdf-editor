@@ -27,17 +27,7 @@
         <q-item dark>
           <q-item-section side class="text-white">Display Mode</q-item-section>
           <q-item-section>
-            <q-select
-              v-model="global_settings.display.mode"
-              :options="modeOptions"
-              emit-value
-              
-              dense
-              
-              hide-dropdown-icon
-              outlined
-              dark
-            />
+            <q-select v-model="global_settings.display.mode" :options="modeOptions" emit-value map-options dense outlined dark />
           </q-item-section>
         </q-item>
 
@@ -205,8 +195,8 @@ export default {
       ]
     },
     modeOptions() {
-      return     Object.entries(DISPLAY_MODES).map(([label, value]) => ({label, value}))
-      
+      const labels = { poly: "Mesh", combined: "Mesh and raymarch", raymarched: "Raymarch" }
+      return Object.entries(DISPLAY_MODES).map(([mode, value]) => ({ label: labels[mode], value }))
     }
   },
   methods: {
