@@ -30,13 +30,14 @@
     v-model="splitWidth"
   >
     <template #before>
-      <!-- Draggable FAB in the bottom-right corner -->
+     <SidePane :open="showSettings" storage-key="settings-pane-width">
+      <template #pane><GlobalSettingsPane /></template>
       <div class="">
         <q-page-sticky class="q-pa-md" style="z-index: 99999; position:absolute" position="top-left">
           <SceneSelector />
           <div>
             <q-btn
-              @click="showSettings = true"
+              @click="showSettings = !showSettings"
               fab-mini
               icon="mdi-cog-outline"
               flat
@@ -54,11 +55,10 @@
           </div>
         </q-page-sticky>
       </div>
-      <!-- Settings & Cheat‐sheet modals -->
-      <GlobalSettingsModal v-model="showSettings" />
       <CheatSheetOverlay v-model="showCheatSheet" />
 
       <slot />
+     </SidePane>
     </template>
     <template #after v-if="sdf_scene">
       <q-splitter
@@ -184,7 +184,8 @@ import TreeNode from "./TreeNode.vue"
 import LibraryPicker from "./LibraryPicker.vue"
 import PropertyField from "./PropertyField.vue"
 import CheatSheetOverlay from "./CheatSheetOverlay.vue"
-import GlobalSettingsModal from "./GlobalSettings.vue"
+import GlobalSettingsPane from "./GlobalSettings.vue"
+import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
 import { useScreenOrientation } from "@vueuse/core"
 import { useIntervalFn } from 'src/composables/useIntervalFn.js'
@@ -197,7 +198,8 @@ export default {
     PropertyField,
     LibraryPicker,
     CheatSheetOverlay,
-    GlobalSettingsModal
+    GlobalSettingsPane,
+    SidePane
   },
 
   inject: ["sdf_scene", "adapter", "state"],
@@ -242,13 +244,16 @@ export default {
       fabPos: [18, 18],
       draggingFab: false,
 
-      // dialog flags
-      showSettings: false,
+      // the settings pane, kept open or closed across visits
+      showSettings: localStorage.getItem("settings-pane-open") !== "false",
       showCheatSheet: false
     }
   },
 
   watch: {
+    showSettings(open) {
+      localStorage.setItem("settings-pane-open", String(open))
+    },
     orientation(n,o){debugger},
     "state.selected_shape_id"(newId) {
       this.selected = this.sdf_scene.findNodeById(newId)

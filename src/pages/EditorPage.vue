@@ -4,7 +4,7 @@
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
         <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
         <StatsOverlay v-if="stats" :stats="stats" />
-        <q-resize-observer @resize="onResize" />
+        <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
   </q-page>
