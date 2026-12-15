@@ -220,7 +220,7 @@ void main(void) {
 /**
  * scene: the Babylon scene; camera: its camera; settings (read each frame): { epsilon, adaptive_epsilon, max_steps,
  * max_dist, relax, ao_samples, selected, resolution_multiplier }; light: a direction.
- * Returns { setTree(tree), march(force), setEnabled(on), hovered(), dispose() }:
+ * Returns { setTree(tree), march(force), setEnabled(on), hovered(), drawing(), dispose() }:
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit.
  */
 export function createRaymarcher({ scene, camera, settings, light = new Vector3(0, 1, 0) }) {
@@ -233,6 +233,8 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     w.onApplyObservable.add(() => apply(w.effect))
     return w
   }
+  const usable = (w) => !!w?.effect.isReady()
+
   // every op's interpreter, ready for any structure until its own shader is made
   const general = wrapper(interpreter(glue.target, glue.library, new Set(Object.keys(OPS))))
   let own = null
@@ -272,7 +274,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
   // what the march's picture depends on: when it is unchanged, the last picture stands
   const state = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, light.asArray().join(), (own?.effect.isReady() ? 'own' : 'general'), size().width, size().height].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, light.asArray().join(), (usable(own) ? 'own' : 'general'), size().width, size().height].join('|')
   }
 
   function apply(e) {
@@ -304,7 +306,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     ensureTarget()
     const key = state()
     if (key === drawn && !force) return
-    const w = own?.effect.isReady() ? own : general.effect.isReady() ? general : null
+    const w = usable(own) ? own : usable(general) ? general : null
     if (!w) return
     renderer.render(w, target)
     drawn = key
@@ -361,6 +363,8 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
       else camera.detachPostProcess(compose)
     },
     hovered: () => hovered,
+    /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
+    drawing: () => (usable(own) ? 'own' : usable(general) ? 'general' : 'none'),
     program: () => program,
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)

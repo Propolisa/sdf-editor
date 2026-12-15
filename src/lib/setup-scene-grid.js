@@ -1,6 +1,76 @@
-import { Color3, MeshBuilder, Scene, Vector3 } from '@babylonjs/core'
-import { GridMaterial } from '@babylonjs/materials'
+import { Color3, MeshBuilder, Scene, ShaderLanguage, ShaderMaterial, ShaderStore, Vector3 } from '@babylonjs/core'
 import { toRef, watch } from 'vue'
+
+// lines every unit and stronger every ten, on a plane's local xz; written for both backends so WebGPU needs no
+// GLSL translation (Babylon's GridMaterial is GLSL alone, converted by glslang on the main thread)
+const GRID = {
+  GLSL: {
+    vertex: `precision highp float;
+attribute vec3 position;
+uniform mat4 world;
+uniform mat4 viewProjection;
+varying vec2 vPlane;
+void main(void) {
+  vPlane = position.xz;
+  gl_Position = viewProjection * world * vec4(position, 1.0);
+}`,
+    fragment: `precision highp float;
+uniform vec3 mainColor;
+uniform vec3 lineColor;
+uniform float opacity;
+varying vec2 vPlane;
+float lines(vec2 p) {
+  vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+  return 1.0 - min(min(g.x, g.y), 1.0);
+}
+void main(void) {
+  float grid = max(lines(vPlane * 0.1), lines(vPlane) * 0.33);
+  gl_FragColor = vec4(mix(mainColor, lineColor, grid), opacity * mix(0.15, 1.0, grid));
+}`,
+  },
+  WGSL: {
+    vertex: `attribute position: vec3f;
+uniform world: mat4x4f;
+uniform viewProjection: mat4x4f;
+varying vPlane: vec2f;
+@vertex
+fn main(input: VertexInputs) -> FragmentInputs {
+  vertexOutputs.vPlane = vertexInputs.position.xz;
+  vertexOutputs.position = uniforms.viewProjection * uniforms.world * vec4f(vertexInputs.position, 1.0);
+}`,
+    fragment: `uniform mainColor: vec3f;
+uniform lineColor: vec3f;
+uniform opacity: f32;
+varying vPlane: vec2f;
+fn lines(p: vec2f) -> f32 {
+  let g = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+  return 1.0 - min(min(g.x, g.y), 1.0);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let grid = max(lines(fragmentInputs.vPlane * 0.1), lines(fragmentInputs.vPlane) * 0.33);
+  fragmentOutputs.color = vec4f(mix(uniforms.mainColor, uniforms.lineColor, grid), uniforms.opacity * mix(0.15, 1.0, grid));
+}`,
+  },
+}
+
+function gridMaterial(name, scene) {
+  const webgpu = scene.getEngine().isWebGPU
+  const code = GRID[webgpu ? 'WGSL' : 'GLSL']
+  const store = webgpu ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
+  store.editorGridVertexShader = code.vertex
+  store.editorGridFragmentShader = code.fragment
+  const material = new ShaderMaterial(name, scene, 'editorGrid', {
+    attributes: ['position'],
+    uniforms: ['world', 'viewProjection', 'mainColor', 'lineColor', 'opacity'],
+    needAlphaBlending: true,
+    shaderLanguage: webgpu ? ShaderLanguage.WGSL : ShaderLanguage.GLSL,
+  })
+  material.backFaceCulling = false
+  material.setColor3('mainColor', new Color3(0.18, 0.18, 0.27))
+  material.setColor3('lineColor', new Color3(0.3, 0.3, 0.3))
+  return material
+}
 
 export function setupSceneGrid(scene, { global_settings }) {
   const camera = scene.activeCamera
@@ -28,11 +98,8 @@ export function setupSceneGrid(scene, { global_settings }) {
     mesh.rotation = def.rotation
     mesh.position = Vector3.Zero()
 
-    const mat = new GridMaterial(def.name + 'Mat', scene)
-    mat.mainColor = new Color3(0.18, 0.18, 0.27)
-    mat.lineColor = new Color3(0.3, 0.3, 0.3)
-    mat.backFaceCulling = false
-    mat.opacity = baseOpacity
+    const mat = gridMaterial(def.name + 'Mat', scene)
+    mat.setFloat('opacity', baseOpacity)
 
     mesh.material = mat
     return { normal: def.normal, mesh, material: mat }
@@ -101,7 +168,7 @@ export function setupSceneGrid(scene, { global_settings }) {
       const d = Math.abs(Vector3.Dot(forward, normal))
       const t = (d - thresholdDot) / (1 - thresholdDot)
       const m = Math.max(0, Math.min(1, t))
-      material.opacity = baseOpacity * Math.pow(m, exponent)
+      material.setFloat('opacity', baseOpacity * Math.pow(m, exponent))
     })
 
     // Fade axes when edge‐on

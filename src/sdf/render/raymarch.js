@@ -49,13 +49,17 @@ export function clipped(origin = vec3, dir = vec3, bound = vec4, far = f32) {
   return vec2(max(-b - s, 0.0), min(-b + s, far))
 }
 
-// the gradient's direction from four samples at a tetrahedron's corners
+// the gradient's direction from four samples at a tetrahedron's corners, taken in a loop the compiler cannot unroll
+// (its bound depends on h), so the distance is inlined once rather than four times
 export function normalAt(p = vec3, h = f32) {
-  const a = vec3(1.0, -1.0, -1.0)
-  const b = vec3(-1.0, -1.0, 1.0)
-  const c = vec3(-1.0, 1.0, -1.0)
-  const e = vec3(1.0, 1.0, 1.0)
-  return normalize(a * sdfDistance(p + a * h) + b * sdfDistance(p + b * h) + c * sdfDistance(p + c * h) + e * sdfDistance(p + e * h))
+  let n = vec3(0.0)
+  for (let i = 0.0; i < 4.0 + min(h, 0.0); i += 1.0) {
+    const y = sign(i - 1.5)
+    const z = fract(i * 0.5) * 4.0 - 1.0
+    const corner = vec3(y * z, y, z)
+    n = n + corner * sdfDistance(p + corner * h)
+  }
+  return normalize(n)
 }
 
 function hash(x = f32) {

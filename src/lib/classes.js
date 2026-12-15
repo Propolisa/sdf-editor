@@ -377,7 +377,6 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @returns        The newly created SDFModifier
    */
   addModifier(opName, args = {}) {
-    this.scene.onNeedsRedrawObservable.notifyObservers(true)
     // 1) Build a minimal config for that op (same as addNode does under the hood)
     const cfg = this.scene._makeConfigFromLib(opName)
     // 2) Override any default args with what the caller passed
@@ -391,7 +390,6 @@ export class SDFNode extends SDFLibraryFunctionRepr {
   }
 
   removeModifier(index) {
-    this.scene.onNeedsRedrawObservable.notifyObservers(true)
     this.modifiers.splice(index, 1)
     this.scene.updateAdapters()
   }
@@ -401,7 +399,6 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @returns {SDFNode} the newly created child
    */
   addChild(config) {
-    this.scene.onNeedsRedrawObservable.notifyObservers(true)
     const child = new SDFNode(config, this.scene, this)
     this.children.push(child)
     this.scene.updateAdapters()
@@ -414,7 +411,6 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @returns {boolean} true if removed
    */
   removeChild(toRemove) {
-    this.scene.onNeedsRedrawObservable.notifyObservers(true)
     const target =
       typeof toRemove === 'number' ? this.children.find((c) => c.id === toRemove) : toRemove
     if (!target) return false
@@ -433,6 +429,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
     }
 
     target.parent = null
+    this.scene.updateAdapters()
     return true
   }
 
@@ -651,15 +648,16 @@ export class SDFScene {
     this.modifierMap = new Map()
     this._setRoot(snapshot)
     this.updateAdapters()
-    this.onNeedsRedrawObservable.notifyObservers(true)
   }
 
   // — Adapter API —
   registerAdapter(adapter) {
     this.adapters.add(adapter)
   }
+  /** after a change to the tree's structure: adapters follow it, then everything drawn from it */
   updateAdapters() {
     for (let a of this.adapters) a.sync()
+    this.onNeedsRedrawObservable.notifyObservers(true)
   }
 
   // — Internal helpers for ID pooling —

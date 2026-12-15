@@ -1,6 +1,5 @@
 /// BLENDER STYLE EDITING
 import '@babylonjs/core/Debug/debugLayer'
-import '@babylonjs/inspector'
 import {
   GizmoManager,
   Vector2,
@@ -259,7 +258,7 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
         if (scene.debugLayer.isVisible()) {
           scene.debugLayer.hide()
         } else {
-          scene.debugLayer.show()
+          import('@babylonjs/inspector').then(() => scene.debugLayer.show())
         }
       }
 

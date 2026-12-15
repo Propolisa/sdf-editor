@@ -20,7 +20,7 @@ import {
   onBeforeUnmount,
   provide,
   toRef,
-  shallowReactive, effectScope } from "vue"
+  shallowReactive, shallowRef, effectScope } from "vue"
 import { useScenesStore } from "src/stores/scenes"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
@@ -48,8 +48,8 @@ import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 const canvas = ref(null)
 const vue_overlay = ref(null)
 
-const engine = ref(null)
-const scene = ref(null)
+const engine = shallowRef(null)
+const scene = shallowRef(null)
 const sdf_scene = ref(null)
 const adapter = ref(null)
 
@@ -248,8 +248,8 @@ function setupScene(sceneData) {
 onMounted(() => {
   window.addEventListener("resize", onResize)
 
-  // run once now that canvas.value is guaranteed to exist
-  initializeScene()
+  // after the page has painted, so it shows styled while Babylon starts
+  requestAnimationFrame(() => requestAnimationFrame(initializeScene))
 
   // re-run on every activeScene change (no immediate)
   watch(
