@@ -2,7 +2,8 @@
 // The march draws only when the camera, the scene or a setting changed, into one float texture per pixel:
 // [lit colour packed in 24 bits, opacity, shape id, view depth]. A post-process on the camera then lays it over the
 // meshes by depth with the selection outline and hover, from that one texture, so overlays always align with it.
-// A scene's structure gets a shader of its own, compiled in the background while the interpreter draws.
+// A scene's structure gets a shader of its own, compiled in the background once the interpreter draws, and kept only
+// if the driver makes it in OWN_BUDGET ms.
 // Its program is pruned per cell (src/sdf/prune) after each edit, on the device under WebGPU and in a worker under
 // WebGL; until the worker's cells arrive every point runs the whole program, so an edit draws at once. A debug view (settings().debug: 'steps' or 'nodes') is a shader
 // variant of its own, made only while it is on, that draws each pixel's march steps or shapes and combinations run.
@@ -21,8 +22,9 @@ import * as raymarchG from '../gen/raymarch.glsl.js'
 
 // copied where given to Babylon, which adds its own names to the list
 const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound']
-// a program longer than this (in texels) stays with the interpreter: its own shader would take too long to make
-const SPECIALISE_UP_TO = 2000
+// ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
+// takes 40 s, one of 1000 never finishes)
+const OWN_BUDGET = 5000
 const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -64,8 +66,9 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   }
   let span = clipped(origin, dir, uniforms.bound, uniforms.far);
   let cone = pixelCone(dir);
-  var m = vec4f(0.0);
-  if (span.x < span.y) { m = march(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax); }
+  var r = mat4x4f();
+  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1); }
+  let m = r[0];
   var out: FragmentOutputs;
 ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
   return out;
@@ -73,12 +76,8 @@ ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
     out.color = vec4f(0.0, 0.0, 0.0, 3.0e38);
     return out;
   }
-  let p = origin + dir * m.x;
-  let s = sdfSurface(p);
-  let n = normalAt(p, 0.001);
-  var open = 1.0;
-  if (uniforms.aoSamples > 0.5) { open = occlusion(p, n, uniforms.aoSamples, 0.1); }
-  out.color = vec4f(packColour(lit(s.colour.rgb, n, dir, uniforms.light, open)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
+  let s = sdfSurface(origin + dir * m.x);
+  out.color = vec4f(packColour(lit(s.colour.rgb, r[1].xyz, dir, uniforms.light, m.w)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
   return out;
 }`}`,
     compose: `varying vUV: vec2f;
@@ -182,17 +181,15 @@ void main(void) {
   vec2 span = clipped(origin, dir, bound, far);
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
-  vec4 m = span.x < span.y ? march(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax) : vec4(0.0);
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1) : mat4(0.0);
+  vec4 m = r[0];
 ${debug ? `  gl_FragColor = vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
 }` : `  if (m.y < 0.5) {
     gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
     return;
   }
-  vec3 p = origin + dir * m.x;
-  SdfSurface s = sdfSurface(p);
-  vec3 n = normalAt(p, 0.001);
-  float open = aoSamples > 0.5 ? occlusion(p, n, aoSamples, 0.1) : 1.0;
-  gl_FragColor = vec4(packColour(lit(s.colour.rgb, n, dir, light, open)), s.colour.a, s.id, m.x * dot(dir, camForward));
+  SdfSurface s = sdfSurface(origin + dir * m.x);
+  gl_FragColor = vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward));
 }`}`,
     compose: `precision highp float;
 precision highp int;
@@ -266,14 +263,14 @@ void main(void) {
  * B: Babylon's EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera and Vector3,
  * with its postprocess vertex shaders and depth renderer loaded; scene: the Babylon scene; camera: its camera;
  * settings (read each frame): { epsilon, adaptive_epsilon, max_steps, max_dist, relax, ao_samples, selected,
- * resolution_multiplier }; light: a direction; occluded: whether the scene's meshes hide what is behind them, from
- * their depth, or the SDF draws over them; ops: the ops its trees may use (every op by default), so a host that knows
- * them gets a smaller interpreter, quicker to compile.
+ * resolution_multiplier, occluded }, occluded (true unless false): whether the scene's meshes hide what is behind them,
+ * from their depth, or the SDF draws over them; light: a direction; ops: the ops the interpreter starts with (every op
+ * by default), grown by any a tree uses beyond them; fewer compile quicker.
  * Returns { setTree(tree, { prune }), march(force), setEnabled(on), hovered(), drawing(), dispose() }:
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), occluded = true, ops = Object.keys(OPS) }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS) }) {
   const { EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3 } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -285,25 +282,41 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     return w
   }
   const usable = (w) => !!w?.effect?.isReady()
-  const ALL_OPS = new Set(programOps(ops))
-  // the interpreter, and the structure's own shader where it is small enough, for a debug view or none
-  const shaders = (debug) => {
-    const options = { cells: true, count: !!debug }
-    return {
-      general: wrapper(interpreter(glue.target, glue.library, ALL_OPS, options), debug),
-      own: program.length <= SPECIALISE_UP_TO ? wrapper(specialised(glue.target, glue.library, program, options), debug) : null,
-      debug,
-      structure,
+  // a shader is let go once the driver is done with it, whatever Babylon made of it (it gives up waiting after 120 s):
+  // deleting one still compiling stalls the GPU until it is made
+  const release = (w) => {
+    const compiled = () => {
+      const context = w.effect?.getPipelineContext()
+      return !context?.program || context.isReady
+    }
+    if (!w || compiled()) return w?.dispose()
+    const waiting = setInterval(() => compiled() && (clearInterval(waiting), w.dispose()), 250)
+  }
+  // the ops the interpreter runs: those given, grown by any a tree uses beyond them
+  let interpreted = new Set(programOps(ops))
+  // the interpreter for a debug view or none (debug undefined), and the structure's own shader once tried
+  const shaders = (debug) => ({ debug, general: wrapper(interpreter(glue.target, glue.library, interpreted, { cells: true, count: !!debug }), debug), own: null, ownOf: null, tried: null, since: 0 })
+  const disposeShaders = (made) => {
+    release(made?.general)
+    release(made?.own)
+  }
+  // the structure's own shader, started once the interpreter draws and dropped if not made in OWN_BUDGET ms
+  function specialise(made) {
+    if (made.ownOf !== structure) {
+      release(made.own)
+      made.own = made.ownOf = null
+    }
+    if (made.tried !== structure && usable(made.general)) {
+      made.own = wrapper(specialised(glue.target, glue.library, program, { cells: true, count: !!made.debug }), made.debug)
+      made.ownOf = made.tried = structure
+      made.since = performance.now()
+    } else if (made.own && !usable(made.own) && performance.now() - made.since > OWN_BUDGET) {
+      release(made.own)
+      made.own = made.ownOf = null
     }
   }
-  const disposeShaders = (made) => {
-    made?.general.dispose()
-    made?.own?.dispose()
-  }
 
-  // every op's interpreter, ready for any structure until its own shader is made
-  const general = wrapper(interpreter(glue.target, glue.library, ALL_OPS, { cells: true }))
-  let own = null
+  let plain = shaders()
   let debugging = null
   let structure = ''
   let program = null
@@ -351,7 +364,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let drawn = ''
   let hovered = 0
 
-  const depth = occluded ? scene.enableDepthRenderer(camera, false, true, undefined, true) : null
+  // the meshes' depth, made the first time they hide the SDF and rendered only while they do
+  let depth = null
+  const occluded = () => settings().occluded !== false
 
   function setTree(tree, { prune: pruning = true } = {}) {
     program = compile(tree)
@@ -360,10 +375,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       programTexture?.dispose()
       programTexture = engine.createRawTexture(data, width, height, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
     } else engine.updateRawTexture(programTexture, data, Constants.TEXTUREFORMAT_RGBA, false, null, Constants.TEXTURETYPE_FLOAT)
-    if (program.structure !== structure) {
-      structure = program.structure
-      own?.dispose()
-      own = program.length <= SPECIALISE_UP_TO ? wrapper(specialised(glue.target, glue.library, program, { cells: true })) : null
+    structure = program.structure
+    if (![...program.ops].every((op) => interpreted.has(op))) {
+      interpreted = new Set([...interpreted, ...program.ops])
+      disposeShaders(plain)
+      disposeShaders(debugging)
+      plain = shaders()
+      debugging = null
     }
     prune(program, pruning)
     drawn = ''
@@ -412,14 +430,12 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the shader to draw with: the structure's own once ready, else the interpreter, for the debug view that is on
   function drawer() {
     const debug = settings().debug ?? 'none'
-    let made = { general, own }
-    if (debug !== 'none') {
-      if (debugging?.debug !== debug || debugging.structure !== structure) {
-        disposeShaders(debugging)
-        debugging = shaders(debug)
-      }
-      made = debugging
+    if (debug !== 'none' && debugging?.debug !== debug) {
+      disposeShaders(debugging)
+      debugging = shaders(debug)
     }
+    const made = debug === 'none' ? plain : debugging
+    specialise(made)
     const w = usable(made.own) ? made.own : usable(made.general) ? made.general : null
     return w && { w, name: `${debug} ${w === made.own ? 'own' : 'general'}` }
   }
@@ -427,12 +443,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   /** draws the march if what it shows changed (or always, given force) */
   function march(force = false) {
     if (!program) return
+    compose(composing.debug, occluded())
     ensureTarget()
     const key = state()
     if (key === drawn && !force) return
     const made = drawer()
     if (!made) return
-    showDebug(settings().debug ?? 'none')
+    compose(settings().debug ?? 'none', occluded())
     renderer.render(made.w, target)
     drawn = key
     marches++
@@ -441,30 +458,33 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
   store.sdfComposeFragmentShader = glue.compose
   // compose's variants: drawn over the meshes, and the debug view while one is on
-  const defines = (debug) => [occluded ? '' : '#define SDF_OVER', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
-  const compose = new PostProcess('sdfCompose', 'sdfCompose', {
+  const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
+  const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: occluded ? ['sceneDepth', 'sdfMarch'] : ['sdfMarch'],
+    samplers: ['sceneDepth', 'sdfMarch'],
     size: 1,
     camera,
     engine,
     shaderLanguage,
-    defines: defines('none'),
+    defines: defines({ debug: 'none', over: true }),
   })
-  let composing = 'none'
-  function showDebug(debug) {
-    if (debug === composing) return
-    composing = debug
-    compose.updateEffect(defines(debug))
+  let composing = { debug: 'none', over: true }
+  // the compose variant for a debug view and occlusion, and the depth pass rendered only while meshes hide the SDF
+  function compose(debug, hidden) {
+    if (hidden && !depth) depth = scene.enableDepthRenderer(camera, false, true, undefined, true)
+    if (depth) depth.enabled = enabled && hidden
+    if (debug === composing.debug && hidden === !composing.over) return
+    composing = { debug, over: !hidden }
+    composer.updateEffect(defines(composing))
   }
   // the count the debug ramp's top colour stands for
-  const debugScale = () => settings().max_steps * (composing === 'nodes' ? program.nodes : 1)
-  compose.onApplyObservable.add((e) => {
-    if (composing !== 'none') e.setFloat('debugScale', debugScale())
+  const debugScale = () => settings().max_steps * (composing.debug === 'nodes' ? program.nodes : 1)
+  composer.onApplyObservable.add((e) => {
+    if (composing.debug !== 'none') e.setFloat('debugScale', debugScale())
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat('hovered', hovered)
     e.setFloat('outline', (settings().outline ?? 4) / (settings().resolution_multiplier ?? 1))
-    if (depth) e.setTexture('sceneDepth', depth.getDepthMap())
+    if (!composing.over) e.setTexture('sceneDepth', depth.getDepthMap())
     e._bindTexture('sdfMarch', target?.texture)
   })
 
@@ -497,23 +517,23 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     setEnabled(on) {
       if (on === enabled) return
       enabled = on
-      if (depth) depth.enabled = on
-      if (on) camera.attachPostProcess(compose)
-      else camera.detachPostProcess(compose)
+      if (depth) depth.enabled = on && !composing.over
+      if (on) camera.attachPostProcess(composer)
+      else camera.detachPostProcess(composer)
     },
     hovered: () => hovered,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
-    drawing: () => (usable(own) ? 'own' : usable(general) ? 'general' : 'none'),
+    drawing: () => (usable(plain.own) ? 'own' : usable(plain.general) ? 'general' : 'none'),
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
     /** the debug view shown ('none', 'steps' or 'nodes') and the count its ramp's top stands for */
-    debugView: () => ({ view: composing, scale: composing === 'none' ? 0 : debugScale() }),
+    debugView: () => ({ view: composing.debug, scale: composing.debug === 'none' ? 0 : debugScale() }),
     stats: () => ({
       marches,
       texels: program?.length ?? 0,
       cells: cells ? cells[7] - 2 : 0,
       pool: cells ? cells.length / 4 - cells[7] : 0,
-      shader: usable(own) ? 'own' : usable(general) ? 'interpreter' : 'compiling',
-      error: [own, general].map((w) => w?.effect?.getCompilationError?.()).find(Boolean) ?? null,
+      shader: usable(plain.own) ? 'own' : usable(plain.general) ? 'interpreter' : 'compiling',
+      error: [plain.own, plain.general].map((w) => w?.effect?.getCompilationError?.()).find(Boolean) ?? null,
       size: size(),
       gpu: {
         march: target?.gpuTimeInFrame?.counter.current,
@@ -530,14 +550,15 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)
       scene.onPointerObservable.remove(pointer)
-      compose.dispose(camera)
-      general.dispose()
-      own?.dispose()
+      composer.dispose(camera)
+      if (depth) depth.enabled = false
+      disposeShaders(plain)
       disposeShaders(debugging)
       worker?.terminate()
       cellsTexture?.dispose()
       target?.dispose()
       programTexture?.dispose()
+      renderer.dispose()
     },
   }
 }

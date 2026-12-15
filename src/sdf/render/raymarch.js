@@ -3,37 +3,76 @@
 
 const sdfDistance = external(f32, vec3)
 
-/** from origin along dir: [distance travelled, 1 on a hit, steps taken, 0]. A hit is within the larger of eps and
- * the radius of the ray's pixel cone there: radius at the origin, growing by spread per unit travelled (both 0 for
- * eps alone). relax over 1 over-relaxes each step (Keinert et al. 2014), taking back a step that overshot. */
-export function march(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32) {
+/** from origin along dir, then at the hit the normal's taps and the occlusion's samples, all through one loop that
+ * calls sdfDistance once an iteration: a compiler that inlines each call (D3D's) then makes the scene's distance once,
+ * and the loop's bound, from uniforms, keeps it from unrolling. Returns [[distance travelled, 1 on a hit, steps taken,
+ * openness], [normal, 0], 0, 0]. A hit is within the larger of eps and the radius of the ray's pixel cone there:
+ * radius at the origin, growing by spread per unit travelled (both 0 for eps alone). relax over 1 over-relaxes each
+ * step (Keinert et al. 2014), taking back a step that overshot. taps: 4 for the normal, from a tetrahedron's corners h
+ * apart, or 0 for none; samples: the occlusion's, at even steps out along the normal up to reach, each counting by how
+ * much nearer the surface lies than it (Quilez's distance-stepped AO), the near steps most. */
+export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, taps = f32, h = f32, samples = f32, reach = f32) {
   let t = near
   let omega = relax
   let previous = 0.0
   let stride = 0.0
   let hit = 0.0
   let taken = 0.0
-  for (let i = 0.0; i < steps; i += 1.0) {
-    const d = sdfDistance(origin + dir * t)
-    taken = i + 1.0
-    if (d < max(eps, radius + spread * t)) {
-      hit = 1.0
-      break
-    }
-    const overshot = omega > 1.0 && d + previous < stride
-    if (overshot) {
-      stride = stride - omega * stride
-      omega = 1.0
+  // the iteration's role: marching while below 0, then the normal's taps, then the occlusion's samples
+  let k = -1.0
+  let at = origin
+  let n = vec3(0.0)
+  let normal = vec3(0.0)
+  let closed = 0.0
+  let weight = 1.0
+  let total = 0.0
+  for (let i = 0.0; i < steps + taps + samples; i += 1.0) {
+    const y = sign(k - 1.5)
+    const z = fract(k * 0.5) * 4.0 - 1.0
+    const corner = vec3(y * z, y, z)
+    const out = reach * (k - taps + 1.0) / max(samples, 1.0)
+    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : at + normal * out
+    const d = sdfDistance(q)
+    if (k < 0.0) {
+      taken = i + 1.0
+      if (d < max(eps, radius + spread * t)) {
+        hit = 1.0
+        at = q
+        k = 0.0
+        if (taps < 0.5) {
+          break
+        }
+      } else {
+        const overshot = omega > 1.0 && d + previous < stride
+        if (overshot) {
+          stride = stride - omega * stride
+          omega = 1.0
+        } else {
+          stride = d * omega
+        }
+        previous = d
+        t = t + stride
+        if (t > far || taken >= steps) {
+          break
+        }
+      }
     } else {
-      stride = d * omega
-    }
-    previous = d
-    t = t + stride
-    if (t > far) {
-      break
+      if (k < taps) {
+        n = n + corner * d
+        normal = normalize(n)
+      } else {
+        closed = closed + clamp((out - d) / out, 0.0, 1.0) * weight
+        total = total + weight
+        weight = weight * 0.85
+      }
+      k = k + 1.0
+      if (k >= taps + samples) {
+        break
+      }
     }
   }
-  return vec4(t, hit, taken, 0.0)
+  const open = total > 0.0 ? clamp(1.0 - closed / max(total, 1.0e-6), 0.0, 1.0) : 1.0
+  return mat4(t, hit, taken, open, normal.x, normal.y, normal.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 }
 
 /** where a ray from origin along dir is within the sphere bound ([x, y, z, radius]), cut to far: [near, far];
@@ -47,35 +86,6 @@ export function clipped(origin = vec3, dir = vec3, bound = vec4, far = f32) {
   }
   const s = sqrt(h)
   return vec2(max(-b - s, 0.0), min(-b + s, far))
-}
-
-// the gradient's direction from four samples at a tetrahedron's corners, taken in a loop the compiler cannot unroll
-// (its bound depends on h), so the distance is inlined once rather than four times
-export function normalAt(p = vec3, h = f32) {
-  let n = vec3(0.0)
-  for (let i = 0.0; i < 4.0 + min(h, 0.0); i += 1.0) {
-    const y = sign(i - 1.5)
-    const z = fract(i * 0.5) * 4.0 - 1.0
-    const corner = vec3(y * z, y, z)
-    n = n + corner * sdfDistance(p + corner * h)
-  }
-  return normalize(n)
-}
-
-// how open the surface at p is (1 open, 0 closed): the surface's distance sampled at even steps out along the normal n,
-// up to reach, each step counting by how much nearer the surface lies than it (Quilez's distance-stepped AO), the near
-// steps most. Continuous in p, so it shades without the bands fixed random directions gave
-export function occlusion(p = vec3, n = vec3, samples = f32, reach = f32) {
-  let closed = 0.0
-  let weight = 1.0
-  let total = 0.0
-  for (let i = 0.0; i < samples; i += 1.0) {
-    const h = reach * (i + 1.0) / samples
-    closed = closed + clamp((h - sdfDistance(p + n * h)) / h, 0.0, 1.0) * weight
-    total = total + weight
-    weight = weight * 0.85
-  }
-  return clamp(1.0 - closed / total, 0.0, 1.0)
 }
 
 // a surface of colour lit from light under a sky seen along dir

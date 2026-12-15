@@ -19,7 +19,10 @@ export const fieldOf = (code) => `${PROGRAM_TEXTURE}
 ${code}
 ${RENDER}
 fn sdf(p: vec3f) -> f32 { return sdfDistance(p); }
-fn sdfNormal(p: vec3f, h: f32) -> vec3f { return normalAt(p, h); }
+fn sdfNormal(p: vec3f, h: f32) -> vec3f {
+  let a = vec3f(1.0, -1.0, -1.0); let b = vec3f(-1.0, -1.0, 1.0); let c = vec3f(-1.0, 1.0, -1.0); let d = vec3f(1.0, 1.0, 1.0);
+  return normalize(a * sdfDistance(p + a * h) + b * sdfDistance(p + b * h) + c * sdfDistance(p + c * h) + d * sdfDistance(p + d * h));
+}
 `
 
 const paintOf = (code) => `${PROGRAM_TEXTURE}
