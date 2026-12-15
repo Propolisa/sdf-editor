@@ -62,23 +62,20 @@ export function normalAt(p = vec3, h = f32) {
   return normalize(n)
 }
 
-function hash(x = f32) {
-  return fract(sin(x * 127.1) * 43758.5453123)
-}
-
-// how open the surface at p is (1 open, 0 closed): samples up to reach away, leaning along the normal n
+// how open the surface at p is (1 open, 0 closed): the surface's distance sampled at even steps out along the normal n,
+// up to reach, each step counting by how much nearer the surface lies than it (Quilez's distance-stepped AO), the near
+// steps most. Continuous in p, so it shades without the bands fixed random directions gave
 export function occlusion(p = vec3, n = vec3, samples = f32, reach = f32) {
   let closed = 0.0
-  const lean = 1.0 - 1.0 / samples
+  let weight = 1.0
+  let total = 0.0
   for (let i = 0.0; i < samples; i += 1.0) {
-    const l = hash(i) * reach
-    const s = hash(i + 1.0) * 6.28318530718
-    const z = hash(i + 2.0) * 2.0 - 1.0
-    const v = vec3(sin(s), cos(s), z) / sqrt(1.0 + z * z)
-    const dir = normalize(n + v * sign(dot(v, n)) * lean)
-    closed = closed + (l - max(sdfDistance(p + dir * l), 0.0)) / reach
+    const h = reach * (i + 1.0) / samples
+    closed = closed + clamp((h - sdfDistance(p + n * h)) / h, 0.0, 1.0) * weight
+    total = total + weight
+    weight = weight * 0.85
   }
-  return clamp(1.0 - closed / samples, 0.0, 1.0)
+  return clamp(1.0 - closed / total, 0.0, 1.0)
 }
 
 // a surface of colour lit from light under a sky seen along dir
