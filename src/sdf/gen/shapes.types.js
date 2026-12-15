@@ -4,6 +4,7 @@ export const TYPES = {
   sdEllipsoid: { params: [{"name":"p","type":"vec3"},{"name":"r","type":"vec3"}], returns: 'f32' },
   sdBox: { params: [{"name":"p","type":"vec3"},{"name":"b","type":"vec3"}], returns: 'f32' },
   sdRoundBox: { params: [{"name":"p","type":"vec3"},{"name":"b","type":"vec3"},{"name":"r","type":"f32"}], returns: 'f32' },
+  sdTaperedBox: { params: [{"name":"p","type":"vec3"},{"name":"b1","type":"vec2"},{"name":"b2","type":"vec2"},{"name":"o","type":"vec2"},{"name":"h","type":"f32"},{"name":"r","type":"f32"}], returns: 'f32' },
   sdBoxFrame: { params: [{"name":"p","type":"vec3"},{"name":"b","type":"vec3"},{"name":"e","type":"f32"}], returns: 'f32' },
   sdGyroid: { params: [{"name":"p","type":"vec3"},{"name":"h","type":"f32"}], returns: 'f32' },
   sdTorus: { params: [{"name":"p","type":"vec3"},{"name":"R","type":"f32"},{"name":"r","type":"f32"}], returns: 'f32' },

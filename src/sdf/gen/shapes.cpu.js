@@ -25,6 +25,107 @@ export function sdBox(p_x, p_y, p_z, b_x, b_y, b_z) {
 export function sdRoundBox(p_x, p_y, p_z, b_x, b_y, b_z, r) {
   return (sdBox(p_x, p_y, p_z, b_x, b_y, b_z) - r)
 }
+export function sdTaperedBox(p_x, p_y, p_z, b1_x, b1_y, b2_x, b2_y, o_x, o_y, h, r) {
+  const b_x = b1_x, b_y = b1_x, b_z = b1_y, b_w = b1_y
+  const t0_x = (b2_x + -o_x), t0_y = (b2_x + o_x), t0_z = (b2_y + -o_y), t0_w = (b2_y + o_y)
+  const t1_x = (t0_x - b_x), t1_y = (t0_y - b_y), t1_z = (t0_z - b_z), t1_w = (t0_w - b_w)
+  const t2_x = (t1_x / h), t2_y = (t1_y / h), t2_z = (t1_z / h), t2_w = (t1_w / h)
+  const k_x = t2_x, k_y = t2_y, k_z = t2_z, k_w = t2_w
+  const t3_x = (k_x * k_x), t3_y = (k_y * k_y), t3_z = (k_z * k_z), t3_w = (k_w * k_w)
+  const k2_x = t3_x, k2_y = t3_y, k2_z = t3_z, k2_w = t3_w
+  const t4_x = (1 + k2_x), t4_y = (1 + k2_y), t4_z = (1 + k2_z), t4_w = (1 + k2_w)
+  const t5_x = sqrt(t4_x), t5_y = sqrt(t4_y), t5_z = sqrt(t4_z), t5_w = sqrt(t4_w)
+  const t6_x = (1 / t5_x), t6_y = (1 / t5_y), t6_z = (1 / t5_z), t6_w = (1 / t5_w)
+  const n_x = t6_x, n_y = t6_y, n_z = t6_z, n_w = t6_w
+  const t7_x = (1 + k2_x), t7_y = (1 + k2_x), t7_z = (1 + k2_y), t7_w = (1 + k2_y)
+  const t8_x = (t7_x + k2_z), t8_y = (t7_y + k2_w), t8_z = (t7_z + k2_z), t8_w = (t7_w + k2_w)
+  const t9_x = (1 / t8_x), t9_y = (1 / t8_y), t9_z = (1 / t8_z), t9_w = (1 / t8_w)
+  const e_x = t9_x, e_y = t9_y, e_z = t9_z, e_w = t9_w
+  const t10_x = (-p_x - b_x), t10_y = (p_x - b_y), t10_z = (-p_z - b_z), t10_w = (p_z - b_w)
+  const q0_x = t10_x, q0_y = t10_y, q0_z = t10_z, q0_w = t10_w
+  const t11_x = (k_x * p_y), t11_y = (k_y * p_y), t11_z = (k_z * p_y), t11_w = (k_w * p_y)
+  const t12_x = (q0_x - t11_x), t12_y = (q0_y - t11_y), t12_z = (q0_z - t11_z), t12_w = (q0_w - t11_w)
+  const q_x = t12_x, q_y = t12_y, q_z = t12_z, q_w = t12_w
+  const t13_x = (q_x * n_x), t13_y = (q_y * n_y), t13_z = (q_z * n_z), t13_w = (q_w * n_w)
+  const v_x = t13_x, v_y = t13_y, v_z = t13_z, v_w = t13_w
+  const x = max(v_x, v_y)
+  const y = max(v_z, v_w)
+  const side = max(x, y)
+  const cap = max(-p_y, (p_y - h))
+  const d = max(side, cap)
+  if ((d <= 0)) {
+    return (d - r)
+  }
+  if ((side >= cap)) {
+    const axisX = (x >= y)
+    const t14_x = axisX
+    const t15_x = (t14_x ? v_x : v_z), t15_y = (t14_x ? v_y : v_w)
+    const vv_x = t15_x, vv_y = t15_y
+    const t16_x = axisX
+    const t17_x = (t16_x ? k_x : k_z), t17_y = (t16_x ? k_y : k_w)
+    const kk_x = t17_x, kk_y = t17_y
+    const t18_x = axisX
+    const t19_x = (t18_x ? n_x : n_z), t19_y = (t18_x ? n_y : n_w)
+    const nn_x = t19_x, nn_y = t19_y
+    const dz = (side * ((vv_x >= vv_y) ? (kk_x * nn_x) : (kk_y * nn_y)))
+    const z = (p_y + dz)
+    const t20_x = axisX
+    const t21_x = (t20_x ? q_z : q_x), t21_y = (t20_x ? q_w : q_y)
+    const t22_x = axisX
+    const t23_x = (t22_x ? k_z : k_x), t23_y = (t22_x ? k_w : k_y)
+    const t24_x = (t23_x * dz), t24_y = (t23_y * dz)
+    const t25_x = (t21_x - t24_x), t25_y = (t21_y - t24_y)
+    const other_x = t25_x, other_y = t25_y
+    if ((((z >= 0) && (z <= h)) && (max(other_x, other_y) <= 0))) {
+      return (d - r)
+    }
+  } else {
+    const z = ((p_y < 0) ? 0 : h)
+    const t26_x = (k_x * z), t26_y = (k_y * z), t26_z = (k_z * z), t26_w = (k_w * z)
+    const t27_x = (q0_x - t26_x), t27_y = (q0_y - t26_y), t27_z = (q0_z - t26_z), t27_w = (q0_w - t26_w)
+    const c_x = t27_x, c_y = t27_y, c_z = t27_z, c_w = t27_w
+    if ((max(max(c_x, c_y), max(c_z, c_w)) <= 0)) {
+      return (d - r)
+    }
+  }
+  const t28_x = (k_x * h), t28_y = (k_y * h), t28_z = (k_z * h), t28_w = (k_w * h)
+  const t29_x = (q0_x - t28_x), t29_y = (q0_y - t28_y), t29_z = (q0_z - t28_z), t29_w = (q0_w - t28_w)
+  const q1_x = t29_x, q1_y = t29_y, q1_z = t29_z, q1_w = t29_w
+  const t30_x = max(q0_x, q0_y), t30_y = max(q0_z, q0_w)
+  const t31_x = max(t30_x, 0), t31_y = max(t30_y, 0)
+  const c0_x = t31_x, c0_y = t31_y
+  const t32_x = max(q1_x, q1_y), t32_y = max(q1_z, q1_w)
+  const t33_x = max(t32_x, 0), t33_y = max(t32_y, 0)
+  const c1_x = t33_x, c1_y = t33_y
+  const z1 = (p_y - h)
+  const d2 = min(((c0_x * c0_x + c0_y * c0_y) + (p_y * p_y)), ((c1_x * c1_x + c1_y * c1_y) + (z1 * z1)))
+  const u_x = k_x, u_y = k_x, u_z = k_y, u_w = k_y
+  const w_x = k_z, w_y = k_w, w_z = k_z, w_w = k_w
+  const a0_x = q0_x, a0_y = q0_x, a0_z = q0_y, a0_w = q0_y
+  const b0_x = q0_z, b0_y = q0_w, b0_z = q0_z, b0_w = q0_w
+  const t34_x = (a0_x * u_x), t34_y = (a0_y * u_y), t34_z = (a0_z * u_z), t34_w = (a0_w * u_w)
+  const t35_x = (b0_x * w_x), t35_y = (b0_y * w_y), t35_z = (b0_z * w_z), t35_w = (b0_w * w_w)
+  const t36_x = (t34_x + t35_x), t36_y = (t34_y + t35_y), t36_z = (t34_z + t35_z), t36_w = (t34_w + t35_w)
+  const t37_x = (t36_x + p_y), t37_y = (t36_y + p_y), t37_z = (t36_z + p_y), t37_w = (t36_w + p_y)
+  const t38_x = (t37_x * e_x), t38_y = (t37_y * e_y), t38_z = (t37_z * e_z), t38_w = (t37_w * e_w)
+  const t39_x = clamp(t38_x, 0, h), t39_y = clamp(t38_y, 0, h), t39_z = clamp(t38_z, 0, h), t39_w = clamp(t38_w, 0, h)
+  const t_x = t39_x, t_y = t39_y, t_z = t39_z, t_w = t39_w
+  const t40_x = (u_x * t_x), t40_y = (u_y * t_y), t40_z = (u_z * t_z), t40_w = (u_w * t_w)
+  const t41_x = (a0_x - t40_x), t41_y = (a0_y - t40_y), t41_z = (a0_z - t40_z), t41_w = (a0_w - t40_w)
+  const ea_x = t41_x, ea_y = t41_y, ea_z = t41_z, ea_w = t41_w
+  const t42_x = (w_x * t_x), t42_y = (w_y * t_y), t42_z = (w_z * t_z), t42_w = (w_w * t_w)
+  const t43_x = (b0_x - t42_x), t43_y = (b0_y - t42_y), t43_z = (b0_z - t42_z), t43_w = (b0_w - t42_w)
+  const eb_x = t43_x, eb_y = t43_y, eb_z = t43_z, eb_w = t43_w
+  const t44_x = (t_x - p_y), t44_y = (t_y - p_y), t44_z = (t_z - p_y), t44_w = (t_w - p_y)
+  const et_x = t44_x, et_y = t44_y, et_z = t44_z, et_w = t44_w
+  const t45_x = (ea_x * ea_x), t45_y = (ea_y * ea_y), t45_z = (ea_z * ea_z), t45_w = (ea_w * ea_w)
+  const t46_x = (eb_x * eb_x), t46_y = (eb_y * eb_y), t46_z = (eb_z * eb_z), t46_w = (eb_w * eb_w)
+  const t47_x = (t45_x + t46_x), t47_y = (t45_y + t46_y), t47_z = (t45_z + t46_z), t47_w = (t45_w + t46_w)
+  const t48_x = (et_x * et_x), t48_y = (et_y * et_y), t48_z = (et_z * et_z), t48_w = (et_w * et_w)
+  const t49_x = (t47_x + t48_x), t49_y = (t47_y + t48_y), t49_z = (t47_z + t48_z), t49_w = (t47_w + t48_w)
+  const l_x = t49_x, l_y = t49_y, l_z = t49_z, l_w = t49_w
+  return (sqrt(min(d2, min(min(l_x, l_y), min(l_z, l_w)))) - r)
+}
 export function sdBoxFrame(p_x, p_y, p_z, b_x, b_y, b_z, e) {
   const t0_x = abs(p_x), t0_y = abs(p_y), t0_z = abs(p_z)
   const t1_x = (t0_x - b_x), t1_y = (t0_y - b_y), t1_z = (t0_z - b_z)

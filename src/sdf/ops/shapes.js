@@ -20,6 +20,57 @@ export function sdRoundBox(p = vec3, b = vec3, r = f32) {
   return sdBox(p, b) - r
 }
 
+// A tapered box: a box narrowing (or widening) from its base to its top, its top's centre offset, rounded outward by r;
+// exact. Its height runs along y from 0 to h; b1 and b2 are its base's and its top's half sizes in x and z, o its top's
+// offset in x and z. Its planes are prepared inline, as the raymarch reads each shape once a step.
+export function sdTaperedBox(p = vec3, b1 = vec2, b2 = vec2, o = vec2, h = f32, r = f32) {
+  const b = vec4(b1.x, b1.x, b1.y, b1.y)
+  const k = (vec4(b2.x, b2.x, b2.y, b2.y) + vec4(-o.x, o.x, -o.y, o.y) - b) / h
+  const k2 = k * k
+  const n = vec4(1.0) / sqrt(vec4(1.0) + k2)
+  const e = vec4(1.0) / (vec4(1.0) + vec4(k2.x, k2.x, k2.y, k2.y) + vec4(k2.z, k2.w, k2.z, k2.w))
+  const q0 = vec4(-p.x, p.x, -p.z, p.z) - b
+  const q = q0 - k * p.y
+  const v = q * n
+  const x = max(v.x, v.y)
+  const y = max(v.z, v.w)
+  const side = max(x, y)
+  const cap = max(-p.y, p.y - h)
+  const d = max(side, cap)
+  if (d <= 0.0) return d - r
+  // (only the most violated plane can give a point on a face)
+  if (side >= cap) {
+    const axisX = x >= y
+    const vv = axisX ? v.xy : v.zw
+    const kk = axisX ? k.xy : k.zw
+    const nn = axisX ? n.xy : n.zw
+    const dz = side * (vv.x >= vv.y ? kk.x * nn.x : kk.y * nn.y)
+    const z = p.y + dz
+    const other = (axisX ? q.zw : q.xy) - (axisX ? k.zw : k.xy) * dz
+    if (z >= 0.0 && z <= h && max(other.x, other.y) <= 0.0) return d - r
+  } else {
+    const z = p.y < 0.0 ? 0.0 : h
+    const c = q0 - k * z
+    if (max(max(c.x, c.y), max(c.z, c.w)) <= 0.0) return d - r
+  }
+  // (else on an edge or a corner: the caps' rectangles hold their eight edges, then the four edges joining them)
+  const q1 = q0 - k * h
+  const c0 = max(max(q0.xz, q0.yw), 0.0)
+  const c1 = max(max(q1.xz, q1.yw), 0.0)
+  const z1 = p.y - h
+  const d2 = min(dot(c0, c0) + p.y * p.y, dot(c1, c1) + z1 * z1)
+  const u = vec4(k.x, k.x, k.y, k.y)
+  const w = vec4(k.z, k.w, k.z, k.w)
+  const a0 = vec4(q0.x, q0.x, q0.y, q0.y)
+  const b0 = vec4(q0.z, q0.w, q0.z, q0.w)
+  const t = clamp((a0 * u + b0 * w + p.y) * e, 0.0, h)
+  const ea = a0 - u * t
+  const eb = b0 - w * t
+  const et = t - p.y
+  const l = ea * ea + eb * eb + et * et
+  return sqrt(min(d2, min(min(l.x, l.y), min(l.z, l.w)))) - r
+}
+
 export function sdBoxFrame(p = vec3, b = vec3, e = f32) {
   const q = abs(p) - b
   const w = abs(q + e) - e

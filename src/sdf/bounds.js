@@ -27,6 +27,7 @@ export const BOUNDS = {
   sdCappedCone: ({ a, b, ra, rb }) => [...mid(a, b), len(a.map((x, i) => x - b[i])) / 2 + Math.max(Math.abs(ra), Math.abs(rb))],
   sdRoundVerticalCone: ({ h, r1, r2 }) => [0, h / 2, 0, Math.abs(h) / 2 + Math.max(Math.abs(r1), Math.abs(r2))],
   sdRoundCone: ({ a, b, r1, r2 }) => [...mid(a, b), len(a.map((x, i) => x - b[i])) / 2 + Math.max(Math.abs(r1), Math.abs(r2))],
+  sdTaperedBox: ({ b1, b2, o, h, r }) => [o[0] / 2, h / 2, o[1] / 2, Math.hypot(Math.max(b1[0], b2[0]) + Math.abs(o[0]) / 2, h / 2, Math.max(b1[1], b2[1]) + Math.abs(o[1]) / 2) + Math.abs(r)],
   sdSolidAngle: ({ r }) => [0, 0, 0, Math.abs(r)],
   sdOctahedron: ({ s }) => [0, 0, 0, Math.abs(s)],
   sdPyramid: ({ h }) => [0, 0, 0, Math.hypot(Math.abs(h), 0.75)],
