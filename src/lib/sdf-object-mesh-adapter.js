@@ -1,5 +1,4 @@
 import {
-  StandardMaterial,
   MeshBuilder,
   Matrix,
   Quaternion,
@@ -16,8 +15,6 @@ export class SDFBabylonAdapter {
    * @param {BABYLON.Scene} babylonScene
    */
   constructor(sdfScene, babylonScene) {
-    this.dummy = new MeshBuilder.CreateBox("unattached_pointer", {size:.5}, babylonScene)
-    this.dummy.isVisible = true
     this.sdfScene = sdfScene
     this.babylonScene = babylonScene
     this.nodeMap = new Map() // SDFNode -> Mesh
@@ -72,8 +69,9 @@ export class SDFBabylonAdapter {
       { size: 1 },
       this.babylonScene,
     )
-    mesh.material = new StandardMaterial()
-    mesh.material.alpha = 0
+    // a handle for the transform gizmo, never drawn
+    mesh.isVisible = false
+    mesh.isPickable = false
     mesh.name = `node_${node.id}`
 
     // 2) Apply any existing SDF modifiers (translate/rotate/scale)

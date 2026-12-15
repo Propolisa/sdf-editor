@@ -1,7 +1,6 @@
 /// BLENDER STYLE EDITING
 import '@babylonjs/core/Debug/debugLayer'
 import {
-  GizmoManager,
   Vector2,
   Vector3,
   Quaternion,
@@ -20,12 +19,6 @@ import { toRef, watch } from 'vue'
 
 export function setupEditorView(scene, camera, global_settings, state, sdf_scene) {
   const engine = scene.getEngine()
-  // Initialize GizmoManager
-  var gizmoManager = new GizmoManager(scene)
-
-  // Initialize all gizmos
-  // gizmoManager.boundingBoxGizmoEnabled = true
-
   // --- Transform State Machine Integration with Realtime Preview ---
   // We'll work with sphereGlass as the selected mesh.
   var selectedMesh = null
@@ -48,16 +41,12 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
   }
   var transformState = TransformState()
 
-  // Whenever a mesh is attached to a gizmo, capture it as the selected mesh.
-  gizmoManager.onAttachedToMeshObservable.add((m) => {
-    sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
+  // the selected node's handle, which the keyboard transforms move
+  function select(id) {
     transformState = TransformState()
-    if (m?.name?.startsWith('node_')) {
-      selectedMesh = m
-    } else {
-      selectedMesh = null
-    }
-  })
+    selectedMesh = scene.getMeshByName('node_' + id)
+    sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
+  }
 
   // Helper to compute a flip factor based on the mesh-to-camera orientation relative to an axis.
   function getFlipFactor(axisVector, mesh) {
@@ -358,7 +347,7 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     (newValue, oldValue) => {
       sdf_scene.onNodeSelectedObservable.notifyObservers([newValue, oldValue])
       
-      gizmoManager.attachToMesh(scene.getMeshByName('node_' + state.selected_shape_id))
+      select(newValue)
     },
     { immediate: true },
   )
