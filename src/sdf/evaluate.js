@@ -7,16 +7,28 @@ import { BOUND, CUT, NAMES, REGISTERS, floatsOf, texelsOf } from './program.js'
 /** program: compile()'s; points: x, y, z per point; distances: one per point; colours (optional): r, g, b, a, id;
  * bounds false evaluates every instruction (for checking the skips) */
 export function evaluate(program, points, distances, colours, { bounds = true } = {}) {
+  const at = pointEvaluator(program, { bounds, colours: !!colours })
+  for (let i = 0; i < points.length / 3; i++) {
+    distances[i] = at(points[3 * i], points[3 * i + 1], points[3 * i + 2])
+    if (colours) colours.set(at.colour, 5 * i)
+  }
+}
+
+/** A program's distance as a function of one point, `sdf(x, y, z)` */
+export const distanceOf = (program, { bounds = true } = {}) => pointEvaluator(program, { bounds })
+
+// a function of one point answering its distance; with colours, it leaves r, g, b, a, id in its `colour`
+function pointEvaluator(program, { bounds, colours }) {
   const steps = decode(program)
   const point = new Float64Array(3 * REGISTERS)
   const distance = new Float64Array(REGISTERS)
   const colour = new Float64Array(5 * REGISTERS)
   const out = new Float64Array(3)
   const t = program.texels
-  for (let i = 0; i < points.length / 3; i++) {
-    point[0] = points[3 * i]
-    point[1] = points[3 * i + 1]
-    point[2] = points[3 * i + 2]
+  const at = (x, y, z) => {
+    point[0] = x
+    point[1] = y
+    point[2] = z
     for (let at = 0; at < steps.length; at++) {
       const s = steps[at]
       const { kind, fn, a, b, c, args } = s
@@ -41,9 +53,10 @@ export function evaluate(program, points, distances, colours, { bounds = true } 
         }
       } else distance[a] = fn(distance[a], ...args)
     }
-    distances[i] = distance[0]
-    if (colours) colours.set(colour.subarray(0, 5), 5 * i)
+    return distance[0]
   }
+  at.colour = colour.subarray(0, 5)
+  return at
 }
 
 // the program's instructions with their functions and arguments, read once

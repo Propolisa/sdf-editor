@@ -20,8 +20,7 @@ import {
   onBeforeUnmount,
   provide,
   toRef,
-  shallowReactive
-} from "vue"
+  shallowReactive, effectScope } from "vue"
 import { useScenesStore } from "src/stores/scenes"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
@@ -42,7 +41,7 @@ import { setupSceneGrid } from "src/lib/setup-scene-grid"
 import { SDFScene } from "src/lib/classes"
 import { ReactiveSDFScene } from "src/lib/reactive-classes"
 import {DISPLAY_MODES} from "src/lib/enums.js"
-import { setupMarchingCubes } from "src/lib/marching_cubes"
+import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 
 // 1) ALL REFS & STORE
 const canvas = ref(null)
@@ -139,8 +138,15 @@ async function initializeScene() {
     console.error("Invalid scene JSON:", err)
   }
 
-  // tear down & rebuild
+  // tear down & rebuild; the watchers a scene's setup makes stop with it, so a later scene's don't run them too
   await resetBabylon()
+  const watchers = effectScope()
+  scene.value.onDisposeObservable.add(() => watchers.stop())
+  watchers.run(() => setupScene(sceneData))
+}
+
+function setupScene(sceneData) {
+  const thisScene = scene.value
 
   // apply resolution immediately
   watch(
@@ -192,30 +198,25 @@ async function initializeScene() {
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
   setupEditorView(scene.value, camera, global_settings, state, sdf)
-  let meshing_initialized = false
-  let regenerate_mesh, update_grid_and_regenerate_mesh
-  
-
-  watch(toRef(global_settings.extract, "enabled"), (newVal) => {
-    if (newVal && !meshing_initialized) {
-        let {regenerate_mesh: rm, update_grid_and_regenerate_mesh: ug} = setupMarchingCubes(scene.value, sdf, global_settings, state)
-        regenerate_mesh = rm
-        update_grid_and_regenerate_mesh = ug
-      }
-  })
-  
-   sdfObj.onNeedsRedrawObservable.add(() => {
+  let surface = null
+  const meshSurface = () => surface?.setTree(sdf.root)
+  watch(toRef(global_settings.extract, "enabled"), (enabled) => {
+    if (enabled && !surface) surface = createSurfaceMesh({ scene: thisScene })
+    if (surface) surface.mesh.setEnabled(enabled)
+    if (enabled) meshSurface()
+  }, { immediate: true })
+  thisScene.onDisposeObservable.add(() => surface?.dispose())
+  sdfObj.onNeedsRedrawObservable.add(() => {
     state.trigger_redraw = 1
-    if (global_settings.extract.enabled) regenerate_mesh()
+    if (global_settings.extract.enabled) meshSurface()
   })
-
 
   camera.beta = 1.3
   camera.alpha = Tools.ToRadians(135)
   camera.radius = 11
 
   // for tests and benchmarks
-  window.__editor = { scene: scene.value, camera, global_settings, raymarcher }
+  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface }
 
   engine.value.runRenderLoop(() => {
     camera.update()

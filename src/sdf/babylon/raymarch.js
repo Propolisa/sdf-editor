@@ -23,6 +23,7 @@ import { LIBRARY as libraryG } from '../gen/library.glsl.js'
 import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
+// copied where given to Babylon, which adds its own names to the list
 const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound']
 // a program longer than this (in texels) stays with the interpreter: its own shader would take too long to make
 const SPECIALISE_UP_TO = 2000
@@ -203,7 +204,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
   const shaderLanguage = engine.isWebGPU ? ShaderLanguage.WGSL : ShaderLanguage.GLSL
   const renderer = new EffectRenderer(engine)
   const wrapper = (sdf) => {
-    const w = new EffectWrapper({ engine, name: 'sdfMarch', fragmentShader: glue.march(sdf), useShaderStore: false, uniformNames: MARCH_UNIFORMS, samplerNames: ['sdfProgram'], shaderLanguage })
+    const w = new EffectWrapper({ engine, name: 'sdfMarch', fragmentShader: glue.march(sdf), useShaderStore: false, uniformNames: [...MARCH_UNIFORMS], samplerNames: ['sdfProgram'], shaderLanguage })
     w.onApplyObservable.add(() => apply(w.effect))
     return w
   }
@@ -287,7 +288,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
   const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
   store.sdfComposeFragmentShader = glue.compose
   const compose = new PostProcess('sdfCompose', 'sdfCompose', {
-    uniforms: COMPOSE_UNIFORMS,
+    uniforms: [...COMPOSE_UNIFORMS],
     samplers: ['sceneDepth', 'sdfMarch'],
     size: 1,
     camera,
@@ -333,6 +334,7 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
       else camera.detachPostProcess(compose)
     },
     hovered: () => hovered,
+    program: () => program,
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)
       scene.onPointerObservable.remove(pointer)
