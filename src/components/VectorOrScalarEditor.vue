@@ -4,8 +4,9 @@
     <template v-if="isArray && cols > 1">
       <div class="matrix-row row no-wrap items-center q-mb-xs" v-for="(row, r) in rows" :key="r">
         <q-input v-for="(num, c) in row" :key="`r${r}c${c}`" dense dark outlined class="vector-cell"
-          input-class="vose-text-input-centered" :model-value="num"
+          input-class="vose-text-input-centered" :model-value="shown(num)"
           @update:model-value="val => updateValue(r * cols + c, val)" @wheel.prevent="onWheel(r * cols + c, $event)"
+          @pointerdown="scrub(r * cols + c, $event)"
           :class="cellClasses(r, c, row.length)" />
       </div>
     </template>
@@ -14,8 +15,9 @@
     <template v-else>
       <div class="matrix-row row no-wrap items-center">
         <q-input v-for="(num, i) in internalValues" :key="i" dense dark outlined class="vector-cell"
-          input-class="vose-text-input-centered" :model-value="num" @update:model-value="val => updateValue(i, val)"
-          @wheel.prevent="onWheel(i, $event)" :class="cellClasses(0, i, internalValues.length)" />
+          input-class="vose-text-input-centered" :model-value="shown(num)" @update:model-value="val => updateValue(i, val)"
+          @wheel.prevent="onWheel(i, $event)" @pointerdown="scrub(i, $event)"
+          :class="[cellClasses(0, i, internalValues.length), axisClass(i)]" />
       </div>
     </template>
   </div>
@@ -104,8 +106,7 @@ function setValue(index, raw) {
   const val = isNaN(n) ? 0 : n
 
   if (isArray.value) {
-    props.modelValue.splice(index, 1, val)
-    emit('update:modelValue', props.modelValue)
+    emit('update:modelValue', props.modelValue.map((v, i) => (i === index ? val : v)))
   } else {
     emit('update:modelValue', val)
   }
@@ -113,6 +114,37 @@ function setValue(index, raw) {
 
 function updateValue(index, value) {
   setValue(index, value)
+}
+
+const shown = (value) => String(Math.round(Number(value) * 1000) / 1000)
+const axisClass = (index) => (internalValues.value.length > 1 && index < 3 ? `axis-${'xyz'[index]}` : '')
+
+// Blender's number field: drag sideways to change the value (Shift finer, Ctrl in whole steps), click to type
+function scrub(index, down) {
+  if (down.button !== 0 || document.activeElement === down.target) return
+  const start = Number(internalValues.value[index]) || 0
+  const step = Math.max(Math.abs(start), 1) * 0.005
+  let dragged = false
+  down.preventDefault()
+  const move = (e) => {
+    const dx = e.clientX - down.clientX
+    if (!dragged && Math.abs(dx) < 3) return
+    dragged = true
+    document.body.style.cursor = 'ew-resize'
+    const value = start + dx * step * (e.shiftKey ? 0.1 : 1)
+    setValue(index, e.ctrlKey ? Math.round(value) : Math.round(value * 1000) / 1000)
+  }
+  const up = () => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    document.body.style.cursor = ''
+    if (!dragged) {
+      down.target.focus()
+      down.target.select?.()
+    }
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
 }
 
 function onWheel(index, e) {
@@ -153,5 +185,14 @@ function onWheel(index, e) {
 
 .vose-text-input-centered {
   text-align: center;
+  cursor: ew-resize;
 }
+
+.vose-text-input-centered:focus {
+  cursor: text;
+}
+
+.axis-x { box-shadow: inset 0 -2px #e5484d; }
+.axis-y { box-shadow: inset 0 -2px #46a758; }
+.axis-z { box-shadow: inset 0 -2px #3e63dd; }
 </style>

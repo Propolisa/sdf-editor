@@ -26,9 +26,8 @@ export class ReactiveSDFNode extends SDFNode {
 
 // 2) A scene subclass that bootstraps the whole tree
 export class ReactiveSDFScene extends SDFScene {
-  constructor(sceneJson) {
-    super(sceneJson)
-    // swap root’s class and wrap all existing nodes
+  _setRoot(json) {
+    super._setRoot(json)
     this._adoptRecursive(this.root)
   }
 

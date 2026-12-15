@@ -49,7 +49,7 @@
                     marginRight: '4px'
                 }" />
 
-                {{ node.name || node.op }}
+                {{ node.name || node.def?.title || node.op }}
             </q-chip>
 
             <!-- Add-child dropdown, only for group nodes -->

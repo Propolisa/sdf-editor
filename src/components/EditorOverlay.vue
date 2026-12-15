@@ -99,22 +99,15 @@
                     label="Name"
                     class="q-mb-sm"
                   />
-                  <q-input dense dark v-model="selected.op" label="Op" class="q-mb-sm" />
-
-                  <!-- args: inline label + editor via q-field -->
-                  <div class="row wrap">
-                    <q-field
-                      v-for="(val, key) in selected.args"
-                      :key="key"
-                      :label="key"
-                      label-always
-                      dense
-                      class="q-mr-md q-mb-sm"
-                      label-class="text-caption text-white"
-                    >
-                      <vector-or-scalar-editor v-model="selected.args[key]" />
-                    </q-field>
-                  </div>
+                  <div class="text-subtitle2 q-mb-sm">{{ selected.def?.title ?? selected.op }}</div>
+                  <property-field
+                    v-for="(val, key) in selected.args"
+                    :key="key"
+                    v-model="selected.args[key]"
+                    :op="selected.op"
+                    :name="key"
+                    :type="selected.def?.args?.[key]"
+                  />
                 </q-form>
               </q-tab-panel>
 
@@ -150,14 +143,7 @@
                     class="modifier-item q-mb-md q-pa-sm bg-grey-8 rounded"
                   >
                     <!-- Op field -->
-                    <q-input
-                      dense
-                      dark
-                      filled
-                      v-model="m.op"
-                      label="Op"
-                      class="q-mb-sm"
-                    />
+                    <span class="text-subtitle2">{{ m.def?.title ?? m.op }}</span>
                     <q-btn
                       text-color="white"
                       size="xs"
@@ -169,22 +155,14 @@
                       style="pointer-events: auto"
                     />
 
-                    <!-- args: inline label + editor -->
-                    <div class="row wrap">
-                      <div
-                        v-for="(val, key) in m.args"
-                        :key="key"
-                        class="row items-center q-mr-md q-mb-sm"
-                      >
-                        <div class="text-caption text-white q-mr-sm">
-                          {{ key }}
-                        </div>
-                        <vector-or-scalar-editor
-                          v-model="m.args[key]"
-                          :wgslType="m?.def?.args[key]"
-                        />
-                      </div>
-                    </div>
+                    <property-field
+                      v-for="(val, key) in m.args"
+                      :key="key"
+                      v-model="m.args[key]"
+                      :op="m.op"
+                      :name="key"
+                      :type="m.def?.args?.[key]"
+                    />
                   </div>
                 </template>
                 <template v-else> No modifiers </template>
@@ -204,7 +182,7 @@ import SD_LIB from "src/lib/sd-lib"
 import { ref, computed, watch as vueWatch } from "vue" // only if you still need watch in setup of other comps
 import TreeNode from "./TreeNode.vue"
 import LibraryPicker from "./LibraryPicker.vue"
-import VectorOrScalarEditor from "./VectorOrScalarEditor.vue"
+import PropertyField from "./PropertyField.vue"
 import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsModal from "./GlobalSettings.vue"
 import SceneSelector from "./SceneSelector.vue"
@@ -216,7 +194,7 @@ export default {
   components: {
     SceneSelector,
     TreeNode,
-    VectorOrScalarEditor,
+    PropertyField,
     LibraryPicker,
     CheatSheetOverlay,
     GlobalSettingsModal

@@ -441,6 +441,16 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @param {boolean} recursive  if true, also include full subtree
    * @returns {object}
    */
+  /** This node and its subtree with their ids, so restoring it keeps every id (undo) */
+  snapshot() {
+    return {
+      ...this.serialize(false),
+      id: this.id,
+      modifiers: this.modifiers.map((m) => ({ op: m.op, args: JSON.parse(JSON.stringify(m.args)), id: m.id })),
+      children: this.children.map((c) => c.snapshot()),
+    }
+  }
+
   serialize(recursive = false) {
 
     let cfg = {
@@ -621,11 +631,27 @@ export class SDFScene {
     this.adapters = new Set()
 
     // Build the actual tree; root will register itself (and its subtree)
-    this.root = new SDFNode(sceneJson, this, null)
+    this._setRoot(sceneJson)
     this.onNeedsRedrawObservable = new Observable()
     this.onNeedsRedrawDepthObservable = new Observable()
     this.selectedNodeId = 0
     this.onNodeSelectedObservable = new Observable()
+  }
+
+  _setRoot(json) {
+    this.root = new SDFNode(json, this, null)
+  }
+
+  /** Replaces the whole tree with a snapshot (SDFNode.snapshot), its ids as they were */
+  restore(snapshot) {
+    this.nextId = 1
+    this.freeIds = []
+    this.usedIds = new Set()
+    this.nodeMap = new Map()
+    this.modifierMap = new Map()
+    this._setRoot(snapshot)
+    this.updateAdapters()
+    this.onNeedsRedrawObservable.notifyObservers(true)
   }
 
   // — Adapter API —

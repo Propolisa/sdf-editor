@@ -87,6 +87,18 @@ fn marchAt(px: vec2i) -> vec4f {
   let size = vec2i(textureDimensions(sdfMarch));
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
 }
+// how much of the selected shape covers uv, filtered bilinearly from the march's texels: the outline's anti-aliasing
+fn selectedAt(uv: vec2f) -> f32 {
+  let f = uv * vec2f(textureDimensions(sdfMarch)) - 0.5;
+  let base = vec2i(floor(f));
+  let t = fract(f);
+  let picked = vec4f(
+    select(0.0, 1.0, marchAt(base).z == uniforms.selected),
+    select(0.0, 1.0, marchAt(base + vec2i(1, 0)).z == uniforms.selected),
+    select(0.0, 1.0, marchAt(base + vec2i(0, 1)).z == uniforms.selected),
+    select(0.0, 1.0, marchAt(base + vec2i(1, 1)).z == uniforms.selected));
+  return mix(mix(picked.x, picked.y, t.x), mix(picked.z, picked.w, t.x), t.y);
+}
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
   let px = vec2i(input.vUV * vec2f(textureDimensions(sdfMarch)));
@@ -100,14 +112,15 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
       colour = vec4f(mix(vec3f(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
   }
-  if (m.z == uniforms.selected && m.z > 0.5) {
+  let inside = selectedAt(input.vUV);
+  if (inside > 0.0 && uniforms.selected > 0.5) {
+    let texel = 1.0 / vec2f(textureDimensions(sdfMarch));
     var edge = 0.0;
     for (var i = 0; i < 8; i++) {
       let a = f32(i) * 0.785398;
-      let q = marchAt(px + vec2i(round(vec2f(cos(a), sin(a)) * uniforms.outline)));
-      edge = edge + select(0.0, 0.25, q.z != m.z);
+      edge = edge + 0.25 * (1.0 - selectedAt(input.vUV + vec2f(cos(a), sin(a)) * uniforms.outline * texel));
     }
-    colour = mix(colour, vec4f(1.0, 0.0, 0.0, 1.0), min(edge, 1.0));
+    colour = mix(colour, vec4f(1.0, 0.0, 0.0, 1.0), min(edge, 1.0) * inside);
   }
   var out: FragmentOutputs;
   out.color = colour;
@@ -167,6 +180,17 @@ vec4 marchAt(ivec2 px) {
   ivec2 size = textureSize(sdfMarch, 0);
   return texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0);
 }
+float selectedAt(vec2 uv) {
+  vec2 f = uv * vec2(textureSize(sdfMarch, 0)) - 0.5;
+  ivec2 base = ivec2(floor(f));
+  vec2 t = fract(f);
+  vec4 picked = vec4(
+    marchAt(base).z == selected ? 1.0 : 0.0,
+    marchAt(base + ivec2(1, 0)).z == selected ? 1.0 : 0.0,
+    marchAt(base + ivec2(0, 1)).z == selected ? 1.0 : 0.0,
+    marchAt(base + ivec2(1, 1)).z == selected ? 1.0 : 0.0);
+  return mix(mix(picked.x, picked.y, t.x), mix(picked.z, picked.w, t.x), t.y);
+}
 void main(void) {
   ivec2 px = ivec2(vUV * vec2(textureSize(sdfMarch, 0)));
   vec4 m = marchAt(px);
@@ -178,14 +202,15 @@ void main(void) {
       colour = vec4(mix(vec3(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
   }
-  if (m.z == selected && m.z > 0.5) {
+  float inside = selectedAt(vUV);
+  if (inside > 0.0 && selected > 0.5) {
+    vec2 texel = 1.0 / vec2(textureSize(sdfMarch, 0));
     float edge = 0.0;
     for (int i = 0; i < 8; i++) {
       float a = float(i) * 0.785398;
-      vec4 q = marchAt(px + ivec2(round(vec2(cos(a), sin(a)) * outline)));
-      edge += q.z != m.z ? 0.25 : 0.0;
+      edge += 0.25 * (1.0 - selectedAt(vUV + vec2(cos(a), sin(a)) * outline * texel));
     }
-    colour = mix(colour, vec4(1.0, 0.0, 0.0, 1.0), min(edge, 1.0));
+    colour = mix(colour, vec4(1.0, 0.0, 0.0, 1.0), min(edge, 1.0) * inside);
   }
   gl_FragColor = colour;
 }`,
@@ -312,8 +337,10 @@ export function createRaymarcher({ scene, camera, settings, light = new Vector3(
     if (reading || !target) return
     reading = true
     const { width, height } = size()
-    const x = Math.min(width - 1, Math.max(0, Math.floor(scene.pointerX)))
-    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - scene.pointerY)))
+    // the pointer is in CSS pixels, the target in render pixels (fewer under hardware scaling)
+    const scale = 1 / engine.getHardwareScalingLevel()
+    const x = Math.min(width - 1, Math.max(0, Math.floor(scene.pointerX * scale)))
+    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - scene.pointerY * scale)))
     try {
       const texel = await engine._readTexturePixels(target.texture, 1, 1, -1, 0, null, true, false, x, y)
       hovered = new Float32Array(texel.buffer, texel.byteOffset, 4)[2]

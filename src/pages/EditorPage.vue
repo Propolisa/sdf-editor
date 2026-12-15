@@ -40,6 +40,7 @@ import { setupRaymarchingPp } from "src/lib/postprocess"
 import { setupSceneGrid } from "src/lib/setup-scene-grid"
 import { SDFScene } from "src/lib/classes"
 import { ReactiveSDFScene } from "src/lib/reactive-classes"
+import { createHistory } from "src/lib/history.js"
 import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 
@@ -88,9 +89,10 @@ async function resetBabylon() {
   if (engine.value) engine.value?.dispose()
   // WebGPU where the browser has it, WebGL 2 otherwise or when asked (?engine=webgl)
   const webgl = new URLSearchParams(location.search).get("engine") === "webgl" || !navigator.gpu
-  if (webgl) engine.value = new Engine(canvas.value, true)
+  // an opaque canvas, and on WebGL a desynchronized one, lets the browser show frames without compositing them
+  if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: true })
   else {
-    engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true })
+    engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true, premultipliedAlpha: false })
     await engine.value.initAsync()
   }
 
@@ -192,6 +194,22 @@ function setupScene(sceneData) {
   const reactiveScene = reactive(sdfObj)
   sdf_scene.value = reactiveScene
 
+  const history = createHistory(reactiveScene)
+  const onKey = (event) => {
+    if (!(event.ctrlKey || event.metaKey) || event.target.closest?.("input, textarea, [contenteditable]")) return
+    const key = event.key.toLowerCase()
+    const redo = key === "y" || (key === "z" && event.shiftKey)
+    if (key !== "z" && !redo) return
+    event.preventDefault()
+    if (redo) history.redo()
+    else history.undo()
+  }
+  window.addEventListener("keydown", onKey)
+  thisScene.onDisposeObservable.add(() => {
+    window.removeEventListener("keydown", onKey)
+    history.dispose()
+  })
+
   const { adapter: bazAdapter, sdf } = generateSceneAndBabylonAdapter(sdfObj, scene.value)
   adapter.value = markRaw(bazAdapter)
   sdf.registerAdapter(bazAdapter)
@@ -216,7 +234,7 @@ function setupScene(sceneData) {
   camera.radius = 11
 
   // for tests and benchmarks
-  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface }
+  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface, sdf: () => sdf_scene.value }
 
   engine.value.runRenderLoop(() => {
     camera.update()

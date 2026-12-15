@@ -5,8 +5,6 @@ import {
   Quaternion,
   Vector3,
   UtilityLayerRenderer,
-  BoundingBoxGizmo,
-  Color3,
   SixDofDragBehavior,
   MultiPointerScaleBehavior,
 } from '@babylonjs/core'
@@ -23,27 +21,11 @@ export class SDFBabylonAdapter {
     this.sdfScene = sdfScene
     this.babylonScene = babylonScene
     this.nodeMap = new Map() // SDFNode -> Mesh
-    this._gizmoMap = new Map() // SDFNode -> BoundingBoxGizmo
 
     // // Utility layer for all gizmos
     // this._utilLayer = new UtilityLayerRenderer(this.babylonScene)
     // this._utilLayer.setRenderCamera(babylonScene.activeCamera)
     // this._utilLayer.utilityLayerScene.autoClearDepthAndStencil = false
-
-    // Listen for selection changes to show/hide gizmos
-    // this.sdfScene.onNodeSelectedObservable.add(([newId, oldId]) => {
-    //   const newNode = this._getNodeById(newId)
-    //   const oldNode = this._getNodeById(oldId || 0)
-    //   // Hide gizmo for previously selected node
-    //   if (oldNode && this._gizmoMap.has(oldNode)) {
-    //     this._gizmoMap.get(oldNode).attachedMesh = this.dummy
-    //   }
-    //   // Show gizmo for newly selected node
-    //   if (newNode && this._gizmoMap.has(newNode)) {
-    //     const mesh = this.nodeMap.get(newNode)
-    //     this._gizmoMap.get(newNode).attachedMesh = mesh
-    //   }
-    // })
 
     this.sync()
   }
@@ -53,13 +35,7 @@ export class SDFBabylonAdapter {
     // Create meshes for new nodes, and their gizmos
     this.sdfScene.traverse((node) => {
       if (!this.nodeMap.has(node)) {
-        const mesh = this._createMeshFromNode(node)
-        this.nodeMap.set(node, mesh)
-
-        // Create a gizmo but don't attach it until selection
-        const gizmo = new BoundingBoxGizmo(Color3.FromHexString('#0984e3'))
-        gizmo.attachedMesh = this.dummy
-        this._gizmoMap.set(node, gizmo)
+        this.nodeMap.set(node, this._createMeshFromNode(node))
       }
     })
     // Dispose meshes & gizmos whose nodes have been removed
@@ -67,12 +43,6 @@ export class SDFBabylonAdapter {
       if (!this._nodeStillInScene(node)) {
         mesh.dispose()
         this.nodeMap.delete(node)
-        // also clean up gizmo
-        const g = this._gizmoMap.get(node)
-        if (g) {
-          g.dispose()
-          this._gizmoMap.delete(node)
-        }
       }
     }
   }
