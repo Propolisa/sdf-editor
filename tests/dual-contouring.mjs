@@ -50,12 +50,13 @@ function countMissing(keys, from) {
 
 const vertexOfCell = ({ cells }) => new Map(Array.from(cells, (cell, vertex) => [cell, vertex]))
 
-// GPU vertices with no CPU vertex in their cell, or one further than `within`
+// GPU vertices with no CPU vertex in their cell, or one further than `within`, or marked sharp where it is not
 function vertexDifferences(gpuMesh, cpuMesh, within) {
   const cpuVertex = vertexOfCell(cpuMesh)
   let missing = 0
   let far = 0
   let worst = 0
+  let sharp = 0
   for (let v = 0; v < gpuMesh.vertices; v++) {
     const other = cpuVertex.get(gpuMesh.cells[v])
     if (other === undefined) {
@@ -65,8 +66,9 @@ function vertexDifferences(gpuMesh, cpuMesh, within) {
     const gap = Math.hypot(...[0, 1, 2].map((i) => gpuMesh.positions[4 * v + i] - cpuMesh.positions[4 * other + i]))
     worst = Math.max(worst, gap)
     if (gap > within) far++
+    if (gpuMesh.normals[4 * v + 3] !== cpuMesh.normals[4 * other + 3]) sharp++
   }
-  return { missing, far, worst }
+  return { missing, far, worst, sharp }
 }
 
 const sameMesh = (a, b) => {
@@ -134,11 +136,11 @@ for (const name of Object.keys(ALL)) {
   const cullExact = sameMesh(culled, whole)
   const edges = unclosedEdges(culled, POINTS)
   const allowed = DIFFERING * Math.max(cpu.vertices, 1)
-  const ok = cullExact && edges.odd === 0 && vertices.far + missingCells <= allowed && quads <= allowed
+  const ok = cullExact && edges.odd === 0 && vertices.far + missingCells + vertices.sharp <= allowed && quads <= allowed
   if (!ok) failed++
   console.log(
     `${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(11)} vertices ${culled.vertices}/${cpu.vertices} triangles ${culled.triangles}/${cpu.triangles} (GPU/CPU); ` +
-      `cells differing ${missingCells}, vertices apart ${vertices.far} (worst ${(vertices.worst / spacing).toExponential(1)} spacing), quads differing ${quads}, split otherwise ${splits}; ` +
+      `cells differing ${missingCells}, vertices apart ${vertices.far} (worst ${(vertices.worst / spacing).toExponential(1)} spacing), sharp ${vertices.sharp} differing, quads differing ${quads}, split otherwise ${splits}; ` +
       `|sdf| mean ${gap.mean.toFixed(4)} max ${gap.worst.toFixed(3)} spacing; cull ${cullExact ? 'exact' : 'DIFFERS'}; ` +
       `edges open ${edges.odd}, non-manifold ${edges.shared}; CPU ${(ms / 1000).toFixed(1)} s`,
   )

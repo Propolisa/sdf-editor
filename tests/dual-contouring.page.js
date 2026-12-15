@@ -6,8 +6,8 @@ import { SCENES } from '../src/lib/scenes.js'
 import { IMPORTED } from '../src/lib/scenes/imported/index.js'
 
 const NO_CULLING = 1e20
-const plain = ({ positions, indices, cells, vertices, triangles, origin, spacing }) =>
-  ({ positions: Array.from(positions), indices: Array.from(indices), cells: Array.from(cells), vertices, triangles, origin, spacing })
+const plain = ({ positions, normals, indices, cells, vertices, triangles, origin, spacing }) =>
+  ({ positions: Array.from(positions), normals: Array.from(normals), indices: Array.from(indices), cells: Array.from(cells), vertices, triangles, origin, spacing })
 
 /** names, points → { name: { culled, whole } } of meshes, or { error } */
 export async function run(names, points) {

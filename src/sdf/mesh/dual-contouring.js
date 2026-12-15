@@ -13,8 +13,6 @@ const PASSES = {
     'crossingPoints', 'crossingNormals'],
   joinQuads: ['grid', 'counts', 'vertexOfCell', 'crossings', 'positions', 'indices'],
 }
-// placeVertices alone reads no field
-const SAMPLES_FIELD = new Set(['findLiveBricks', 'scanBricks', 'placeCrossings', 'joinQuads'])
 const ARGS_OF = { scanBricks: ['scanArgs', 0], placeCrossings: ['listArgs', 0], placeVertices: ['listArgs', 12], joinQuads: ['listArgs', 0] }
 const MAX_POINTS = 512
 const STORAGE = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST
@@ -88,7 +86,7 @@ export async function createDualContouring(device, { field, lipschitz = 1 }) {
         layout: pipeline.getBindGroupLayout(0),
         entries: uses.map((buffer) => ({ binding: BUFFERS.indexOf(buffer), resource: { buffer: buffers[buffer] } })),
       }))
-      if (fieldEntries.length && SAMPLES_FIELD.has(name)) pass.setBindGroup(1, device.createBindGroup({ layout: pipeline.getBindGroupLayout(1), entries: fieldEntries }))
+      if (fieldEntries.length) pass.setBindGroup(1, device.createBindGroup({ layout: pipeline.getBindGroupLayout(1), entries: fieldEntries }))
       if (ARGS_OF[name]) pass.dispatchWorkgroupsIndirect(buffers[ARGS_OF[name][0]], ARGS_OF[name][1])
       else pass.dispatchWorkgroups(Math.ceil(bricks / 64))
       pass.end()

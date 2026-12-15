@@ -157,8 +157,13 @@ fn scanBricks(
 
 // The least-squares solution of the symmetric system a x = b, by Jacobi rotations; directions the planes barely
 // constrain (singular values under a tenth of the largest, so eigenvalues under a hundredth) are left at zero, so the
-// solution stays near the mean.
-fn solveSymmetric(a: mat3x3f, b: vec3f) -> vec3f {
+// solution stays near the mean. Two directions kept are an edge, three a corner.
+struct LeastSquares {
+  x: vec3f,
+  kept: u32,
+}
+
+fn solveSymmetric(a: mat3x3f, b: vec3f) -> LeastSquares {
   var d = a;
   var basis = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
   let pairs = array<vec2i, 3>(vec2i(0, 1), vec2i(0, 2), vec2i(1, 2));
@@ -180,10 +185,47 @@ fn solveSymmetric(a: mat3x3f, b: vec3f) -> vec3f {
   let largest = max(abs(d[0][0]), max(abs(d[1][1]), abs(d[2][2])));
   let projected = transpose(basis) * b;
   var x = vec3f(0.0);
+  var kept = 0u;
   for (var k = 0; k < 3; k++) {
-    if (abs(d[k][k]) > 0.01 * largest) { x += basis[k] * (projected[k] / d[k][k]); }
+    if (abs(d[k][k]) > 0.01 * largest) {
+      x += basis[k] * (projected[k] / d[k][k]);
+      kept++;
+    }
   }
-  return x;
+  return LeastSquares(x, kept);
+}
+
+// The least-squares solution with each axis whose held is 1 held at its value in at, the others free.
+fn solveHolding(a: mat3x3f, b: vec3f, held: vec3f, at: vec3f) -> vec3f {
+  let free = vec3f(1.0) - held;
+  let freeOnly = mat3x3f(a[0] * free * free.x, a[1] * free * free.y, a[2] * free * free.z);
+  return solveSymmetric(freeOnly, (b - a * (at * held)) * free).x * free + at * held;
+}
+
+// The summed squared distances of x from the planes, with x taken from the planes' mean as a, b and c are.
+fn quadricError(a: mat3x3f, b: vec3f, c: f32, x: vec3f) -> f32 { return dot(x, a * x) - 2.0 * dot(b, x) + c; }
+
+// The quadric's minimum over the box from low to high: its free minimum if that lies inside, else the least error
+// over the box's faces, edges and corners (Schaefer and Warren, "Dual Contouring: The Secret Sauce").
+// Errors within a thousandth of the box's side squared count as equal, and the one nearer the mean is taken, as the
+// free solution is the nearest of its equals.
+fn minimumInBox(a: mat3x3f, b: vec3f, c: f32, low: vec3f, high: vec3f, free: vec3f) -> vec3f {
+  var best = free;
+  if (all(best >= low) && all(best <= high)) { return best; }
+  let sameError = 1e-3 * (high.x - low.x) * (high.x - low.x);
+  var bestError = 3.4e38;
+  // each axis free (0), held at low (1) or held at high (2)
+  for (var holding = 1; holding < 27; holding++) {
+    let digits = vec3i(holding % 3, (holding / 3) % 3, holding / 9);
+    let held = select(vec3f(0.0), vec3f(1.0), digits != vec3i(0));
+    let x = clamp(solveHolding(a, b, held, select(low, high, digits == vec3i(2))), low, high);
+    let error = quadricError(a, b, c, x);
+    if (error < bestError - sameError || (error < bestError + sameError && dot(x, x) < dot(best, best))) {
+      best = x;
+      bestError = min(error, bestError);
+    }
+  }
+  return best;
 }
 
 // The zero of the field between a and b, whose samples differ in sign: bisected, then interpolated in the last step.
@@ -221,7 +263,7 @@ fn placeCrossings(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation
   }
 }
 
-// A cell's vertex minimises the squared distance to the tangent planes at its edges' crossings.
+// A cell's vertex minimises the squared distance to the tangent planes at its edges' crossings, within the cell.
 @compute @workgroup_size(64)
 fn placeVertices(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
   let index = dispatchedGroup(group) * WORKGROUP + lane;
@@ -248,15 +290,31 @@ fn placeVertices(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_
   mean /= f32(count);
   var ata = mat3x3f(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
   var atb = vec3f(0.0);
+  var btb = 0.0;
   for (var k = 0; k < count; k++) {
     let n = planeNormals[k];
+    let along = dot(n, points[k] - mean);
     ata += mat3x3f(n * n.x, n * n.y, n * n.z);
-    atb += n * dot(n, points[k] - mean);
+    atb += n * along;
+    btb += along * along;
   }
-  let low = pointAt(cell);
-  let vertex = clamp(mean + solveSymmetric(ata, atb), low, low + vec3f(grid.spacing));
+  let low = pointAt(cell) - mean;
+  let high = low + vec3f(grid.spacing);
+  let solved = solveSymmetric(ata, atb);
+  let free = solved.x;
+  var vertex = mean + minimumInBox(ata, atb, btb, low, high, free);
+  // A ridge or corner thinner than a cell can stand out of it unsampled: the planes' free minimum is taken there,
+  // within the neighbouring cells, when the field finds it nearer the surface than the cell's own minimum by more
+  // than a thousandth of a cell.
+  let reach = vec3f(grid.spacing);
+  let outside = any(free < low) || any(free > high);
+  let nearer = abs(sdf(mean + free)) < abs(sdf(vertex)) - 1e-3 * grid.spacing;
+  if (outside && all(free >= low - reach) && all(free <= high + reach) && nearer) {
+    vertex = mean + free;
+  }
   positions[index] = vec4f(vertex, 1.0);
-  normals[index] = vec4f(normalize(normalSum), 0.0);
+  // w marks a sharp edge or corner, where one normal cannot shade both sides
+  normals[index] = vec4f(normalize(normalSum), select(0.0, 1.0, solved.kept >= 2u));
 }
 
 // Each crossing joins the vertices of its 4 cells in a quad facing out, split along the diagonal whose midpoint

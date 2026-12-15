@@ -11,7 +11,7 @@ export function dualContour(sdf, { origin, spacing, points, lipschitz = 1 }) {
   const live = findLiveBricks(sdf, grid)
   const { crossings, crossingSamples, activeCells, vertexOfCell } = scanBricks(sdf, grid, live)
   const { crossingPoints, crossingNormals, cellEdgeCrossings } = placeCrossings(sdf, grid, crossings, crossingSamples, vertexOfCell, activeCells.length)
-  const { positions, normals } = placeVertices(grid, activeCells, crossingPoints, crossingNormals, cellEdgeCrossings)
+  const { positions, normals } = placeVertices(sdf, grid, activeCells, crossingPoints, crossingNormals, cellEdgeCrossings)
   const indices = joinQuads(sdf, grid, crossings, vertexOfCell, positions)
   return { positions, normals, indices, cells: activeCells, vertices: activeCells.length, triangles: 2 * crossings.length }
 }
@@ -157,8 +157,8 @@ const identity = (out) => out.fill(0).fill(1, 0, 1).fill(1, 4, 5).fill(1, 8, 9)
 const PAIRS = [[0, 1], [0, 2], [1, 2]]
 const scratch = Array.from({ length: 4 }, () => new Float64Array(9))
 
-/** As the WGSL: least squares of the symmetric `a` x = `b` by Jacobi rotations; directions with singular values under
- * a tenth of the largest (eigenvalues under a hundredth) are left at zero. */
+/** As the WGSL: least squares of the symmetric `a` x = `b` by Jacobi rotations, into `out`; directions with singular
+ * values under a tenth of the largest (eigenvalues under a hundredth) are left at zero. Answers how many it kept. */
 export function solveSymmetric(a, b, out) {
   const d = Float64Array.from(a)
   const basis = identity(new Float64Array(9))
@@ -179,10 +179,67 @@ export function solveSymmetric(a, b, out) {
   }
   const largest = Math.max(Math.abs(d[0]), Math.abs(d[4]), Math.abs(d[8]))
   out.fill(0)
+  let kept = 0
   for (let k = 0; k < 3; k++) {
     if (Math.abs(d[4 * k]) <= 0.01 * largest) continue
     const projected = basis[3 * k] * b[0] + basis[3 * k + 1] * b[1] + basis[3 * k + 2] * b[2]
     for (let i = 0; i < 3; i++) out[i] += basis[3 * k + i] * (projected / d[4 * k])
+    kept++
+  }
+  return kept
+}
+
+// The least-squares solution with each axis whose held is 1 held at its value in at, the others free
+function solveHolding(a, b, held, at, out) {
+  const freeOnly = new Float64Array(9)
+  const pushed = new Float64Array(3)
+  for (let c = 0; c < 3; c++) {
+    for (let r = 0; r < 3; r++) freeOnly[3 * c + r] = a[3 * c + r] * (1 - held[r]) * (1 - held[c])
+  }
+  for (let r = 0; r < 3; r++) {
+    let heldPart = 0
+    for (let c = 0; c < 3; c++) heldPart += a[3 * c + r] * at[c] * held[c]
+    pushed[r] = (b[r] - heldPart) * (1 - held[r])
+  }
+  solveSymmetric(freeOnly, pushed, out)
+  for (let i = 0; i < 3; i++) out[i] = out[i] * (1 - held[i]) + at[i] * held[i]
+  return out
+}
+
+// The summed squared distances of x from the planes, with x taken from the planes' mean as a, b and c are
+function quadricError(a, b, c, x) {
+  let error = c
+  for (let col = 0; col < 3; col++) {
+    for (let r = 0; r < 3; r++) error += x[r] * a[3 * col + r] * x[col]
+    error -= 2 * b[col] * x[col]
+  }
+  return error
+}
+
+/** As the WGSL: the quadric's minimum over the box from low to high, its free minimum if that lies inside, else the
+ * least error over the box's faces, edges and corners (Schaefer and Warren, "Dual Contouring: The Secret Sauce").
+ * Errors within a thousandth of the box's side squared count as equal, and the one nearer the mean is taken. */
+export function minimumInBox(a, b, c, low, high, free, out) {
+  out.set(free)
+  if ([0, 1, 2].every((i) => out[i] >= low[i] && out[i] <= high[i])) return out
+  const [held, at, x] = [new Float64Array(3), new Float64Array(3), new Float64Array(3)]
+  const sameError = 1e-3 * (high[0] - low[0]) ** 2
+  const lengthSquared = (v) => v[0] * v[0] + v[1] * v[1] + v[2] * v[2]
+  let bestError = Infinity
+  // each axis free (0), held at low (1) or held at high (2)
+  for (let holding = 1; holding < 27; holding++) {
+    const digits = [holding % 3, Math.floor(holding / 3) % 3, Math.floor(holding / 9)]
+    for (let i = 0; i < 3; i++) {
+      held[i] = digits[i] === 0 ? 0 : 1
+      at[i] = digits[i] === 2 ? high[i] : low[i]
+    }
+    solveHolding(a, b, held, at, x)
+    for (let i = 0; i < 3; i++) x[i] = Math.min(Math.max(x[i], low[i]), high[i])
+    const error = quadricError(a, b, c, x)
+    if (error < bestError - sameError || (error < bestError + sameError && lengthSquared(x) < lengthSquared(out))) {
+      out.set(x)
+      bestError = Math.min(error, bestError)
+    }
   }
   return out
 }
@@ -231,17 +288,17 @@ function placeCrossings(sdf, grid, crossings, crossingSamples, vertexOfCell, cel
   return { crossingPoints, crossingNormals, cellEdgeCrossings }
 }
 
-// A cell's vertex minimises the squared distance to the tangent planes at its edges' crossings.
-function placeVertices(grid, activeCells, crossingPoints, crossingNormals, cellEdgeCrossings) {
+// A cell's vertex minimises the squared distance to the tangent planes at its edges' crossings, within the cell.
+function placeVertices(sdf, grid, activeCells, crossingPoints, crossingNormals, cellEdgeCrossings) {
   const n = grid.points
   const positions = new Float64Array(4 * activeCells.length)
   const normals = new Float64Array(4 * activeCells.length)
-  const low = new Float64Array(3)
+  const [low, high] = [new Float64Array(3), new Float64Array(3)]
   const mean = new Float64Array(3)
   const normalSum = new Float64Array(3)
   const ata = new Float64Array(9)
   const atb = new Float64Array(3)
-  const offset = new Float64Array(3)
+  const [free, offset] = [new Float64Array(3), new Float64Array(3)]
   activeCells.forEach((cell, vertex) => {
     const edges = cellEdgeCrossings.subarray(12 * vertex, 12 * vertex + 12)
     let count = 0
@@ -258,6 +315,7 @@ function placeVertices(grid, activeCells, crossingPoints, crossingNormals, cellE
     for (let i = 0; i < 3; i++) mean[i] /= count
     ata.fill(0)
     atb.fill(0)
+    let btb = 0
     for (const crossing of edges) {
       if (crossing < 0) continue
       const normal = crossingNormals.subarray(3 * crossing, 3 * crossing + 3)
@@ -267,12 +325,27 @@ function placeVertices(grid, activeCells, crossingPoints, crossingNormals, cellE
         for (let r = 0; r < 3; r++) ata[3 * c + r] += normal[r] * normal[c]
         atb[c] += normal[c] * along
       }
+      btb += along * along
     }
-    solveSymmetric(ata, atb, offset)
     pointAt(grid, cell % n, Math.floor(cell / n) % n, Math.floor(cell / (n * n)), low)
-    for (let i = 0; i < 3; i++) positions[4 * vertex + i] = Math.min(Math.max(mean[i] + offset[i], low[i]), low[i] + grid.spacing)
+    for (let i = 0; i < 3; i++) {
+      low[i] -= mean[i]
+      high[i] = low[i] + grid.spacing
+    }
+    const kept = solveSymmetric(ata, atb, free)
+    minimumInBox(ata, atb, btb, low, high, free, offset)
+    // A ridge or corner thinner than a cell can stand out of it unsampled: the planes' free minimum is taken there,
+    // within the neighbouring cells, when the field finds it nearer the surface than the cell's own minimum by more
+    // than a thousandth of a cell.
+    const outside = [0, 1, 2].some((i) => free[i] < low[i] || free[i] > high[i])
+    const inReach = [0, 1, 2].every((i) => free[i] >= low[i] - grid.spacing && free[i] <= high[i] + grid.spacing)
+    const fieldAt = (x) => Math.abs(sdf(mean[0] + x[0], mean[1] + x[1], mean[2] + x[2]))
+    if (outside && inReach && fieldAt(free) < fieldAt(offset) - 1e-3 * grid.spacing) offset.set(free)
+    for (let i = 0; i < 3; i++) positions[4 * vertex + i] = mean[i] + offset[i]
     positions[4 * vertex + 3] = 1
     normals.set(normalize(normalSum), 4 * vertex)
+    // w marks a sharp edge or corner, where one normal cannot shade both sides
+    normals[4 * vertex + 3] = kept >= 2 ? 1 : 0
   })
   return { positions, normals }
 }
