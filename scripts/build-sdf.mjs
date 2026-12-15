@@ -1,11 +1,12 @@
-// Prints the SDF op library (src/sdf/ops, written once in the dialect) to WGSL, GLSL and scalar JS in src/sdf/gen.
+// Prints the SDF op library (src/sdf/ops, written once in the dialect) to WGSL, GLSL, scalar JS and C# in src/sdf/gen.
 // node scripts/build-sdf.mjs [--check] (--check fails when a generated file is stale)
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { readModule, printModule } from '../src/sdf/dialect/compile.js'
 import { wgsl } from '../src/sdf/dialect/wgsl.js'
 import { glsl } from '../src/sdf/dialect/glsl.js'
-import { printJsModule } from '../src/sdf/dialect/js.js'
+import { printJsModule, printScalarModule } from '../src/sdf/dialect/js.js'
+import { CS } from '../src/sdf/dialect/cs.js'
 
 const root = resolve(import.meta.dirname, '..')
 const opsDir = join(root, 'src/sdf/ops')
@@ -25,13 +26,14 @@ const table = []
 for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
   const module = readModule(readFileSync(join(opsDir, file), 'utf8'))
   const name = file.replace(/\.js$/, '')
-  const source = (target) => {
-    const { constants, functions } = printModule(module, target)
+  const source = (print) => {
+    const { constants, functions } = print(module)
     const entries = module.functions.map((f, i) => `  ${f.name}: { code: ${JSON.stringify(functions[i])}, uses: ${JSON.stringify([...f.uses])} },`)
     return `${header(file)}export const CONSTANTS = ${JSON.stringify(constants.join('\n'))}\nexport const FUNCTIONS = {\n${entries.join('\n')}\n}\n`
   }
-  write(`${name}.wgsl.js`, source(wgsl))
-  write(`${name}.glsl.js`, source(glsl))
+  write(`${name}.wgsl.js`, source((m) => printModule(m, wgsl)))
+  write(`${name}.glsl.js`, source((m) => printModule(m, glsl)))
+  write(`${name}.cs.js`, source((m) => printScalarModule(m, CS)))
   write(`${name}.cpu.js`, `${header(file)}${printJsModule(module)}\n`)
   const signatures = module.functions
     .filter((f) => f.exported)
@@ -42,7 +44,7 @@ for (const file of readdirSync(opsDir).filter((f) => f.endsWith('.js'))) {
 
 // every op file's code for a target, for an interpreter of any op
 const opFiles = readdirSync(opsDir).filter((f) => f.endsWith('.js')).map((f) => f.replace(/\.js$/, ''))
-for (const target of ['wgsl', 'glsl', 'cpu']) {
+for (const target of ['wgsl', 'glsl', 'cs', 'cpu']) {
   const imports = opFiles.map((f, i) => `import * as m${i} from './${f}.${target}.js'`).join('\n')
   const value = target === 'cpu' ? `{ ${opFiles.map((_, i) => `...m${i}`).join(', ')} }` : `[${opFiles.map((_, i) => `m${i}`).join(', ')}]`
   write(`library.${target}.js`, `${header('*')}${imports}\nexport const LIBRARY = ${value}\n`)

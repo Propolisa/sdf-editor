@@ -1,0 +1,25 @@
+// Generated from src/sdf/ops/combine.js by scripts/build-sdf.mjs: do not edit.
+export const CONSTANTS = ""
+export const FUNCTIONS = {
+  opUnion: { code: "public static float opUnion(float d1, float d2) {\n  return min(d1, d2);\n}", uses: [] },
+  opSubtract: { code: "public static float opSubtract(float d1, float d2) {\n  return max(d1, -d2);\n}", uses: [] },
+  opIntersect: { code: "public static float opIntersect(float d1, float d2) {\n  return max(d1, d2);\n}", uses: [] },
+  opChamferUnion: { code: "public static float opChamferUnion(float d1, float d2, float r) {\n  return min(min(d1, d2), (((d1 - r) + d2) * 0.5f));\n}", uses: [] },
+  opChamferSubtract: { code: "public static float opChamferSubtract(float d1, float d2, float r) {\n  return max(max(d1, -d2), (((d1 + r) - d2) * 0.5f));\n}", uses: [] },
+  opChamferIntersect: { code: "public static float opChamferIntersect(float d1, float d2, float r) {\n  return max(max(d1, d2), (((d1 + r) + d2) * 0.5f));\n}", uses: [] },
+  blend: { code: "public static float blend(float gap, float k) {\n  var h = max((k - abs(gap)), 0f);\n  return (((h * h) * 0.25f) / max(k, 1e-30f));\n}", uses: [] },
+  opSmoothUnion: { code: "public static float opSmoothUnion(float d1, float d2, float k) {\n  return (min(d1, d2) - blend((d1 - d2), k));\n}", uses: ["blend"] },
+  opSmoothSubtract: { code: "public static float opSmoothSubtract(float d1, float d2, float k) {\n  return (max(d1, -d2) + blend((d1 + d2), k));\n}", uses: ["blend"] },
+  opSmoothIntersect: { code: "public static float opSmoothIntersect(float d1, float d2, float k) {\n  return (max(d1, d2) + blend((d1 - d2), k));\n}", uses: ["blend"] },
+  opDisplace: { code: "public static float opDisplace(float d1, float d2) {\n  return (d1 + d2);\n}", uses: [] },
+  opUnionShare: { code: "public static float opUnionShare(float d1, float d2, float k) {\n  return ((d1 < d2) ? 1f : 0f);\n}", uses: [] },
+  opSubtractShare: { code: "public static float opSubtractShare(float d1, float d2, float k) {\n  return 1f;\n}", uses: [] },
+  opIntersectShare: { code: "public static float opIntersectShare(float d1, float d2, float k) {\n  return ((d1 > d2) ? 1f : 0f);\n}", uses: [] },
+  opSmoothUnionShare: { code: "public static float opSmoothUnionShare(float d1, float d2, float k) {\n  return clamp((0.5f + ((0.5f * (d2 - d1)) / k)), 0f, 1f);\n}", uses: [] },
+  opSmoothSubtractShare: { code: "public static float opSmoothSubtractShare(float d1, float d2, float k) {\n  return 1f;\n}", uses: [] },
+  opSmoothIntersectShare: { code: "public static float opSmoothIntersectShare(float d1, float d2, float k) {\n  return clamp((0.5f - ((0.5f * (d2 - d1)) / k)), 0f, 1f);\n}", uses: [] },
+  opChamferUnionShare: { code: "public static float opChamferUnionShare(float d1, float d2, float k) {\n  return ((d1 < d2) ? 1f : 0f);\n}", uses: [] },
+  opChamferSubtractShare: { code: "public static float opChamferSubtractShare(float d1, float d2, float k) {\n  return 1f;\n}", uses: [] },
+  opChamferIntersectShare: { code: "public static float opChamferIntersectShare(float d1, float d2, float k) {\n  return ((d1 > d2) ? 1f : 0f);\n}", uses: [] },
+  opDisplaceShare: { code: "public static float opDisplaceShare(float d1, float d2, float k) {\n  return 1f;\n}", uses: [] },
+}

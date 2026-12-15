@@ -1,4 +1,4 @@
-// A program's evaluation in WGSL or GLSL: sdfDistance(p) and sdfSurface(p) (its colour and shape id).
+// A program's evaluation in WGSL, GLSL or C#: sdfDistance(p) and sdfSurface(p) (its colour and shape id).
 // The interpreter reads any program of the ops it is made for from the texture sdfProgram. The specialised form is
 // made for one program's structure and reads the same texture at fixed addresses, so it stays right while
 // compile(scene).structure is unchanged. Both come from one description of each instruction below.
@@ -84,13 +84,13 @@ const farCell = (target, surface) => [
   target.declare(false, 'cell', 'SdfCell', 'sdfCellAt(p)'),
   target.declare(false, 'count', 'i32', `${target.pick('cell.record < 0', '2', target.int('sdfCellTexel(max(cell.record, 0)).z'))}`),
   'if (count == 0) {',
-  surface ? '  return SdfSurface(vec4(0.0), 0.0);'.replace('vec4', target.type('vec4')) : '  return sdfFarBound(cell, p);',
+  `  return ${surface ? target.construct('SdfSurface', [target.construct('vec4', ['0.0']), '0.0']) : 'sdfFarBound(cell, p)'};`,
   '}',
 ]
 // whether the world point lies beyond a bound's sphere by more than the margin and the distance it is against (the
 // result so far, negated for a cutter): its skip
 const far = (sphere, margin, against) => `length(points[0] - ${sphere}.xyz) - ${sphere}.w - ${margin} >= ${against}`
-const ending = (surface) => (surface ? ['return SdfSurface(colours[0], ids[0]);'] : ['return distances[0];'])
+const ending = (target, surface) => [`return ${surface ? target.construct('SdfSurface', ['colours[0]', 'ids[0]']) : 'distances[0]'};`]
 const signature = (target, surface, body) =>
   target.define(surface ? 'sdfSurface' : 'sdfDistance', [['p', 'vec3']], surface ? 'SdfSurface' : 'f32', body.map((l) => `  ${l}`))
 
@@ -177,7 +177,7 @@ export function interpreter(target, library, ops, { cells = false, count = false
     ...registers(target, surface),
     target.declare(true, 'pc', 'i32', target.int('0')),
     ...(cells ? [target.declare(true, 'r', 'i32', target.int('0')), ...ranges(surface)] : [target.declare(false, 'end', 'i32', target.int('1 << 30')), ...run(surface)]),
-    ...ending(surface),
+    ...ending(target, surface),
   ]
   return [...preamble(target, library, names, { cells, count }), lengths(target, names), signature(target, false, body(false)), signature(target, true, body(true))].join('\n')
 }
@@ -207,7 +207,7 @@ export function specialised(target, library, program, { cells = false, count = f
     }
     return lines
   }
-  const body = (surface) => [...(cells ? farCell(target, surface) : []), ...registers(target, surface), ...block(0, program.length, surface), ...ending(surface)]
+  const body = (surface) => [...(cells ? farCell(target, surface) : []), ...registers(target, surface), ...block(0, program.length, surface), ...ending(target, surface)]
   const distance = body(false)
   const surface = body(true)
   return [...preamble(target, library, names, { cells, count }), signature(target, false, distance), signature(target, true, surface)].join('\n')

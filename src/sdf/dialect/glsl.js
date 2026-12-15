@@ -10,7 +10,7 @@ export const glsl = {
   constant: (name, value) => `const float ${ident(name)} = ${float(value)};`,
   declare: (mutable, name, t, value) => `${TYPE[t] ?? t} ${ident(name)} = ${value};`,
   pick: (test, a, b) => `(${test} ? ${a} : ${b})`,
-  construct: (t, args) => `${TYPE[t]}(${args.join(', ')})`,
+  construct: (t, args) => `${TYPE[t] ?? t}(${args.join(', ')})`,
   call: (name, args) => `${name}(${args.join(', ')})`,
   fn: (fn, body) =>
     `${TYPE[fn.returns]} ${ident(fn.name)}(${fn.params.map((p) => `${TYPE[p.type]} ${ident(p.name)}`).join(', ')}) {\n${body(fn.node.body.body, 1).join('\n')}\n}`,
