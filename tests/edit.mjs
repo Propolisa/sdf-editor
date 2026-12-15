@@ -65,5 +65,12 @@ import { startTool } from '../src/sdf/tools.js'
   spin.type('2')
   spin.confirm()
   assert.equal(edit.find(store.read(), 2).args.r, 0.2, 'a uniform scale scales the radius')
+  // a sphere is placed by its move modifier
+  const ball = edit.withIds({ op: 'opUnion', args: {}, material: {}, modifiers: [], children: [{ ...edit.nodeFor('sdSphere'), modifiers: [{ op: 'opTranslate', args: { t: [1, 2, 0] } }] }] })
+  const balls = historyStore(ball)
+  const roll = startTool({ store: { read: balls.read, write: (next, label, o) => !o?.preview && balls.write(next, label) }, view, id: 2, mode: 'grab', pointer: [1, 2] })
+  roll.pointer(1.5, 1.75)
+  roll.confirm()
+  assert.deepEqual(edit.find(balls.read(), 2).modifiers[0].args.t, [1.5, 1.75, 0], 'grab moves a sphere by its move modifier')
 }
 console.log('tools: ok')

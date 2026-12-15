@@ -7,7 +7,7 @@
 // WebGL; until the worker's cells arrive every point runs the whole program, so an edit draws at once. A debug view (settings().debug: 'steps' or 'nodes') is a shader
 // variant of its own, made only while it is on, that draws each pixel's march steps or shapes and combinations run.
 // Babylon's classes come in as B, from @babylonjs/core (./index.js) or the global babylonjs build alike.
-import { compile, image, LIPSCHITZ_UNKNOWN } from '../program.js'
+import { compile, image, LIPSCHITZ_UNKNOWN, programOps } from '../program.js'
 import { interpreter, specialised } from '../shader.js'
 import { noCells, WIDTH as CELLS_WIDTH } from '../prune/cells.js'
 import { createPruner } from '../prune/prune.wgsl.js'
@@ -285,7 +285,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     return w
   }
   const usable = (w) => !!w?.effect?.isReady()
-  const ALL_OPS = new Set(ops)
+  const ALL_OPS = new Set(programOps(ops))
   // the interpreter, and the structure's own shader where it is small enough, for a debug view or none
   const shaders = (debug) => {
     const options = { cells: true, count: !!debug }

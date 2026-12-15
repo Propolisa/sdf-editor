@@ -1,8 +1,9 @@
 // Headless grab, rotate and scale of a scene node, as a modal tool the host's input drives: pointer(x, y), axis('x' |
 // 'y' | 'z'), type(character), confirm(), cancel(). The host gives its camera as view: { toScreen(point) → [x, y],
 // ray(x, y) → { origin, dir } }. A node moves by its transform modifier where it has one, else by its points (a
-// capsule's ends) about their centre, a scale also scaling its radii. While the tool runs, each change is written as
-// a preview (store.write(next, label, { preview: true })); confirm writes the result once, so it undoes as one step.
+// capsule's ends) about their centre, else by its move modifier (a sphere), a scale also scaling its radii. While the
+// tool runs, each change is written as a preview (store.write(next, label, { preview: true })); confirm writes the
+// result once, so it undoes as one step.
 import { find, setArg } from './edit.js'
 import { compose, decompose } from './fields.js'
 
@@ -36,13 +37,15 @@ function onAxis({ origin, dir }, point, axis) {
   return add(point, scale(axis, (b * dot(dir, w) - dot(axis, w)) / denominator))
 }
 
-// the node's placement: its transform modifier, or its vec3 arguments with their centre
+// the node's placement: its transform modifier, else its vec3 arguments with their centre, else its move modifier (a
+// sphere's place)
 function placementOf(node) {
   const transform = node.modifiers?.find((m) => m.op === 'opTransform')
   if (transform) return { kind: 'transform', modifier: transform, pivot: decompose(transform.args.transform).position }
   const points = Object.entries(node.args ?? {}).filter(([name, v]) => Array.isArray(v) && v.length === 3 && !isSize(node.op, name, v))
-  if (!points.length) return null
-  return { kind: 'points', points, pivot: scale(points.reduce((s, [, p]) => add(s, p), [0, 0, 0]), 1 / points.length) }
+  if (points.length) return { kind: 'points', points, pivot: scale(points.reduce((s, [, p]) => add(s, p), [0, 0, 0]), 1 / points.length) }
+  const translate = node.modifiers?.find((m) => m.op === 'opTranslate')
+  return translate ? { kind: 'translate', modifier: translate, pivot: translate.args.t } : null
 }
 
 /** starts mode ('grab', 'rotate' or 'scale') on node id at pointer [x, y]; null when the node cannot move */
@@ -94,7 +97,9 @@ export function startTool({ store, view, id, mode, pointer }) {
       return setArg(base, placement.modifier.id, 'transform', compose(next))
     }
     let next = base
-    for (const [name, p] of placement.points) {
+    if (placement.kind === 'translate') {
+      if (offset) next = setArg(next, placement.modifier.id, 't', add(placement.pivot, offset))
+    } else for (const [name, p] of placement.points) {
       const local = sub(p, placement.pivot)
       const moved = offset ? add(p, offset)
         : angle ? add(placement.pivot, rotate(local, turn, angle))

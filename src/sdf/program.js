@@ -21,6 +21,8 @@ import * as warps from './gen/warps.cpu.js'
 import { BOUNDS, LIPSCHITZ, merge } from './bounds.js'
 
 const RIGID = new Set(['opTranslate', 'op90RotateX', 'op90RotateY', 'op90RotateZ', 'opRotateX', 'opRotateY', 'opRotateZ', 'opRotateE', 'opScale', 'opTransform'])
+/** the ops a program of scenes using these ops holds: its rigid warps folded into opAffine */
+export const programOps = (ops) => [...new Set([...ops].map((op) => (RIGID.has(op) ? 'opAffine' : op)))]
 export const REGISTERS = 16
 // texels a row of the texture holding a program
 export const WIDTH = 1024
