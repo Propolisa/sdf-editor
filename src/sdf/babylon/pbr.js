@@ -141,7 +141,7 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
   '!\\b(input|fragmentInputs)\\.vNormalW\\b': 'sdfNormalW',
   '!\\b(input|fragmentInputs)\\.vPositionFromLight(\\d+)\\b': '(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0))',
-  '!\\b(input|fragmentInputs)\\.vDepthMetric(\\d+)\\b': 'sdfDepthMetric(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0), light$2.depthValues)',
+  '!\\b(input|fragmentInputs)\\.vDepthMetric((\\d+))\\b': 'sdfDepthMetric(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0), light$3.depthValues)',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
 }
 
