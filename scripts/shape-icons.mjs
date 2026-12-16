@@ -20,7 +20,7 @@ const SCALES = [1, 2, 3]
 const out = resolve(import.meta.dirname, '../public/op-icons')
 for (const { folder } of SETS) mkdirSync(`${out}/${folder}`, { recursive: true })
 
-const { browser, page } = await realBrowser({ size: [1200, 1000], viewport: { width: 1200, height: 1000 }, deviceScaleFactor: 1 })
+const { browser, page } = await realBrowser({ size: [2400, 2000], viewport: { width: 2400, height: 2000 }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 await page.goto(url)
 await page.waitForFunction(() => document.querySelector('[data-storage-status]')?.textContent.includes('Untitled') || document.querySelector('[data-start]'), null, { timeout: 60000 })
@@ -64,7 +64,7 @@ async function look(at, side, cell = 8) {
 const size = await page.evaluate(() => [window.__editor.scene.getEngine().getRenderWidth(), window.__editor.scene.getEngine().getRenderHeight()])
 // the wall in tiles of cells that fit the view, each seen at side pixels a cell
 async function eachTile(side, draw, cell) {
-  const across = Math.floor(size[0] / side) - 1, down = Math.floor(size[1] / side) - 1
+  const across = Math.max(1, Math.floor(size[0] / side) - 1), down = Math.max(1, Math.floor(size[1] / side) - 1)
   const columns = Math.max(...cells.cells.map((c) => c.at[0])) / cells.pitch + 1
   const rows = -Math.min(...cells.cells.map((c) => c.at[1])) / cells.pitch + 1
   for (let r0 = 0; r0 < rows; r0 += down)
@@ -110,17 +110,18 @@ await eachTile(MEASURE, async (tile, centre) =>
 const fit = await page.evaluate(
   ([spans, ops, share]) => {
     const scene = window.__editor.sdf()
-    return Object.fromEntries(
+    const fit = Object.fromEntries(
       ops.map((op, i) => {
         const cell = scene.root.children[i]
         const scale = cell.modifiers.find((m) => m.op === 'opScale')
         const s = spans[op] ? share / spans[op] : 1
         if (scale) scale.args.s *= s
         else cell.addModifier('opScale', { s })
-        scene.onNeedsRedrawObservable?.notifyObservers(true)
         return [op, Number(((scale?.args.s ?? s)).toFixed(3))]
       }),
     )
+    scene.onNeedsRedrawObservable?.notifyObservers(true)
+    return fit
   },
   [spans, cells.cells.map((c) => c.op), SPAN * MEASURE],
 )
@@ -133,16 +134,58 @@ const hues = await page.evaluate(async (store) => {
 }, store)
 for (const set of SETS)
 for (const scale of SCALES) {
-  const side = set.side * scale
+  // drawn at `ss` times its size and averaged down, so silhouettes and strokes are smooth
+  // two icons and the margin fit across the view's height
+  const ss = Math.max(1, Math.min(4, Math.floor(Math.min(...size) / (3 * set.side * scale))))
+  const side = set.side * scale * ss
   await eachTile(side, async (tile, centre) => {
       const shot = await page.screenshot({ clip: await page.locator('#canvas').boundingBox() })
       const icons = await page.evaluate(
-        async ([shot, tile, centre, pitch, side, stroke, classColour]) => {
+        async ([shot, tile, centre, pitch, side, stroke, classColour, ss]) => {
           const { width, height, data } = await window.__editor.raymarcher.pixels()
           const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob())
           const view = new OffscreenCanvas(image.width, image.height).getContext('2d', { willReadFrequently: true })
           view.drawImage(image, 0, 0)
           const reach = Math.ceil(stroke + 0.5)
+          // the squared distance to the nearest of the points with f 0 along a line, and which it is (Felzenszwalb and
+          // Huttenlocher's transform)
+          const line = (f, n, d, arg) => {
+            const v = new Int32Array(n), z = new Float64Array(n + 1)
+            let k = 0
+            z[0] = -Infinity
+            z[1] = Infinity
+            const cut = (q, p) => (f[q] + q * q - (f[p] + p * p)) / (2 * q - 2 * p)
+            for (let q = 1; q < n; q++) {
+              let c = cut(q, v[k])
+              while (c <= z[k]) c = cut(q, v[--k])
+              v[++k] = q
+              z[k] = c
+              z[k + 1] = Infinity
+            }
+            k = 0
+            for (let q = 0; q < n; q++) {
+              while (z[k + 1] < q) k++
+              d[q] = (q - v[k]) ** 2 + f[v[k]]
+              arg[q] = v[k]
+            }
+          }
+          // each pixel's nearest hit, as an index into the n² region, and its distance
+          const nearestHit = (hit, n) => {
+            const across = new Float64Array(n * n), from = new Int32Array(n * n)
+            const f = new Float64Array(n), d = new Float64Array(n), arg = new Int32Array(n)
+            for (let y = 0; y < n; y++) {
+              for (let x = 0; x < n; x++) f[x] = hit[y * n + x] ? 0 : 1e20
+              line(f, n, d, arg)
+              for (let x = 0; x < n; x++) (across[y * n + x] = d[x]), (from[y * n + x] = arg[x])
+            }
+            const distance = new Float64Array(n * n), nearest = new Int32Array(n * n)
+            for (let x = 0; x < n; x++) {
+              for (let y = 0; y < n; y++) f[y] = across[y * n + x]
+              line(f, n, d, arg)
+              for (let y = 0; y < n; y++) (distance[y * n + x] = Math.sqrt(d[y])), (nearest[y * n + x] = arg[y] * n + from[arg[y] * n + x])
+            }
+            return { distance, nearest }
+          }
           const made = {}
           const cellsOf = window.__editor.sdf().root.children
           const under = (n) => [n, ...(n.children ?? []).flatMap(under)]
@@ -170,6 +213,11 @@ for (const scale of SCALES) {
               outside[y * side + x] = 1
               queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1])
             }
+            // the icon and a margin the stroke reaches into from outside it
+            const n = side + 2 * reach
+            const region = new Uint8Array(n * n)
+            for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) region[y * n + x] = hit(left - reach + x, top - reach + y)
+            const { distance, nearest } = nearestHit(region, n)
             for (let y = 0; y < side; y++)
               for (let x = 0; x < side; x++) {
                 const i = 4 * (y * side + x)
@@ -178,9 +226,11 @@ for (const scale of SCALES) {
                 // the stroke round the silhouette, by distance from the nearest pixel hit, antialiased over a pixel, as
                 // strong as what it surrounds
                 let a = 0
-                if (w < 1 && (w > 0 || outside[y * side + x]))
-                  for (let dy = -reach; dy <= reach; dy++)
-                    for (let dx = -reach; dx <= reach; dx++) a = Math.max(a, weight(vx + dx, vy + dy) * Math.max(0, Math.min(1, stroke + 0.5 - Math.hypot(dx, dy))))
+                const r = (y + reach) * n + x + reach
+                if (w < 1 && (w > 0 || outside[y * side + x]) && distance[r] <= reach) {
+                  const near = nearest[r]
+                  a = weight(left - reach + (near % n), top - reach + Math.floor(near / n)) * Math.max(0, Math.min(1, stroke + 0.5 - distance[r]))
+                }
                 if (w > 0 && w >= a) {
                   const lum = 0.3 * shown[i] + 0.59 * shown[i + 1] + 0.11 * shown[i + 2]
                   const k = tint.get(id(vx, vy))
@@ -188,8 +238,23 @@ for (const scale of SCALES) {
                 }
                 else icon.data.set([...classColour[c.kind], 255 * a], i)
               }
-            const canvas = new OffscreenCanvas(side, side)
-            canvas.getContext('2d').putImageData(icon, 0, 0)
+            // each ss² block averaged, weighted by its alpha
+            const out = side / ss
+            const small = new ImageData(out, out)
+            for (let y = 0; y < out; y++)
+              for (let x = 0; x < out; x++) {
+                const sum = [0, 0, 0, 0]
+                for (let dy = 0; dy < ss; dy++)
+                  for (let dx = 0; dx < ss; dx++) {
+                    const i = 4 * ((y * ss + dy) * side + x * ss + dx)
+                    const a = icon.data[i + 3]
+                    for (let j = 0; j < 3; j++) sum[j] += icon.data[i + j] * a
+                    sum[3] += a
+                  }
+                small.data.set(sum[3] ? [sum[0] / sum[3], sum[1] / sum[3], sum[2] / sum[3], sum[3] / (ss * ss)] : [0, 0, 0, 0], 4 * (y * out + x))
+              }
+            const canvas = new OffscreenCanvas(out, out)
+            canvas.getContext('2d').putImageData(small, 0, 0)
             const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer())
             let text = ''
             for (const b of bytes) text += String.fromCharCode(b)
@@ -197,11 +262,11 @@ for (const scale of SCALES) {
           }
           return made
         },
-        [shot.toString('base64'), tile, centre, cells.pitch, side, set.stroke * scale, hues],
+        [shot.toString('base64'), tile, centre, cells.pitch, side, set.stroke * scale * ss, hues, ss],
       )
       for (const [op, png] of Object.entries(icons)) writeFileSync(`${out}/${set.folder}${op}${scale > 1 ? `@${scale}x` : ''}.png`, Buffer.from(png, 'base64'))
       console.log(`${set.side} ${scale}x`, Object.keys(icons).length)
-  }, set.cell * scale)
+  }, set.cell * scale * ss)
 }
 await browser.close()
 // written last: the dev server reloads the page on a change to the scene

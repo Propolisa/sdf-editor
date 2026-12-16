@@ -13,8 +13,8 @@ export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') 
 
 // jittered samples each edge pixel of a still view takes
 const SAMPLES = 16
-// occlusion's samples a pixel while the view moves: a quarter of the usual 16 nearly halves the march where occlusion
-// weighs, and every sample comes back once the view is still
+// while the view moves a march takes one occlusion sample of every MOVING_AO, a different one each march, which the
+// view's history averages; once the view is still it takes them all
 const MOVING_AO = 4
 // the view's pixels for each CSS pixel: the device's, at most 2
 export const nativeRatio = () => Math.min(devicePixelRatio, 2)
@@ -76,13 +76,14 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     edges: () => optimise().edges && (PATHS.share || adaptive.edges()),
     temporal: () => optimise().temporal,
     warm: () => optimise().warm,
+    volume: () => optimise().volume,
     scene,
     camera,
     light: lightDir,
     own: () => optimise().own,
     settings: () => ({
       ...global_settings.display.raymarch,
-      ao_samples: optimise().ao && optimise().dynamic && adaptive.moving() ? Math.min(MOVING_AO, global_settings.display.raymarch.ao_samples) : global_settings.display.raymarch.ao_samples,
+      ao_every: optimise().ao && optimise().dynamic && adaptive.moving() ? MOVING_AO : 1,
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
       grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),

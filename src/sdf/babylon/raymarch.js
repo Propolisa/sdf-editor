@@ -54,7 +54,7 @@ const RIM = 0.18
 // the steps of the march toward the sun in Rendered
 const SHADOW_STEPS = 32
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'region', 'baseRegion', 'shading', 'shadows', 'rim', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -98,11 +98,21 @@ float tent(float x) {
 }
 const RESOLVE_UNIFORMS = ['region', 'view', 'jitter', 'eyeInverse', 'eye', 'eyeForward', 'previous', 'fresh']
 const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
-const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
+const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase', 'sdfVolume']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
 // what a debug view writes for a pixel, in place of its colour: the count in x, and an id and depth that show it
 const DEBUG_VALUE = { steps: 'm.z', nodes: 'sdfNodes' }
+// the volume cache: the program's distance baked at VOLUME_N³ points over its bound's cube, which the march, occlusion
+// and shadows read in its place; the normal and the colour at a hit stay the program's own. A bake waits until the
+// program has stood VOLUME_SETTLE ms, so an edit marches the program as before, and is drawn a row of tiles a frame, so
+// no frame takes it whole. Its slices are tiled VOLUME_TILES a row
+const VOLUME_SETTLE = 300
+const VOLUME_N = 256
+const VOLUME_TILES = 16
+const VOLUME_ROWS = VOLUME_N / VOLUME_TILES
+// WebGL 2 reads its voxels four a texel from a tiled texture; WebGPU copies its tiles into a 3D texture it filters
+const volumeSize = (webgpu) => ({ width: (VOLUME_TILES * VOLUME_N) / (webgpu ? 1 : 4), height: (VOLUME_N / VOLUME_TILES) * VOLUME_N })
 // the slice view's plane when none is set: z = 0
 const NO_SLICE = [0, 0, 1, 0]
 // the picture a structure's own shader and the interpreter both draw before the own one is trusted, and the share of
@@ -146,11 +156,30 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug) => `varying vUV: vec2f;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', orthoHalf: 'vec2f', bound: 'vec4f', volumeBox: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
-${sdf}
+var sdfVolume: texture_3d<f32>;
+var sdfVolumeSampler: sampler;
+${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
+// the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
+// program's own
+fn sdfAt(p: vec3f, fine: f32) -> f32 {
+  let g = (p - uniforms.volumeBox.xyz) / uniforms.volumeBox.w;
+  let n = f32(${VOLUME_N} - 1);
+  if (fine > 0.5 || uniforms.volume < 0.5 || any(g < vec3f(0.0)) || any(g > vec3f(n))) { return sdfExact(p); }
+  // the texture filters between voxel centres: one fetch
+  return textureSampleLevel(sdfVolume, sdfVolumeSampler, (g + 0.5) / f32(${VOLUME_N}), 0.0).r;
+}
+fn sdfDistance(p: vec3f) -> f32 { return sdfAt(p, 1.0); }
+// a bake's texel, at a fragment's position in the target: the program's distance at its voxel, the slices tiled
+// VOLUME_TILES a row (copied into the volume)
+fn baked(at: vec2f) -> vec4f {
+  let px = vec2i(floor(at));
+  let z = px.x / ${VOLUME_N} + (px.y / ${VOLUME_N}) * ${VOLUME_TILES};
+  return vec4f(sdfExact(uniforms.volumeBox.xyz + vec3f(f32(px.x % ${VOLUME_N}), f32(px.y % ${VOLUME_N}), f32(z)) * uniforms.volumeBox.w), 0.0, 0.0, 0.0);
+}
 ${raymarchW.CODE}
 // a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
 // angle at the view's centre, which narrows by cos² off axis
@@ -207,6 +236,11 @@ fn nearestAround(px: vec2i) -> f32 {
 }
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
+  if (uniforms.volume < -0.5) {
+    var bake: FragmentOutputs;
+    bake.color = baked(input.position.xy);
+    return bake;
+  }
   if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * uniforms.baseRegion))) {
     var skipped: FragmentOutputs;
     skipped.color = vec4f(0.0, -1.0, 0.0, 0.0);
@@ -237,7 +271,7 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
   }
   let cone = pixelCone(dir);
   var r = mat4x4f();
-  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}); }
+  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
   let m = r[0];
   var out: FragmentOutputs;
 ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
@@ -609,9 +643,43 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
-${sdf}
+uniform highp usampler2D sdfVolume;
+${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
+// the volume's distance at a voxel: four of a row a texel, its slices tiled VOLUME_TILES a row
+float voxel(ivec3 i) {
+  int x = (i.z % ${VOLUME_TILES}) * ${VOLUME_N} + i.x;
+  int y = (i.z / ${VOLUME_TILES}) * ${VOLUME_N} + i.y;
+  return uintBitsToFloat(texelFetch(sdfVolume, ivec2(x / 4, y), 0))[x % 4];
+}
+// the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
+// program's own
+float sdfAt(vec3 p, float fine) {
+  vec3 g = (p - volumeBox.xyz) / volumeBox.w;
+  float n = float(${VOLUME_N} - 1);
+  if (fine > 0.5 || volume < 0.5 || any(lessThan(g, vec3(0.0))) || any(greaterThan(g, vec3(n)))) return sdfExact(p);
+  vec3 b = min(floor(g), vec3(n - 1.0));
+  vec3 f = g - b;
+  ivec3 i = ivec3(b);
+  float x00 = mix(voxel(i), voxel(i + ivec3(1, 0, 0)), f.x);
+  float x10 = mix(voxel(i + ivec3(0, 1, 0)), voxel(i + ivec3(1, 1, 0)), f.x);
+  float x01 = mix(voxel(i + ivec3(0, 0, 1)), voxel(i + ivec3(1, 0, 1)), f.x);
+  float x11 = mix(voxel(i + ivec3(0, 1, 1)), voxel(i + ivec3(1, 1, 1)), f.x);
+  return mix(mix(x00, x10, f.y), mix(x01, x11, f.y), f.z);
+}
+float sdfDistance(vec3 p) { return sdfAt(p, 1.0); }
+// a bake's texel, at a fragment's position in the target: the program's distance at its four voxels
+vec4 baked(vec2 at) {
+  ivec2 px = ivec2(floor(at));
+  vec4 out4 = vec4(0.0);
+  for (int c = 0; c < 4; c++) {
+    int x = px.x * 4 + c;
+    int z = (x / ${VOLUME_N}) + (px.y / ${VOLUME_N}) * ${VOLUME_TILES};
+    out4[c] = sdfExact(volumeBox.xyz + vec3(float(x % ${VOLUME_N}), float(px.y % ${VOLUME_N}), float(z)) * volumeBox.w);
+  }
+  return out4;
+}
 ${raymarchG.CODE}
 // the march's values as the bits of an unsigned target, which every WebGL 2 device renders to (many phones render
 // to no float target)
@@ -665,6 +733,10 @@ float nearestAround(ivec2 px) {
   return nearest;
 }
 void main(void) {
+  if (volume < -0.5) {
+    SDF_OUT(baked(gl_FragCoord.xy));
+    return;
+  }
   if (refine > 0.5 && !nearEdge(ivec2(vUV * baseRegion))) {
     SDF_OUT(vec4(0.0, -1.0, 0.0, 0.0));
     return;
@@ -687,7 +759,7 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
   if (refine > 0.5 && warm > 0.5) span.x = max(span.x, 0.95 * nearestAround(ivec2(vUV * baseRegion)) / dot(dir, camForward));
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
-  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}) : mat4(0.0);
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
 }` : `  if (m.y < 0.5) {
@@ -1057,7 +1129,7 @@ void main(void) {
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true, temporal = () => false, warm = () => false }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true, temporal = () => false, warm = () => false, volume = () => false }) {
   const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -1082,10 +1154,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     }
     return { inverse: camera.getViewMatrix().multiply(Matrix.FromArray(lens)).invert(), lens }
   }
+  // region: true for the picture's corner, false for the whole target, or a Viewport of it
   const drawInto = (w, into, region = true, fills = size()) => {
     eye = viewEye()
     pass = fills
-    view = region ? new Viewport(0, 0, fills.width / into.width, fills.height / into.height) : fullView
+    view = region instanceof Viewport ? region : region ? new Viewport(0, 0, fills.width / into.width, fills.height / into.height) : fullView
     renderer.render(w, into)
     view = fullView
     pass = null
@@ -1248,6 +1321,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   function setTree(tree, { prune: pruning = true } = {}) {
     if (disposed) return
     program = compile(tree)
+    programAt = performance.now()
     const { width, height, data } = image(program)
     if (!programTexture || programTexture.height !== height) {
       programTexture?.dispose()
@@ -1304,7 +1378,70 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const s = settings()
     return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name].join('|')
   }
-  const viewState = () => `${shown()}|${settings().ao_samples}`
+  const viewState = () => `${shown()}|${settings().ao_samples}|${settings().ao_every ?? 1}|${volumed()}`
+
+  // the volume cache, baked once the program's cells are in place and again for each new program
+  let volumeTarget = null
+  let volumeEmpty = null
+  let volumeBox = [0, 0, 0, 1]
+  let baking = false
+  let bakedFor = null
+  // the program a bake is under way for, and the row of tiles it draws next
+  let bakingFor = null
+  // the march shader last drawn with, which bakes
+  let marched = null
+  let row = 0
+  let programAt = 0
+  // WebGPU's volume proper, filtered in 3D; its bake is copied in a frame after it is drawn, once submitted
+  let volume3 = null
+  let copying = null
+  const VOLUME_SIZE = volumeSize(engine.isWebGPU)
+  const volumeTexture = () => (engine.isWebGPU ? volume3 : volumeTarget?.texture)
+  const noVolume = () =>
+    (volumeEmpty ??= engine.isWebGPU
+      ? engine.createRawTexture3D(new Uint16Array(1), 1, 1, 1, Constants.TEXTUREFORMAT_R, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE, null, Constants.TEXTURETYPE_HALF_FLOAT)
+      : engine.createRenderTargetTexture({ width: 1, height: 1 }, targetOptions()).texture)
+  // only a program the interpreter draws: one with a shader of its own is exact and fast already
+  const wantsVolume = () => !!(volume() && program?.bound && !(trusted(plain) && owns()))
+  const volumed = () => wantsVolume() && bakedFor === program
+  const bakeOptions = () =>
+    engine.isWebGPU
+      ? { type: Constants.TEXTURETYPE_HALF_FLOAT, format: Constants.TEXTUREFORMAT_R, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE, generateDepthBuffer: false, generateMipMaps: false }
+      : targetOptions()
+  function bake(made) {
+    if (copying) {
+      copyVolume()
+      bakedFor = copying
+      copying = null
+    }
+    if (!wantsVolume() || bakedFor === program || copying === program || !usable(made.w)) return
+    if (performance.now() - programAt < VOLUME_SETTLE) return
+    if (bakingFor !== program) {
+      const [x, y, z, r] = program.bound
+      volumeBox = [x - r, y - r, z - r, (2 * r) / (VOLUME_N - 1)]
+      bakingFor = program
+      row = 0
+    }
+    volumeTarget ??= engine.createRenderTargetTexture(VOLUME_SIZE, bakeOptions())
+    baking = true
+    drawInto(made.w, volumeTarget, new Viewport(0, row / VOLUME_ROWS, 1, 1 / VOLUME_ROWS), VOLUME_SIZE)
+    baking = false
+    if (++row < VOLUME_ROWS) return
+    bakingFor = null
+    if (engine.isWebGPU) copying = program
+    else bakedFor = program
+  }
+  // the bake's tiles into the 3D texture, one slice each
+  function copyVolume() {
+    volume3 ??= engine.createRawTexture3D(null, VOLUME_N, VOLUME_N, VOLUME_N, Constants.TEXTUREFORMAT_R, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE, null, Constants.TEXTURETYPE_HALF_FLOAT)
+    const device = engine._device
+    const encoder = device.createCommandEncoder()
+    const from = volumeTarget.texture._hardwareTexture.underlyingResource
+    const to = volume3._hardwareTexture.underlyingResource
+    for (let z = 0; z < VOLUME_N; z++)
+      encoder.copyTextureToTexture({ texture: from, origin: { x: (z % VOLUME_TILES) * VOLUME_N, y: Math.floor(z / VOLUME_TILES) * VOLUME_N } }, { texture: to, origin: { x: 0, y: 0, z } }, [VOLUME_N, VOLUME_N, 1])
+    device.queue.submit([encoder.finish()])
+  }
   let viewed = ''
   let changes = 0
 
@@ -1330,6 +1467,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
+    // one occlusion sample of every ao_every a march, from a phase that turns with each march
+    e.setFloat('aoEvery', s.ao_every ?? 1)
+    e.setFloat('aoPhase', marches % (s.ao_every ?? 1))
     e.setVector3('light', light)
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
@@ -1344,6 +1484,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const b = program.bound
     e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
+    e.setFloat('volume', baking ? -1 : volumed() ? 1 : 0)
+    e.setFloat4('volumeBox', ...volumeBox)
+    // never the texture a bake draws into
+    e._bindTexture('sdfVolume', (!baking && volumeTexture()) || noVolume())
     e._bindTexture('sdfCells', cellsTexture)
   }
 
@@ -1433,10 +1577,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const view = viewState()
     const { width, height } = size()
     const key = `${view}|${width}|${height}`
-    if (key === drawn && !force) return refine()
+    // a still view goes on baking, a row a frame
+    if (key === drawn && !force) {
+      if (marched) bake(marched)
+      return refine()
+    }
     if (!ready) return
     const made = drawer()
     if (!made) return
+    marched = made
+    bake(made)
     compose(settings().debug ?? 'none', occluded())
     const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
     const smaller = width < full.width || height < full.height
@@ -1735,10 +1885,18 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       },
     }),
     program: () => program,
+    /** ms the GPU took for this frame's march (its edges too where marched) and the main pass, by the engine's
+     * timestamps; null where it keeps none */
+    gpuTime() {
+      const ns = [target?.gpuTimeInFrame, edged && edgeTarget?.gpuTimeInFrame, engine.gpuTimeInFrameForMainPass].filter(Boolean).map((t) => t.counter.current)
+      return ns.length > 1 && ns.every(Number.isFinite) ? ns.reduce((a, b) => a + b, 0) / 1e6 : null
+    },
     /** marches drawn so far */
     marches: () => marches,
     /** times the view (camera, scene or settings, not the picture's size) has changed */
     changes: () => changes,
+    /** the volume cache's texture, its box [low x, y, z, spacing] and whether the march reads it */
+    volume: () => ({ texture: volumeTarget, box: volumeBox, on: volumed(), read: (x, y, width, height) => volumeTarget && read(volumeTarget.texture, x, y, width, height) }),
     /** jittered samples taken of the edges since the view last changed */
     refined: () => refined,
     /** the march's picture as it stands: { width, height, data: [packed colour, opacity, id, depth] a pixel, bottom row
@@ -1760,7 +1918,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       cellsTexture?.dispose()
       mask?.dispose()
       frames?.dispose()
-      for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories]) t?.dispose()
+      for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories, volumeTarget, volumeEmpty, volume3]) t?.dispose()
       resolver.dispose()
       for (const b of staging.splice(0)) b.destroy()
       accumulator.dispose()

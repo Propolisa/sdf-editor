@@ -17,6 +17,7 @@ export const programCode = (program) =>
 
 export const fieldOf = (code) => `${PROGRAM_TEXTURE}
 ${code}
+fn sdfAt(p: vec3f, fine: f32) -> f32 { return sdfDistance(p); }
 ${RENDER}
 fn sdf(p: vec3f) -> f32 { return sdfDistance(p); }
 fn sdfNormal(p: vec3f, h: f32) -> vec3f {

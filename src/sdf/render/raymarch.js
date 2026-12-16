@@ -1,19 +1,24 @@
 // Drawing an SDF by sphere tracing: the march, the surface's normal, ambient occlusion and light. Written once in the
-// SDF dialect for every backend; the scene's sdfDistance comes from its program (src/sdf/shader.js).
+// SDF dialect for every backend; the scene's sdfAt comes from its includer: its program's distance (src/sdf/shader.js),
+// or where a view keeps a coarser one (a volume cache), that unless fine is 1.
 
-const sdfDistance = external(f32, vec3)
+const sdfAt = external(f32, vec3, f32)
 
 /** from origin along dir, then at the hit the normal's taps, the occlusion's samples and the shadow's steps, all through one loop that
- * calls sdfDistance once an iteration: a compiler that inlines each call (D3D's) then makes the scene's distance once,
+ * calls sdfAt once an iteration: a compiler that inlines each call (D3D's) then makes the scene's distance once,
  * and the loop's bound, from uniforms, keeps it from unrolling. Returns [[distance travelled, 1 on a hit, steps taken,
  * openness], [normal, 0], 0, 0]. A hit is within the larger of eps and the radius of the ray's pixel cone there:
  * radius at the origin, growing by spread per unit travelled (both 0 for eps alone). relax over 1 over-relaxes each
  * step (Keinert et al. 2014), taking back a step that overshot. taps: 4 for the normal, from a tetrahedron's corners h
  * apart, or 0 for none; samples: the occlusion's, at even steps out along the normal up to reach, each counting by how
- * much nearer the surface lies than it (Quilez's distance-stepped AO), the near steps most; shadows: the steps of a
+ * much nearer the surface lies than it (Quilez's distance-stepped AO), the near steps most; every and phase take
+ * one sample of every every, from the phase'th, each where and as weighty as in the whole set, so frames of differing
+ * phases average to it; the normal's taps ask the fine distance, so shading is the program's own; shadows: the steps of a
  * march toward light, keeping the least of k times each distance over the way gone (Quilez's soft shadow), 1 in full
  * light, given in r[1].w. */
-export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, taps = f32, h = f32, samples = f32, reach = f32, light = vec3, shadows = f32) {
+export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, taps = f32, h = f32, samples = f32, reach = f32, light = vec3, shadows = f32, every = f32, phase = f32) {
+  // the occlusion's samples taken
+  const occluding = floor((max(samples - phase, 0.0) + max(every, 1.0) - 1.0) / max(every, 1.0))
   let t = near
   let omega = relax
   let previous = 0.0
@@ -33,13 +38,16 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   // how far short of the surface the march stopped: occlusion is measured from the surface, else the stop's distance,
   // which steps with the march, reads as occlusion in bands
   let shortfall = 0.0
-  for (let i = 0.0; i < steps + taps + samples + shadows; i += 1.0) {
+  for (let i = 0.0; i < steps + taps + occluding + shadows; i += 1.0) {
     const y = sign(k - 1.5)
     const z = fract(k * 0.5) * 4.0 - 1.0
     const corner = vec3(y * z, y, z)
-    const out = reach * (k - taps + 1.0) / max(samples, 1.0)
-    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : k < taps + samples ? at + normal * out : at + normal * 0.01 + light * along
-    const d = sdfDistance(q)
+    // the occlusion's sample of the whole set this iteration takes
+    const j = (k - taps) * max(every, 1.0) + phase
+    const out = reach * (j + 1.0) / max(samples, 1.0)
+    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : k < taps + occluding ? at + normal * out : at + normal * 0.01 + light * along
+    const fine = k >= 0.0 && k < taps ? 1.0 : 0.0
+    const d = sdfAt(q, fine)
     if (k < 0.0) {
       taken = i + 1.0
       if (d < max(eps, radius + spread * t)) {
@@ -68,10 +76,10 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
       if (k < taps) {
         n = n + corner * d
         normal = normalize(n)
-      } else if (k < taps + samples) {
+      } else if (k < taps + occluding) {
+        weight = pow(0.85, j)
         closed = closed + clamp((out - (d - shortfall)) / out, 0.0, 1.0) * weight
         total = total + weight
-        weight = weight * 0.85
       } else {
         lit = min(lit, 8.0 * d / along)
         along = along + clamp(d, 0.02, 0.5)
@@ -80,7 +88,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
         }
       }
       k = k + 1.0
-      if (k >= taps + samples + shadows) {
+      if (k >= taps + occluding + shadows) {
         break
       }
     }

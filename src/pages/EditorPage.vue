@@ -107,7 +107,7 @@ const global_settings = reactive({
     // each speed-up on its own, to see what it does: cells pruned to the shapes near them, a shader of each structure's
     // own, a smaller march while the view moves, upscaled over frames, its edges marched again at full size, edges
     // refined once still
-    optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, refine: true, ...storage.prefs.get("optimise") },
+    optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, volume: true, refine: true, ...storage.prefs.get("optimise") },
   },
   extract: { enabled: false, points: 128 }
 })
@@ -503,7 +503,10 @@ function setupScene(sceneData) {
   const makeTexture = eng._createHardwareTexture.bind(eng)
   eng._createHardwareTexture = (...args) => (texturesMade++, makeTexture(...args))
   pacing = createFramePacing(eng)
-  raymarcher.adaptive.measureBy(pacing.gpuTime)
+  // the GPU's own timestamps where it keeps them: the round trip from submission to done also counts queue and
+  // compositor waits, which on a fast GPU hold the march smaller than it need be
+  if (eng.isWebGPU && eng.getCaps().timerQuery) eng.enableGPUTimingMeasurements = true
+  raymarcher.adaptive.measureBy(() => raymarcher.gpuTime() ?? pacing.gpuTime())
   // a canvas shown without compositing gets each frame whole, in one draw
   if (!eng.isWebGPU && global_settings.display.low_latency) {
     const presenting = presentOnce(thisScene, camera)
