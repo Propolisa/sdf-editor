@@ -99,7 +99,10 @@ fn sdfReach(p: vec3f, dir: vec3f) -> vec2f {
 uvec4 sdfCellTexel(int i) { return texelFetch(sdfCells, ivec2(i % ${width}, i / ${width}), 0); }
 int sdfEntry(int i) {
   int at = int(sdfCellTexel(1).w) * 4 + i;
-  return int(sdfCellTexel(at / 4)[at % 4]);
+  // a component picked by comparison: some mobile drivers misread a vector indexed by a variable
+  uvec4 t = sdfCellTexel(at / 4);
+  int k = at % 4;
+  return int(k == 0 ? t.x : k == 1 ? t.y : k == 2 ? t.z : t.w);
 }
 struct SdfCell { int record; vec3 low; float side; };
 SdfCell sdfCellAt(vec3 p) {

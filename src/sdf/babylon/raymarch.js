@@ -170,10 +170,16 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     raymarch: raymarchG.CODE,
     march: (sdf, debug) => `precision highp float;
 precision highp int;
+precision highp sampler2D;
+precision highp usampler2D;
 varying vec2 vUV;
 ${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4' }[u] ?? 'float'} ${u};`).join('\n')}
 ${sdf}
 ${raymarchG.CODE}
+// the march's values as the bits of an unsigned target, which every WebGL 2 device renders to (many phones render
+// to no float target)
+layout(location = 0) out highp uvec4 sdfOut;
+#define SDF_OUT(v) sdfOut = floatBitsToUint(v)
 float packColour(vec3 c) {
   vec3 b = floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
   return b.r + b.g * 256.0 + b.b * 65536.0;
@@ -191,23 +197,25 @@ void main(void) {
   }
 ${debug === 'slice' ? `  vec3 n = slice.xyz;
   float t = (slice.w - dot(origin, n)) / dot(dir, n);
-  gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
-  if (t > 0.0 && t < far) gl_FragColor = vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward));
+  SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
+  if (t > 0.0 && t < far) SDF_OUT(vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward)));
 }` : `  vec2 span = clipped(origin, dir, bound, far);
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
   mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1) : mat4(0.0);
   vec4 m = r[0];
-${debug ? `  gl_FragColor = vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
+${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
 }` : `  if (m.y < 0.5) {
-    gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
+    SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
     return;
   }
   SdfSurface s = sdfSurface(origin + dir * m.x);
-  gl_FragColor = vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward));
+  SDF_OUT(vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward)));
 }`}`}`,
     compose: `precision highp float;
 precision highp int;
+precision highp sampler2D;
+precision highp usampler2D;
 varying vec2 vUV;
 uniform float selected;
 uniform float hovered;
@@ -219,13 +227,13 @@ uniform sampler2D textureSampler;
 #ifndef SDF_OVER
 uniform sampler2D sceneDepth;
 #endif
-uniform highp sampler2D sdfMarch;
+uniform highp usampler2D sdfMarch;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
 }
 vec4 marchAt(ivec2 px) {
   ivec2 size = textureSize(sdfMarch, 0);
-  return texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0);
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
 }
 float selectedAt(vec2 uv) {
   vec2 f = uv * vec2(textureSize(sdfMarch, 0)) - 0.5;
@@ -384,7 +392,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
 
   // the meshes' depth, made the first time they hide the SDF and rendered only while they do
   let depth = null
-  const occluded = () => settings().occluded !== false
+  // the meshes' depth needs a float target; a device with none (many phones) draws the SDF over them
+  const occluded = () => settings().occluded !== false && engine.getCaps().textureFloatRender
 
   function setTree(tree, { prune: pruning = true } = {}) {
     program = compile(tree)
@@ -410,7 +419,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const { width, height } = size()
     if (target && target.width === width && target.height === height) return
     target?.dispose()
-    target = engine.createRenderTargetTexture({ width, height }, { type: Constants.TEXTURETYPE_FLOAT, format: Constants.TEXTUREFORMAT_RGBA, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE, generateDepthBuffer: false, generateMipMaps: false })
+    // WebGPU renders to floats; WebGL to their bits, unsigned
+    const [type, format] = engine.isWebGPU ? [Constants.TEXTURETYPE_FLOAT, Constants.TEXTUREFORMAT_RGBA] : [Constants.TEXTURETYPE_UNSIGNED_INTEGER, Constants.TEXTUREFORMAT_RGBA_INTEGER]
+    target = engine.createRenderTargetTexture({ width, height }, { type, format, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE, generateDepthBuffer: false, generateMipMaps: false })
     drawn = ''
   }
 
@@ -510,8 +521,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let enabled = true
   const beforeRender = scene.onBeforeRenderObservable.add(() => enabled && march())
 
-  // a float texture's texels, read without stalling the GPU: mapped on WebGPU, through a pixel buffer and fence on
-  // WebGL 2. Null if the fence could not be made
+  // the march's texels as floats, read without stalling the GPU: mapped on WebGPU, through a pixel buffer and fence
+  // on WebGL 2. Null if the fence could not be made
   async function read(texture, x, y, width, height) {
     if (engine.isWebGPU) {
       const texels = await engine._readTexturePixels(texture, width, height, -1, 0, null, true, false, x, y)
@@ -521,7 +532,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const framebuffer = gl.createFramebuffer()
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture._hardwareTexture.underlyingResource, 0)
-    const reading = engine._readPixelsAsync(x, y, width, height, gl.RGBA, gl.FLOAT, new Float32Array(4 * width * height))
+    const bits = new Uint32Array(4 * width * height)
+    const reading = engine._readPixelsAsync(x, y, width, height, gl.RGBA_INTEGER, gl.UNSIGNED_INT, bits)?.then(() => new Float32Array(bits.buffer))
     gl.bindFramebuffer(gl.FRAMEBUFFER, engine._currentFramebuffer)
     gl.deleteFramebuffer(framebuffer)
     return reading
@@ -558,6 +570,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       else camera.detachPostProcess(composer)
     },
     hovered: () => hovered,
+    /** whether the scene's meshes hide the SDF behind them */
+    occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
     drawing: () => (usable(plain.own) ? 'own' : usable(plain.general) ? 'general' : 'none'),
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */

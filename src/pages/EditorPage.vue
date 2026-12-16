@@ -4,6 +4,7 @@
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
         <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
         <StatsOverlay v-if="stats" :stats="stats" />
+        <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
@@ -48,6 +49,9 @@ import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
+import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
+import { diagnose } from "src/lib/diagnostics.js"
+import { PATHS } from "src/lib/postprocess.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -80,6 +84,9 @@ const global_settings = reactive({
   extract: { enabled: false, points: 128 }
 })
 const stats = shallowRef(null)
+// ?diag in the address shows what the GPU offers and which paths the editor takes on it
+const diagnosing = ref(new URLSearchParams(location.search).has("diag"))
+const report = () => diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS })
 const legend = shallowRef(null)
 const canvasKey = ref(0)
 
