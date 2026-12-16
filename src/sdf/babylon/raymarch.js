@@ -996,7 +996,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const s = settings()
     const world = camera.getWorldMatrix()
     e.setMatrix('camInverse', camera.getTransformationMatrix().clone().invert())
-    e.setVector3('camPosition', camera.globalPosition)
+    // an orthographic view's rays start about its frustum's centre, which a lens shift moves off the eye
+    const lens = camera.getProjectionMatrix().m
+    const half = [((camera.orthoRight ?? 0) - (camera.orthoLeft ?? 0)) / 2, ((camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0)) / 2]
+    const centre = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? camera.globalPosition.subtract(Vector3.TransformNormal(Vector3.Right(), world).normalize().scale(lens[12] * half[0])).subtract(Vector3.TransformNormal(Vector3.Up(), world).normalize().scale(lens[13] * half[1])) : camera.globalPosition
+    e.setVector3('camPosition', centre)
     e.setVector3('camForward', Vector3.TransformNormal(Vector3.Forward(), world).normalize())
     e.setVector3('camRight', Vector3.TransformNormal(Vector3.Right(), world).normalize())
     e.setVector3('camUp', Vector3.TransformNormal(Vector3.Up(), world).normalize())

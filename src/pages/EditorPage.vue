@@ -162,8 +162,9 @@ function shiftLens(camera) {
   camera.getProjectionMatrix = (force) => {
     const m = project(force)
     const r = m.m
-    const shift = camera.mode === Camera.PERSPECTIVE_CAMERA ? shownInset * r[11] : 0
-    if (r[9] !== shift) m.setRowFromFloats(2, r[8], shift, r[10], r[11])
+    // a perspective lens shifts by the depth's share, an orthographic one by a plain offset
+    const [row, shift] = camera.mode === Camera.PERSPECTIVE_CAMERA ? [2, shownInset * r[11]] : [3, shownInset]
+    if (r[row * 4 + 1] !== shift) m.setRowFromFloats(row, r[row * 4], shift, r[row * 4 + 2], r[row * 4 + 3])
     return m
   }
 }

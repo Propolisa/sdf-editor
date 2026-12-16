@@ -55,6 +55,16 @@ for (const key of keys) {
       camera.beta = ((90 - elevation) * Math.PI) / 180
     }, [AZIMUTH, ELEVATION])
     await page.locator('[data-outliner] [role=treeitem]').first().click({ timeout: 120000 })
+    // a big scene prepares its cells before it draws
+    await page.locator('.view-notice').waitFor({ state: 'detached', timeout: 180000 })
+    // and the preview draws once its subtree's cells come: more of it than the waiting note covers
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('.node-preview canvas')
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
+      let drawn = 0
+      for (let i = 0; i < data.length; i += 4) drawn += Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) > 24
+      return drawn > (data.length / 4) * 0.05
+    }, null, { timeout: 180000, polling: 1000 })
     await page.waitForTimeout(4000)
     const box = await page.locator('.node-preview canvas').boundingBox()
     const side = Math.min(box.width, box.height)
