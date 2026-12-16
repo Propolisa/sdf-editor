@@ -73,7 +73,7 @@
       </div>
     </div>
 
-    <q-menu context-menu touch-position :target="$refs.list" @before-show="menuNode = current()">
+    <q-menu ref="nodeMenu" context-menu touch-position :target="$refs.list" @before-show="menuNode = current()">
       <q-list dense style="min-width: 220px">
         <q-item v-close-popup clickable :disable="!isCombine(menuNode)" @click="openAdd"><q-item-section>Add</q-item-section><q-item-section side>Shift A</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="duplicate(menuNode)"><q-item-section>Duplicate</q-item-section><q-item-section side>Shift D</q-item-section></q-item>
@@ -99,7 +99,7 @@
 <script setup>
 // The scene as Blender's Outliner draws it: compact rows with disclosure triangles and indent guides, each node's type
 // icon coloured by its kind, a combine's blend width and a shape's material. Actions sit in the context menu and keys.
-import { computed, inject, nextTick, reactive, ref } from "vue"
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue"
 import { copyToClipboard, useQuasar } from "quasar"
 import { CATALOGUE } from "src/sdf/catalogue.js"
 import { quickExport } from "src/lib/export-code"
@@ -218,6 +218,17 @@ const rows = computed(() => {
 const selectedId = computed(() => state.value.selected_shape_id)
 const current = () => rows.value.find((r) => r.node.id === selectedId.value)?.node ?? props.root
 const menuNode = ref(null)
+
+// a long press in the viewport asks for its node's menu there (id 0: empty space, the root's)
+const nodeMenu = ref(null)
+function viewportMenu({ target, detail: { id, x, y } }) {
+  const node = (id && sdfScene.value.findNodeById(id)) || props.root
+  doSelect(node)
+  const at = target.getBoundingClientRect()
+  nextTick(() => nodeMenu.value?.show({ clientX: at.left + x, clientY: at.top + y, target }))
+}
+onMounted(() => addEventListener("node-menu", viewportMenu))
+onBeforeUnmount(() => removeEventListener("node-menu", viewportMenu))
 
 const list = ref(null)
 const addMenu = ref(null)

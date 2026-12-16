@@ -1,11 +1,11 @@
 <template>
   <div class="storage-status row items-center no-wrap cursor-pointer q-px-sm" data-storage-status @click="details = compact">
-    <q-icon :name="backend.icon" size="16px" />
-    <span class="q-ml-xs ellipsis project-name" :class="{ compact }">{{ s.project?.name ?? "No project" }}</span>
-    <span class="save-dot q-ml-sm" :class="`save-${s.save}`" />
-    <span v-if="!compact" class="q-ml-xs text-caption">{{ s.readOnly ? "Read only" : SAVE[s.save] }}</span>
+    <component :is="backend.icon" :size="15" :color="s.persistent ? undefined : 'var(--q-warning)'" />
+    <span class="q-ml-xs ellipsis project-name" :class="{ compact }">{{ s.project?.name ?? (s.untitled ? "Untitled" : "No project") }}</span>
+    <span class="save-dot q-ml-sm" :class="`save-${s.untitled && s.save === 'saved' ? 'new' : s.save}`" />
+    <span v-if="!compact" class="q-ml-xs text-caption">{{ saveText }}</span>
     <template v-if="sync">
-      <q-icon class="q-ml-sm" :name="sync.icon" :color="sync.color" size="16px" :class="{ spin: sync.spin }" />
+      <component :is="sync.icon" class="q-ml-sm" :size="15" :color="sync.color" :class="{ spin: sync.spin }" />
       <span v-if="!compact" class="q-ml-xs text-caption">{{ syncText }}</span>
     </template>
     <q-tooltip v-if="!compact">{{ backend.label }}{{ s.folder ? ` "${s.folder.name}"` : "" }}: click for details</q-tooltip>
@@ -18,6 +18,10 @@
     <StorageDetails />
   </q-dialog>
   <ProjectsDialog />
+  <SaveAsDialog />
+  <DiscardPrompt />
+  <StartDialog />
+  <DropOverlay />
   <RecoveryPrompt />
 </template>
 
@@ -28,12 +32,18 @@ import { SYNC, SAVE, BACKENDS } from "./when.js"
 import StorageDetails from "./StorageDetails.vue"
 import ProjectsDialog from "./ProjectsDialog.vue"
 import RecoveryPrompt from "./RecoveryPrompt.vue"
+import SaveAsDialog from "./SaveAsDialog.vue"
+import DiscardPrompt from "./DiscardPrompt.vue"
+import StartDialog from "./StartDialog.vue"
+import DropOverlay from "./DropOverlay.vue"
 
 // compact (a narrow top bar): the name kept short, the save and sync states as their dot and icon only, details in a sheet
 defineProps({ compact: Boolean })
 const details = ref(false)
+const saveText = computed(() => (s.value.readOnly ? "Read only" : s.value.untitled && s.value.save === "saved" ? "New" : SAVE[s.value.save]))
 const backend = computed(() => BACKENDS[s.value.backend])
-const sync = computed(() => SYNC[s.value.sync] ?? null)
+// the sync state shows only with a linked folder
+const sync = computed(() => (s.value.folder ? (SYNC[s.value.sync] ?? null) : null))
 const syncText = computed(() => (s.value.sync === "conflict" ? `${s.value.conflicts.length} conflict${s.value.conflicts.length === 1 ? "" : "s"}` : sync.value?.text))
 </script>
 
@@ -52,6 +62,10 @@ const syncText = computed(() => (s.value.sync === "conflict" ? `${s.value.confli
 }
 .save-unsaved {
   background: #f2c037;
+}
+.save-new {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px #9aa0a6;
 }
 .save-saving {
   background: #1976d2;

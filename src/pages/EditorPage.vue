@@ -25,7 +25,7 @@ import {
   provide,
   toRef,
   shallowReactive, shallowRef, effectScope } from "vue"
-import { loaded, startStorage, storage, attachEditor, saveProject } from "src/stores/scenes"
+import { loaded, startStorage, storage, attachEditor, saveProject, ui } from "src/stores/scenes"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
   WebGPUEngine,
@@ -99,9 +99,9 @@ const state = reactive({
   trigger_redraw: 1
 })
 
-// keep focus on canvas when shape changes
+// keep focus on canvas when shape changes, unless the Outliner picked it and keeps its keys
 watch(toRef(state, "selected_shape_id"), () => {
-  canvas.value?.focus()
+  if (!document.activeElement?.closest("[data-outliner]")) canvas.value?.focus()
 })
 
 // 2) HELPERS
@@ -243,7 +243,8 @@ function setupScene(sceneData) {
     const key = event.key.toLowerCase()
     if (key === "s") {
       event.preventDefault()
-      saveProject().catch(() => {})
+      if (event.shiftKey) ui.saveAs = true
+      else saveProject().catch(() => {})
       return
     }
     if (event.target.closest?.("input, textarea, [contenteditable]")) return

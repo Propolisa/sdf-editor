@@ -1,3 +1,5 @@
+import { CircleCheck, RefreshCw, TriangleAlert, FolderLock, FolderX, Globe, FolderSync, MemoryStick } from "lucide-vue-next"
+
 // a time as a status line shows it: the clock today, else the date too
 export function when(ms) {
   if (!ms) return "never"
@@ -6,18 +8,18 @@ export function when(ms) {
 }
 
 export const SYNC = {
-  "in-sync": { icon: "mdi-check-circle-outline", color: "positive", text: "Synced" },
-  syncing: { icon: "mdi-sync", color: "primary", text: "Syncing", spin: true },
-  behind: { icon: "mdi-sync", color: "grey-7", text: "Waiting to sync" },
-  conflict: { icon: "mdi-alert-outline", color: "warning", text: "Conflict" },
-  "needs-permission": { icon: "mdi-folder-lock-outline", color: "warning", text: "Needs permission" },
-  unavailable: { icon: "mdi-folder-alert-outline", color: "negative", text: "Unavailable" },
+  "in-sync": { icon: CircleCheck, color: "var(--q-positive)", text: "Synced" },
+  syncing: { icon: RefreshCw, color: "var(--q-primary)", text: "Syncing", spin: true },
+  behind: { icon: RefreshCw, color: "#9aa0a6", text: "Waiting to sync" },
+  conflict: { icon: TriangleAlert, color: "var(--q-warning)", text: "Conflict" },
+  "needs-permission": { icon: FolderLock, color: "var(--q-warning)", text: "Needs permission" },
+  unavailable: { icon: FolderX, color: "var(--q-negative)", text: "Unavailable" },
 }
 
 export const BACKENDS = {
-  browser: { icon: "mdi-web", label: "Browser storage" },
-  folder: { icon: "mdi-folder-outline", label: "Folder on disk" },
-  memory: { icon: "mdi-memory", label: "Memory only" },
+  browser: { icon: Globe, label: "Browser storage" },
+  folder: { icon: FolderSync, label: "Folder on disk" },
+  memory: { icon: MemoryStick, label: "Memory only" },
 }
 
 export const SAVE = { saved: "Saved", unsaved: "Unsaved", saving: "Saving", error: "Not saved" }

@@ -1,5 +1,6 @@
 // The editor's projects: each an SDF scene kept by @propolisa/project-storage under the sdf-editor namespace, in this
-// browser's storage or synced with a folder on disk. The built-in scenes are templates a new project starts from.
+// browser's storage or synced with a folder on disk. As in Blender, the editor starts on an untitled scene (Blobby, or
+// an example or a dropped file) whose edits are kept as recovery, and the first Save asks where it goes.
 import { reactive, shallowRef } from "vue"
 import localforage from "localforage"
 import { createProjectStorage } from "@propolisa/project-storage"
@@ -7,7 +8,12 @@ import { SCENES } from "src/lib/scenes.js"
 import { IMPORTED } from "src/lib/scenes/imported/index.js"
 
 export const TEMPLATES = { ...SCENES, ...IMPORTED }
-const FIRST = "DEFAULT"
+export const FIRST = "BLOBBY"
+// the built-in scenes as a gallery: a title and a picture each (made by scripts/example-pictures.mjs)
+const titled = (key) => TEMPLATES[key].name ?? key.charAt(0) + key.slice(1).replace(/[A-Z]{2,}/, (w) => w.toLowerCase())
+export const EXAMPLES = Object.keys(TEMPLATES)
+  .filter((key) => key !== "DEFAULT")
+  .map((key) => ({ key, title: titled(key), picture: `${import.meta.env.BASE_URL}examples/${key}.jpg` }))
 
 // the scene the editor shows, replaced when a project loads and never on an edit
 export const loaded = shallowRef(null)
@@ -21,7 +27,12 @@ export const status = shallowRef(storage.getState())
 storage.subscribe((s) => (status.value = s))
 
 // which dialog the storage UI shows
-export const ui = reactive({ dialog: false, tab: "projects" })
+// suggested: the name Save As offers an untitled scene, from its example or file
+export const ui = reactive({ dialog: false, tab: "projects", saveAs: false, examples: false, discard: null, suggested: "" })
+
+// before an untitled scene's edits are replaced, as Blender asks: true to go on
+const mayReplace = () =>
+  !status.value.untitled || status.value.save !== "unsaved" || new Promise((resolve) => (ui.discard = { resolve }))
 
 // the editor's live scene: snapshot() for Save, flush() to hand over an edit still settling
 let editor = null
@@ -49,28 +60,50 @@ async function migrate() {
 export async function startStorage() {
   let doc = await storage.init()
   if (!doc && !storage.prefs.get("migrated")) {
-    const active = await migrate().catch((e) => console.warn("Old scenes not imported:", e))
+    await migrate().catch((e) => console.warn("Old scenes not imported:", e))
     if (status.value.project) doc = await storage.open(status.value.project.id)
-    else if (active && TEMPLATES[active]) return newProject(active, active)
   }
-  if (!doc && status.value.projects.length) doc = await storage.open(status.value.projects[0].id)
-  if (!doc) return newProject("Untitled", FIRST)
-  return load(doc)
+  if (doc) return load(doc)
+  ui.suggested = titled(FIRST)
+  load(await storage.untitled(structuredClone(TEMPLATES[FIRST]), { offer: true }))
+  ui.examples = !status.value.recovery && (storage.prefs.get("examplesAtStart") ?? true)
 }
 
-export async function newProject(name, template = FIRST) {
+// an untitled scene from an example, or from a dropped or picked file's scene
+export async function newScene(from = FIRST, name = "") {
   settled()
-  const doc = structuredClone(TEMPLATES[template] ?? TEMPLATES[FIRST])
-  await storage.create(name, doc)
-  return load(doc)
+  if (!(await mayReplace())) return
+  const doc = typeof from === "string" ? structuredClone(TEMPLATES[from] ?? TEMPLATES[FIRST]) : from
+  ui.suggested = name || (typeof from === "string" ? titled(from) : "")
+  return load(await storage.untitled(doc))
 }
+
+// a file's scene: the editor's scene JSON, or a project as saved (project.json), else null
+export async function sceneOf(file) {
+  try {
+    const json = JSON.parse(await file.text())
+    const tree = json?.data && json?.schema ? json.data : json
+    return tree?.op && Array.isArray(tree.children ?? []) ? tree : null
+  } catch {
+    return null
+  }
+}
+export const opensAsScene = (file) => /\.json$/i.test(file.name) || file.type === "application/json"
 export async function openProject(id) {
   settled()
+  if (!(await mayReplace())) return
   return load(await storage.open(id))
 }
+// the first Save of an untitled scene asks where, as Save As always does
 export async function saveProject() {
   settled()
+  if (status.value.untitled) return (ui.saveAs = true)
   if (editor) await storage.save(editor.snapshot())
+}
+export async function saveProjectAs(name, place) {
+  settled()
+  if (place === "folder" && !status.value.folder) await storage.linkFolder()
+  if (editor) await storage.saveAs(name, editor.snapshot())
 }
 export const revertProject = async () => load(await storage.revert())
 export const restoreRecovery = async () => load(await storage.restoreRecovery())
@@ -79,8 +112,7 @@ export async function removeProject(id) {
   const wasOpen = status.value.project?.id === id
   await storage.remove(id)
   if (!wasOpen) return
-  const next = status.value.projects[0]
-  return next ? openProject(next.id) : newProject("Untitled")
+  return newScene()
 }
 
 // this app's data only, then a fresh start

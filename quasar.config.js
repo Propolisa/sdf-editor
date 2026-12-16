@@ -76,7 +76,7 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
-      config: {},
+      config: { dark: true },
 
       iconSet: 'mdi-v7',
       // lang: 'en-US', // Quasar language pack

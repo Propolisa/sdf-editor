@@ -33,6 +33,7 @@
     "@vueuse/core": "^13.2.0",
     "axios": "^1.2.1",
     "localforage": "^1.10.0",
+    "lucide-vue-next": "^1.0.0",
     "pinia": "^3.0.1",
     "pinia-plugin-persistedstate": "^4.3.0",
     "quasar": "^2.16.0",

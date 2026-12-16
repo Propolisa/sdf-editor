@@ -13,26 +13,25 @@
   >
   <template #before>
      <q-bar v-if="narrow" class="fit narrow-bar" data-narrow-bar>
-      <q-btn flat icon="mdi-menu" aria-label="Menu">
+      <q-btn flat aria-label="Menu"><Menu :size="20" />
         <q-menu>
-          <q-list style="min-width: 220px">
-            <q-item v-close-popup clickable @click="openStorage('projects')"><q-item-section avatar><q-icon name="mdi-folder-multiple-outline" /></q-item-section><q-item-section>Projects</q-item-section></q-item>
-            <q-item v-close-popup clickable @click="openStorage('storage')"><q-item-section avatar><q-icon name="mdi-database-cog-outline" /></q-item-section><q-item-section>Storage</q-item-section></q-item>
-            <q-item v-close-popup clickable @click="showSheet('settings')"><q-item-section avatar><q-icon name="mdi-cog-outline" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
-            <q-item v-close-popup clickable @click="showCheatSheet = true"><q-item-section avatar><q-icon name="mdi-help-circle-outline" /></q-item-section><q-item-section>Help</q-item-section></q-item>
-          </q-list>
+          <FileMenu>
+            <q-separator />
+            <q-item v-close-popup clickable @click="showSheet('settings')"><q-item-section avatar><Settings :size="16" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="showCheatSheet = true"><q-item-section avatar><CircleHelp :size="16" /></q-item-section><q-item-section>Help</q-item-section></q-item>
+          </FileMenu>
         </q-menu>
       </q-btn>
       <StorageStatus compact />
       <q-space />
-      <q-btn flat icon="mdi-file-tree-outline" aria-label="Scene" :class="{ on: sheet.open && sheet.tab === 'tree' }" @click="showSheet('tree')" />
-      <q-btn flat icon="mdi-tune-variant" aria-label="Properties" :class="{ on: sheet.open && sheet.tab === 'props' }" @click="showSheet('props')" />
+      <q-btn flat aria-label="Scene" :class="{ on: sheet.open && sheet.tab === 'tree' }" @click="showSheet('tree')"><ListTree :size="20" /></q-btn>
+      <q-btn flat aria-label="Properties" :class="{ on: sheet.open && sheet.tab === 'props' }" @click="showSheet('props')"><SlidersHorizontal :size="20" /></q-btn>
     </q-bar>
      <q-bar v-else class="fit" >
-      <q-btn dense flat icon="mdi-palette" />
-      <div>
-        SDF Editor
-      </div>
+      <div class="q-px-xs text-weight-medium">SDF Editor</div>
+      <q-btn flat dense no-caps label="File" class="q-ml-sm" data-file>
+        <q-menu><FileMenu /></q-menu>
+      </q-btn>
 
 
       <q-space />
@@ -218,8 +217,10 @@ import GlobalSettingsPane from "./GlobalSettings.vue"
 import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
 import MobileSheet from "./MobileSheet.vue"
+import FileMenu from "./storage/FileMenu.vue"
+import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
-import { storage, ui } from "src/stores/scenes"
+import { storage } from "src/stores/scenes"
 import NodePreview from "./NodePreview.vue"
 import { useScreenOrientation, useMediaQuery } from "@vueuse/core"
 import { useIntervalFn } from 'src/composables/useIntervalFn.js'
@@ -229,6 +230,12 @@ export default {
   components: {
     SceneSelector,
     MobileSheet,
+    FileMenu,
+    Menu,
+    Settings,
+    CircleHelp,
+    ListTree,
+    SlidersHorizontal,
     StorageStatus,
     SceneOutliner,
     PropertyField,
@@ -341,9 +348,6 @@ export default {
   methods: {
     showSheet(tab) {
       this.sheet = { open: !(this.sheet.open && this.sheet.tab === tab), tab }
-    },
-    openStorage(tab) {
-      Object.assign(ui, { dialog: true, tab })
     },
     
     // —— Modifiers & tree ops ——

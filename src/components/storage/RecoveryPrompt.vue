@@ -4,12 +4,13 @@
       <q-card-section>
         <div class="text-h6">Pick up where you left off?</div>
         <div class="text-body2 q-mt-sm">
-          Unsaved work on "{{ s.project?.name }}" from {{ when(s.recovery?.time) }} is newer than the saved project.
+          <template v-if="s.untitled">An untitled scene from {{ when(s.recovery?.time) }} was never saved.</template>
+          <template v-else>Unsaved work on "{{ s.project?.name }}" from {{ when(s.recovery?.time) }} is newer than the saved project.</template>
         </div>
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn flat label="Open last save" @click="act(storage.discardRecovery)" />
-        <q-btn unelevated color="primary" label="Restore" @click="act(restoreRecovery)" />
+        <q-btn flat no-caps :label="s.untitled ? 'Discard' : 'Open last save'" @click="act(storage.discardRecovery)" />
+        <q-btn unelevated no-caps color="primary" label="Restore" @click="act(restoreRecovery)" />
       </q-card-actions>
     </q-card>
   </q-dialog>
