@@ -58,7 +58,6 @@ var sdfG1: texture_2d<f32>;
 var sdfE0: texture_2d<f32>;
 var sdfE1: texture_2d<f32>;
 var sdfG2: texture_2d<f32>;
-var sdfE2: texture_2d<f32>;
 var<private> sdfPositionW: vec3f;
 var<private> sdfNormalW: vec3f;
 var<private> sdfAlbedo: vec3f;
@@ -106,6 +105,8 @@ fn sdfOctahedral(v: f32) -> vec3f {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `let sdfPixel = vec2i(fragmentInputs.position.xy * uniforms.sdfScale);
 var sdfA = textureLoad(sdfG0, sdfPixel, 0);
 var sdfB = textureLoad(sdfG1, sdfPixel, 0);
+// an edge's pixel keeps the march's soft shadows and thickness, smooth enough at its size
+sdfThickness = sdfB.w / 1000.0;
 sdfShares = textureLoad(sdfG2, sdfPixel, 0);
 // a pixel by an edge was marched at the view's own size
 if (uniforms.sdfEdged > 0.5) {
@@ -113,7 +114,6 @@ if (uniforms.sdfEdged > 0.5) {
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
     sdfB = textureLoad(sdfE1, vec2i(fragmentInputs.position.xy), 0);
-    sdfShares = textureLoad(sdfE2, vec2i(fragmentInputs.position.xy), 0);
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - uniforms.sdfSlot) > 0.5) { discard; }
@@ -126,7 +126,6 @@ sdfPositionW = (uniforms.sdfInvView * vec4f(sdfAt, 1.0)).xyz;
 sdfNormalW = sdfOctahedral(sdfB.x);
 sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3f(2.2));
 sdfMaterial = sdfUnpack8(sdfB.y);
-sdfThickness = sdfB.w / 1000.0;
 let sdfClip = scene.viewProjection * vec4f(sdfPositionW, 1.0);
 fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
@@ -148,7 +147,6 @@ uniform highp usampler2D sdfG1;
 uniform highp usampler2D sdfE0;
 uniform highp usampler2D sdfE1;
 uniform highp usampler2D sdfG2;
-uniform highp usampler2D sdfE2;
 vec3 sdfPositionW;
 vec3 sdfNormalW;
 // every later use of the mesh's varyings reads the SDF's (a regex key would also rename their declarations)
@@ -198,6 +196,8 @@ vec3 sdfOctahedral(float v) {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `ivec2 sdfPixel = ivec2(gl_FragCoord.xy * sdfScale);
 vec4 sdfA = uintBitsToFloat(texelFetch(sdfG0, sdfPixel, 0));
 vec4 sdfB = uintBitsToFloat(texelFetch(sdfG1, sdfPixel, 0));
+// an edge's pixel keeps the march's soft shadows and thickness, smooth enough at its size
+sdfThickness = sdfB.w / 1000.0;
 sdfShares = uintBitsToFloat(texelFetch(sdfG2, sdfPixel, 0));
 // a pixel by an edge was marched at the view's own size
 if (sdfEdged > 0.5) {
@@ -205,7 +205,6 @@ if (sdfEdged > 0.5) {
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
     sdfB = uintBitsToFloat(texelFetch(sdfE1, ivec2(gl_FragCoord.xy), 0));
-    sdfShares = uintBitsToFloat(texelFetch(sdfE2, ivec2(gl_FragCoord.xy), 0));
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - sdfSlot) > 0.5) discard;
@@ -218,7 +217,6 @@ sdfPositionW = (sdfInvView * vec4(sdfAt, 1.0)).xyz;
 sdfNormalW = sdfOctahedral(sdfB.x);
 sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3(2.2));
 sdfMaterial = sdfUnpack8(sdfB.y);
-sdfThickness = sdfB.w / 1000.0;
 vec4 sdfClip = viewProjection * vec4(sdfPositionW, 1.0);
 gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
@@ -277,7 +275,7 @@ uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfE0', 'sdfE1', 'sdfE2')
+    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfE0', 'sdfE1')
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const camera = scene.activeCamera
@@ -300,7 +298,6 @@ uniform vec4 sdfLights;`,
     ubo.setTexture('sdfE0', asTexture((edges ?? march)[0]))
     ubo.setTexture('sdfE1', asTexture((edges ?? march)[1]))
     ubo.setTexture('sdfG2', asTexture(march[2]))
-    ubo.setTexture('sdfE2', asTexture((edges ?? march)[2]))
   }
   getCustomCode(shaderType, language) {
     const wgsl = language === 1

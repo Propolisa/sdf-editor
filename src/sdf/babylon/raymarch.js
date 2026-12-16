@@ -383,8 +383,9 @@ ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.
   let colour = select(shade(s.colour.rgb, r[1], dir, m.w, m.x), s.colour.rgb, uniforms.pbr > 0.5);
   var thickness = 0.0;
   var shares = vec4f(1.0);
-  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin)
-  if (uniforms.pbr > 0.5) { shares = secondary(origin + dir * select(m.x, meshAt, mesh), select(r[1].xyz, -dir, mesh), select(s.props.w, 63.0, mesh), &thickness); }
+  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin); an edge's or a
+  // refining sample's pixel keeps the march's (src/sdf/babylon/pbr.js)
+  if (uniforms.pbr > 0.5 && uniforms.refine < 0.5) { shares = secondary(origin + dir * select(m.x, meshAt, mesh), select(r[1].xyz, -dir, mesh), select(s.props.w, 63.0, mesh), &thickness); }
   if (mesh) { return sdfLit(vec4f(0.0, 1.0, 0.0, meshAt), vec4f(0.0), shares); }
   return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, thickness), shares);
 }`}`}`,
@@ -965,8 +966,9 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
   vec3 colour = pbr > 0.5 ? s.colour.rgb : shade(s.colour.rgb, r[1], dir, m.w, m.x);
   sdfOut = floatBitsToUint(mesh ? vec4(0.0, 1.0, 0.0, meshAt) : vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
   float thickness = 0.0;
-  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin)
-  sdfShadowOut = floatBitsToUint(pbr > 0.5 ? secondary(origin + dir * (mesh ? meshAt : m.x), mesh ? -dir : r[1].xyz, mesh ? 63.0 : s.props.w, thickness) : vec4(1.0));
+  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin); an edge's or a
+  // refining sample's pixel keeps the march's (src/sdf/babylon/pbr.js)
+  sdfShadowOut = floatBitsToUint(pbr > 0.5 && refine < 0.5 ? secondary(origin + dir * (mesh ? meshAt : m.x), mesh ? -dir : r[1].xyz, mesh ? 63.0 : s.props.w, thickness) : vec4(1.0));
   sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, thickness));
 }`}`}`,
     accumulate: `precision highp float;
