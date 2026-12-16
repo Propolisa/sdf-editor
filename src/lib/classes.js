@@ -245,6 +245,7 @@
 import SD_LIB from './sd-lib'
 import { compileScene } from './scene-compilation'
 import { Observable } from "@babylonjs/core"
+import { worldOf } from "../sdf/world.js"
 
 // 1) Flatten SD_LIB into a quick lookup: opName → { category, def }
 const OP_DEFS = {}
@@ -629,6 +630,8 @@ export class SDFScene {
 
     // Build the actual tree; root will register itself (and its subtree)
     this._setRoot(sceneJson)
+    this.world = worldOf(sceneJson.world)
+    this.onWorldChangedObservable = new Observable()
     this.onNeedsRedrawObservable = new Observable()
     this.onNeedsRedrawDepthObservable = new Observable()
     this.selectedNodeId = 0
@@ -647,7 +650,20 @@ export class SDFScene {
     this.nodeMap = new Map()
     this.modifierMap = new Map()
     this._setRoot(snapshot)
+    this.setWorld(snapshot.world, false)
     this.updateAdapters()
+  }
+
+  /** The whole scene as its document: the tree with ids, and its world */
+  snapshot() {
+    return { ...this.root.snapshot(), world: JSON.parse(JSON.stringify(this.world)) }
+  }
+
+  /** Replaces the world (filled to the schema), redrawing unless told not to */
+  setWorld(world, redraw = true) {
+    this.world = worldOf(world)
+    this.onWorldChangedObservable.notifyObservers(this.world)
+    if (redraw) this.onNeedsRedrawObservable.notifyObservers(true)
   }
 
   // — Adapter API —

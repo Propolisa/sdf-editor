@@ -8,6 +8,8 @@
         <q-toggle v-model="global_settings.display.stats" dense dark label="Stats"><q-tooltip v-bind="TIP">Show the GPU, engine, frame rate and the time each enabled step takes</q-tooltip></q-toggle>
       </section>
 
+      <WorldPanel />
+
       <section>
         <h6>Display</h6>
         <div class="row-field">
@@ -73,8 +75,10 @@
 
 <script>
 import { DISPLAY_MODES } from "../lib/enums.js"
+import WorldPanel from "./WorldPanel.vue"
 export default {
   name: "GlobalSettingsPane",
+  components: { WorldPanel },
   inject: ["global_settings"],
   // each setting's explanation opens beside it after a short hover
   created() {

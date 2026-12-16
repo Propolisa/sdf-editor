@@ -14,4 +14,4 @@ export function editorCameraOf(engine) {
 /** a node and what lies under it as code for a platform, in the inlined form with colours: the whole scene from the
  * editor's camera, a subtree framed as its own root */
 export const quickExport = (node, platform, engine) =>
-  exportScene(node.serialize(true), { platform, title: exportTitle(node), camera: node.parent ? null : editorCameraOf(engine) })
+  exportScene(node.serialize(true), { platform, title: exportTitle(node), camera: node.parent ? null : editorCameraOf(engine), world: node.scene?.world })

@@ -4,6 +4,7 @@
 //   specialised  the core's shader for the scene's structure, its numbers in a constant array
 //   interpreter  the core's interpreter for any program of the scene's ops, the program in a constant array
 // Views, chosen by VIEW at the top: shaded, normals, distance on a slice, march steps.
+import { skyCode, worldUniforms } from './world.js'
 import { OPS } from './gen/table.js'
 import { CATALOGUE } from './catalogue.js'
 import { RIGID, affineOf, compile, then } from './program.js'
@@ -270,13 +271,14 @@ export function framing(program, camera) {
 }
 
 /** the code for a platform: { platform: shadertoy | computetoys, form (FORMS), view (VIEWS), camera, title } */
-export function exportScene(scene, { platform = 'shadertoy', form = 'colours', view = 'shaded', camera, title } = {}) {
+export function exportScene(scene, { platform = 'shadertoy', form = 'colours', view = 'shaded', camera, title, world } = {}) {
   const language = LANGUAGE_OF[platform]
   const parts = form === 'inlined' || form === 'colours' ? inlined(scene, language, { colours: form === 'colours' }) : programmed(scene, language, form)
   const program = compile(scene)
   const settings = { ...framing(program, camera), bound: program.bound, view: Object.keys(VIEWS).indexOf(view) }
   const heading = `// ${title ?? 'A scene'} from the SDF Editor: ${FORMS[form]}, for ${PLATFORMS[platform]}.`
-  return [heading, viewSwitch(language, settings.view), section('Library'), parts.library, section('Scene'), parts.scene, section('Render'), RENDER[language](settings)].join('\n\n') + '\n'
+  const sky = `// the world: the sky behind the scene, its sun, ambient light and fog\n${skyCode(language, worldUniforms(world))}`
+  return [heading, viewSwitch(language, settings.view), section('Library'), parts.library, section('Scene'), parts.scene, section('World'), sky, section('Render'), RENDER[language](settings)].join('\n\n') + '\n'
 }
 const section = (name) => `// ---- ${name} ${'-'.repeat(Math.max(0, 108 - name.length))}`
 const viewSwitch = (language, view) =>
@@ -298,8 +300,6 @@ function settingsOf(lang, { target, alpha, beta, radius, fov, bound }) {
     lang.constant(lang === LANGUAGES.glsl ? 'int' : 'i32', 'MAX_STEPS', String(STEPS)),
     lang.constant(T.f32, 'EPS', tidy(EPS)),
     lang.constant(T.f32, 'FAR', tidy(FAR)),
-    lang.constant(T.vec3, 'LIGHT', vector(lang, [0, 1, 0])),
-    lang.constant(T.vec3, 'BACKGROUND', vector(lang, [0.9, 1, 1])),
   ].join('\n')
 }
 // the editor's march: its steps, surface distance and reach
@@ -380,12 +380,12 @@ vec3 render(vec2 fragCoord, vec2 size, vec2 mouse) {
   float c = dot(rd, forward);
   vec2 hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
   if (VIEW == 3) return heat(hit.y);
-  if (hit.x < 0.0) return BACKGROUND;
+  if (hit.x < 0.0) return skyColour(rd);
   vec3 p = ro + rd * hit.x;
   vec3 n = normalAt(p);
   if (VIEW == 1) return n * 0.5 + 0.5;
-  vec3 sky = mix(vec3(0.1, 0.1, 0.4), vec3(0.4, 0.4, 0.8), clamp(rd.y, 0.0, 1.0));
-  return (colourAt(p) * clamp(dot(n, LIGHT), 0.3, 1.0) + sky * 0.2) * occlusion(p, n);
+  vec3 lit = colourAt(p) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) + AMBIENT * skyLight(n)) * occlusion(p, n);
+  return mix(lit, FOG_COLOUR, 1.0 - exp(-FOG_DENSITY * hit.x));
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -465,12 +465,12 @@ fn render(fragCoord: vec2f, size: vec2f, turn: vec2f) -> vec3f {
   let c = dot(rd, forward);
   let hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
   if (VIEW == 3) { return heat(hit.y); }
-  if (hit.x < 0.0) { return BACKGROUND; }
+  if (hit.x < 0.0) { return skyColour(rd); }
   let p = ro + rd * hit.x;
   let n = normalAt(p);
   if (VIEW == 1) { return n * 0.5 + 0.5; }
-  let sky = mix(vec3f(0.1, 0.1, 0.4), vec3f(0.4, 0.4, 0.8), clamp(rd.y, 0.0, 1.0));
-  return (colourAt(p) * clamp(dot(n, LIGHT), 0.3, 1.0) + sky * 0.2) * occlusion(p, n);
+  let lit = colourAt(p) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) + AMBIENT * skyLight(n)) * occlusion(p, n);
+  return mix(lit, FOG_COLOUR, 1.0 - exp(-FOG_DENSITY * hit.x));
 }
 
 @compute @workgroup_size(16, 16)

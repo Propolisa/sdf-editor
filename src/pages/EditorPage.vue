@@ -218,7 +218,7 @@ function setupScene(sceneData) {
 
   const history = createHistory(reactiveScene)
   // an edit reaches the project store once it settles; notifications that leave the tree as it was are none
-  const snapshot = () => reactiveScene.root.snapshot()
+  const snapshot = () => reactiveScene.snapshot()
   let kept = JSON.stringify(snapshot())
   let settling = null
   const flushEdit = () => {

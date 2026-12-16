@@ -65,7 +65,7 @@ const editorCamera = computed(() => (props.node?.parent ? null : editorCameraOf(
 const made = computed(() => {
   try {
     const camera = editorView.value ? editorCamera.value : null
-    return { code: exportScene(props.node.serialize(true), { platform: platform.value, form: form.value, view: view.value, camera, title: title.value }) }
+    return { code: exportScene(props.node.serialize(true), { platform: platform.value, form: form.value, view: view.value, camera, title: title.value, world: props.node.scene?.world }) }
   } catch (e) {
     return { failure: `This node cannot be exported: ${e.message}` }
   }

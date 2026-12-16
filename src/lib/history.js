@@ -1,7 +1,7 @@
 // Undo and redo for an SDF scene. A step is the scene as it settles after an edit, so a drag or a typed value is
 // one step; notifications that leave the tree as it was (selection, hover) make none.
 export function createHistory(scene, { limit = 200, settle = 300 } = {}) {
-  const snapshot = () => JSON.stringify(scene.root.snapshot())
+  const snapshot = () => JSON.stringify(scene.snapshot())
   const past = [snapshot()]
   const future = []
   let pending = null
