@@ -6,6 +6,8 @@ import localforage from "localforage"
 import { createProjectStorage } from "@propolisa/project-storage"
 import { SCENES } from "src/lib/scenes.js"
 import { IMPORTED } from "src/lib/scenes/imported/index.js"
+import { OPS } from "src/sdf/gen/table.js"
+import { report } from "src/lib/errors.js"
 
 export const TEMPLATES = { ...SCENES, ...IMPORTED }
 export const FIRST = "BLOBBY"
@@ -25,7 +27,21 @@ export const EXAMPLES = Object.keys(TEMPLATES)
 // when it arrived from another tab or the disk
 export const loaded = shallowRef(null)
 const load = (doc, opened = true) => {
-  if (doc) loaded.value = { doc, opened }
+  if (doc) loaded.value = { doc: known(doc), opened }
+  return doc
+}
+
+// the scene without nodes and modifiers of kinds this editor lacks, each kind left out reported once
+function known(doc) {
+  const unknown = new Map()
+  const kept = (n) => OPS[n.op] || void unknown.set(n.op, (unknown.get(n.op) ?? 0) + 1)
+  const prune = (n) => {
+    if (n.modifiers) n.modifiers = n.modifiers.filter(kept)
+    if (n.children) n.children = n.children.filter(kept).map(prune)
+    return n
+  }
+  if (kept(doc)) prune(doc)
+  for (const [op, n] of unknown) report(`${doc.name ?? "This scene"}: ${n} ${op} left out, a kind this editor does not know`)
   return doc
 }
 

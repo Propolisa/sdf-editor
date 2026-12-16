@@ -53,6 +53,9 @@ const SLACK = {
 const FIRST_ONLY = new Set(['opSubtract', 'opSmoothSubtract', 'opChamferSubtract'])
 // combinations whose result is at least each child's (a smooth one adds its blend): bounded by the tightest child
 const INTERSECTS = new Set(['opIntersect', 'opSmoothIntersect', 'opChamferIntersect'])
+// a combination with nothing in it adds nothing; a scene of nothing is a point too far to see
+const empty = (n) => OPS[n.op]?.kind === 'combine' && (n.children ?? []).every(empty)
+const NOTHING = { op: 'sdSphere', args: { r: 0 }, modifiers: [{ op: 'opTranslate', args: { t: [0, 0, 1e9] } }] }
 const tighter = (a, b) => (!a ? b : !b ? a : a[3] <= b[3] ? a : b)
 const NO_BOUND = [0, 0, 0, 3e38]
 export const BOUND_TEXELS = 3
@@ -215,7 +218,8 @@ export function compile(scene) {
     let bound = null
     let holds = null
     let lipschitz = Infinity
-    if (kind === 'combine' && n.children?.length) {
+    const children = (n.children ?? []).filter((c) => !empty(c))
+    if (kind === 'combine' && children.length) {
       const k = (n.args?.[OPS[n.op].params[0]?.[0]] ?? 0) * move.scale
       const slack = SLACK[n.op]
       const skips = slack?.beyond && from === 0
@@ -233,7 +237,7 @@ export function compile(scene) {
         return { ...rest, refill: () => { const r = rest.refill(); write(start + 4, r.sphere ?? NO_BOUND); return r } }
       }
       const union = skips && !slack.cut ? bounds : -1
-      const firstChild = () => node(n.children[0], from, move, into, stretch, moveOf)
+      const firstChild = () => node(children[0], from, move, into, stretch, moveOf)
       const first = skips && !slack.cut ? bounded(firstChild, 'first') : firstChild()
       ;({ sphere: bound, holds, lipschitz } = first)
       const child = (c) =>
@@ -254,7 +258,7 @@ export function compile(scene) {
         const half = list.length >> 1
         return bounded(() => both(run(list.slice(0, half)), run(list.slice(half))))
       }
-      const rest = n.children.length > 1 ? run(n.children.slice(1)) : { sphere: bound, holds, refill: null }
+      const rest = children.length > 1 ? run(children.slice(1)) : { sphere: bound, holds, refill: null }
       const grown = (sphere, other) => {
         const both = FIRST_ONLY.has(n.op) ? sphere : join(sphere, other)
         return both && slack ? [...both.slice(0, 3), both[3] + slack.below(k)] : null
@@ -303,8 +307,9 @@ export function compile(scene) {
   }
 
   const top = claim('distance')
-  const root = node(scene, 0, IDENTITY, top)
-  const { holds: bound, lipschitz } = root
+  const root = node(empty(scene) ? NOTHING : scene, 0, IDENTITY, top)
+  const { lipschitz } = root
+  const bound = empty(scene) ? null : root.holds
   const length = program.length / 4
   program.push(-1, 0, 0, 0)
   // material addresses: past the program and its end; and its slack, the most the blend widths (each bound's margin)

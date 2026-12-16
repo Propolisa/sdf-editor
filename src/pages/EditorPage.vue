@@ -27,6 +27,7 @@ import {
   toRef,
   shallowReactive, shallowRef, effectScope } from "vue"
 import { loaded, startStorage, storage, attachEditor, saveProject, ui } from "src/stores/scenes"
+import { report as reportError } from "src/lib/errors.js"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
   WebGPUEngine,
@@ -519,7 +520,7 @@ onMounted(() => {
   window.addEventListener("resize", onResize)
 
   // the open project, once the page has painted so it shows styled while Babylon starts
-  requestAnimationFrame(() => requestAnimationFrame(() => startStorage().catch((e) => console.error("Storage did not start:", e))))
+  requestAnimationFrame(() => requestAnimationFrame(() => startStorage().catch((e) => reportError(`Storage did not start: ${e.message}`, e))))
 
   // re-run whenever a project loads
   watch(loaded, restartScene)
