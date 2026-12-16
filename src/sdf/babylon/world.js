@@ -55,7 +55,8 @@ export function createBabylonWorld({ scene, world }) {
   // the SDF shadows itself and them by its own rays
   let shadows = null
   const casters = () => {
-    const cast = scene.meshes.filter((m) => m.metadata?.sdfScene && m.isEnabled())
+    // made with the meshes, before any material compiles: one made later compiles each again (a disabled mesh casts nothing)
+    const cast = scene.meshes.filter((m) => m.metadata?.sdfScene)
     if (cast.length && !shadows) {
       shadows = new ShadowGenerator(2048, sun)
       Object.assign(shadows, { usePercentageCloserFiltering: true, filteringQuality: ShadowGenerator.QUALITY_MEDIUM, bias: 0.002, normalBias: 0.01 })

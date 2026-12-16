@@ -1410,6 +1410,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const owns = typeof own === 'function' ? own : () => own
   function specialise(made) {
     if (!owns()) return
+    // WebGL compiles one program at a time and waits 30 s at most for each: Babylon's materials for the SDF first, as
+    // the interpreter draws already
+    if (!engine.isWebGPU && wantsPbr() && !pbrReady() && made.tried !== structure) return
     if (made.ownOf !== structure) {
       release(made.own)
       made.own = made.ownOf = null

@@ -48,7 +48,7 @@ for (const [name, change] of runs) {
       const { camera, raymarcher, global_settings, scene } = window.__editor
       Object.assign(global_settings.display.optimise, options)
       await new Promise((done) => setTimeout(done, 1500))
-      const frames = [], march = [], main = [], share = [], took = []
+      const frames = [], march = [], main = [], share = [], took = [], trace = []
       const engine = scene.getEngine()
       const full = engine.getRenderWidth() * engine.getRenderHeight()
       let last = performance.now()
@@ -65,16 +65,19 @@ for (const [name, change] of runs) {
           share.push((s.size.width * s.size.height) / full)
           const t = raymarcher.gpuTime()
           if (t) took.push(t)
+          trace.push(`${raymarcher.adaptive.share().toFixed(2)}${raymarcher.adaptive.edges() ? 'e' : ''}:${(t ?? 0).toFixed(1)}`)
           now < end ? requestAnimationFrame(tick) : done()
         }
         requestAnimationFrame(tick)
       })
       const q = (a, f) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))] : NaN)
-      return { fps: frames.length / seconds, median: q(frames, 0.5), p90: q(frames, 0.9), march: q(march, 0.5), main: q(main, 0.5), share: q(share, 0.5), took: q(took, 0.5), shader: raymarcher.stats().shader }
+      return { fps: frames.length / seconds, median: q(frames, 0.5), p90: q(frames, 0.9), march: q(march, 0.5), main: q(main, 0.5), share: q(share, 0.5), took: q(took, 0.5), trace: trace.filter((_, i) => i % Math.ceil(trace.length / 24) === 0).join(' '), shader: raymarcher.stats().shader }
     },
     [{ ...ON, ...BASE, ...change }, Number(seconds)],
   )
   console.log(name.padEnd(16), r.fps.toFixed(0), r.median.toFixed(2), r.p90.toFixed(2), r.march.toFixed(2), r.main.toFixed(2), r.share.toFixed(2), r.took.toFixed(2), r.shader)
+  // TRACE=1: the share (e: edges on) and the measured ms through the run
+  if (process.env.TRACE) console.log('  ', r.trace)
   if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/monument-${name.replace(' ', '-')}.png`, clip: { x: 0, y: 0, width: 1280, height: 720 } })
 }
 await browser.close()
