@@ -49,7 +49,13 @@ const num = (v, d) => (Number.isFinite(v) ? v : d)
 /** a scene's world with every field there and in range */
 export const worldOf = (world) => repair(SCHEMA, world)
 
-const sky = (kind, zenith, horizon, ground) => ({ kind, zenith, horizon, ground })
+// the ground below a horizon, as Blender's sky gives it: the horizon's colour, mostly greyed and darker
+export const groundUnder = ({ r, g, b }) => {
+  const grey = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  const tint = (c) => +(0.45 * (grey + 0.4 * (c - grey))).toFixed(3)
+  return rgb(tint(r), tint(g), tint(b))
+}
+const sky = (kind, zenith, horizon) => ({ kind, zenith, horizon, ground: groundUnder(horizon) })
 
 /** the looks to start from: { key: { title, world } } */
 export const WORLD_PRESETS = {
@@ -57,7 +63,7 @@ export const WORLD_PRESETS = {
   clearDay: {
     title: 'Clear day',
     world: worldOf({
-      sky: sky('sky', rgb(0.18, 0.42, 0.85), rgb(0.7, 0.82, 0.95), rgb(0.32, 0.3, 0.27)),
+      sky: sky('sky', rgb(0.18, 0.42, 0.85), rgb(0.7, 0.82, 0.95)),
       sun: { elevation: 45, azimuth: 150, colour: rgb(1, 0.96, 0.88), strength: 1.2, size: 2, visible: true },
       ambient: 0.35,
       fog: { colour: rgb(0.7, 0.82, 0.95), density: 0 },
@@ -66,7 +72,7 @@ export const WORLD_PRESETS = {
   sunset: {
     title: 'Sunset',
     world: worldOf({
-      sky: sky('sky', rgb(0.16, 0.18, 0.42), rgb(0.98, 0.55, 0.28), rgb(0.18, 0.12, 0.12)),
+      sky: sky('sky', rgb(0.16, 0.18, 0.42), rgb(0.98, 0.55, 0.28)),
       sun: { elevation: 6, azimuth: 200, colour: rgb(1, 0.62, 0.34), strength: 1.1, size: 3, visible: true },
       ambient: 0.25,
       fog: { colour: rgb(0.9, 0.55, 0.38), density: 0.01 },
@@ -75,7 +81,7 @@ export const WORLD_PRESETS = {
   overcast: {
     title: 'Overcast',
     world: worldOf({
-      sky: sky('gradient', rgb(0.62, 0.65, 0.68), rgb(0.78, 0.8, 0.82), rgb(0.36, 0.37, 0.38)),
+      sky: sky('gradient', rgb(0.62, 0.65, 0.68), rgb(0.78, 0.8, 0.82)),
       sun: { elevation: 70, azimuth: 120, colour: rgb(0.92, 0.94, 1), strength: 0.45, size: 0, visible: false },
       ambient: 0.65,
       fog: { colour: rgb(0.78, 0.8, 0.82), density: 0.02 },
@@ -84,7 +90,7 @@ export const WORLD_PRESETS = {
   night: {
     title: 'Night',
     world: worldOf({
-      sky: sky('gradient', rgb(0.01, 0.02, 0.06), rgb(0.06, 0.09, 0.18), rgb(0.02, 0.02, 0.03)),
+      sky: sky('gradient', rgb(0.01, 0.02, 0.06), rgb(0.06, 0.09, 0.18)),
       sun: { elevation: 35, azimuth: 230, colour: rgb(0.62, 0.72, 1), strength: 0.5, size: 1.5, visible: true },
       ambient: 0.12,
     }),
@@ -169,8 +175,24 @@ const SKY_CODE = {
   },
 }
 
+// linear light to the display's: the ACES filmic curve (Narkowicz's fit) on luminance, so bright light rolls off rather
+// than clips and a colour keeps its hue, then the display's gamma. (The floor keeps pow off tiny values, which ANGLE's
+// D3D turns to NaN.)
+export const FILMIC_CODE = {
+  wgsl: `fn filmic(c: vec3f) -> vec3f {
+  let l = max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6);
+  let curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), vec3f(1e-9), vec3f(1.0)), vec3f(1.0 / 2.2));
+}`,
+  glsl: `vec3 filmic(vec3 c) {
+  float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+  float curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), 1e-9, 1.0), vec3(1.0 / 2.2));
+}`,
+}
+
 /** the world as shader code in 'glsl' or 'wgsl', its values baked in: SUN_DIR, SUN_COLOUR, AMBIENT, FOG_COLOUR,
- * FOG_DENSITY, skyLight(d) and skyColour(d), for exports */
+ * FOG_DENSITY, skyLight(d), skyColour(d) and filmic(c), for exports */
 export function skyCode(language, u) {
   const L = SKY_CODE[language], v = L.v
   const constants = [
@@ -187,5 +209,5 @@ export function skyCode(language, u) {
           .filter(Boolean)
           .join('\n')
   const disc = u.sunDisc < 1 ? L.if(`dot(d, SUN_DIR) > ${u.sunDisc.toFixed(6)}`, `c = ${L.max1}`) : ''
-  return [...constants, L.light(light), L.colour(disc)].join('\n')
+  return [...constants, L.light(light), L.colour(disc), FILMIC_CODE[language]].join('\n')
 }

@@ -790,7 +790,7 @@ export const FISH = {
 }
 // the sun where Blobby and Tree once drew it as a far sphere, low over a clear sky
 const CLEAR_DAY_LOW_SUN = {
-  sky: { kind: 'sky', zenith: { r: 0.18, g: 0.42, b: 0.85 }, horizon: { r: 0.7, g: 0.82, b: 0.95 }, ground: { r: 0.32, g: 0.3, b: 0.27 } },
+  sky: { kind: 'sky', zenith: { r: 0.18, g: 0.42, b: 0.85 }, horizon: { r: 0.7, g: 0.82, b: 0.95 }, ground: { r: 0.343, g: 0.365, b: 0.388 } },
   sun: { elevation: 11.2, azimuth: 171.3, colour: { r: 1, g: 0.9, b: 0.75 }, strength: 1.2, size: 2, visible: true },
   ambient: 0.35,
 }
