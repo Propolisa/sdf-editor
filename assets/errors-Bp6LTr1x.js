@@ -1,0 +1,1 @@
+import{d as t}from"./index-1NM6qc-7.js";import{r as o}from"./errors-3MS8eiqs.js";const s=e=>e?.message??String(e),i=t(({app:e,router:n})=>{e.config.errorHandler=r=>o(s(r),r),n.onError(r=>o(s(r),r)),addEventListener("error",r=>o(s(r.error??r.message))),addEventListener("unhandledrejection",r=>o(s(r.reason)))});export{i as default};
