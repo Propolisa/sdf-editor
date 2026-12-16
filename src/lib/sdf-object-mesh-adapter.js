@@ -8,6 +8,10 @@ import {
   MultiPointerScaleBehavior,
 } from '@babylonjs/core'
 
+const PARTS = ['opTranslate', 'opRotateX', 'opRotateY', 'opRotateZ', 'opScale']
+// a node's modifiers without those of ops, their ids freed
+const without = (node, ops) => node.modifiers.filter((m) => !ops.includes(m.op) || void node.scene.releaseId(m.id))
+
 // --- Adapter: keeps a Babylon.js scene in sync with an SDFScene and manages bounding-box gizmos ---
 export class SDFBabylonAdapter {
   /**
@@ -108,9 +112,7 @@ export class SDFBabylonAdapter {
 
       if (missingAny || hasMod('opTransform')) {
         // Use full transform matrix
-        node.modifiers = node.modifiers.filter(
-          (m) => !['opTranslate', 'opRotateX', 'opRotateY', 'opRotateZ', 'opScale'].includes(m.op),
-        )
+        node.modifiers = without(node, PARTS)
         const inv = mesh.getWorldMatrix().clone().invert()
         const M = inv.m
         const transform = [...M]
@@ -118,7 +120,9 @@ export class SDFBabylonAdapter {
         if (tf) {
           tf.args.transform = transform
         } else {
-          node.modifiers.push({ op: 'opTransform', args: { transform } })
+          // a modifier of the scene's, with an id of its own: a plain object had none, and the next restore gave it one
+          // already taken
+          node.modifiers.push(new SDFModifier({ op: 'opTransform', args: { transform } }, node.scene, node))
         }
       } else {
         this._writeBackModifier(node, 'opTranslate', [px, py, pz])
@@ -126,7 +130,7 @@ export class SDFBabylonAdapter {
         this._writeBackModifier(node, 'opRotateY', ry)
         this._writeBackModifier(node, 'opRotateZ', rz)
         this._writeBackModifier(node, 'opScale', sx)
-        node.modifiers = node.modifiers.filter((m) => m.op !== 'opTransform')
+        if (hasMod('opTransform')) node.modifiers = without(node, ['opTransform'])
       }
     })
 
@@ -183,7 +187,7 @@ export class SDFBabylonAdapter {
   }
 }
 
-import { SDFScene } from './classes'
+import { SDFScene, SDFModifier } from './classes'
 import { BLOBBY } from './scenes'
 
 export function generateSceneAndBabylonAdapter(sdfScene, babylonScene) {
