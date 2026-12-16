@@ -46,6 +46,7 @@ export function diagnose({ engine, raymarcher, paths }) {
     'render size': `${engine.getRenderWidth()} x ${engine.getRenderHeight()}, hardware scaling ${engine.getHardwareScalingLevel()}`,
     'march size': stats ? `${stats.size.width} x ${stats.size.height}` : 'n/a',
     shader: stats?.shader ?? 'n/a',
+    'own shader check': stats?.check ?? 'n/a',
     'shader error': stats?.error ?? 'none',
     'program texels': stats?.texels ?? 'n/a',
     cells: stats?.cells ?? 'n/a',

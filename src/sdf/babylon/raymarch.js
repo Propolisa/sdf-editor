@@ -32,6 +32,21 @@ const UNBOUNDED_REGION = [0, 0, 0, 5]
 const DEBUG_VALUE = { steps: 'm.z', nodes: 'sdfNodes' }
 // the slice view's plane when none is set: z = 0
 const NO_SLICE = [0, 0, 1, 0]
+// the picture a structure's own shader and the interpreter both draw before the own one is trusted, and the share of
+// its pixels that may differ
+const CHECK_SIZE = { width: 48, height: 48 }
+const CHECK_TOLERANCE = 0.02
+
+// pixels of two march pictures that differ: in what they hit, or beyond a little in colour or depth
+function differences(a, b) {
+  let n = 0
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i + 2] !== b[i + 2]) n++
+    else if (a[i + 2] > 0.5 && (channelGap(a[i], b[i]) > 12 || Math.abs(a[i + 3] - b[i + 3]) > 1e-2 * Math.abs(a[i + 3]) + 1e-3)) n++
+  }
+  return n
+}
+const channelGap = (p, q) => Math.max(Math.abs((p % 256) - (q % 256)), Math.abs((Math.floor(p / 256) % 256) - (Math.floor(q / 256) % 256)), Math.abs(Math.floor(p / 65536) - Math.floor(q / 65536)))
 
 const GLUE = {
   wgsl: {
@@ -320,7 +335,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the ops the interpreter runs: those given, grown by any a tree uses beyond them
   let interpreted = new Set(programOps(ops))
   // the interpreter for a debug view or none (debug undefined), and the structure's own shader once tried
-  const shaders = (debug) => ({ debug, general: wrapper(interpreter(glue.target, glue.library, interpreted, { cells: true, count: debug in DEBUG_VALUE }), debug), own: null, ownOf: null, tried: null, since: 0 })
+  const shaders = (debug) => ({ debug, general: wrapper(interpreter(glue.target, glue.library, interpreted, { cells: true, count: debug in DEBUG_VALUE }), debug), own: null, ownOf: null, tried: null, since: 0, trusted: null, checking: null })
   const disposeShaders = (made) => {
     release(made?.general)
     release(made?.own)
@@ -419,11 +434,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const { width, height } = size()
     if (target && target.width === width && target.height === height) return
     target?.dispose()
-    // WebGPU renders to floats; WebGL to their bits, unsigned
-    const [type, format] = engine.isWebGPU ? [Constants.TEXTURETYPE_FLOAT, Constants.TEXTUREFORMAT_RGBA] : [Constants.TEXTURETYPE_UNSIGNED_INTEGER, Constants.TEXTUREFORMAT_RGBA_INTEGER]
-    target = engine.createRenderTargetTexture({ width, height }, { type, format, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE, generateDepthBuffer: false, generateMipMaps: false })
+    target = engine.createRenderTargetTexture({ width, height }, targetOptions())
     drawn = ''
   }
+  // WebGPU renders to floats; WebGL to their bits, unsigned
+  const targetOptions = () => ({
+    ...(engine.isWebGPU ? { type: Constants.TEXTURETYPE_FLOAT, format: Constants.TEXTUREFORMAT_RGBA } : { type: Constants.TEXTURETYPE_UNSIGNED_INTEGER, format: Constants.TEXTUREFORMAT_RGBA_INTEGER }),
+    samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE,
+    generateDepthBuffer: false,
+    generateMipMaps: false,
+  })
 
   // what the march's picture depends on: when it is unchanged, the last picture stands
   const state = () => {
@@ -466,8 +486,33 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     }
     const made = debug === 'none' ? plain : debugging
     specialise(made)
-    const w = usable(made.own) ? made.own : usable(made.general) ? made.general : null
+    if (usable(made.own) && usable(made.general) && made.checking !== structure) check(made)
+    const w = trusted(made) ? made.own : usable(made.general) ? made.general : null
     return w && { w, name: `${debug} ${w === made.own ? 'own' : 'general'}` }
+  }
+
+  // a structure's own shader draws only once it has drawn what the interpreter draws: some drivers miscompile one
+  // (Xclipse on ANGLE's Vulkan), and a picture of both is the test that names no device
+  const trusted = (made) => usable(made.own) && made.trusted === structure
+  let checked = 'none yet'
+  async function check(made) {
+    made.checking = structure
+    const of = structure
+    const draw = async (w) => {
+      const test = engine.createRenderTargetTexture(CHECK_SIZE, targetOptions())
+      renderer.render(w, test)
+      const data = await read(test.texture, 0, 0, CHECK_SIZE.width, CHECK_SIZE.height)
+      test.dispose()
+      return data
+    }
+    const [general, own] = await Promise.all([draw(made.general), draw(made.own)])
+    if (made.ownOf !== of || !general || !own) return
+    const differing = differences(general, own)
+    const limit = CHECK_TOLERANCE * CHECK_SIZE.width * CHECK_SIZE.height
+    checked = `${differing} of ${CHECK_SIZE.width * CHECK_SIZE.height} pixels differ${differing > limit ? ': the interpreter draws' : ''}`
+    if (differing > limit) return
+    made.trusted = of
+    drawn = ''
   }
 
   /** draws the march if what it shows changed (or always, given force) */
@@ -573,7 +618,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     /** whether the scene's meshes hide the SDF behind them */
     occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
-    drawing: () => (usable(plain.own) ? 'own' : usable(plain.general) ? 'general' : 'none'),
+    drawing: () => (trusted(plain) ? 'own' : usable(plain.general) ? 'general' : 'none'),
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
     /** the debug view shown ('none', 'steps' or 'nodes') and the count its ramp's top stands for */
     debugView: () => ({ view: composing.debug, scale: composing.debug === 'none' ? 0 : debugScale() }),
@@ -582,7 +627,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       texels: program?.length ?? 0,
       cells: cells ? cells[7] - 2 : 0,
       pool: cells ? cells.length / 4 - cells[7] : 0,
-      shader: usable(plain.own) ? 'own' : usable(plain.general) ? 'interpreter' : 'compiling',
+      shader: trusted(plain) ? 'own' : usable(plain.general) ? 'interpreter' : 'compiling',
+      check: checked,
       error: [plain.own, plain.general].map((w) => w?.effect?.getCompilationError?.()).find(Boolean) ?? null,
       size: size(),
       gpu: {
