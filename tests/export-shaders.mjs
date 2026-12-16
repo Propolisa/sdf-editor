@@ -92,7 +92,7 @@ void main() {
   vec2 span = clipped(eye, dir, vec4(${b ? [...b.slice(0, 3), b[3] + 0.005].map(glsl.float).join(', ') : '0.0, 0.0, 0.0, 3.0e38'}), 300.0);
   float c = dot(dir, forward);
   mat4 r = mat4(0.0);
-  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 4.0, 0.001, 16.0, 0.1);
+  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 4.0, 0.001, 16.0, 0.1, vec3(0.0, 1.0, 0.0), 0.0);
   if (r[0].y < 0.5) { colour = vec4(0.9, 1.0, 1.0, 1.0); return; }
   ${view === 'normals' ? 'colour = vec4(r[1].xyz * 0.5 + 0.5, 1.0);' : 'colour = vec4(lit(sdfSurface(eye + dir * r[0].x).colour.rgb, r[1].xyz, dir, vec3(0.0, 1.0, 0.0), r[0].w), 1.0);'}
 }`

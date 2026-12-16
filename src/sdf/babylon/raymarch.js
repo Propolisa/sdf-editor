@@ -48,8 +48,24 @@ const SKY = {
   return c;
 }`,
 }
+// linear light to the display's: the ACES filmic curve (Narkowicz's fit) on luminance, so bright light rolls off rather
+// than clips and a colour keeps its hue and saturation
+const FILMIC = {
+  wgsl: `fn filmic(c: vec3f) -> vec3f {
+  let l = max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6);
+  let curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), vec3f(0.0), vec3f(1.0)), vec3f(1.0 / 2.2));
+}`,
+  glsl: `vec3 filmic(vec3 c) {
+  float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+  float curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), 0.0, 1.0), vec3(1.0 / 2.2));
+}`,
+}
+// the steps of the march toward the sun in Rendered
+const SHADOW_STEPS = 32
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', 'shadows', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -106,12 +122,15 @@ fn pixelCone(dir: vec3f) -> vec2f {
   return select(vec2f(0.0, 0.5 * uniforms.pixel * c * c), vec2f(0.5 * uniforms.pixel, 0.0), uniforms.ortho > 0.5);
 }
 ${SKY.wgsl}
-// a surface of colour with normal n seen along dir, t away, open to the sky by open, lit as the shading mode says:
-// Solid by a studio light from the view's upper left, Rendered by the World (in linear light), Wireframe as its normal
-fn shade(colour: vec3f, n: vec3f, dir: vec3f, open: f32, t: f32) -> vec3f {
+${FILMIC.wgsl}
+// a surface of colour seen along dir, t away, open to the sky by open, lit as the shading mode says: Solid by a studio
+// light from the view's upper left, Rendered by the World (in linear light, under the sun's soft shadow), Wireframe as
+// its normal. normal: [n, the share of the sun reaching it]
+fn shade(colour: vec3f, normal: vec4f, dir: vec3f, open: f32, t: f32) -> vec3f {
+  let n = normal.xyz;
   if (uniforms.shading > 1.5) {
-    let lit = pow(colour, vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) + uniforms.ambient * skyLight(n)) * open;
-    return pow(mix(uniforms.fogColour, lit, exp(-uniforms.fogDensity * t)), vec3f(1.0 / 2.2));
+    let lit = pow(colour, vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) * normal.w + uniforms.ambient * skyLight(n) * open);
+    return filmic(mix(uniforms.fogColour, lit, exp(-uniforms.fogDensity * t)));
   }
   if (uniforms.shading > 0.5) { return n * 0.5 + 0.5; }
   let key = normalize(uniforms.camUp * 0.6 - uniforms.camRight * 0.5 - uniforms.camForward * 0.6);
@@ -163,7 +182,7 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
 }` : `  let span = clipped(origin, dir, uniforms.bound, uniforms.far);
   let cone = pixelCone(dir);
   var r = mat4x4f();
-  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1); }
+  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}); }
   let m = r[0];
   var out: FragmentOutputs;
 ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
@@ -173,7 +192,7 @@ ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
     return out;
   }
   let s = sdfSurface(origin + dir * m.x);
-  out.color = vec4f(packColour(shade(s.colour.rgb, r[1].xyz, dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
+  out.color = vec4f(packColour(shade(s.colour.rgb, r[1], dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
   return out;
 }`}`}`,
     accumulate: `varying vUV: vec2f;
@@ -253,6 +272,7 @@ fn premultiplied(m: vec4f) -> vec4f {
   return vec4f(unpackColour(m.x) * a, a);
 }
 ${SKY.wgsl}
+${FILMIC.wgsl}
 fn skyColour(d: vec3f) -> vec3f {
   if (uniforms.skyKind < 0.5) { return uniforms.horizon; }
   return select(skyLight(d), max(uniforms.sunColour, vec3f(1.0)), uniforms.sunDisc < 1.0 && dot(d, uniforms.sunDirection) > uniforms.sunDisc);
@@ -365,7 +385,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   let wireframe = uniforms.shading > 0.5 && uniforms.shading < 1.5;
   var colour = textureSample(textureSampler, textureSamplerSampler, input.vUV);
   // behind everything: the World's sky when Rendered, else the theme's grey
-  let behind = select(uniforms.background, pow(skyColour(ray[1]), vec3f(1.0 / 2.2)), uniforms.shading > 1.5);
+  let behind = select(uniforms.background, filmic(skyColour(ray[1])), uniforms.shading > 1.5);
   colour = vec4f(mix(behind, colour.rgb, colour.a), 1.0);
 #ifdef SDF_OVER
   let meshDepth = 3e38;
@@ -432,12 +452,15 @@ ${raymarchG.CODE}
 layout(location = 0) out highp uvec4 sdfOut;
 #define SDF_OUT(v) sdfOut = floatBitsToUint(v)
 ${SKY.glsl}
-// a surface of colour with normal n seen along dir, t away, open to the sky by open, lit as the shading mode says:
-// Solid by a studio light from the view's upper left, Rendered by the World (in linear light), Wireframe as its normal
-vec3 shade(vec3 colour, vec3 n, vec3 dir, float open, float t) {
+${FILMIC.glsl}
+// a surface of colour seen along dir, t away, open to the sky by open, lit as the shading mode says: Solid by a studio
+// light from the view's upper left, Rendered by the World (in linear light, under the sun's soft shadow), Wireframe as
+// its normal. normal: [n, the share of the sun reaching it]
+vec3 shade(vec3 colour, vec4 normal, vec3 dir, float open, float t) {
+  vec3 n = normal.xyz;
   if (shading > 1.5) {
-    vec3 lit = pow(colour, vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) + ambient * skyLight(n)) * open;
-    return pow(mix(fogColour, lit, exp(-fogDensity * t)), vec3(1.0 / 2.2));
+    vec3 lit = pow(colour, vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) * normal.w + ambient * skyLight(n) * open);
+    return filmic(mix(fogColour, lit, exp(-fogDensity * t)));
   }
   if (shading > 0.5) return n * 0.5 + 0.5;
   vec3 key = normalize(camUp * 0.6 - camRight * 0.5 - camForward * 0.6);
@@ -482,7 +505,7 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
 }` : `  vec2 span = clipped(origin, dir, bound, far);
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
-  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1) : mat4(0.0);
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
 }` : `  if (m.y < 0.5) {
@@ -490,7 +513,7 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
     return;
   }
   SdfSurface s = sdfSurface(origin + dir * m.x);
-  SDF_OUT(vec4(packColour(shade(s.colour.rgb, r[1].xyz, dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, camForward)));
+  SDF_OUT(vec4(packColour(shade(s.colour.rgb, r[1], dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, camForward)));
 }`}`}`,
     accumulate: `precision highp float;
 precision highp int;
@@ -578,6 +601,7 @@ vec4 marchAt(ivec2 px) {
   return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
 }
 ${SKY.glsl}
+${FILMIC.glsl}
 vec3 skyColour(vec3 d) {
   if (skyKind < 0.5) return horizon;
   return sunDisc < 1.0 && dot(d, sunDirection) > sunDisc ? max(sunColour, vec3(1.0)) : skyLight(d);
@@ -685,7 +709,7 @@ void main(void) {
   bool wireframe = shading > 0.5 && shading < 1.5;
   vec4 colour = texture2D(textureSampler, vUV);
   // behind everything: the World's sky when Rendered, else the theme's grey
-  vec3 behind = shading > 1.5 ? pow(skyColour(rayDir), vec3(1.0 / 2.2)) : background;
+  vec3 behind = shading > 1.5 ? filmic(skyColour(rayDir)) : background;
   colour = vec4(mix(behind, colour.rgb, colour.a), 1.0);
 #ifdef SDF_OVER
   float meshDepth = 3e38;
@@ -945,6 +969,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
     setWorld(e, WORLD_LIGHT)
+    e.setFloat('shadows', s.shading === 'rendered' ? SHADOW_STEPS : 0)
     e.setFloat('refine', refining || edging ? 1 : 0)
     e.setFloat2('region', passSize().width, passSize().height)
     e.setFloat2('baseRegion', size().width, size().height)

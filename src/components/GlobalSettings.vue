@@ -37,6 +37,7 @@
           <q-btn-toggle v-model="global_settings.display.debug" :options="debugOptions" spread dense dark no-caps toggle-color="primary" />
         </div>
         <q-toggle v-model="global_settings.display.show_world_grid" dense dark label="World grid" />
+        <q-toggle v-model="global_settings.display.rendered_grid" dense dark label="Grid in Rendered"><q-tooltip v-bind="TIP">Draw the grid over Rendered too, which otherwise shows the World alone</q-tooltip></q-toggle>
       </section>
 
       <section>

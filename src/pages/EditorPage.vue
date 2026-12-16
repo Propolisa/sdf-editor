@@ -89,6 +89,8 @@ const global_settings = reactive({
     // Wireframe's lattice spacing, the angle a crease must turn, X-ray, and seams between shapes
     wireframe: { contour: 0.25, crease: 30, xray: true, outlines: true },
     show_world_grid: true,
+    // the grid over Rendered, which shows the World alone unless asked
+    rendered_grid: false,
     disable_animations: false,
     render_only_on_change: false,
     stats: false,

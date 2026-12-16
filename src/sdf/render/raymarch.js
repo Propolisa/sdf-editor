@@ -3,15 +3,17 @@
 
 const sdfDistance = external(f32, vec3)
 
-/** from origin along dir, then at the hit the normal's taps and the occlusion's samples, all through one loop that
+/** from origin along dir, then at the hit the normal's taps, the occlusion's samples and the shadow's steps, all through one loop that
  * calls sdfDistance once an iteration: a compiler that inlines each call (D3D's) then makes the scene's distance once,
  * and the loop's bound, from uniforms, keeps it from unrolling. Returns [[distance travelled, 1 on a hit, steps taken,
  * openness], [normal, 0], 0, 0]. A hit is within the larger of eps and the radius of the ray's pixel cone there:
  * radius at the origin, growing by spread per unit travelled (both 0 for eps alone). relax over 1 over-relaxes each
  * step (Keinert et al. 2014), taking back a step that overshot. taps: 4 for the normal, from a tetrahedron's corners h
  * apart, or 0 for none; samples: the occlusion's, at even steps out along the normal up to reach, each counting by how
- * much nearer the surface lies than it (Quilez's distance-stepped AO), the near steps most. */
-export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, taps = f32, h = f32, samples = f32, reach = f32) {
+ * much nearer the surface lies than it (Quilez's distance-stepped AO), the near steps most; shadows: the steps of a
+ * march toward light, keeping the least of k times each distance over the way gone (Quilez's soft shadow), 1 in full
+ * light, given in r[1].w. */
+export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, taps = f32, h = f32, samples = f32, reach = f32, light = vec3, shadows = f32) {
   let t = near
   let omega = relax
   let previous = 0.0
@@ -26,12 +28,14 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   let closed = 0.0
   let weight = 1.0
   let total = 0.0
-  for (let i = 0.0; i < steps + taps + samples; i += 1.0) {
+  let lit = 1.0
+  let along = 0.02
+  for (let i = 0.0; i < steps + taps + samples + shadows; i += 1.0) {
     const y = sign(k - 1.5)
     const z = fract(k * 0.5) * 4.0 - 1.0
     const corner = vec3(y * z, y, z)
     const out = reach * (k - taps + 1.0) / max(samples, 1.0)
-    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : at + normal * out
+    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : k < taps + samples ? at + normal * out : at + normal * 0.01 + light * along
     const d = sdfDistance(q)
     if (k < 0.0) {
       taken = i + 1.0
@@ -60,19 +64,25 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
       if (k < taps) {
         n = n + corner * d
         normal = normalize(n)
-      } else {
+      } else if (k < taps + samples) {
         closed = closed + clamp((out - d) / out, 0.0, 1.0) * weight
         total = total + weight
         weight = weight * 0.85
+      } else {
+        lit = min(lit, 8.0 * d / along)
+        along = along + clamp(d, 0.02, 0.5)
+        if (lit < 0.01 || along > far) {
+          break
+        }
       }
       k = k + 1.0
-      if (k >= taps + samples) {
+      if (k >= taps + samples + shadows) {
         break
       }
     }
   }
   const open = total > 0.0 ? clamp(1.0 - closed / max(total, 1.0e-6), 0.0, 1.0) : 1.0
-  return mat4(t, hit, taken, open, normal.x, normal.y, normal.z, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+  return mat4(t, hit, taken, open, normal.x, normal.y, normal.z, clamp(lit, 0.0, 1.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 }
 
 /** where a ray from origin along dir is within the sphere bound ([x, y, z, radius]), cut to far: [near, far];
