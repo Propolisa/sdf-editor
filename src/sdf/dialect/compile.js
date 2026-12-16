@@ -301,7 +301,7 @@ export function printExpr(e, target) {
       return `${e.operator}${wrap(e.argument, p)}`
     case 'BinaryExpression':
     case 'LogicalExpression':
-      return `(${p(e.left)} ${e.operator.replace(/===?/, '==').replace(/!==?/, '!=')} ${p(e.right)})`
+      return `${operand(e.left, e, false, p)} ${e.operator.replace(/===?/, '==').replace(/!==?/, '!=')} ${operand(e.right, e, true, p)}`
     case 'ConditionalExpression':
       return target.pick(p(e.test), p(e.consequent), p(e.alternate), e.t)
     case 'MemberExpression':
@@ -317,4 +317,15 @@ export function printExpr(e, target) {
   throw new DialectError(`cannot print ${e.type}`)
 }
 
+// binding strength by operator; WGSL takes neither mixed logic nor chained comparisons unbracketed
+const PRECEDENCE = { '||': 1, '&&': 2, '==': 3, '!=': 3, '===': 3, '!==': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 6, '-': 6, '*': 7, '/': 7, '%': 7 }
+const binary = (e) => e.type === 'BinaryExpression' || e.type === 'LogicalExpression'
+// an operand of a binary expression, bracketed where precedence, order or WGSL needs it
+function operand(e, parent, right, p) {
+  if (e.type === 'ConditionalExpression') return `(${p(e)})`
+  if (!binary(e)) return p(e)
+  const [inner, outer] = [PRECEDENCE[e.operator], PRECEDENCE[parent.operator]]
+  const mixed = (outer <= 2 && inner <= 2 && inner !== outer) || (outer <= 4 && outer >= 3 && inner >= 3 && inner <= 4)
+  return inner < outer || (right && inner === outer) || mixed ? `(${p(e)})` : p(e)
+}
 const wrap = (e, p) => (['Identifier', 'MemberExpression', 'CallExpression', 'NumericLiteral'].includes(e.type) ? p(e) : `(${p(e)})`)

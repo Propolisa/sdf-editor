@@ -20,7 +20,7 @@ import { OPS } from './gen/table.js'
 import * as warps from './gen/warps.cpu.js'
 import { BOUNDS, LIPSCHITZ, merge } from './bounds.js'
 
-const RIGID = new Set(['opTranslate', 'op90RotateX', 'op90RotateY', 'op90RotateZ', 'opRotateX', 'opRotateY', 'opRotateZ', 'opRotateE', 'opScale', 'opTransform'])
+export const RIGID = new Set(['opTranslate', 'op90RotateX', 'op90RotateY', 'op90RotateZ', 'opRotateX', 'opRotateY', 'opRotateZ', 'opRotateE', 'opScale', 'opTransform'])
 /** the ops a program of scenes using these ops holds: its rigid warps folded into opAffine */
 export const programOps = (ops) => [...new Set([...ops].map((op) => (RIGID.has(op) ? 'opAffine' : op)))]
 export const REGISTERS = 16
@@ -120,7 +120,7 @@ const argumentsOf = (op, args = {}) =>
 const transformOf = (t) => ({ m: [t[0], t[4], t[8], t[12], t[1], t[5], t[9], t[13], t[2], t[6], t[10], t[14]], scale: 1 / Math.hypot(t[0], t[1], t[2]) })
 const out = new Float64Array(3)
 // a rigid warp as rows of an affine map with its distance scale, read off the warp itself at the origin and axes
-function affineOf(op, args) {
+export function affineOf(op, args) {
   const values = argumentsOf(op, args)
   const at = (x, y, z) => (warps[op](out, x, y, z, ...values), [out[0], out[1], out[2]])
   const o = at(0, 0, 0)
@@ -130,7 +130,7 @@ function affineOf(op, args) {
 }
 
 // b after a: rows of b times rows of a
-function then(a, b) {
+export function then(a, b) {
   const m = []
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < 4; c++) {
@@ -285,6 +285,14 @@ export function compile(scene) {
       }
       lipschitz = BOUNDS[n.op] ? stretch * stretchOf(move) * (LIPSCHITZ[n.op]?.(named(n.op, values)) ?? 1) : Infinity
     } else throw new Error(`no shape or combination ${n.op}`)
+    // modifiers of the node's distance, their widths in its scaled units; the surface moves out by at most that width
+    for (const m of (n.modifiers ?? []).filter((m) => OPS[m.op]?.kind === 'modify')) {
+      refillable = false
+      const values = argumentsOf(m.op, m.args).map((v) => v * move.scale)
+      emit(m.op, into, 0, 0, values)
+      const grow = (s) => s && [...s.slice(0, 3), s[3] + Math.abs(values[0])]
+      ;[bound, holds] = [grow(bound), grow(holds)]
+    }
     points = savedPoints
     // back through the warps to the space this node was given
     for (const { op, values, move } of warped.reverse()) {
