@@ -5,9 +5,10 @@ import { createAdaptiveResolution } from './adaptive-resolution.js'
 import { DISPLAY_MODES } from './enums'
 
 // switches in the address for finding a device's fault: ?prune=0 runs every point through the whole program, ?own=0
-// keeps the interpreter rather than a structure's own shader
+// keeps the interpreter rather than a structure's own shader, ?share=0.33 marches that share of the view's pixels on a
+// side, moving or still
 const query = new URLSearchParams(location.search)
-export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') !== '0' }
+export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') !== '0', share: Number(query.get('share')) || null }
 
 // jittered samples each edge pixel of a still view takes
 const SAMPLES = 16
@@ -23,7 +24,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     frameTime: (refresh) => (global_settings.display.target_fps === 'display' ? refresh : 1000 / global_settings.display.target_fps),
   })
   const raymarcher = createRaymarcher({
-    size: adaptive.size,
+    size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth() * PATHS.share), height: Math.ceil(engine.getRenderHeight() * PATHS.share) }) : adaptive.size,
     scene,
     camera,
     light: lightDir,
@@ -32,6 +33,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       ...global_settings.display.raymarch,
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
+      grid: global_settings.display.show_world_grid,
       samples: SAMPLES,
       debug: global_settings.display.debug,
       selected: state.selected_shape_id,

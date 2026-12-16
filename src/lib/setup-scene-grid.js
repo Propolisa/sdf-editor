@@ -1,5 +1,6 @@
 import { Color3, MeshBuilder, Scene, ShaderLanguage, ShaderMaterial, ShaderStore, Vector3 } from '@babylonjs/core'
-import { toRef, watch } from 'vue'
+import { watch } from 'vue'
+import { DISPLAY_MODES } from './enums'
 
 // lines every unit and stronger every ten, on a plane's local xz; written for both backends so WebGPU needs no
 // GLSL translation (Babylon's GridMaterial is GLSL alone, converted by glslang on the main thread)
@@ -144,18 +145,13 @@ export function setupSceneGrid(scene, { global_settings }) {
     axes.forEach(({ mesh }) => mesh.setEnabled(show))
   }
 
-  // Watch the setting
-  watch(
-    toRef(global_settings.display, 'show_world_grid'),
-    (newVal) => {
-      toggleAll(!!newVal)
-    },
-    { immediate: true },
-  )
+  // the SDF's view draws its own grid, by depth with the SDF
+  const shown = () => global_settings.display.show_world_grid && global_settings.display.mode === DISPLAY_MODES.poly
+  watch(shown, toggleAll, { immediate: true })
 
   // Fade logic per frame
   scene.onBeforeRenderObservable.add(() => {
-    if (!global_settings.display.show_world_grid) {
+    if (!shown()) {
       return
     }
 

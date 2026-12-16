@@ -21,11 +21,11 @@ import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region']
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion']
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
-const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale', 'region']
+const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid']
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -65,7 +65,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug) => `varying vUV: vec2f;
-${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
@@ -83,7 +83,7 @@ fn packColour(c: vec3f) -> f32 {
 }
 // whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
 fn nearEdge(px: vec2i) -> bool {
-  let size = vec2i(uniforms.region);
+  let size = vec2i(uniforms.baseRegion);
   let c = textureLoad(sdfBase, px, 0);
   for (var y = -1; y <= 1; y++) {
     for (var x = -1; x <= 1; x++) {
@@ -95,7 +95,7 @@ fn nearEdge(px: vec2i) -> bool {
 }
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
-  if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * uniforms.region))) {
+  if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * uniforms.baseRegion))) {
     var skipped: FragmentOutputs;
     skipped.color = vec4f(0.0, -1.0, 0.0, 0.0);
     return skipped;
@@ -175,6 +175,13 @@ uniform region: vec2f;
 uniform selected: f32;
 uniform hovered: f32;
 uniform outline: f32;
+uniform view: vec2f;
+uniform edges: f32;
+uniform eyeInverse: mat4x4f;
+uniform eye: vec3f;
+uniform eyeForward: vec3f;
+uniform gridAxis: f32;
+uniform grid: f32;
 #ifdef SDF_DEBUG
 uniform debugScale: f32;
 #endif
@@ -186,8 +193,44 @@ var sceneDepth: texture_2d<f32>;
 #endif
 var sdfMarch: texture_2d<f32>;
 var sdfAccum: texture_2d<f32>;
+var sdfEdges: texture_2d<f32>;
 fn unpackColour(v: f32) -> vec3f {
   return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+// how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
+fn gridLines(p: vec2f, spacing: f32) -> f32 {
+  let q = p / spacing;
+  let w = max(fwidth(q), vec2f(1e-6));
+  let g = abs(fract(q - 0.5) - 0.5) / w;
+  return (1.0 - min(min(g.x, g.y), 1.0)) * (1.0 - smoothstep(0.08, 0.3, max(w.x, w.y)));
+}
+// the floor grid where the pixel's ray meets its plane: [colour, coverage], and the view depth there (3e38 for none)
+fn gridAt(uv: vec2f) -> mat2x4f {
+  let ns = uv * 2.0 - 1.0;
+  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
+  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
+  let origin = a.xyz / a.w;
+  let dir = normalize(b.xyz / b.w - origin);
+  let axis = vec3f(select(0.0, 1.0, uniforms.gridAxis == 0.0), select(0.0, 1.0, uniforms.gridAxis == 1.0), select(0.0, 1.0, uniforms.gridAxis == 2.0));
+  let facing = dot(dir, axis);
+  let t = -dot(origin, axis) / select(facing, 1e-6, abs(facing) < 1e-6);
+  let p = origin + dir * t;
+  let plane = select(select(p.xy, p.xz, uniforms.gridAxis == 1.0), p.yz, uniforms.gridAxis == 0.0);
+  let lines = max(max(gridLines(plane, 0.1) * 0.3, gridLines(plane, 1.0) * 0.5), gridLines(plane, 10.0) * 0.8);
+  let w = max(fwidth(plane), vec2f(1e-6));
+  let onAxis = vec2f(1.0) - min(abs(plane) / (w * 1.5), vec2f(1.0));
+  // the axes along the plane's first and second coordinates: x red, then y green or z blue
+  let first = select(vec3f(0.9, 0.25, 0.3), vec3f(0.35, 0.8, 0.2), uniforms.gridAxis == 0.0);
+  let second = select(vec3f(0.25, 0.45, 0.95), vec3f(0.35, 0.8, 0.2), uniforms.gridAxis == 2.0);
+  var colour = vec4f(vec3f(0.55), lines);
+  colour = mix(colour, vec4f(first, 1.0), onAxis.y);
+  colour = mix(colour, vec4f(second, 1.0), onAxis.x);
+  let seen = smoothstep(0.0, 0.12, abs(facing)) * uniforms.grid * select(0.0, 1.0, t > 0.0);
+  return mat2x4f(vec4f(colour.rgb, colour.a * seen), vec4f(select(3e38, t * dot(dir, uniforms.eyeForward), seen > 0.0), 0.0, 0.0, 0.0));
 }
 fn accumTexel(px: vec2i) -> vec4f {
   return textureLoad(sdfAccum, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0);
@@ -219,7 +262,10 @@ fn selectedAt(uv: vec2f) -> f32 {
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
   let px = vec2i(input.vUV * uniforms.region);
-  let m = marchAt(px);
+  // a pixel by an edge of a smaller march is marched at the view's own resolution
+  var exact = vec4f(0.0, -1.0, 0.0, 0.0);
+  if (uniforms.edges > 0.5) { exact = textureLoad(sdfEdges, vec2i(input.vUV * uniforms.view), 0); }
+  let m = select(marchAt(px), exact, exact.y >= 0.0);
 #ifdef SDF_DEBUG
   // a count on a log scale from black through blue, green and yellow to red
   let t = clamp(log2(1.0 + m.x) / log2(1.0 + uniforms.debugScale), 0.0, 1.0);
@@ -227,15 +273,24 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   shown.color = vec4f(clamp(vec3f(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), vec3f(0.0), vec3f(1.0)) * min(1.0, 4.0 * t), 1.0);
   return shown;
 #else
+  let floorGrid = gridAt(input.vUV);
   var colour = textureSample(textureSampler, textureSamplerSampler, input.vUV);
 #ifdef SDF_OVER
   let meshDepth = 3e38;
 #else
   let meshDepth = textureSample(sceneDepth, sceneDepthSampler, input.vUV).r;
 #endif
-  let sdf = accumAt(input.vUV);
-  if (sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth)) {
+  // the grid lies over what is behind it, and under the SDF where the SDF is nearer
+  let gridCover = select(0.0, floorGrid[0].a, floorGrid[1].x < meshDepth);
+  let sdf = select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0);
+  let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
+  let gridFront = !shown || m.z < 0.5 || floorGrid[1].x < m.w;
+  if (!gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
+  if (shown) {
     colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+  }
+  if (gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
+  if (shown) {
     if (m.z > 0.5 && m.z == uniforms.hovered) {
       let grey = dot(colour.rgb, vec3f(0.299, 0.587, 0.114));
       colour = vec4f(mix(vec3f(grey), colour.rgb, 1.8) * 1.5, 1.0);
@@ -266,7 +321,7 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
 ${sdf}
 ${raymarchG.CODE}
@@ -280,7 +335,7 @@ float packColour(vec3 c) {
 }
 // whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
 bool nearEdge(ivec2 px) {
-  ivec2 size = ivec2(region);
+  ivec2 size = ivec2(baseRegion);
   vec4 c = uintBitsToFloat(texelFetch(sdfBase, px, 0));
   for (int y = -1; y <= 1; y++) {
     for (int x = -1; x <= 1; x++) {
@@ -291,7 +346,7 @@ bool nearEdge(ivec2 px) {
   return false;
 }
 void main(void) {
-  if (refine > 0.5 && !nearEdge(ivec2(vUV * region))) {
+  if (refine > 0.5 && !nearEdge(ivec2(vUV * baseRegion))) {
     SDF_OUT(vec4(0.0, -1.0, 0.0, 0.0));
     return;
   }
@@ -369,6 +424,13 @@ uniform vec2 region;
 uniform float selected;
 uniform float hovered;
 uniform float outline;
+uniform vec2 view;
+uniform float edges;
+uniform mat4 eyeInverse;
+uniform vec3 eye;
+uniform vec3 eyeForward;
+uniform float gridAxis;
+uniform float grid;
 #ifdef SDF_DEBUG
 uniform float debugScale;
 #endif
@@ -378,8 +440,45 @@ uniform sampler2D sceneDepth;
 #endif
 uniform highp usampler2D sdfMarch;
 uniform highp usampler2D sdfAccum;
+uniform highp usampler2D sdfEdges;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+// how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
+float gridLines(vec2 p, float spacing) {
+  vec2 q = p / spacing;
+  vec2 w = max(fwidth(q), vec2(1e-6));
+  vec2 g = abs(fract(q - 0.5) - 0.5) / w;
+  return (1.0 - min(min(g.x, g.y), 1.0)) * (1.0 - smoothstep(0.08, 0.3, max(w.x, w.y)));
+}
+// the floor grid where the pixel's ray meets its plane, as colour and coverage; depth: the view depth there
+vec4 gridAt(vec2 uv, out float depth) {
+  vec2 ns = uv * 2.0 - 1.0;
+  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
+  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
+  vec3 origin = a.xyz / a.w;
+  vec3 dir = normalize(b.xyz / b.w - origin);
+  vec3 axis = vec3(gridAxis == 0.0 ? 1.0 : 0.0, gridAxis == 1.0 ? 1.0 : 0.0, gridAxis == 2.0 ? 1.0 : 0.0);
+  float facing = dot(dir, axis);
+  float t = -dot(origin, axis) / (abs(facing) < 1e-6 ? 1e-6 : facing);
+  vec3 p = origin + dir * t;
+  vec2 plane = gridAxis == 0.0 ? p.yz : gridAxis == 1.0 ? p.xz : p.xy;
+  float lines = max(max(gridLines(plane, 0.1) * 0.3, gridLines(plane, 1.0) * 0.5), gridLines(plane, 10.0) * 0.8);
+  vec2 w = max(fwidth(plane), vec2(1e-6));
+  vec2 onAxis = 1.0 - min(abs(plane) / (w * 1.5), 1.0);
+  // the axes along the plane's first and second coordinates: x red, then y green or z blue
+  vec3 first = gridAxis == 0.0 ? vec3(0.35, 0.8, 0.2) : vec3(0.9, 0.25, 0.3);
+  vec3 second = gridAxis == 2.0 ? vec3(0.35, 0.8, 0.2) : vec3(0.25, 0.45, 0.95);
+  vec4 colour = vec4(vec3(0.55), lines);
+  colour = mix(colour, vec4(first, 1.0), onAxis.y);
+  colour = mix(colour, vec4(second, 1.0), onAxis.x);
+  float seen = smoothstep(0.0, 0.12, abs(facing)) * grid * (t > 0.0 ? 1.0 : 0.0);
+  depth = seen > 0.0 ? t * dot(dir, eyeForward) : 3e38;
+  return vec4(colour.rgb, colour.a * seen);
 }
 vec4 accumTexel(ivec2 px) {
   return uintBitsToFloat(texelFetch(sdfAccum, clamp(px, ivec2(0), ivec2(region) - 1), 0));
@@ -409,20 +508,30 @@ float selectedAt(vec2 uv) {
 }
 void main(void) {
   ivec2 px = ivec2(vUV * region);
-  vec4 m = marchAt(px);
+  // a pixel by an edge of a smaller march is marched at the view's own resolution
+  vec4 exact = edges > 0.5 ? uintBitsToFloat(texelFetch(sdfEdges, ivec2(vUV * view), 0)) : vec4(0.0, -1.0, 0.0, 0.0);
+  vec4 m = exact.y >= 0.0 ? exact : marchAt(px);
 #ifdef SDF_DEBUG
   float t = clamp(log2(1.0 + m.x) / log2(1.0 + debugScale), 0.0, 1.0);
   gl_FragColor = vec4(clamp(vec3(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), 0.0, 1.0) * min(1.0, 4.0 * t), 1.0);
 #else
+  float gridDepth;
+  vec4 floorGrid = gridAt(vUV, gridDepth);
   vec4 colour = texture2D(textureSampler, vUV);
 #ifdef SDF_OVER
   float meshDepth = 3e38;
 #else
   float meshDepth = texture2D(sceneDepth, vUV).r;
 #endif
-  vec4 sdf = accumAt(vUV);
-  if (sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth)) {
-    colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+  // the grid lies over what is behind it, and under the SDF where the SDF is nearer
+  float gridCover = gridDepth < meshDepth ? floorGrid.a : 0.0;
+  vec4 sdf = exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
+  bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
+  bool gridFront = !shown || m.z < 0.5 || gridDepth < m.w;
+  if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
+  if (shown) colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+  if (gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
+  if (shown) {
     if (m.z > 0.5 && m.z == hovered) {
       float grey = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
       colour = vec4(mix(vec3(grey), colour.rgb, 1.8) * 1.5, 1.0);
@@ -467,11 +576,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const fullView = new Viewport(0, 0, 1, 1)
   let view = fullView
   renderer.setViewport = () => engine.setViewport(view)
-  const drawInto = (w, into, region = true) => {
-    const { width, height } = size()
-    view = region ? new Viewport(0, 0, width / into.width, height / into.height) : fullView
+  // the size the pass being drawn fills: the march's, or the view's for its edges
+  let pass = null
+  const passSize = () => pass ?? size()
+  let edging = false
+  const drawInto = (w, into, region = true, fills = size()) => {
+    pass = fills
+    view = region ? new Viewport(0, 0, fills.width / into.width, fills.height / into.height) : fullView
     renderer.render(w, into)
     view = fullView
+    pass = null
   }
   const wrapper = (sdf, debug) => {
     const w = new EffectWrapper({ engine, name: 'sdfMarch', fragmentShader: glue.march(sdf, debug), useShaderStore: false, uniformNames: [...MARCH_UNIFORMS], samplerNames: [...MARCH_SAMPLERS], shaderLanguage })
@@ -563,6 +677,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // a jittered sample of the edges, and the running average of the samples, as colour times coverage (two, in turn)
   let sampleTarget = null
   let accums = []
+  // the pixels by an edge of a march smaller than the view, marched at the view's resolution; edged: whether it
+  // holds this march's
+  let edgeTarget = null
+  let edged = false
   let refined = 0
   let refining = false
   let jitter = [0, 0]
@@ -601,10 +719,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (target && target.width >= w && target.height >= h) return
     const width = Math.max(w, engine.getRenderWidth(), target?.width ?? 0)
     const height = Math.max(h, engine.getRenderHeight(), target?.height ?? 0)
-    for (const t of [target, sampleTarget, ...accums]) t?.dispose()
+    for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
     target = make()
     sampleTarget = make()
+    edgeTarget = make()
     accums = [make(), make()]
     drawn = ''
   }
@@ -639,16 +758,17 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('far', s.max_dist)
     e.setFloat('eps', s.epsilon)
     const view = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0) : 2 * Math.tan(camera.fov / 2)
-    e.setFloat('pixel', s.adaptive_epsilon ? view / size().height : 0)
+    e.setFloat('pixel', s.adaptive_epsilon ? view / passSize().height : 0)
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
     e.setVector3('light', light)
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
-    e.setFloat('refine', refining ? 1 : 0)
-    e.setFloat2('region', size().width, size().height)
-    e._bindTexture('sdfBase', (refining ? target : sampleTarget).texture)
+    e.setFloat('refine', refining || edging ? 1 : 0)
+    e.setFloat2('region', passSize().width, passSize().height)
+    e.setFloat2('baseRegion', size().width, size().height)
+    e._bindTexture('sdfBase', (refining || edging ? target : sampleTarget).texture)
     const b = program.bound
     e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
@@ -710,6 +830,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     jitter = [0, 0]
     drawInto(made.w, target)
     accumulate(1)
+    const full = { width: engine.getRenderWidth(), height: engine.getRenderHeight() }
+    edged = (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
+    if (edged) {
+      edging = true
+      drawInto(made.w, edgeTarget, true, full)
+      edging = false
+    }
     refined = 0
     drawn = key
     marches++
@@ -755,7 +882,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
   const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum'],
+    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges'],
     size: 1,
     camera,
     engine,
@@ -777,13 +904,30 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (composing.debug !== 'none') e.setFloat('debugScale', debugScale())
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat2('region', size().width, size().height)
+    e.setFloat2('view', engine.getRenderWidth(), engine.getRenderHeight())
+    e.setFloat('edges', edged ? 1 : 0)
+    const world = camera.getWorldMatrix()
+    e.setMatrix('eyeInverse', camera.getTransformationMatrix().clone().invert())
+    e.setVector3('eye', camera.globalPosition)
+    e.setVector3('eyeForward', Vector3.TransformNormal(Vector3.Forward(), world).normalize())
+    e.setFloat('gridAxis', gridAxis(world))
+    e.setFloat('grid', settings().grid === false ? 0 : 1)
     e.setFloat('hovered', hovered)
     // the outline is in CSS pixels, drawn in the march's
     e.setFloat('outline', ((settings().outline ?? 4) * size().width) / engine.getRenderingCanvas().clientWidth)
     if (!composing.over) e.setTexture('sceneDepth', depth.getDepthMap())
     e._bindTexture('sdfMarch', target?.texture)
     e._bindTexture('sdfAccum', accums[0]?.texture)
+    e._bindTexture('sdfEdges', edgeTarget?.texture)
   })
+
+  // the grid's plane: the floor, or in an orthographic view along an axis the plane facing it, as Blender's
+  function gridAxis(world) {
+    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) return 1
+    const forward = Vector3.TransformNormal(Vector3.Forward(), world).normalize().asArray().map(Math.abs)
+    const axis = forward.indexOf(Math.max(...forward))
+    return forward[axis] > 0.999 ? axis : 1
+  }
 
   let enabled = true
   const beforeRender = scene.onBeforeRenderObservable.add(() => enabled && march())
@@ -793,7 +937,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   async function read(texture, x, y, width, height) {
     if (engine.isWebGPU) {
       const texels = await engine._readTexturePixels(texture, width, height, -1, 0, null, true, false, x, y)
-      return new Float32Array(texels.buffer, texels.byteOffset, 4 * width * height)
+      const floats = texels instanceof Float32Array ? texels : new Float32Array(texels.buffer, texels.byteOffset, texels.byteLength >> 2)
+      return floats.length >= 4 * width * height ? floats.subarray(0, 4 * width * height) : null
     }
     const gl = engine._gl
     const framebuffer = gl.createFramebuffer()
