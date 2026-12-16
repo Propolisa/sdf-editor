@@ -1,4 +1,5 @@
 <template>
+  <div class="toolbar-room">
   <div class="viewport-toolbar" data-viewport-toolbar>
     <div class="group" role="radiogroup" aria-label="Tool">
       <q-btn v-for="t in TOOLS" :key="t.value" flat :class="{ on: viewport.tool === t.value }" role="radio" :aria-checked="viewport.tool === t.value" :aria-label="t.label" :data-tool="t.value" @click="viewport.tool = t.value">
@@ -19,6 +20,7 @@
         </q-menu>
       </q-btn>
     </div>
+  </div>
   </div>
 </template>
 
@@ -44,25 +46,33 @@ const TOOLS = [
 </script>
 
 <style scoped>
-.viewport-toolbar {
+/* the width the toolbar may take: its seven buttons and two gaps shrink to fit it, to 40 px buttons at least */
+.toolbar-room {
   position: absolute;
-  left: 50%;
+  left: 8px;
+  right: 8px;
   bottom: calc(12px + env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   z-index: 5;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.viewport-toolbar {
+  --button: clamp(40px, calc((100cqi - 12px) / 7), 44px);
   display: flex;
-  gap: 6px;
-  max-width: calc(100% - 16px);
+  justify-content: center;
+  gap: clamp(2px, calc((100cqi - 7 * var(--button)) / 2), 6px);
 }
 .group {
   display: flex;
   border-radius: 10px;
   background: rgba(30, 30, 34, 0.85);
   backdrop-filter: blur(4px);
+  pointer-events: auto;
 }
 .viewport-toolbar :deep(.q-btn) {
-  min-width: 44px;
-  min-height: 44px;
+  width: var(--button);
+  min-width: 0;
+  min-height: var(--button);
   padding: 0;
   color: #c8cad0;
 }
