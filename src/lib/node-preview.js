@@ -158,7 +158,7 @@ export function createNodePreview({ engine, canvas, march }) {
 }
 
 // the box the surface lies in: of a grid's cells over the program's bound, those the surface may cross
-function surfaceBox(program) {
+export function surfaceBox(program) {
   const [x, y, z, r] = program.bound && program.bound[3] < 1e30 ? program.bound : UNBOUNDED
   const sdf = distanceOf(program, { bounds: false })
   const h = (2 * r) / GRID
@@ -179,7 +179,7 @@ function surfaceBox(program) {
 }
 
 // colours write a pixel's RGBA into out at `at`
-function shadedColour(packed, out, at) {
+export function shadedColour(packed, out, at) {
   out[at] = packed % 256
   out[at + 1] = Math.floor(packed / 256) % 256
   out[at + 2] = Math.floor(packed / 65536)

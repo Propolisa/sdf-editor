@@ -52,6 +52,10 @@ import StatsOverlay from "src/components/StatsOverlay.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio } from "src/lib/postprocess.js"
+import { createFramePacing } from "src/lib/frame-pacing.js"
+import { setupTouch } from "src/lib/touch-controls.js"
+import { frameTree } from "src/lib/framing.js"
+import { createTouchGizmo } from "src/lib/touch-gizmo.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -75,6 +79,8 @@ const global_settings = reactive({
     resolution_multiplier: 3,
     // the frame rate the march's resolution adapts to hold: a number, or "display" for the display's refresh
     target_fps: storage.prefs.get("target-fps") ?? 60,
+    // frames shown without the browser compositing them: sooner, but they may tear
+    low_latency: storage.prefs.get("low-latency") ?? true,
     outline: 4,
     show_world_grid: true,
     disable_animations: false,
@@ -87,9 +93,22 @@ const global_settings = reactive({
 })
 const stats = shallowRef(null)
 watch(() => global_settings.display.target_fps, (fps) => storage.prefs.set("target-fps", fps))
+watch(() => global_settings.display.low_latency, (on) => storage.prefs.set("low-latency", on))
 // ?diag in the address shows what the GPU offers and which paths the editor takes on it
 const diagnosing = ref(new URLSearchParams(location.search).has("diag"))
-const report = () => diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS })
+let pacing = null
+let texturesMade = 0
+let canvasResizes = 0
+// the viewport's commands for its toolbars: the tool a drag on the selection uses ('move', 'rotate' or 'scale'),
+// framing a node (0 for everything), undo and redo
+const viewport = reactive({ tool: "move", frame: () => {}, undo: () => {}, redo: () => {} })
+const report = () => ({
+  ...diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS }),
+  "input to frame done (ms, median)": pacing?.latency()?.toFixed(1) ?? "no input yet",
+  "textures made": texturesMade,
+  "canvas resizes": canvasResizes,
+  "frames waiting on the GPU": pacing?.waited() ?? 0,
+})
 const legend = shallowRef(null)
 const canvasKey = ref(0)
 
@@ -105,8 +124,16 @@ watch(toRef(state, "selected_shape_id"), () => {
 })
 
 // 2) HELPERS
+// the canvas takes its size from its box only when the box or the device's pixels change, so the drawing buffer is
+// never cleared by a resize that changes nothing
 function onResize() {
-  engine.value?.resize()
+  const eng = engine.value
+  const canvas = eng?.getRenderingCanvas()
+  if (!canvas) return
+  const scale = 1 / eng.getHardwareScalingLevel()
+  if (Math.round(canvas.clientWidth * scale) === canvas.width && Math.round(canvas.clientHeight * scale) === canvas.height) return
+  canvasResizes++
+  eng.resize()
 }
 
 async function resetBabylon() {
@@ -116,8 +143,9 @@ async function resetBabylon() {
   canvasKey.value++
   await nextTick()
   const webgl = global_settings.device !== "webgpu" || !navigator.gpu
-  // an opaque canvas, and on WebGL a desynchronized one, lets the browser show frames without compositing them
-  if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: true })
+  // an opaque canvas, and on WebGL a desynchronized one (Low latency), lets the browser show frames without
+  // compositing them
+  if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: global_settings.display.low_latency })
   else {
     engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true, premultipliedAlpha: false })
     await engine.value.initAsync()
@@ -180,6 +208,8 @@ function setupScene(sceneData) {
   engine.value.setHardwareScalingLevel(1 / nativeRatio())
 
   scene.value.clearColor = new Color3(0.9, 1, 1.0)
+  // a frame the page shows before the first draw is the scene's colour, never the page's
+  canvas.value.style.background = scene.value.clearColor.toHexString()
 
   let camera = setupCamera(scene.value, canvas.value)
 
@@ -310,12 +340,61 @@ function setupScene(sceneData) {
     stats.value = null
   })
 
-  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface, sdf: () => sdf_scene.value }
+  // frames a node by its handle, or the whole scene given 0
+  const frame = (id) => {
+    const mesh = id && thisScene.getMeshByName("node_" + id)
+    if (!mesh) return frameTree(camera, sdf.root, canvas.value.clientWidth / canvas.value.clientHeight)
+    const sphere = mesh.getBoundingInfo().boundingSphere
+    camera.setTarget(sphere.centerWorld.clone())
+    camera.radius = sphere.radiusWorld * 3
+  }
+  const touch = setupTouch({
+    canvas: canvas.value,
+    scene: thisScene,
+    camera,
+    pick: (x, y) => raymarcher.pickAt(x, y),
+    state,
+    redraw: () => sdf.onNeedsRedrawObservable.notifyObservers(true),
+    frame,
+    tool: () => viewport.tool,
+    onHandle: (x, y) => gizmo.hit(x, y),
+  })
+  const gizmo = createTouchGizmo({
+    scene: thisScene,
+    selected: () => state.selected_shape_id,
+    tool: () => viewport.tool,
+    redraw: () => sdf.onNeedsRedrawObservable.notifyObservers(true),
+  })
+  // handles show on touch screens only, beside the gestures
+  if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, viewport.tool], gizmo.update, { immediate: true })
+  Object.assign(viewport, { frame, undo: () => history.undo(), redo: () => history.redo() })
+  thisScene.onDisposeObservable.add(() => {
+    touch.dispose()
+    gizmo.dispose()
+  })
 
-  engine.value.runRenderLoop(() => {
+  const eng = engine.value
+  const makeTexture = eng._createHardwareTexture.bind(eng)
+  eng._createHardwareTexture = (...args) => (texturesMade++, makeTexture(...args))
+  pacing = createFramePacing(eng)
+  const noteInput = (e) => pacing.input(e.timeStamp)
+  for (const type of ["pointermove", "pointerdown", "wheel"]) window.addEventListener(type, noteInput, true)
+  thisScene.onDisposeObservable.add(() => {
+    for (const type of ["pointermove", "pointerdown", "wheel"]) window.removeEventListener(type, noteInput, true)
+  })
+
+  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface, sdf: () => sdf_scene.value, frame, pacing, state }
+
+  const paced = pacing
+  // one frame on the GPU at a time, so input never waits behind queued frames. A frame that waits draws nothing, so
+  // the page keeps showing the last one
+  eng.runRenderLoop(() => {
+    if (paced.busy()) return
     camera.update()
-    if (!global_settings.display.render_only_on_change || state.trigger_redraw >= 0)
-      scene.value.render(false, true)
+    if (!global_settings.display.render_only_on_change || state.trigger_redraw >= 0) {
+      thisScene.render(false, true)
+      paced.submitted()
+    }
     state.trigger_redraw--
   })
 }
@@ -329,7 +408,7 @@ onMounted(() => {
 
   // re-run whenever a project loads
   watch(loaded, restartScene)
-  watch(() => global_settings.device, restartScene)
+  watch(() => [global_settings.device, global_settings.display.low_latency], restartScene)
 })
 
 onBeforeUnmount(() => {
@@ -362,6 +441,7 @@ provide(
   "state",
   computed(() => state)
 )
+provide("viewport", viewport)
 </script>
 
 <style scoped>
