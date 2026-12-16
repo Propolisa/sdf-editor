@@ -341,6 +341,10 @@ provide(
   computed(() => sdf_scene.value)
 )
 provide(
+  "engine",
+  computed(() => engine.value)
+)
+provide(
   "adapter",
   computed(() => adapter.value)
 )

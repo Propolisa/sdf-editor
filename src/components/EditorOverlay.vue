@@ -77,7 +77,9 @@
         </template>
 
         <template #after>
-          <div class="prop-container" style="height: 100%">
+          <div class="column no-wrap" style="height: 100%">
+          <NodePreview />
+          <div class="prop-container" style="min-height: 0">
             <q-tabs dark vertical dense class="icon-tabs" v-model="activeTab">
               <q-tab name="object" icon="mdi-cube-outline" />
               <q-tab name="material" icon="mdi-palette-outline" />
@@ -170,6 +172,7 @@
               </q-tab-panel>
             </q-tab-panels>
           </div>
+          </div>
         </template>
       </q-splitter>
     </template>
@@ -188,6 +191,7 @@ import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
 import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
+import NodePreview from "./NodePreview.vue"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage } from "src/stores/scenes"
 import { useScreenOrientation } from "@vueuse/core"
@@ -203,7 +207,8 @@ export default {
     LibraryPicker,
     CheatSheetOverlay,
     GlobalSettingsPane,
-    SidePane
+    SidePane,
+    NodePreview
   },
 
   inject: ["sdf_scene", "adapter", "state"],
@@ -233,7 +238,7 @@ export default {
 
       // splitters
       splitWidth: 70,
-      splitPanelHeight: 50,
+      splitPanelHeight: 35,
 
       menuWidth: 24,
 

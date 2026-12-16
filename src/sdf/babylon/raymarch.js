@@ -21,7 +21,7 @@ import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound']
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice']
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -30,6 +30,8 @@ const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale']
 const UNBOUNDED_REGION = [0, 0, 0, 5]
 // what a debug view writes for a pixel, in place of its colour: the count in x, and an id and depth that show it
 const DEBUG_VALUE = { steps: 'm.z', nodes: 'sdfNodes' }
+// the slice view's plane when none is set: z = 0
+const NO_SLICE = [0, 0, 1, 0]
 
 const GLUE = {
   wgsl: {
@@ -37,7 +39,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug) => `varying vUV: vec2f;
-${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f' }[u] ?? 'f32'};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 ${sdf}
@@ -64,7 +66,16 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     let b = uniforms.camInverse * vec4f(ns, 1.0, 1.0);
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
-  let span = clipped(origin, dir, uniforms.bound, uniforms.far);
+${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
+  let n = uniforms.slice.xyz;
+  let t = (uniforms.slice.w - dot(origin, n)) / dot(dir, n);
+  var out: FragmentOutputs;
+  out.color = vec4f(0.0, 0.0, 0.0, 3.0e38);
+  if (t > 0.0 && t < uniforms.far) {
+    out.color = vec4f(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, uniforms.camForward));
+  }
+  return out;
+}` : `  let span = clipped(origin, dir, uniforms.bound, uniforms.far);
   let cone = pixelCone(dir);
   var r = mat4x4f();
   if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1); }
@@ -79,7 +90,7 @@ ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
   let s = sdfSurface(origin + dir * m.x);
   out.color = vec4f(packColour(lit(s.colour.rgb, r[1].xyz, dir, uniforms.light, m.w)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
   return out;
-}`}`,
+}`}`}`,
     compose: `varying vUV: vec2f;
 uniform selected: f32;
 uniform hovered: f32;
@@ -160,7 +171,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     march: (sdf, debug) => `precision highp float;
 precision highp int;
 varying vec2 vUV;
-${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4' }[u] ?? 'float'} ${u};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4' }[u] ?? 'float'} ${u};`).join('\n')}
 ${sdf}
 ${raymarchG.CODE}
 float packColour(vec3 c) {
@@ -178,7 +189,11 @@ void main(void) {
     vec4 b = camInverse * vec4(ns, 1.0, 1.0);
     dir = normalize(b.xyz / b.w - a.xyz / a.w);
   }
-  vec2 span = clipped(origin, dir, bound, far);
+${debug === 'slice' ? `  vec3 n = slice.xyz;
+  float t = (slice.w - dot(origin, n)) / dot(dir, n);
+  gl_FragColor = vec4(0.0, 0.0, 0.0, 3.0e38);
+  if (t > 0.0 && t < far) gl_FragColor = vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward));
+}` : `  vec2 span = clipped(origin, dir, bound, far);
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
   mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1) : mat4(0.0);
@@ -190,7 +205,7 @@ ${debug ? `  gl_FragColor = vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
   }
   SdfSurface s = sdfSurface(origin + dir * m.x);
   gl_FragColor = vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward));
-}`}`,
+}`}`}`,
     compose: `precision highp float;
 precision highp int;
 varying vec2 vUV;
@@ -263,14 +278,16 @@ void main(void) {
  * B: Babylon's EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera and Vector3,
  * with its postprocess vertex shaders and depth renderer loaded; scene: the Babylon scene; camera: its camera;
  * settings (read each frame): { epsilon, adaptive_epsilon, max_steps, max_dist, relax, ao_samples, selected,
- * resolution_multiplier, occluded }, occluded (true unless false): whether the scene's meshes hide what is behind them,
- * from their depth, or the SDF draws over them; light: a direction; ops: the ops the interpreter starts with (every op
- * by default), grown by any a tree uses beyond them; fewer compile quicker.
+ * resolution_multiplier, occluded, debug, slice }, occluded (true unless false): whether the scene's meshes hide what is
+ * behind them, from their depth, or the SDF draws over them; debug 'slice' draws the distance on the plane slice
+ * ([normal, offset]); light: a direction; ops: the ops the interpreter starts with (every op by default), grown by any a
+ * tree uses beyond them; fewer compile quicker; size(): the picture's { width, height }, the engine's by default; own
+ * (true unless false): whether a structure gets a shader of its own.
  * Returns { setTree(tree, { prune }), march(force), setEnabled(on), hovered(), drawing(), dispose() }:
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS) }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true }) {
   const { EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3 } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -295,19 +312,20 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the ops the interpreter runs: those given, grown by any a tree uses beyond them
   let interpreted = new Set(programOps(ops))
   // the interpreter for a debug view or none (debug undefined), and the structure's own shader once tried
-  const shaders = (debug) => ({ debug, general: wrapper(interpreter(glue.target, glue.library, interpreted, { cells: true, count: !!debug }), debug), own: null, ownOf: null, tried: null, since: 0 })
+  const shaders = (debug) => ({ debug, general: wrapper(interpreter(glue.target, glue.library, interpreted, { cells: true, count: debug in DEBUG_VALUE }), debug), own: null, ownOf: null, tried: null, since: 0 })
   const disposeShaders = (made) => {
     release(made?.general)
     release(made?.own)
   }
   // the structure's own shader, started once the interpreter draws and dropped if not made in OWN_BUDGET ms
   function specialise(made) {
+    if (!own) return
     if (made.ownOf !== structure) {
       release(made.own)
       made.own = made.ownOf = null
     }
     if (made.tried !== structure && usable(made.general)) {
-      made.own = wrapper(specialised(glue.target, glue.library, program, { cells: true, count: !!made.debug }), made.debug)
+      made.own = wrapper(specialised(glue.target, glue.library, program, { cells: true, count: made.debug in DEBUG_VALUE }), made.debug)
       made.ownOf = made.tried = structure
       made.since = performance.now()
     } else if (made.own && !usable(made.own) && performance.now() - made.since > OWN_BUDGET) {
@@ -387,7 +405,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     drawn = ''
   }
 
-  const size = () => ({ width: engine.getRenderWidth(), height: engine.getRenderHeight() })
+  size ??= () => ({ width: engine.getRenderWidth(), height: engine.getRenderHeight() })
   function ensureTarget() {
     const { width, height } = size()
     if (target && target.width === width && target.height === height) return
@@ -399,7 +417,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // what the march's picture depends on: when it is unchanged, the last picture stands
   const state = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, light.asArray().join(), drawer()?.name, size().width, size().height].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, light.asArray().join(), drawer()?.name, size().width, size().height].join('|')
   }
 
   function apply(e) {
@@ -421,6 +439,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
     e.setVector3('light', light)
+    e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     const b = program.bound
     e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
@@ -491,6 +510,23 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let enabled = true
   const beforeRender = scene.onBeforeRenderObservable.add(() => enabled && march())
 
+  // a float texture's texels, read without stalling the GPU: mapped on WebGPU, through a pixel buffer and fence on
+  // WebGL 2. Null if the fence could not be made
+  async function read(texture, x, y, width, height) {
+    if (engine.isWebGPU) {
+      const texels = await engine._readTexturePixels(texture, width, height, -1, 0, null, true, false, x, y)
+      return new Float32Array(texels.buffer, texels.byteOffset, 4 * width * height)
+    }
+    const gl = engine._gl
+    const framebuffer = gl.createFramebuffer()
+    gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture._hardwareTexture.underlyingResource, 0)
+    const reading = engine._readPixelsAsync(x, y, width, height, gl.RGBA, gl.FLOAT, new Float32Array(4 * width * height))
+    gl.bindFramebuffer(gl.FRAMEBUFFER, engine._currentFramebuffer)
+    gl.deleteFramebuffer(framebuffer)
+    return reading
+  }
+
   // the shape under the pointer, read from the march's picture
   let reading = false
   async function pick() {
@@ -502,8 +538,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const x = Math.min(width - 1, Math.max(0, Math.floor(scene.pointerX * scale)))
     const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - scene.pointerY * scale)))
     try {
-      const texel = await engine._readTexturePixels(target.texture, 1, 1, -1, 0, null, true, false, x, y)
-      hovered = new Float32Array(texel.buffer, texel.byteOffset, 4)[2]
+      const texel = await read(target.texture, x, y, 1, 1)
+      hovered = texel?.[2] ?? hovered
     } finally {
       reading = false
     }
@@ -541,11 +577,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       },
     }),
     program: () => program,
-    /** the march's picture as it stands, for checks: { width, height, data: [packed colour, opacity, id, depth] a pixel } */
+    /** marches drawn so far */
+    marches: () => marches,
+    /** the march's picture as it stands: { width, height, data: [packed colour, opacity, id, depth] a pixel, bottom row
+     * first }; under the slice view [distance, 1, 1, depth] where the plane is, else [0, 0, 0, 3e38] */
     pixels: async () => {
       const { width, height } = target
-      const texels = await engine._readTexturePixels(target.texture, width, height, -1, 0, null, true, false, 0, 0)
-      return { width, height, data: new Float32Array(texels.buffer, texels.byteOffset, 4 * width * height) }
+      return { width, height, data: await read(target.texture, 0, 0, width, height) }
     },
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)
