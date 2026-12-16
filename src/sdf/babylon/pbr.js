@@ -29,6 +29,29 @@ const GLSL_LIGHT_SPACE = [0, 1, 2, 3, 4, 5, 6, 7]
 #endif`)
   .join('\n')
 
+// a light reaches a surface as far as the SDF's soft shadow lets it (sdfShares, sdfLights: the mesh's index of the light
+// whose share each channel holds)
+const WGSL_SHADE = `fn sdfShade(light: i32) -> f32 {
+  let mine = abs(uniforms.sdfLights - vec4f(f32(light))) < vec4f(0.5);
+  let s = select(vec4f(1.0), sdfShares, mine);
+  return s.x * s.y * s.z * s.w;
+}`
+const GLSL_SHADE = `float sdfShade(int light) {
+  vec4 s = mix(vec4(1.0), sdfShares, vec4(lessThan(abs(sdfLights - vec4(float(light))), vec4(0.5))));
+  return s.x * s.y * s.z * s.w;
+}`
+// each light's share into Babylon's per-light shadow, with its shadow map's
+const SHARES = {
+  wgsl: {
+    '!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;': 'var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
+    '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
+  },
+  glsl: {
+    '!vec4 diffuse(\\d+)=light((\\d+))\\.vLightDiffuse;': 'vec4 diffuse$1=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
+    '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
+  },
+}
+
 const WGSL = {
   CUSTOM_FRAGMENT_DEFINITIONS: `var sdfG0: texture_2d<f32>;
 var sdfG1: texture_2d<f32>;
@@ -62,13 +85,7 @@ fn sdfDepthMetric(p: vec4f, d: vec2f) -> f32 {
   return (p.z + d.x) / d.y;
 #endif
 }
-// a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
-// whose share each channel holds)
-fn sdfShade(light: i32) -> f32 {
-  let mine = abs(uniforms.sdfLights - vec4f(f32(light))) < vec4f(0.5);
-  let s = select(vec4f(1.0), sdfShares, mine);
-  return s.x * s.y * s.z * s.w;
-}
+${WGSL_SHADE}
 // a tangent frame from the normal alone, its tangent round the shape's axis, as a sphere's or a torus's run; where the
 // normal lies along the axis that way is undefined, so anisotropy fades there (sdfRound)
 fn sdfFrame(n: vec3f) -> mat3x3f {
@@ -116,10 +133,7 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2f(sdfMaterial.x, sdfMaterial.y);',
   '!cotangent_frame\\(normalW,(input|fragmentInputs)\\.vPositionW,TBNUV, vec2f\\(1\\.,1\\.\\)\\);': 'sdfFrame(normalW);',
   '!\\b(input|fragmentInputs)\\.vPositionW\\b': 'sdfPositionW',
-  // a light without a shadow map is as lit as the SDF's own shadow says
-  '!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;': 'var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
-  // a light's shadow map (Babylon's meshes) and the SDF's own soft shadow both darken it
-  '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
+  ...SHARES.wgsl,
   '!var anisotropy: f32=vAnisotropy\\.b;': 'var anisotropy: f32=vAnisotropy.b*sdfRound;',
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
   '!\\b(input|fragmentInputs)\\.vNormalW\\b': 'sdfNormalW',
@@ -164,12 +178,7 @@ float sdfDepthMetric(vec4 p, vec2 d) {
 #endif
 }
 ${GLSL_LIGHT_SPACE}
-// a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
-// whose share each channel holds)
-float sdfShade(int light) {
-  vec4 s = mix(vec4(1.0), sdfShares, vec4(lessThan(abs(sdfLights - vec4(float(light))), vec4(0.5))));
-  return s.x * s.y * s.z * s.w;
-}
+${GLSL_SHADE}
 // a tangent frame round the shape's axis (see the WGSL's sdfFrame)
 mat3 sdfFrame(vec3 n) {
   vec3 round = cross(sdfAxis, n);
@@ -215,9 +224,7 @@ gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2(sdfMaterial.x, sdfMaterial.y);',
   '!cotangent_frame\\(normalW,\\s*vPositionW,\\s*TBNUV,\\s*vec2\\(1\\.,\\s*1\\.\\)\\);': 'sdfFrame(normalW);',
-  '!vec4 diffuse(\\d+)=light((\\d+))\\.vLightDiffuse;': 'vec4 diffuse$1=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
-  // a light's shadow map (Babylon's meshes) and the SDF's own soft shadow both darken it
-  '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
+  ...SHARES.glsl,
   '!float anisotropy=vAnisotropy\\.b;': 'float anisotropy=vAnisotropy.b*sdfRound;',
   '!float thickness=vThicknessParam\\.y;': 'float thickness=sdfThickness > 0.0 ? sdfThickness : vThicknessParam.y;',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
@@ -302,6 +309,71 @@ uniform vec4 sdfLights;`,
   }
 }
 
+// the SDF's shadows on a Babylon mesh: each light's share where it shows (src/sdf/babylon/raymarch.js meshShadow)
+const MESH = {
+  wgsl: {
+    CUSTOM_FRAGMENT_DEFINITIONS: `var sdfMeshShares: texture_2d<f32>;
+var<private> sdfShares: vec4f = vec4f(1.0);
+var<private> sdfLightShare: f32 = 1.0;
+${WGSL_SHADE}`,
+    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (uniforms.sdfOn > 0.5) { sdfShares = textureLoad(sdfMeshShares, vec2i(fragmentInputs.position.xy * uniforms.sdfScale), 0); }`,
+    ...SHARES.wgsl,
+  },
+  glsl: {
+    CUSTOM_FRAGMENT_DEFINITIONS: `uniform highp usampler2D sdfMeshShares;
+vec4 sdfShares = vec4(1.0);
+float sdfLightShare = 1.0;
+${GLSL_SHADE}`,
+    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (sdfOn > 0.5) sdfShares = uintBitsToFloat(texelFetch(sdfMeshShares, ivec2(gl_FragCoord.xy * sdfScale), 0));`,
+    ...SHARES.glsl,
+  },
+}
+
+/** the SDF's soft shadows on a Babylon mesh that receives shadows, any material; surface: the raymarcher's surface() */
+export class SdfShadowPlugin extends MaterialPluginBase {
+  constructor(material, surface) {
+    super(material, 'SdfShadow', 300, { SDF_SHADOW: false }, true, true)
+    this.surface = surface
+  }
+  getClassName() {
+    return 'SdfShadowPlugin'
+  }
+  isCompatible() {
+    return true
+  }
+  prepareDefines(defines) {
+    defines.SDF_SHADOW = true
+  }
+  getUniforms() {
+    return {
+      ubo: [
+        { name: 'sdfScale', size: 2, type: 'vec2' },
+        { name: 'sdfOn', size: 1, type: 'float' },
+        { name: 'sdfLights', size: 4, type: 'vec4' },
+      ],
+      fragment: `uniform vec2 sdfScale;
+uniform float sdfOn;
+uniform vec4 sdfLights;`,
+    }
+  }
+  getSamplers(samplers) {
+    samplers.push('sdfMeshShares')
+  }
+  bindForSubMesh(ubo, scene, engine, subMesh) {
+    const { march, meshes, scale, lights } = this.surface()
+    ubo.updateFloat2('sdfScale', ...scale)
+    ubo.updateFloat('sdfOn', meshes ? 1 : 0)
+    const sources = subMesh.getMesh().lightSources
+    ubo.updateFloat4('sdfLights', ...[0, 1, 2, 3].map((i) => (lights[i] ? sources.indexOf(lights[i]) : -1)))
+    // never unbound: the march's own shares stand in until the meshes' are drawn
+    ubo.setTexture('sdfMeshShares', asTexture(meshes ?? march[2]))
+  }
+  getCustomCode(shaderType, language) {
+    if (shaderType !== 'fragment') return null
+    return MESH[language === 1 ? 'wgsl' : 'glsl']
+  }
+}
+
 // a material's colours as Babylon takes them: linear, from the sRGB the editor shows
 const linear = ({ r, g, b }) => new Color3(r, g, b).toLinearSpace()
 // a slot's fields onto a PBRMaterial, by Babylon's own names (src/sdf/material.js), its layers into their objects
@@ -346,8 +418,12 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
     return { mesh, material, key: null }
   }
   const sync = () => {
-    const { wanted, slots } = raymarcher.surface()
+    const { wanted, slots, march } = raymarcher.surface()
     shown = slots.length
+    // every mesh that receives shadows takes the SDF's too
+    if (wanted && march.length)
+      for (const m of scene.meshes)
+        if (m.receiveShadows && m.material && !m.metadata?.sdfSurface && !m.material.pluginManager?.getPlugin('SdfShadow')) new SdfShadowPlugin(m.material, raymarcher.surface)
     while (quads.length < slots.length) quads.push(quad(quads.length))
     quads.forEach((q, i) => {
       q.mesh.setEnabled(wanted && settled() && i < slots.length)

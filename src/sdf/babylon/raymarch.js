@@ -59,7 +59,7 @@ const RAY_STEPS = 32
 const LIGHT_DIRECTIONAL = 1
 const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -103,7 +103,7 @@ float tent(float x) {
 }
 const RESOLVE_UNIFORMS = ['region', 'view', 'jitter', 'eyeInverse', 'eye', 'eyeForward', 'previous', 'fresh']
 const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
-const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase', 'sdfVolume']
+const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase', 'sdfVolume', 'meshDepth']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
 // what a debug view writes for a pixel, in place of its colour: the count in x, and an id and depth that show it
@@ -167,6 +167,8 @@ var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
 var sdfVolume: texture_3d<f32>;
 var sdfVolumeSampler: sampler;
+// the view depth of Babylon's meshes, for the SDF's shadows on them (meshShadow)
+var meshDepth: texture_2d<f32>;
 ${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
 // the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
 // program's own
@@ -354,24 +356,35 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
     return sdfOut(vec4f(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, uniforms.camForward)), vec4f(0.0));
   }
   return sdfOut(vec4f(0.0, 0.0, 0.0, 3.0e38), vec4f(0.0));
-}` : `  var span = clipped(origin, dir, uniforms.bound, uniforms.far);
+}` : `  // the SDF's shadows on Babylon's meshes (meshShadow): no trace, the lights' shares at the mesh in view
+  var meshAt = -1.0;
+  if (uniforms.meshShadow > 0.5) {
+    let z = textureLoad(meshDepth, vec2i(input.vUV * vec2f(textureDimensions(meshDepth))), 0).r;
+    if (z <= 0.0 || z >= uniforms.far) { return sdfLit(vec4f(0.0), vec4f(0.0), vec4f(1.0)); }
+    meshAt = (z - dot(origin - uniforms.camPosition, uniforms.camForward)) / dot(dir, uniforms.camForward);
+  }
+  var span = clipped(origin, dir, uniforms.bound, uniforms.far);
   if (uniforms.refine > 0.5 && uniforms.warm > 0.5) {
     span.x = max(span.x, 0.95 * nearestAround(vec2i(input.vUV * uniforms.baseRegion)) / dot(dir, uniforms.camForward));
   }
   let cone = pixelCone(dir);
   var r = mat4x4f();
-  if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
+  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
   let m = r[0];
 ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.0));
-}` : `  if (m.y < 0.5) {
+}` : `  let mesh = meshAt >= 0.0;
+  if (m.y < 0.5 && !mesh) {
     return sdfOut(vec4f(0.0, 0.0, 0.0, 3.0e38), vec4f(0.0));
   }
-  let s = sdfSurface(origin + dir * m.x);
+  var s: SdfSurface;
+  if (!mesh) { s = sdfSurface(origin + dir * m.x); }
   // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit
   let colour = select(shade(s.colour.rgb, r[1], dir, m.w, m.x), s.colour.rgb, uniforms.pbr > 0.5);
   var thickness = 0.0;
   var shares = vec4f(1.0);
-  if (uniforms.pbr > 0.5) { shares = secondary(origin + dir * m.x, r[1].xyz, s.props.w, &thickness); }
+  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin)
+  if (uniforms.pbr > 0.5) { shares = secondary(origin + dir * select(m.x, meshAt, mesh), select(r[1].xyz, -dir, mesh), select(s.props.w, 63.0, mesh), &thickness); }
+  if (mesh) { return sdfLit(vec4f(0.0, 1.0, 0.0, meshAt), vec4f(0.0), shares); }
   return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, thickness), shares);
 }`}`}`,
     accumulate: `varying vUV: vec2f;
@@ -736,6 +749,8 @@ varying vec2 vUV;
 ${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', rays: 'mat4', raySizes: 'vec4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
 uniform highp usampler2D sdfVolume;
+// the view depth of Babylon's meshes, for the SDF's shadows on them (meshShadow)
+uniform highp sampler2D meshDepth;
 ${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
 // the volume's distance at a voxel: four of a row a texel, its slices tiled VOLUME_TILES a row
 float voxel(ivec3 i) {
@@ -920,23 +935,36 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
   float t = (slice.w - dot(origin, n)) / dot(dir, n);
   SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
   if (t > 0.0 && t < far) SDF_OUT(vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward)));
-}` : `  vec2 span = clipped(origin, dir, bound, far);
+}` : `  // the SDF's shadows on Babylon's meshes (meshShadow): no trace, the lights' shares at the mesh in view
+  float meshAt = -1.0;
+  if (meshShadow > 0.5) {
+    float z = texelFetch(meshDepth, ivec2(vUV * vec2(textureSize(meshDepth, 0))), 0).r;
+    if (z <= 0.0 || z >= far) {
+      SDF_OUT(vec4(0.0));
+      return;
+    }
+    meshAt = (z - dot(origin - camPosition, camForward)) / dot(dir, camForward);
+  }
+  vec2 span = clipped(origin, dir, bound, far);
   if (refine > 0.5 && warm > 0.5) span.x = max(span.x, 0.95 * nearestAround(ivec2(vUV * baseRegion)) / dot(dir, camForward));
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
-  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
+  mat4 r = span.x < span.y && meshAt < 0.0 ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
-}` : `  if (m.y < 0.5) {
+}` : `  bool mesh = meshAt >= 0.0;
+  if (m.y < 0.5 && !mesh) {
     SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
     return;
   }
-  SdfSurface s = sdfSurface(origin + dir * m.x);
+  SdfSurface s;
+  if (!mesh) s = sdfSurface(origin + dir * m.x);
   // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit
   vec3 colour = pbr > 0.5 ? s.colour.rgb : shade(s.colour.rgb, r[1], dir, m.w, m.x);
-  sdfOut = floatBitsToUint(vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
+  sdfOut = floatBitsToUint(mesh ? vec4(0.0, 1.0, 0.0, meshAt) : vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
   float thickness = 0.0;
-  sdfShadowOut = floatBitsToUint(pbr > 0.5 ? secondary(origin + dir * m.x, r[1].xyz, s.props.w, thickness) : vec4(1.0));
+  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin)
+  sdfShadowOut = floatBitsToUint(pbr > 0.5 ? secondary(origin + dir * (mesh ? meshAt : m.x), mesh ? -dir : r[1].xyz, mesh ? 63.0 : s.props.w, thickness) : vec4(1.0));
   sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, thickness));
 }`}`}`,
     accumulate: `precision highp float;
@@ -1481,6 +1509,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // holds this march's
   let edgeTarget = null
   let edged = false
+  // the SDF's shadows on Babylon's meshes: the lights' shares where a receiving mesh shows (meshShadow), made the
+  // first time one does; shaded: what they were drawn for
+  let shadeTarget = null
+  let shading = false
+  let shaded = ''
   // the view's pixels upscaled over frames: the last result and the next (two, in turn); resolved: whether compose
   // shows them; fresh: whether the next starts again, after anything but the camera changed
   let histories = []
@@ -1500,6 +1533,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let depth = null
   // the meshes' depth needs a float target; a device with none (many phones) draws the SDF over them
   const occluded = () => settings().occluded !== false && engine.getCaps().textureFloatRender
+  // the meshes the SDF's shadows fall on, under Babylon's lights
+  const receivers = () => (lit() && engine.getCaps().textureFloatRender ? scene.meshes.filter((m) => m.receiveShadows && !m.metadata?.sdfSurface && m.isEnabled() && m.isVisible) : [])
+  let noDepth = null
 
   function setTree(tree, { prune: pruning = true } = {}) {
     if (disposed) return
@@ -1532,10 +1568,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // a view's march also refines its edges at the view's own size
     const width = Math.max(w, refines ? engine.getRenderWidth(true) : 0, target?.width ?? 0)
     const height = Math.max(h, refines ? engine.getRenderHeight(true) : 0, target?.height ?? 0)
-    for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories]) t?.dispose()
+    for (const t of [target, sampleTarget, edgeTarget, shadeTarget, ...accums, ...histories]) t?.dispose()
+    shadeTarget = null
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
     // a march Babylon's materials read: its picture, its surface and its lights' shares (see sdfLit)
-    const withSurface = () => {
+    withSurface = () => {
       const o = targetOptions()
       const types = [o.type, o.type, o.type]
       return engine.createMultipleRenderTarget({ width, height }, { types, formats: types.map(() => o.format), samplingModes: types.map(() => o.samplingMode), generateMipMaps: false, generateDepthBuffer: false, textureCount: 3 }, true)
@@ -1552,6 +1589,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     fresh = true
     drawn = ''
   }
+  // a target of the march's three (sdfLit), at the targets' size
+  let withSurface = null
   // WebGPU renders to floats; WebGL to their bits, unsigned
   const targetOptions = () => ({
     ...(engine.isWebGPU ? { type: Constants.TEXTURETYPE_FLOAT, format: Constants.TEXTUREFORMAT_RGBA } : { type: Constants.TEXTURETYPE_UNSIGNED_INTEGER, format: Constants.TEXTUREFORMAT_RGBA_INTEGER }),
@@ -1679,6 +1718,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setMatrix('rays', Matrix.FromArray(rays))
     e.setFloat4('raySizes', ...sizes)
     e.setFloat('raySteps', RAY_STEPS)
+    e.setFloat('meshShadow', shading ? 1 : 0)
+    noDepth ??= engine.createRawTexture(new Float32Array(4), 1, 1, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
+    e._bindTexture('meshDepth', shading ? depth.getDepthMap().getInternalTexture() : noDepth)
     // the slots whose light runs through them, which the march measures the thickness of
     e.setFloat('thick', lit() ? (program?.slots ?? []).reduce((mask, s, i) => (s.subSurface?.isTranslucencyEnabled || s.subSurface?.isRefractionEnabled ? mask + 2 ** i : mask), 0) : 0)
     e.setFloat('rim', s.rim ?? RIM)
@@ -1895,12 +1937,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let composing = { debug: 'none', over: true }
   // the compose variant for a debug view and occlusion, and the depth pass rendered only while meshes hide the SDF
   function compose(debug, hidden) {
-    if (hidden && !depth) {
+    const receiving = receivers().length > 0
+    if ((hidden || receiving) && !depth) {
       depth = scene.enableDepthRenderer(camera, false, true, undefined, true)
       // the SDF's own surfaces (src/sdf/babylon/pbr.js) are no meshes to hide it
       depth.getDepthMap().renderListPredicate = (m) => !m.metadata?.sdfSurface
     }
-    if (depth) depth.enabled = enabled && hidden
+    if (depth) depth.enabled = enabled && (hidden || receiving)
     if (debug === composing.debug && hidden === !composing.over) return
     composing = { debug, over: !hidden }
     composer.updateEffect(defines(composing))
@@ -1990,6 +2033,21 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
 
   let enabled = true
   const beforeRender = scene.onBeforeRenderObservable.add(() => enabled && march())
+  // once the meshes' depth is drawn, before they are: the SDF's shadows where they show, again only when the view, its
+  // lights or a receiving mesh moved
+  const shadeMeshes = scene.onAfterRenderTargetsRenderObservable.add(() => {
+    const on = receivers()
+    if (!enabled || !on.length || !depth?.enabled || !marched || !target || !drawn) return
+    const key = `${marches}|${on.map((m) => m.getWorldMatrix().asArray().join()).join(';')}`
+    if (key === shaded) return
+    shadeTarget ??= withSurface()
+    shading = true
+    drawInto(marched.w, shadeTarget)
+    shading = false
+    shaded = key
+    // the camera's own target again, for the pass that follows
+    scene._bindFrameBuffer(camera, false)
+  })
 
   // the march's texels as floats, read without stalling the GPU: mapped on WebGPU, through a pixel buffer and fence
   // on WebGL 2. Null if the fence could not be made
@@ -2123,6 +2181,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
         view: [w, h],
         slots: program?.slots ?? [],
         lights: shadowLights(),
+        // the lights' shares where Babylon's meshes show, at the march's size
+        meshes: lit() && shaded && shadeTarget?.textures ? shadeTarget.textures[2] : null,
       }
     },
     volume: () => ({ texture: volumeTarget, box: volumeBox, on: volumed(), read: (x, y, width, height) => volumeTarget && read(volumeTarget.texture, x, y, width, height) }),
@@ -2136,6 +2196,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     },
     dispose() {
       scene.onBeforeRenderObservable.remove(beforeRender)
+      scene.onAfterRenderTargetsRenderObservable.remove(shadeMeshes)
       scene.onPointerObservable.remove(pointer)
       composer.dispose(camera)
       if (depth) depth.enabled = false
