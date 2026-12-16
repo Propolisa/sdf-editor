@@ -267,7 +267,8 @@ fn secondary(at: vec3f, n: vec3f, slotAxis: f32, thickness: ptr<function, f32>) 
       size = select(sized, sized / max(distance(ray.xyz, o), 1e-3), point);
       q = o + toward * t;
     }
-    let d = sdfDistance(q);
+    // a shadow ray clear of the surface reads the volume, if any: its blend near a surface would shadow it
+    let d = sdfAt(q, select(0.0, 1.0, k < 0 || t < 2.0 * uniforms.volumeBox.w));
     if (k < 0) {
       if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
       var done = false;
@@ -811,7 +812,8 @@ vec4 secondary(vec3 at, vec3 n, float slotAxis, out float thickness) {
       size = point ? sized / max(distance(ray.xyz, o), 1e-3) : sized;
       q = o + toward * t;
     }
-    float d = sdfDistance(q);
+    // a shadow ray clear of the surface reads the volume, if any: its blend near a surface would shadow it
+    float d = sdfAt(q, k < 0 || t < 2.0 * volumeBox.w ? 1.0 : 0.0);
     if (k < 0) {
       if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
       bool done = false;
