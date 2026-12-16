@@ -16,12 +16,31 @@ const SAMPLES = 16
 // the view's pixels for each CSS pixel: the device's, at most 2
 export const nativeRatio = () => Math.min(devicePixelRatio, 2)
 
-// what local view shows: the node alone, still placed and warped by its ancestors, or the whole tree given 0
-export function shownTree(sdf, id) {
-  const path = []
-  for (let n = id && sdf.findNodeById(id); n; n = n.parent) path.unshift(n)
-  if (!path.length) return sdf.root
-  return path.reduceRight((inner, n) => Object.create(n, { op: { value: 'opUnion' }, children: { value: [inner] } }))
+// the given nodes alone (an id or ids), still placed and warped by their ancestors, or the whole tree given none:
+// what local view shows, and what X-ray outlines
+export function shownTree(sdf, ids) {
+  const chosen = new Set([ids].flat().filter(Boolean))
+  if (!chosen.size) return sdf.root
+  const keep = (n) => {
+    if (chosen.has(n.id)) return n
+    const kept = (n.children ?? []).map(keep).filter(Boolean)
+    return kept.length ? Object.create(n, { op: { value: 'opUnion' }, children: { value: kept } }) : null
+  }
+  return keep(sdf.root) ?? sdf.root
+}
+
+// the ids of the given nodes and everything under them: a selected group outlines all its shapes
+function subtrees(sdf, ids = []) {
+  const out = []
+  const walk = (n) => {
+    out.push(n.id)
+    for (const c of n.children ?? []) walk(c)
+  }
+  for (const id of ids) {
+    const node = id && sdf.findNodeById(id)
+    if (node) walk(node)
+  }
+  return out
 }
 
 export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state) {
@@ -35,6 +54,16 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   // the World as the shaders read it, made again only when it changes
   let world = worldUniforms(sdf.world)
   sdf.onWorldChangedObservable?.add((w) => (world = worldUniforms(w)))
+  let hidden = () => null
+  // the selection's shapes as the outlines mark them, worked out again when the selection or the tree changes
+  let marks = null
+  let markedFor = ''
+  const marked = () => {
+    const key = `${state.selection}|${state.selected_shape_id}`
+    if (!marks || key !== markedFor) marks = { ids: subtrees(sdf, state.selection), active: subtrees(sdf, [state.selected_shape_id]) }
+    markedFor = key
+    return marks
+  }
   const raymarcher = createRaymarcher({
     size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth() * PATHS.share), height: Math.ceil(engine.getRenderHeight() * PATHS.share) }) : adaptive.size,
     scene,
@@ -52,10 +81,46 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       samples: SAMPLES,
       debug: global_settings.display.debug,
       selected: state.selected_shape_id,
-      selection: state.selection,
+      selection: marked(),
+      hidden: () => hidden(),
     }),
   })
-  const show = () => raymarcher.setTree(shownTree(sdf, state.local_view), { prune: PATHS.prune })
+  // X-ray in Wireframe outlines the selection where other shapes hide it, from a march of the selection alone
+  const xray = () => global_settings.display.shading === 'wireframe' && global_settings.display.wireframe?.xray !== false && state.selection?.length > 0
+  // made on X-ray's first use
+  let selectionOnly = null
+  const marchSelection = () => {
+    const marcher = createRaymarcher({
+      size: () => raymarcher.size(),
+      scene,
+      camera,
+      light: lightDir,
+      own: PATHS.own,
+      settings: () => ({ ...global_settings.display.raymarch, occluded: false, selected: 0, samples: 0, debug: 'none', shading: 'solid', grid: false }),
+    })
+    // marched only, never drawn on the view
+    marcher.setEnabled(false)
+    return marcher
+  }
+  let outlined = null
+  const outline = () => {
+    const key = xray() && state.selection.join()
+    if (key && key !== outlined) {
+      selectionOnly ??= marchSelection()
+      selectionOnly.setTree(shownTree(sdf, state.selection), { prune: PATHS.prune })
+    }
+    outlined = key
+  }
+  scene.onBeforeRenderObservable.add(() => {
+    outline()
+    if (outlined) selectionOnly.march()
+  })
+  hidden = () => (outlined ? selectionOnly.marched() : null)
+  const show = () => {
+    marks = null
+    raymarcher.setTree(shownTree(sdf, state.local_view), { prune: PATHS.prune })
+    outlined = null
+  }
   show()
   scene.onAfterRenderObservable.add(() => adaptive.frame(raymarcher.changes()))
   raymarcher.adaptive = adaptive
@@ -72,6 +137,9 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     },
     { immediate: true },
   )
-  scene.onDisposeObservable.add(() => raymarcher.dispose())
+  scene.onDisposeObservable.add(() => {
+    raymarcher.dispose()
+    selectionOnly?.dispose()
+  })
   return raymarcher
 }

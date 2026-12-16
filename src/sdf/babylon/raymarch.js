@@ -66,7 +66,7 @@ const ACTIVE = '1.0, 0.667, 0.251'
 const SELECTED = '0.945, 0.345, 0.0'
 // ids a row of the selection's mask holds
 const MASK_WIDTH = 256
-const COMPOSE_UNIFORMS = ['blank', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -251,6 +251,7 @@ uniform eye: vec3f;
 uniform eyeForward: vec3f;
 uniform gridAxis: f32;
 uniform gridBehind: f32;
+uniform hiddenOn: f32;
 uniform grid: f32;
 uniform shading: f32;
 uniform background: vec3f;
@@ -275,6 +276,7 @@ var sdfMarch: texture_2d<f32>;
 var sdfAccum: texture_2d<f32>;
 var sdfEdges: texture_2d<f32>;
 var sdfSelection: texture_2d<f32>;
+var sdfHidden: texture_2d<f32>;
 fn unpackColour(v: f32) -> vec3f {
   return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
 }
@@ -361,11 +363,26 @@ fn marchAt(px: vec2i) -> vec4f {
   let size = vec2i(uniforms.region);
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
 }
+// the selection alone, marched apart: where its shapes lie, also behind others
+fn hiddenAt(px: vec2i) -> vec4f {
+  return textureLoad(sdfHidden, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0);
+}
+// the selection's silhouette where other shapes hide it, dashed: X-ray's outline of what lies behind
+fn hiddenOutline(uv: vec2f, view: vec2i) -> vec4f {
+  let q = vec2i(uv * uniforms.region);
+  let h = hiddenAt(q);
+  if (h.z < 0.5) { return vec4f(0.0); }
+  let rim = hiddenAt(q + vec2i(1, 0)).z < 0.5 || hiddenAt(q - vec2i(1, 0)).z < 0.5 || hiddenAt(q + vec2i(0, 1)).z < 0.5 || hiddenAt(q - vec2i(0, 1)).z < 0.5;
+  let behind = marchAt(q).w < h.w * 0.995;
+  let dash = fract(f32(view.x + view.y) / 12.0) < 0.5;
+  if (!rim || !behind || !dash) { return vec4f(0.0); }
+  return vec4f(select(vec3f(${SELECTED}), vec3f(${ACTIVE}), picked(h.z, true) > 0.5), 1.0);
+}
 // whether a shape is the primary one, or (not primary) any selected one
 fn picked(id: f32, primary: bool) -> f32 {
-  if (primary) { return select(0.0, 1.0, id == uniforms.selected && id > 0.5); }
   let i = i32(id);
-  return select(0.0, textureLoad(sdfSelection, vec2i(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r, id > 0.5 && i < i32(textureDimensions(sdfSelection).y) * ${MASK_WIDTH});
+  let mark = select(0.0, textureLoad(sdfSelection, vec2i(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r, id > 0.5 && i < i32(textureDimensions(sdfSelection).y) * ${MASK_WIDTH});
+  return select(0.0, 1.0, mark > select(0.5, 1.5, primary));
 }
 // how much of the selected shapes covers uv, filtered bilinearly from the march's texels: the outline's anti-aliasing
 fn selectedAt(uv: vec2f, primary: bool) -> f32 {
@@ -442,6 +459,10 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     if (c.z > 0.5 && c.w < meshDepth) {
       let ink = select(select(vec3f(0.85), vec3f(${SELECTED}), picked(c.z, false) > 0.5), vec3f(${ACTIVE}), picked(c.z, true) > 0.5);
       colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
+    }
+    if (uniforms.hiddenOn > 0.5) {
+      let hidden = hiddenOutline(input.vUV, q);
+      colour = vec4f(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
     }
   }
   if (!wireframe) {
@@ -592,6 +613,7 @@ uniform vec3 eye;
 uniform vec3 eyeForward;
 uniform float gridAxis;
 uniform float gridBehind;
+uniform float hiddenOn;
 uniform float grid;
 uniform float shading;
 uniform vec3 background;
@@ -614,12 +636,16 @@ uniform highp usampler2D sdfMarch;
 uniform highp usampler2D sdfAccum;
 uniform highp usampler2D sdfEdges;
 uniform highp sampler2D sdfSelection;
+uniform highp usampler2D sdfHidden;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
 }
 vec4 premultiplied(vec4 m) {
   float a = m.z > 0.5 ? m.y : 0.0;
   return vec4(unpackColour(m.x) * a, a);
+}
+vec4 hiddenAt(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfHidden, clamp(px, ivec2(0), ivec2(region) - 1), 0));
 }
 vec4 marchAt(ivec2 px) {
   if (blank > 0.5) return vec4(0.0, 0.0, 0.0, 3e38);
@@ -703,9 +729,9 @@ vec4 accumAt(vec2 uv) {
   return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
 }
 float picked(float id, bool primary) {
-  if (primary) return id == selected && id > 0.5 ? 1.0 : 0.0;
   int i = int(id);
-  return id > 0.5 && i < textureSize(sdfSelection, 0).y * ${MASK_WIDTH} ? texelFetch(sdfSelection, ivec2(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r : 0.0;
+  float mark = id > 0.5 && i < textureSize(sdfSelection, 0).y * ${MASK_WIDTH} ? texelFetch(sdfSelection, ivec2(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r : 0.0;
+  return mark > (primary ? 1.5 : 0.5) ? 1.0 : 0.0;
 }
 float selectedAt(vec2 uv, bool primary) {
   vec2 f = uv * region - 0.5;
@@ -713,6 +739,16 @@ float selectedAt(vec2 uv, bool primary) {
   vec2 t = fract(f);
   vec4 p = vec4(picked(marchAt(base).z, primary), picked(marchAt(base + ivec2(1, 0)).z, primary), picked(marchAt(base + ivec2(0, 1)).z, primary), picked(marchAt(base + ivec2(1, 1)).z, primary));
   return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
+}
+vec4 hiddenOutline(vec2 uv, ivec2 view) {
+  ivec2 q = ivec2(uv * region);
+  vec4 h = hiddenAt(q);
+  if (h.z < 0.5) return vec4(0.0);
+  bool rim = hiddenAt(q + ivec2(1, 0)).z < 0.5 || hiddenAt(q - ivec2(1, 0)).z < 0.5 || hiddenAt(q + ivec2(0, 1)).z < 0.5 || hiddenAt(q - ivec2(0, 1)).z < 0.5;
+  bool behind = marchAt(q).w < h.w * 0.995;
+  bool dash = fract(float(view.x + view.y) / 12.0) < 0.5;
+  if (!rim || !behind || !dash) return vec4(0.0);
+  return vec4(picked(h.z, true) > 0.5 ? vec3(${ACTIVE}) : vec3(${SELECTED}), 1.0);
 }
 float outlineAt(vec2 uv, bool primary) {
   float inside = selectedAt(uv, primary);
@@ -777,6 +813,10 @@ void main(void) {
       vec3 ink = picked(c.z, true) > 0.5 ? vec3(${ACTIVE}) : picked(c.z, false) > 0.5 ? vec3(${SELECTED}) : vec3(0.85);
       colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
+    if (hiddenOn > 0.5) {
+      vec4 hidden = hiddenOutline(vUV, q);
+      colour = vec4(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
+    }
   }
   if (!wireframe) {
     colour = mix(colour, vec4(${SELECTED}, 1.0), outlineAt(vUV, false));
@@ -815,7 +855,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let pass = null
   const passSize = () => pass ?? size()
   let edging = false
+  // the camera's matrices as the view sees them: read with a target bound, they take its aspect
+  let eye = null
   const drawInto = (w, into, region = true, fills = size()) => {
+    eye = { inverse: camera.getTransformationMatrix().clone().invert(), lens: camera.getProjectionMatrix().m.slice() }
     pass = fills
     view = region ? new Viewport(0, 0, fills.width / into.width, fills.height / into.height) : fullView
     renderer.render(w, into)
@@ -963,6 +1006,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const occluded = () => settings().occluded !== false && engine.getCaps().textureFloatRender
 
   function setTree(tree, { prune: pruning = true } = {}) {
+    if (disposed) return
     program = compile(tree)
     const { width, height, data } = image(program)
     if (!programTexture || programTexture.height !== height) {
@@ -1016,9 +1060,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   function apply(e) {
     const s = settings()
     const world = camera.getWorldMatrix()
-    e.setMatrix('camInverse', camera.getTransformationMatrix().clone().invert())
+    e.setMatrix('camInverse', eye.inverse)
     // an orthographic view's rays start about its frustum's centre, which a lens shift moves off the eye
-    const lens = camera.getProjectionMatrix().m
+    const { lens } = eye
     const half = [((camera.orthoRight ?? 0) - (camera.orthoLeft ?? 0)) / 2, ((camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0)) / 2]
     const centre = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? camera.globalPosition.subtract(Vector3.TransformNormal(Vector3.Right(), world).normalize().scale(lens[12] * half[0])).subtract(Vector3.TransformNormal(Vector3.Up(), world).normalize().scale(lens[13] * half[1])) : camera.globalPosition
     e.setVector3('camPosition', centre)
@@ -1080,10 +1124,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // (Xclipse on ANGLE's Vulkan), and a picture of both is the test that names no device
   const trusted = (made) => usable(made.own) && made.trusted === structure
   let checked = 'none yet'
-  // the test picture a shader draws, read back
+  // the test picture a shader draws, read back: unjittered, a whole picture at the test's size
   async function testPicture(w) {
     const test = engine.createRenderTargetTexture(CHECK_SIZE, targetOptions())
-    drawInto(w, test, false)
+    const kept = jitter
+    jitter = [0, 0]
+    drawInto(w, test, false, CHECK_SIZE)
+    jitter = kept
     const data = await read(test.texture, 0, 0, CHECK_SIZE.width, CHECK_SIZE.height)
     test.dispose()
     return data
@@ -1191,7 +1238,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
   const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges', 'sdfSelection'],
+    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges', 'sdfSelection', 'sdfHidden'],
     size: 1,
     camera,
     engine,
@@ -1236,19 +1283,24 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e._bindTexture('sdfMarch', target?.texture)
     e._bindTexture('sdfAccum', accums[0]?.texture)
     e._bindTexture('sdfEdges', edgeTarget?.texture)
-    e._bindTexture('sdfSelection', selectionMask(settings().selection ?? []))
+    e._bindTexture('sdfSelection', selectionMask(settings().selection ?? {}))
+    // the selection marched alone (settings().hidden(): its texture, or nothing), for X-ray's dashed silhouette
+    const hidden = settings().hidden?.()
+    e.setFloat('hiddenOn', hidden ? 1 : 0)
+    e._bindTexture('sdfHidden', hidden ?? target?.texture)
   })
 
-  // the selected ids as a mask, a texel each, made again only when the selection changes
+  // the selection as a mask, a texel each id: 1 selected, 2 active; made again only when the selection changes
   let mask = null
   let masked = ''
-  function selectionMask(ids) {
-    const key = ids.join()
+  function selectionMask({ ids = [], active = [] }) {
+    const key = `${ids}|${active}`
     if (mask && key === masked) return mask
     masked = key
-    const rows = Math.max(1, Math.ceil((Math.max(0, ...ids) + 1) / MASK_WIDTH))
+    const rows = Math.max(1, Math.ceil((Math.max(0, ...ids, ...active) + 1) / MASK_WIDTH))
     const data = new Float32Array(4 * MASK_WIDTH * rows)
     for (const id of ids) data[4 * id] = 1
+    for (const id of active) data[4 * id] = 2
     mask?.dispose()
     mask = engine.createRawTexture(data, MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
     return mask
@@ -1323,6 +1375,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     },
     hovered: () => hovered,
     testVariants,
+    /** the march's picture, a texel for each of its pixels from the corner */
+    marched: () => target?.texture ?? null,
+    /** the march's picture size */
+    size: () => size(),
     /** whether the scene's meshes hide the SDF behind them */
     occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
