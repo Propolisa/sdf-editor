@@ -40,6 +40,20 @@
       </section>
 
       <section>
+        <h6>Wireframe</h6>
+        <div class="row-field">
+          <span>Contours<q-tooltip v-bind="TIP">Spacing of the lines traced across the surface, in scene units</q-tooltip></span>
+          <q-slider v-model="global_settings.display.wireframe.contour" :min="0.05" :max="2" :step="0.05" dense dark label />
+        </div>
+        <div class="row-field">
+          <span>Crease angle<q-tooltip v-bind="TIP">How sharply the surface must turn to draw a crease</q-tooltip></span>
+          <q-slider v-model="global_settings.display.wireframe.crease" :min="5" :max="90" :step="1" dense dark label :label-value="`${global_settings.display.wireframe.crease}°`" />
+        </div>
+        <q-toggle v-model="global_settings.display.wireframe.outlines" dense dark label="Shape outlines"><q-tooltip v-bind="TIP">Draw where one shape meets another on the surface</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.wireframe.xray" dense dark label="X-ray"><q-tooltip v-bind="TIP">See the grid through the surfaces</q-tooltip></q-toggle>
+      </section>
+
+      <section>
         <h6>Raymarch</h6>
         <div class="row-field">
           <span>Epsilon<q-tooltip v-bind="TIP">How close a ray must get to the surface to count as a hit. Smaller is sharper and slower</q-tooltip></span>

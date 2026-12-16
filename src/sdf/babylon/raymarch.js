@@ -20,12 +20,40 @@ import { LIBRARY as libraryG } from '../gen/library.glsl.js'
 import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
+// the World's values (src/sdf/world.js worldUniforms) the sky reads, and those the lighting reads besides
+const WORLD_SKY = ['skyKind', 'zenith', 'horizon', 'ground', 'sunDirection', 'sunColour', 'sunDisc']
+const WORLD_LIGHT = ['skyKind', 'zenith', 'horizon', 'ground', 'sunDirection', 'sunColour', 'ambient', 'fogColour', 'fogDensity']
+const VEC3 = new Set(['camPosition', 'camForward', 'camRight', 'camUp', 'light', 'zenith', 'horizon', 'ground', 'sunDirection', 'sunColour', 'fogColour'])
+// the shading modes, as the shaders number them
+const SHADING = { solid: 0, wireframe: 1, rendered: 2 }
+// the World before a scene gives one: a grey studio
+const DEFAULT_WORLD = { skyKind: 0, zenith: [0.2, 0.2, 0.2], horizon: [0.2, 0.2, 0.2], ground: [0.2, 0.2, 0.2], sunDirection: [0.4, 0.8, 0.45], sunColour: [1, 1, 1], sunDisc: 1, ambient: 0.3, fogColour: [0.5, 0.5, 0.5], fogDensity: 0 }
+// Blender's viewport grey, behind Solid and Wireframe
+const BACKGROUND = [0x39 / 255, 0x39 / 255, 0x39 / 255]
+// the World's sky (as skyColour in src/sdf/world.js) from its uniforms: skyLight(d) without the sun's disc, skyColour
+// with it; u is how the language names a uniform
+const SKY = {
+  wgsl: `fn skyLight(d: vec3f) -> vec3f {
+  if (uniforms.skyKind < 0.5) { return uniforms.horizon; }
+  let up = clamp(d.y, -1.0, 1.0);
+  var c = select(mix(uniforms.horizon, uniforms.ground, smoothstep(0.0, 1.0, min(1.0, -up * 4.0))), mix(uniforms.horizon, uniforms.zenith, select(smoothstep(0.0, 1.0, up), sqrt(max(up, 0.0)), uniforms.skyKind > 1.5)), up >= 0.0);
+  if (uniforms.skyKind > 1.5 && up >= 0.0) { c = c + uniforms.sunColour * 0.25 * pow(max(dot(d, uniforms.sunDirection), 0.0), 8.0); }
+  return c;
+}`,
+  glsl: `vec3 skyLight(vec3 d) {
+  if (skyKind < 0.5) return horizon;
+  float up = clamp(d.y, -1.0, 1.0);
+  vec3 c = up >= 0.0 ? mix(horizon, zenith, skyKind > 1.5 ? sqrt(max(up, 0.0)) : smoothstep(0.0, 1.0, up)) : mix(horizon, ground, smoothstep(0.0, 1.0, min(1.0, -up * 4.0)));
+  if (skyKind > 1.5 && up >= 0.0) c += sunColour * 0.25 * pow(max(dot(d, sunDirection), 0.0), 8.0);
+  return c;
+}`,
+}
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion']
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
-const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid']
+const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -65,7 +93,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug) => `varying vUV: vec2f;
-${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
@@ -76,6 +104,19 @@ ${raymarchW.CODE}
 fn pixelCone(dir: vec3f) -> vec2f {
   let c = dot(dir, uniforms.camForward);
   return select(vec2f(0.0, 0.5 * uniforms.pixel * c * c), vec2f(0.5 * uniforms.pixel, 0.0), uniforms.ortho > 0.5);
+}
+${SKY.wgsl}
+// a surface of colour with normal n seen along dir, t away, open to the sky by open, lit as the shading mode says:
+// Solid by a studio light from the view's upper left, Rendered by the World (in linear light), Wireframe as its normal
+fn shade(colour: vec3f, n: vec3f, dir: vec3f, open: f32, t: f32) -> vec3f {
+  if (uniforms.shading > 1.5) {
+    let lit = pow(colour, vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) + uniforms.ambient * skyLight(n)) * open;
+    return pow(mix(uniforms.fogColour, lit, exp(-uniforms.fogDensity * t)), vec3f(1.0 / 2.2));
+  }
+  if (uniforms.shading > 0.5) { return n * 0.5 + 0.5; }
+  let key = normalize(uniforms.camUp * 0.6 - uniforms.camRight * 0.5 - uniforms.camForward * 0.6);
+  let shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine;
 }
 fn packColour(c: vec3f) -> f32 {
   let b = floor(clamp(c, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
@@ -132,7 +173,7 @@ ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
     return out;
   }
   let s = sdfSurface(origin + dir * m.x);
-  out.color = vec4f(packColour(lit(s.colour.rgb, r[1].xyz, dir, uniforms.light, m.w)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
+  out.color = vec4f(packColour(shade(s.colour.rgb, r[1].xyz, dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
   return out;
 }`}`}`,
     accumulate: `varying vUV: vec2f;
@@ -182,6 +223,16 @@ uniform eye: vec3f;
 uniform eyeForward: vec3f;
 uniform gridAxis: f32;
 uniform grid: f32;
+uniform shading: f32;
+uniform background: vec3f;
+uniform wire: vec4f;
+uniform skyKind: f32;
+uniform zenith: vec3f;
+uniform horizon: vec3f;
+uniform ground: vec3f;
+uniform sunDirection: vec3f;
+uniform sunColour: vec3f;
+uniform sunDisc: f32;
 #ifdef SDF_DEBUG
 uniform debugScale: f32;
 #endif
@@ -201,6 +252,39 @@ fn premultiplied(m: vec4f) -> vec4f {
   let a = select(0.0, m.y, m.z > 0.5);
   return vec4f(unpackColour(m.x) * a, a);
 }
+${SKY.wgsl}
+fn skyColour(d: vec3f) -> vec3f {
+  if (uniforms.skyKind < 0.5) { return uniforms.horizon; }
+  return select(skyLight(d), max(uniforms.sunColour, vec3f(1.0)), uniforms.sunDisc < 1.0 && dot(d, uniforms.sunDirection) > uniforms.sunDisc);
+}
+// the pixel's ray: its origin on the near plane, and its direction
+fn rayAt(uv: vec2f) -> mat2x3f {
+  let ns = uv * 2.0 - 1.0;
+  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
+  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
+  return mat2x3f(a.xyz / a.w, normalize(b.xyz / b.w - a.xyz / a.w));
+}
+// the march's value at a pixel of the view: marched there by an edge, else its nearest texel
+fn surfaceAt(q: vec2i) -> vec4f {
+  let e = select(vec4f(0.0, -1.0, 0.0, 0.0), textureLoad(sdfEdges, q, 0), uniforms.edges > 0.5);
+  return select(marchAt(vec2i((vec2f(q) + 0.5) / uniforms.view * uniforms.region)), e, e.y >= 0.0);
+}
+fn normalOf(m: vec4f) -> vec3f {
+  return unpackColour(m.x) * 2.0 - 1.0;
+}
+// how much a wire covers a hit pixel q of the view: a silhouette or a jump in depth, a seam between shapes (wire.w),
+// a crease sharper than the angle whose cosine is wire.y
+fn wires(q: vec2i, c: vec4f) -> f32 {
+  var w = 0.0;
+  for (var i = 0; i < 4; i++) {
+    let o = select(select(vec2i(0, -1), vec2i(0, 1), i == 2), select(vec2i(-1, 0), vec2i(1, 0), i == 0), i < 2);
+    let n = surfaceAt(clamp(q + o, vec2i(0), vec2i(uniforms.view) - 1));
+    if (n.z < 0.5 || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) { w = 1.0; }
+    else if (n.z != c.z && uniforms.wire.w > 0.5) { w = max(w, 0.8); }
+    else if (dot(normalOf(n), normalOf(c)) < uniforms.wire.y) { w = max(w, 0.9); }
+  }
+  return w;
+}
 // how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
 fn gridLines(p: vec2f, spacing: f32) -> f32 {
   let q = p / spacing;
@@ -210,17 +294,15 @@ fn gridLines(p: vec2f, spacing: f32) -> f32 {
 }
 // the floor grid where the pixel's ray meets its plane: [colour, coverage], and the view depth there (3e38 for none)
 fn gridAt(uv: vec2f) -> mat2x4f {
-  let ns = uv * 2.0 - 1.0;
-  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
-  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
-  let origin = a.xyz / a.w;
-  let dir = normalize(b.xyz / b.w - origin);
+  let ray = rayAt(uv);
+  let origin = ray[0];
+  let dir = ray[1];
   let axis = vec3f(select(0.0, 1.0, uniforms.gridAxis == 0.0), select(0.0, 1.0, uniforms.gridAxis == 1.0), select(0.0, 1.0, uniforms.gridAxis == 2.0));
   let facing = dot(dir, axis);
   let t = -dot(origin, axis) / select(facing, 1e-6, abs(facing) < 1e-6);
   let p = origin + dir * t;
   let plane = select(select(p.xy, p.xz, uniforms.gridAxis == 1.0), p.yz, uniforms.gridAxis == 0.0);
-  let lines = max(max(gridLines(plane, 0.1) * 0.3, gridLines(plane, 1.0) * 0.5), gridLines(plane, 10.0) * 0.8);
+  let lines = max(max(gridLines(plane, 0.1) * 0.15, gridLines(plane, 1.0) * 0.3), gridLines(plane, 10.0) * 0.55);
   let w = max(fwidth(plane), vec2f(1e-6));
   let onAxis = vec2f(1.0) - min(abs(plane) / (w * 1.5), vec2f(1.0));
   // the axes along the plane's first and second coordinates: x red, then y green or z blue
@@ -274,7 +356,17 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   return shown;
 #else
   let floorGrid = gridAt(input.vUV);
+  let ray = rayAt(input.vUV);
+  // the lattice traced on the surface in Wireframe, wire.x apart
+  let lattice = (ray[0] + ray[1] * ((min(m.w, 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
+  let latticeWidth = max(fwidth(lattice), vec3f(1e-6));
+  let latticeLines = vec3f(1.0) - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, vec3f(1.0));
+  let contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
+  let wireframe = uniforms.shading > 0.5 && uniforms.shading < 1.5;
   var colour = textureSample(textureSampler, textureSamplerSampler, input.vUV);
+  // behind everything: the World's sky when Rendered, else the theme's grey
+  let behind = select(uniforms.background, pow(skyColour(ray[1]), vec3f(1.0 / 2.2)), uniforms.shading > 1.5);
+  colour = vec4f(mix(behind, colour.rgb, colour.a), 1.0);
 #ifdef SDF_OVER
   let meshDepth = 3e38;
 #else
@@ -282,9 +374,11 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
 #endif
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   let gridCover = select(0.0, floorGrid[0].a, floorGrid[1].x < meshDepth);
-  let sdf = select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0);
+  var sdf = select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0);
+  // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
+  if (wireframe) { sdf = vec4f(behind * sdf.a, sdf.a); }
   let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
-  let gridFront = !shown || m.z < 0.5 || floorGrid[1].x < m.w;
+  let gridFront = !shown || m.z < 0.5 || floorGrid[1].x < m.w || (wireframe && uniforms.wire.z > 0.5);
   if (!gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
   if (shown) {
     colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
@@ -296,8 +390,16 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
       colour = vec4f(mix(vec3f(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
   }
+  if (wireframe) {
+    let q = vec2i(input.vUV * uniforms.view);
+    let c = surfaceAt(q);
+    if (c.z > 0.5 && c.w < meshDepth) {
+      let ink = select(vec3f(0.85), vec3f(1.0, 0.55, 0.15), uniforms.selected > 0.5 && c.z == uniforms.selected);
+      colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
+    }
+  }
   let inside = selectedAt(input.vUV);
-  if (inside > 0.0 && uniforms.selected > 0.5) {
+  if (inside > 0.0 && uniforms.selected > 0.5 && !wireframe) {
     let texel = 1.0 / uniforms.region;
     var edge = 0.0;
     for (var i = 0; i < 8; i++) {
@@ -321,7 +423,7 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
 ${sdf}
 ${raymarchG.CODE}
@@ -329,6 +431,19 @@ ${raymarchG.CODE}
 // to no float target)
 layout(location = 0) out highp uvec4 sdfOut;
 #define SDF_OUT(v) sdfOut = floatBitsToUint(v)
+${SKY.glsl}
+// a surface of colour with normal n seen along dir, t away, open to the sky by open, lit as the shading mode says:
+// Solid by a studio light from the view's upper left, Rendered by the World (in linear light), Wireframe as its normal
+vec3 shade(vec3 colour, vec3 n, vec3 dir, float open, float t) {
+  if (shading > 1.5) {
+    vec3 lit = pow(colour, vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) + ambient * skyLight(n)) * open;
+    return pow(mix(fogColour, lit, exp(-fogDensity * t)), vec3(1.0 / 2.2));
+  }
+  if (shading > 0.5) return n * 0.5 + 0.5;
+  vec3 key = normalize(camUp * 0.6 - camRight * 0.5 - camForward * 0.6);
+  float shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine;
+}
 float packColour(vec3 c) {
   vec3 b = floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
   return b.r + b.g * 256.0 + b.b * 65536.0;
@@ -375,7 +490,7 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
     return;
   }
   SdfSurface s = sdfSurface(origin + dir * m.x);
-  SDF_OUT(vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward)));
+  SDF_OUT(vec4(packColour(shade(s.colour.rgb, r[1].xyz, dir, m.w, m.x)), s.colour.a, s.id, m.x * dot(dir, camForward)));
 }`}`}`,
     accumulate: `precision highp float;
 precision highp int;
@@ -431,6 +546,16 @@ uniform vec3 eye;
 uniform vec3 eyeForward;
 uniform float gridAxis;
 uniform float grid;
+uniform float shading;
+uniform vec3 background;
+uniform vec4 wire;
+uniform float skyKind;
+uniform vec3 zenith;
+uniform vec3 horizon;
+uniform vec3 ground;
+uniform vec3 sunDirection;
+uniform vec3 sunColour;
+uniform float sunDisc;
 #ifdef SDF_DEBUG
 uniform float debugScale;
 #endif
@@ -448,6 +573,44 @@ vec4 premultiplied(vec4 m) {
   float a = m.z > 0.5 ? m.y : 0.0;
   return vec4(unpackColour(m.x) * a, a);
 }
+vec4 marchAt(ivec2 px) {
+  ivec2 size = ivec2(region);
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
+}
+${SKY.glsl}
+vec3 skyColour(vec3 d) {
+  if (skyKind < 0.5) return horizon;
+  return sunDisc < 1.0 && dot(d, sunDirection) > sunDisc ? max(sunColour, vec3(1.0)) : skyLight(d);
+}
+// the pixel's ray: its origin on the near plane, and its direction
+void rayAt(vec2 uv, out vec3 origin, out vec3 dir) {
+  vec2 ns = uv * 2.0 - 1.0;
+  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
+  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
+  origin = a.xyz / a.w;
+  dir = normalize(b.xyz / b.w - origin);
+}
+// the march's value at a pixel of the view: marched there by an edge, else its nearest texel
+vec4 surfaceAt(ivec2 q) {
+  vec4 e = edges > 0.5 ? uintBitsToFloat(texelFetch(sdfEdges, q, 0)) : vec4(0.0, -1.0, 0.0, 0.0);
+  return e.y >= 0.0 ? e : marchAt(ivec2((vec2(q) + 0.5) / view * region));
+}
+vec3 normalOf(vec4 m) {
+  return unpackColour(m.x) * 2.0 - 1.0;
+}
+// how much a wire covers a hit pixel q of the view: a silhouette or a jump in depth, a seam between shapes (wire.w),
+// a crease sharper than the angle whose cosine is wire.y
+float wires(ivec2 q, vec4 c) {
+  float w = 0.0;
+  for (int i = 0; i < 4; i++) {
+    ivec2 o = i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : ivec2(0, -1);
+    vec4 n = surfaceAt(clamp(q + o, ivec2(0), ivec2(view) - 1));
+    if (n.z < 0.5 || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) w = 1.0;
+    else if (n.z != c.z && wire.w > 0.5) w = max(w, 0.8);
+    else if (dot(normalOf(n), normalOf(c)) < wire.y) w = max(w, 0.9);
+  }
+  return w;
+}
 // how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
 float gridLines(vec2 p, float spacing) {
   vec2 q = p / spacing;
@@ -457,17 +620,15 @@ float gridLines(vec2 p, float spacing) {
 }
 // the floor grid where the pixel's ray meets its plane, as colour and coverage; depth: the view depth there
 vec4 gridAt(vec2 uv, out float depth) {
-  vec2 ns = uv * 2.0 - 1.0;
-  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
-  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
-  vec3 origin = a.xyz / a.w;
-  vec3 dir = normalize(b.xyz / b.w - origin);
+  vec3 origin;
+  vec3 dir;
+  rayAt(uv, origin, dir);
   vec3 axis = vec3(gridAxis == 0.0 ? 1.0 : 0.0, gridAxis == 1.0 ? 1.0 : 0.0, gridAxis == 2.0 ? 1.0 : 0.0);
   float facing = dot(dir, axis);
   float t = -dot(origin, axis) / (abs(facing) < 1e-6 ? 1e-6 : facing);
   vec3 p = origin + dir * t;
   vec2 plane = gridAxis == 0.0 ? p.yz : gridAxis == 1.0 ? p.xz : p.xy;
-  float lines = max(max(gridLines(plane, 0.1) * 0.3, gridLines(plane, 1.0) * 0.5), gridLines(plane, 10.0) * 0.8);
+  float lines = max(max(gridLines(plane, 0.1) * 0.15, gridLines(plane, 1.0) * 0.3), gridLines(plane, 10.0) * 0.55);
   vec2 w = max(fwidth(plane), vec2(1e-6));
   vec2 onAxis = 1.0 - min(abs(plane) / (w * 1.5), 1.0);
   // the axes along the plane's first and second coordinates: x red, then y green or z blue
@@ -491,10 +652,6 @@ vec4 accumAt(vec2 uv) {
   vec2 t = fract(f);
   return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
 }
-vec4 marchAt(ivec2 px) {
-  ivec2 size = ivec2(region);
-  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
-}
 float selectedAt(vec2 uv) {
   vec2 f = uv * region - 0.5;
   ivec2 base = ivec2(floor(f));
@@ -517,7 +674,19 @@ void main(void) {
 #else
   float gridDepth;
   vec4 floorGrid = gridAt(vUV, gridDepth);
+  vec3 rayOrigin;
+  vec3 rayDir;
+  rayAt(vUV, rayOrigin, rayDir);
+  // the lattice traced on the surface in Wireframe, wire.x apart
+  vec3 lattice = (rayOrigin + rayDir * ((min(m.w, 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
+  vec3 latticeWidth = max(fwidth(lattice), vec3(1e-6));
+  vec3 latticeLines = 1.0 - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, 1.0);
+  float contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
+  bool wireframe = shading > 0.5 && shading < 1.5;
   vec4 colour = texture2D(textureSampler, vUV);
+  // behind everything: the World's sky when Rendered, else the theme's grey
+  vec3 behind = shading > 1.5 ? pow(skyColour(rayDir), vec3(1.0 / 2.2)) : background;
+  colour = vec4(mix(behind, colour.rgb, colour.a), 1.0);
 #ifdef SDF_OVER
   float meshDepth = 3e38;
 #else
@@ -526,8 +695,10 @@ void main(void) {
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   float gridCover = gridDepth < meshDepth ? floorGrid.a : 0.0;
   vec4 sdf = exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
+  // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
+  if (wireframe) sdf = vec4(behind * sdf.a, sdf.a);
   bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
-  bool gridFront = !shown || m.z < 0.5 || gridDepth < m.w;
+  bool gridFront = !shown || m.z < 0.5 || gridDepth < m.w || (wireframe && wire.z > 0.5);
   if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
   if (shown) colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
   if (gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
@@ -537,8 +708,16 @@ void main(void) {
       colour = vec4(mix(vec3(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
   }
+  if (wireframe) {
+    ivec2 q = ivec2(vUV * view);
+    vec4 c = surfaceAt(q);
+    if (c.z > 0.5 && c.w < meshDepth) {
+      vec3 ink = selected > 0.5 && c.z == selected ? vec3(1.0, 0.55, 0.15) : vec3(0.85);
+      colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
+    }
+  }
   float inside = selectedAt(vUV);
-  if (inside > 0.0 && selected > 0.5) {
+  if (inside > 0.0 && selected > 0.5 && !wireframe) {
     vec2 texel = 1.0 / region;
     float edge = 0.0;
     for (int i = 0; i < 8; i++) {
@@ -739,7 +918,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the picture's size
   const viewState = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, light.asArray().join(), drawer()?.name].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name].join('|')
   }
   let viewed = ''
   let changes = 0
@@ -765,6 +944,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setVector3('light', light)
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
+    setWorld(e, WORLD_LIGHT)
     e.setFloat('refine', refining || edging ? 1 : 0)
     e.setFloat2('region', passSize().width, passSize().height)
     e.setFloat2('baseRegion', size().width, size().height)
@@ -773,6 +953,17 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
     e._bindTexture('sdfCells', cellsTexture)
+  }
+
+  // the shading mode and the World's values the shader reads
+  function setWorld(e, names) {
+    const s = settings()
+    e.setFloat('shading', SHADING[s.shading] ?? 0)
+    const w = s.world ?? DEFAULT_WORLD
+    for (const name of names) {
+      if (VEC3.has(name)) e.setVector3(name, new Vector3(...w[name]))
+      else e.setFloat(name, w[name])
+    }
   }
 
   // the shader to draw with: the structure's own once ready, else the interpreter, for the debug view that is on
@@ -912,6 +1103,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setVector3('eyeForward', Vector3.TransformNormal(Vector3.Forward(), world).normalize())
     e.setFloat('gridAxis', gridAxis(world))
     e.setFloat('grid', settings().grid === false ? 0 : 1)
+    e.setVector3('background', new Vector3(...BACKGROUND))
+    const wire = settings().wireframe ?? {}
+    e.setFloat4('wire', wire.contour ?? 0.25, Math.cos(((wire.crease ?? 30) * Math.PI) / 180), wire.xray === false ? 0 : 1, wire.outlines === false ? 0 : 1)
+    setWorld(e, WORLD_SKY)
     e.setFloat('hovered', hovered)
     // the outline is in CSS pixels, drawn in the march's
     e.setFloat('outline', ((settings().outline ?? 4) * size().width) / engine.getRenderingCanvas().clientWidth)

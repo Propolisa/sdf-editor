@@ -34,6 +34,7 @@ import {
   Vector3,
   MeshBuilder,
   Color3,
+  Color4,
   HemisphericLight,
   ArcRotateCamera,
   Tools
@@ -83,6 +84,10 @@ const global_settings = reactive({
     // frames shown without the browser compositing them: sooner, but they may tear
     low_latency: storage.prefs.get("low-latency") ?? true,
     outline: 4,
+    // Solid, Wireframe or Rendered (lit by the scene's World), as Blender's viewport shading
+    shading: storage.prefs.get("shading") ?? "solid",
+    // Wireframe's lattice spacing, the angle a crease must turn, X-ray, and seams between shapes
+    wireframe: { contour: 0.25, crease: 30, xray: true, outlines: true },
     show_world_grid: true,
     disable_animations: false,
     render_only_on_change: false,
@@ -95,6 +100,7 @@ const global_settings = reactive({
 const stats = shallowRef(null)
 watch(() => global_settings.display.target_fps, (fps) => storage.prefs.set("target-fps", fps))
 watch(() => global_settings.display.low_latency, (on) => storage.prefs.set("low-latency", on))
+watch(() => global_settings.display.shading, (mode) => storage.prefs.set("shading", mode))
 // ?diag in the address shows what the GPU offers and which paths the editor takes on it
 const diagnosing = ref(new URLSearchParams(location.search).has("diag"))
 let pacing = null
@@ -213,9 +219,10 @@ function setupScene(sceneData) {
   // the view draws at the device's pixels; the march picks its own share of them
   engine.value.setHardwareScalingLevel(1 / nativeRatio())
 
-  scene.value.clearColor = new Color3(0.9, 1, 1.0)
+  // the theme's grey, clear so the SDF's view can put the World's sky behind the meshes instead
+  scene.value.clearColor = new Color4(0x39 / 255, 0x39 / 255, 0x39 / 255, 0)
   // a frame the page shows before the first draw is the scene's colour, never the page's
-  canvas.value.style.background = scene.value.clearColor.toHexString()
+  canvas.value.style.background = scene.value.clearColor.toHexString().slice(0, 7)
 
   let camera = setupCamera(scene.value, canvas.value)
 
