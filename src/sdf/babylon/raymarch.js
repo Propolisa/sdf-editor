@@ -8,7 +8,7 @@
 // WebGL; until the worker's cells arrive every point runs the whole program, so an edit draws at once. A debug view (settings().debug: 'steps' or 'nodes') is a shader
 // variant of its own, made only while it is on, that draws each pixel's march steps or shapes and combinations run.
 // Babylon's classes come in as B, from @babylonjs/core (./index.js) or the global babylonjs build alike.
-import { compile, image, LIPSCHITZ_UNKNOWN, programOps } from '../program.js'
+import { compile, image, keptBounds, LIPSCHITZ_UNKNOWN, programOps } from '../program.js'
 import { interpreter, specialised } from '../shader.js'
 import { noCells, WIDTH as CELLS_WIDTH } from '../prune/cells.js'
 import { createPruner } from '../prune/prune.wgsl.js'
@@ -62,6 +62,22 @@ const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
+// whether cells built for a program can be patched for the next: the same structure, region and Lipschitz constant
+const patches = (built, next) =>
+  !!built?.bound && built.structure === next.structure && built.lipschitz === next.lipschitz && next.bound?.every((v, i) => v === built.bound[i])
+// the texels of a program's code whose values differ from another's of the same structure, sorted
+function changedTexels(a, b) {
+  const out = []
+  for (let t = 0; t < b.length; t++) {
+    for (let k = 4 * t; k < 4 * t + 4; k++) {
+      if (a.texels[k] !== b.texels[k]) {
+        out.push(t)
+        break
+      }
+    }
+  }
+  return Int32Array.from(out)
+}
 // ms a shared shader no raymarcher uses stays compiled
 const LINGER = 10000
 const OWN_BUDGET = 5000
@@ -1526,9 +1542,20 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const data = Object.fromEntries(Object.entries(program).filter(([, v]) => typeof v !== 'function'))
     worker.postMessage({ id, program: data, options: { region } })
   }
+  // the program whose cells the device last built or patched whole, while they hold
+  let built = null
   function prune(program, on) {
     const region = program.bound ?? UNBOUNDED_REGION
     const id = ++pruned
+    // an edit that kept the structure and the bounds' frame patches the cells it reaches, in the same frame
+    if (on && pruner && patches(built, program)) {
+      pruner.patch(program, changedTexels(built, program), { region, into: cellsTexture._hardwareTexture.underlyingResource })
+      built = program
+      drawn = ''
+      pruner.needed().then((more) => more > 1 && id === pruned && !disposed && ((built = null), prune(program, on)), () => {})
+      return
+    }
+    built = null
     ready = program.length <= LONG
     if (!ready) {
       wholeTexture ??= cellsTextureOf(1)
@@ -1551,7 +1578,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     pruner.build(program, { region, into: cellsTexture._hardwareTexture.underlyingResource })
     pruner.needed().then((more) => {
       if (id !== pruned || disposed) return
-      if (more <= 1) return ((ready = true), (drawn = ''))
+      if (more <= 1) return ((ready = true), (built = program), (drawn = ''))
       const rows = Math.ceil((pruner.rows * more * 1.1) / 64) * 64
       if (rows <= maxRows) return buildOnDevice(program, region, id, reshape(rows, pruner.depth))
       if (pruner.depth > 0) return buildOnDevice(program, region, id, reshape(pruner.rows, pruner.depth - 1))
@@ -1628,7 +1655,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
 
   function setTree(tree, { prune: pruning = true } = {}) {
     if (disposed) return
-    program = compile(tree)
+    program = keptBounds(compile(tree), program)
     programAt = performance.now()
     const { width, height, data } = image(program)
     if (!programTexture || programTexture.height !== height) {

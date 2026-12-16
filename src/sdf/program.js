@@ -351,6 +351,30 @@ export function compile(scene) {
 // a shape's material slot with its own up axis (where its rigid moves turn (0, 1, 0)) in one exact float: the slot in
 // the low 6 bits, the axis octahedral in 9 + 9 bits, so its surface's tangents turn with it
 const axisOf = (move) => (move.folded ? [move.m[4], move.m[5], move.m[6]] : [0, 1, 0])
+// whether sphere a holds sphere b, each [x, y, z, r]
+const holdsSphere = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) + b[3] <= a[3]
+// how much a bound an edit outgrows is widened, so the next edits of a drag fit it
+const LOOSE = 1.25
+
+/** a program compiled after an edit that kept its structure, its bounds made to change as little as they may: each
+ * sphere (the region too) stays as it was while it still holds what it bounds, and one outgrown is widened, so pruned
+ * cells change only where the edit reaches (src/sdf/prune). A wider sphere bounds as truly and prunes a little less */
+export function keptBounds(program, previous) {
+  if (previous?.structure !== program.structure) return program
+  const kept = (was, now) => (holdsSphere(was, now) ? was : [...now.slice(0, 3), now[3] * LOOSE])
+  const { texels } = program
+  for (let i = 0; i < 4 * program.length; i += 4) {
+    const op = texels[i]
+    if (SKIPS.has(op)) {
+      const was = previous.texels.subarray(i + 4, i + 8), now = texels.subarray(i + 4, i + 8)
+      if (now[3] < FAR) now.set(kept(was, now))
+    }
+    i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
+  }
+  if (program.bound && previous.bound) program.bound = kept(previous.bound, program.bound)
+  return program
+}
+
 export function slotWithAxis(slot, [x, y, z]) {
   const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1
   let u = x / l, v = z / l

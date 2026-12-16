@@ -319,3 +319,104 @@ export function centreRun(steps) {
     return distance[0]
   }
 }
+
+/** cells after an edit that kept the program's structure and region, patched in place of pruning anew: changed (sorted)
+ * the texels whose values changed. A cell whose parent's list is as it was and reads none of them is as it was, with
+ * all below it, and is not visited; any other is run again, its record rewritten where it is and a list that changed
+ * put at the end, with new children's records, so the work follows what the edit reaches. Answers the cells, a copy
+ * where they grew, or null where they would outgrow `rows` or the edit changed the cells' frame, to be pruned anew */
+export function patchCells(cells, program, changed, { depth = 3, rows = 8192 } = {}) {
+  const region = program.bound
+  if (!region || program.lipschitz >= LIPSCHITZ_UNKNOWN || cells[6] !== bitsOf(program.lipschitz) || [0, 1, 2, 3].some((i) => cells[i] !== bitsOf(region[i]))) return null
+  const steps = decode(program)
+  const run = centreRun(steps)
+  const mask = new Uint32Array(Math.ceil(program.bounds / 32))
+  const [n, split, , poolTexel] = cells.subarray(4, 8)
+  // the texels in use, past which an edit's new ones go
+  let used = cells.used ?? usedTexels(cells)
+  const claim = (texels) => {
+    const at = used
+    used += texels
+    if (used > WIDTH * rows) return -1
+    if (4 * used > cells.length) {
+      const grown = new Uint32Array(4 * WIDTH * Math.ceil(Math.max(used, (cells.length / 4) * 1.5) / WIDTH))
+      grown.set(cells)
+      cells = grown
+    }
+    return at
+  }
+  const listAt = (first, count) => cells.subarray(4 * poolTexel + first, 4 * poolTexel + first + count)
+  const visit = (texel, parent, same, low, side, d) => {
+    if (same && !reads(parent, changed)) return true
+    const h = (side * Math.sqrt(3)) / 2
+    mask.fill(0)
+    const distance = run(parent, low[0] + side / 2, low[1] + side / 2, low[2] + side / 2, h, mask)
+    if (Math.abs(distance) > 2 * program.lipschitz * h) {
+      cells.set([bitsOf(distance), 0, 0, 0], 4 * texel)
+      return true
+    }
+    const list = pruned(steps, parent, mask)
+    const [, first, count, children] = cells.subarray(4 * texel, 4 * texel + 4)
+    const kept = count > 0 && sameList(list, listAt(first, count))
+    let at = first
+    if (!kept) {
+      const texels = claim(Math.ceil(list.length / 4))
+      if (texels < 0) return false
+      at = 4 * (texels - poolTexel)
+      cells.set(list, 4 * texels)
+    }
+    let below = 0
+    if (d < depth) {
+      below = children || claim(split ** 3)
+      if (below < 0) return false
+      const step = side / split
+      for (let z = 0; z < split; z++)
+        for (let y = 0; y < split; y++)
+          for (let x = 0; x < split; x++)
+            if (!visit(below + x + split * (y + split * z), list, kept && !!children, [low[0] + x * step, low[1] + y * step, low[2] + z * step], step, d + 1)) return false
+    }
+    cells.set([bitsOf(distance), at, list.length, below], 4 * texel)
+    return true
+  }
+  const [x0, y0, z0, half] = region.map(Math.fround)
+  const top = (2 * half) / n
+  const whole = [0, program.length]
+  for (let z = 0; z < n; z++)
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++)
+        if (!visit(HEADER_TEXELS + x + n * (y + n * z), whole, true, [x0 - half + x * top, y0 - half + y * top, z0 - half + z * top], top, 0)) return null
+  cells.used = used
+  return cells
+}
+
+// the texels cells use: past the last record or list their tree reaches
+function usedTexels(cells) {
+  const [n, split, , poolTexel] = cells.subarray(4, 8)
+  let used = HEADER_TEXELS + n ** 3
+  const reach = (texel) => {
+    const [, first, count, children] = cells.subarray(4 * texel, 4 * texel + 4)
+    if (count) used = Math.max(used, poolTexel + Math.ceil((first + count) / 4))
+    if (!children) return
+    used = Math.max(used, children + split ** 3)
+    for (let i = 0; i < split ** 3; i++) reach(children + i)
+  }
+  for (let i = 0; i < n ** 3; i++) reach(HEADER_TEXELS + i)
+  return used
+}
+
+const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i])
+// whether a list's ranges hold any of the texels (sorted)
+function reads(list, texels) {
+  for (let r = 0; r < list.length; r += 2) {
+    if (list[r + 1] === 0) continue
+    let lo = 0
+    let hi = texels.length
+    while (lo < hi) {
+      const m = (lo + hi) >> 1
+      if (texels[m] < list[r]) lo = m + 1
+      else hi = m
+    }
+    if (lo < texels.length && texels[lo] < list[r + 1]) return true
+  }
+  return false
+}

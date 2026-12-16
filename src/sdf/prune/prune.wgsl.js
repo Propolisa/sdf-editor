@@ -20,14 +20,18 @@ const kernel = (ops, words) => {
   const { code, dispatch } = operations(wgsl, LIBRARY, ops)
   const isBound = (op) => `(${op} == ${BOUND} || ${op} == ${CUT} || ${op} == ${FIRST})`
   return /* wgsl */ `
-struct Parent { list: u32, count: u32, children: u32, pad: u32, low: vec3f, side: f32 }
-struct Params { region: vec4f, lipschitz: f32, split: u32, level: u32, depth: u32, records: u32, pool: u32, poolTexel: u32, pad: u32 }
+// a cell to make children for: its list, its children's first record, and whether its list and children are as they
+// were before an edit (patch)
+struct Parent { list: u32, count: u32, children: u32, same: u32, low: vec3f, side: f32 }
+struct Params { region: vec4f, lipschitz: f32, split: u32, level: u32, depth: u32, records: u32, pool: u32, poolTexel: u32, changes: u32 }
 @group(0) @binding(0) var<storage, read> sdfProgram: array<vec4f>;
 @group(0) @binding(1) var<storage, read_write> cells: array<u32>;
 @group(0) @binding(2) var<storage, read_write> counters: array<atomic<u32>>;
 @group(0) @binding(3) var<storage, read> parents: array<Parent>;
 @group(0) @binding(4) var<storage, read_write> children: array<Parent>;
 @group(0) @binding(5) var<uniform> params: Params;
+// the texels an edit changed, sorted (patch)
+@group(0) @binding(6) var<storage, read> changed: array<i32>;
 // the bounds open around the instruction a centre run is at: each one's texel, the distance so far, whether single,
 // and its end
 var<private> stack: array<vec4f, ${OPEN}>;
@@ -269,6 +273,69 @@ fn record(i: u32, distance: f32, list: u32, count: u32, kids: u32) {
     record(at, distance, first, n, kids);
   }
 }
+
+// whether a list's ranges hold a texel the edit changed
+fn readsChanged(list: u32, count: u32) -> bool {
+  for (var r = 0u; r < count; r = r + 2u) {
+    let start = entry(list + r);
+    let end = entry(list + r + 1u);
+    if (end == 0) { continue; }
+    var lo = 0u;
+    var hi = params.changes;
+    while (lo < hi) {
+      let m = (lo + hi) / 2u;
+      if (changed[m] < start) { lo = m + 1u; } else { hi = m; }
+    }
+    if (lo < params.changes && changed[lo] < end) { return true; }
+  }
+  return false;
+}
+
+// a level of cells after an edit, in place: a cell whose parent's list is as it was and reads nothing the edit changed
+// is as it was, with all below it; any other is run again where its record is, its list kept where it is unchanged
+@compute @workgroup_size(64) fn refresh(@builtin(global_invocation_id) id: vec3u) {
+  let s = params.split;
+  let total = atomicLoad(&counters[2u + params.level]) * s * s * s;
+  for (var t = id.x; t < total; t = t + ${THREADS}u) {
+    let parent = parents[t / (s * s * s)];
+    if (parent.same == 1u && !readsChanged(parent.list, parent.count)) { continue; }
+    let c = t % (s * s * s);
+    let side = parent.side / f32(s);
+    let low = parent.low + vec3f(f32(c % s), f32((c / s) % s), f32(c / (s * s))) * side;
+    let h_ = side * 0.8660254;
+    for (var w = 0; w < ${words}; w = w + 1) { mask[w] = 0u; }
+    let distance = centre(parent.list, parent.count, low + side * 0.5, h_);
+    let at = parent.children + c;
+    if (abs(distance) > 2.0 * params.lipschitz * h_) {
+      record(at, distance, 0u, 0u, 0u);
+      continue;
+    }
+    let was = 4u * (${HEADER_TEXELS}u + at);
+    let oldList = cells[was + 1u];
+    let oldCount = cells[was + 2u];
+    let oldKids = cells[was + 3u];
+    let n = walk(parent.list, parent.count, false, 0u);
+    let first = atomicAdd(&counters[1], n);
+    if (first + n > params.pool) {
+      record(at, distance, parent.list, parent.count, 0u);
+      continue;
+    }
+    walk(parent.list, parent.count, true, first);
+    var same = n == oldCount;
+    for (var i = 0u; same && i < n; i = i + 1u) { same = entry(first + i) == entry(oldList + i); }
+    let list = select(first, oldList, same);
+    var kids = 0u;
+    if (params.level < params.depth) {
+      var k = oldKids - ${HEADER_TEXELS}u;
+      if (oldKids == 0u) { k = atomicAdd(&counters[0], 64u); }
+      if (k + 64u <= params.records) {
+        kids = ${HEADER_TEXELS}u + k;
+        children[atomicAdd(&counters[3u + params.level], 1u)] = Parent(list, n, k, select(0u, 1u, same && oldKids != 0u), low, side);
+      }
+    }
+    record(at, distance, list, n, kids);
+  }
+}
 `
 }
 
@@ -287,7 +354,8 @@ export function createPruner(device, { rows = 4096, n = 16, depth = 2 } = {}) {
     const key = [...ops].sort().join() + words
     if (!pipelines.has(key)) {
       const module = device.createShaderModule({ code: kernel(ops, words) })
-      pipelines.set(key, { module, pipeline: device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'level' } }) })
+      const made = (entryPoint) => device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint } })
+      pipelines.set(key, { module, pipeline: made('level'), patching: made('refresh') })
     }
     return pipelines.get(key)
   }
@@ -302,32 +370,24 @@ export function createPruner(device, { rows = 4096, n = 16, depth = 2 } = {}) {
   const texture = device.createTexture({ size: [WIDTH, rows], format: 'rgba32uint', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC })
   let programBuffer = null
   const params = Array.from({ length: depth + 1 }, () => device.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }))
-
-  /** program: compile()'s; region: its cube's sphere; into: a texture like this one's to fill. Answers the texture. */
-  function build(program, { region = program.bound, into = texture, encoder = device.createCommandEncoder() } = {}) {
-    const words = Math.max(1, Math.ceil(program.bounds / 32))
+  let changedBuffer = null
+  const upload = (program) => {
     if (!programBuffer || programBuffer.size < program.texels.byteLength) {
       programBuffer?.destroy()
       programBuffer = device.createBuffer({ size: program.texels.byteLength, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST })
     }
     device.queue.writeBuffer(programBuffer, 0, program.texels)
-    const [x, y, z, half] = region
-    device.queue.writeBuffer(cells, 0, Uint32Array.from([...region.map(bitsOf), n, 4, bitsOf(program.lipschitz), poolTexel]))
-    device.queue.writeBuffer(cells, 16 * poolTexel, Uint32Array.from([0, program.length]))
-    device.queue.writeBuffer(counters, 0, Uint32Array.from([n ** 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
-    const root = new ArrayBuffer(PARENT_BYTES)
-    new Uint32Array(root, 0, 4).set([0, 2, 0, 0])
-    new Float32Array(root, 16, 4).set([x - half, y - half, z - half, 2 * half])
-    device.queue.writeBuffer(queues[0], 0, root)
-    const { pipeline } = pipelineOf(program.ops, words)
+  }
+  // a pass a level, from the root's queue down, copied into the texture and submitted
+  const levels = (program, region, pipeline, into, encoder, changes = 0) => {
     for (let level = 0; level <= depth; level++) {
       const p = new ArrayBuffer(48)
       new Float32Array(p, 0, 5).set([...region, program.lipschitz])
-      new Uint32Array(p, 20, 7).set([level ? 4 : n, level, depth, records, pool, poolTexel, 0])
+      new Uint32Array(p, 20, 7).set([level ? 4 : n, level, depth, records, pool, poolTexel, changes])
       device.queue.writeBuffer(params[level], 0, p)
       const pass = encoder.beginComputePass()
       pass.setPipeline(pipeline)
-      const resources = [programBuffer, cells, counters, queues[level % 2], queues[(level + 1) % 2], params[level]]
+      const resources = [programBuffer, cells, counters, queues[level % 2], queues[(level + 1) % 2], params[level], ...(changes ? [changedBuffer] : [])]
       pass.setBindGroup(0, device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: resources.map((r, binding) => ({ binding, resource: { buffer: r } })) }))
       pass.dispatchWorkgroups(THREADS / 64)
       pass.end()
@@ -335,6 +395,38 @@ export function createPruner(device, { rows = 4096, n = 16, depth = 2 } = {}) {
     encoder.copyBufferToTexture({ buffer: cells, bytesPerRow: 16 * WIDTH }, { texture: into }, [WIDTH, rows])
     device.queue.submit([encoder.finish()])
     return into
+  }
+  const rootOf = ([x, y, z, half], same) => {
+    const root = new ArrayBuffer(PARENT_BYTES)
+    new Uint32Array(root, 0, 4).set([0, 2, 0, same])
+    new Float32Array(root, 16, 4).set([x - half, y - half, z - half, 2 * half])
+    return root
+  }
+
+  /** program: compile()'s; region: its cube's sphere; into: a texture like this one's to fill. Answers the texture. */
+  function build(program, { region = program.bound, into = texture, encoder = device.createCommandEncoder() } = {}) {
+    upload(program)
+    device.queue.writeBuffer(cells, 0, Uint32Array.from([...region.map(bitsOf), n, 4, bitsOf(program.lipschitz), poolTexel]))
+    device.queue.writeBuffer(cells, 16 * poolTexel, Uint32Array.from([0, program.length]))
+    device.queue.writeBuffer(counters, 0, Uint32Array.from([n ** 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+    device.queue.writeBuffer(queues[0], 0, rootOf(region, 0))
+    return levels(program, region, pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).pipeline, into, encoder)
+  }
+  /** the last build's cells after an edit that kept its program's structure, region and Lipschitz constant, in place:
+   * changed, the texels whose values changed (sorted). The cells it reaches are made again, at the end of the room the
+   * build left; needed() says when that room ran out. Answers the texture. */
+  function patch(program, changed, { region = program.bound, into = texture, encoder = device.createCommandEncoder() } = {}) {
+    if (!changed.length) return into
+    upload(program)
+    if (!changedBuffer || changedBuffer.size < changed.byteLength) {
+      changedBuffer?.destroy()
+      changedBuffer = device.createBuffer({ size: Math.max(256, 2 * changed.byteLength), usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST })
+    }
+    device.queue.writeBuffer(changedBuffer, 0, changed)
+    // the records and pool entries made so far are kept: only the queues start again
+    device.queue.writeBuffer(counters, 8, Uint32Array.from([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+    device.queue.writeBuffer(queues[0], 0, rootOf(region, 1))
+    return levels(program, region, pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).patching, into, encoder, changed.length)
   }
   // how much more room than it has the last build needed, read back: 1 or less when it held every cell it split
   async function needed() {
@@ -348,8 +440,8 @@ export function createPruner(device, { rows = 4096, n = 16, depth = 2 } = {}) {
     return Math.max(used / records, entries / pool)
   }
   function destroy() {
-    for (const b of [cells, counters, ...queues, ...params, programBuffer]) b?.destroy()
+    for (const b of [cells, counters, ...queues, ...params, programBuffer, changedBuffer]) b?.destroy()
     texture.destroy()
   }
-  return { build, needed, destroy, rows, depth, texture, cells, counters, compilation: (program) => pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).module.getCompilationInfo() }
+  return { build, patch, needed, destroy, rows, depth, texture, cells, counters, compilation: (program) => pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).module.getCompilationInfo() }
 }
