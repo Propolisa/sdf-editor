@@ -3,7 +3,7 @@
     <q-btn v-for="m in MODES" :key="m.value" flat dense no-caps :class="{ on: (display.shading ?? 'solid') === m.value }" :aria-label="m.label" :data-shading-mode="m.value" @click="display.shading = m.value">
       <component :is="m.icon" :size="18" />
       <span v-if="labelled" class="label">{{ m.label }}</span>
-      <q-tooltip v-if="!labelled" :delay="400">{{ m.label }}: {{ m.hint }} (Z)</q-tooltip>
+      <q-tooltip v-if="!labelled" :delay="400">{{ m.label }}: {{ m.hint }} (Z for the pie)</q-tooltip>
     </q-btn>
   </q-btn-group>
 </template>

@@ -6,6 +6,7 @@
         <StatsOverlay v-if="stats" :stats="stats" />
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
+        <ShadingPie :request="state.pie ?? 0" />
         <div v-if="notice || preparing" class="view-notice">{{ notice || "Preparing the scene's cells…" }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
@@ -53,6 +54,7 @@ import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
+import ShadingPie from "src/components/ShadingPie.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
@@ -133,6 +135,8 @@ const state = reactive({
   selection: [],
   // the node local view shows alone, 0 for the whole scene
   local_view: 0,
+  // times Z asked for the shading pie
+  pie: 0,
   trigger_redraw: 1
 })
 
@@ -384,9 +388,14 @@ function setupScene(sceneData) {
   const meshSurface = () => surface?.setTree(sdf.root)
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
     if (enabled && !surface) {
-      surface = createSurfaceMesh({ scene: thisScene, points: () => global_settings.extract.points, timed: () => global_settings.display.stats })
+      surface = createSurfaceMesh({
+        scene: thisScene,
+        points: () => global_settings.extract.points,
+        timed: () => global_settings.display.stats,
+        shading: () => ({ wireframe: global_settings.display.shading === "wireframe", xray: global_settings.display.wireframe.xray !== false }),
+      })
     }
-    if (surface) surface.mesh.setEnabled(enabled)
+    surface?.setEnabled(enabled)
     if (enabled) meshSurface()
   }, { immediate: true })
   thisScene.onDisposeObservable.add(() => surface?.dispose())

@@ -37,6 +37,9 @@
                     <li><kbd>.</kbd>: Zoom to selection</li>
                     <li><kbd>Home</kbd>: Frame all</li>
                     <li><kbd>/</kbd>: Local view (the selection alone)</li>
+                    <li><kbd>Z</kbd>: Shading pie (hold and release on one, or tap and click)</li>
+                    <li><kbd>Shift+Z</kbd>: Wireframe and back</li>
+                    <li><kbd>Alt+Z</kbd>: Toggle X-ray</li>
                     <li>Scroll wheel: Zoom</li>
                 </ul>
                 <div><strong>Property fields</strong></div>

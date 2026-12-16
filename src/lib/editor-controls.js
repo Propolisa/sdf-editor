@@ -11,7 +11,6 @@ import {
   Axis,
   PointerEventTypes,
   Camera,
-  ArcRotateCameraMouseWheelInput,
   ArcRotateCamera,
 } from '@babylonjs/core'
 import { selectOnly, toggle, selectAll, deselectAll, roots } from './selection.js'
@@ -234,6 +233,8 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
   }
 
   // Handle key events.
+  // the shading Shift+Z goes back to from Wireframe
+  let shadingBefore = null
   scene.actionManager = new ActionManager(scene)
   scene.actionManager.registerAction(
     new ExecuteCodeAction(ActionManager.OnKeyDownTrigger, function (evt) {
@@ -250,6 +251,19 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       if (lowerKey === 'a' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
         if (evt.sourceEvent.altKey) deselectAll(state)
         else selectAll(state, sdf_scene)
+        return
+      }
+
+      // shading as Blender's: Z the pie, Shift+Z Wireframe and back, Alt+Z X-ray
+      if (lowerKey === 'z' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey && !evt.sourceEvent.repeat) {
+        const display = global_settings.display
+        if (evt.sourceEvent.altKey) display.wireframe.xray = display.wireframe.xray === false
+        else if (evt.sourceEvent.shiftKey) {
+          const back = display.shading === 'wireframe' ? (shadingBefore ?? 'solid') : 'wireframe'
+          shadingBefore = display.shading === 'wireframe' ? null : display.shading
+          display.shading = back
+        } else state.pie = (state.pie ?? 0) + 1
+        evt.sourceEvent.preventDefault()
         return
       }
 
@@ -775,62 +789,60 @@ scene.onDisposeObservable.add(() => {
     }),
   )
 
-  // ─── Ortho‐mode inertia zoom on scroll ───
-  const orthoZoomScale = 0.001 // tweak for sensitivity
-  const inertiaDamping = 0.85 // between 0 (fast stop) and 1 (infinite glide)
-  let orthoScrollVel = 0 // current “momentum”
-
-  // 1) Per‐frame damping + apply zoom
-  scene.onBeforeRenderObservable.add(() => {
-    if (camera.mode === Camera.ORTHOGRAPHIC_CAMERA && Math.abs(orthoScrollVel) > 0.001) {
-      // compute uniform scale factor: positive vel -> zoom OUT
-      const factor = Math.exp(orthoScrollVel * orthoZoomScale)
-      camera.orthoLeft *= factor
-      camera.orthoRight *= factor
-      camera.orthoTop *= factor
-      camera.orthoBottom *= factor
-
-      // apply damping
-      orthoScrollVel *= inertiaDamping
-    }
-  })
-
-  // 2) Capture scroll and feed momentum (invert sign so wheel‐down -> zoom out)
+  // The wheel as Blender's: a notch zooms by a fixed factor, eased over a few frames with no glide; Ctrl+wheel pans
+  // across and Shift+wheel up and down. A trackpad's pinch comes as Ctrl+wheel in fractions of a notch, and zooms.
+  camera.inputs.removeByType('ArcRotateCameraMouseWheelInput')
+  // a mouse's notch comes as a large delta (100 to 150 as the display scales), a trackpad's motion as many small ones
+  const NOTCH = 120
+  const SMOOTH = 50
+  const ZOOM_STEP = 1.2
+  const PAN_STEP = 0.1
+  const EASE_MS = 40
+  // the zoom still to apply, as a log factor
+  let zoomLeft = 0
+  const notchesOf = (d, mode) => {
+    if (mode === 1) return d / 3
+    if (mode === 2) return d * 10
+    return Math.abs(d) < SMOOTH ? d / NOTCH : Math.sign(d) * Math.max(1, Math.round(Math.abs(d) / NOTCH))
+  }
+  const pinching = (e) => e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaY) < SMOOTH
+  // half the view's height at its target, in world units
+  const halfHeight = () => (camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop - camera.orthoBottom) / 2 : camera.radius * Math.tan(camera.fov / 2))
+  function zoomBy(factor) {
+    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) return (camera.radius = Math.max(camera.lowerRadiusLimit ?? 0, camera.radius * factor))
+    camera.orthoLeft *= factor
+    camera.orthoRight *= factor
+    camera.orthoTop *= factor
+    camera.orthoBottom *= factor
+  }
+  function panBy(x, y) {
+    const step = halfHeight() * PAN_STEP
+    const right = camera.getDirection(Vector3.Right())
+    const up = camera.getDirection(Vector3.Up())
+    // in place: assigning a target turns the camera to face it from where it stands
+    camera.target.addInPlace(right.scale(x * step).addInPlace(up.scale(y * step)))
+  }
   canvasEl.addEventListener(
     'wheel',
-    (evt) => {
-      if (camera.mode === Camera.ORTHOGRAPHIC_CAMERA) {
-        evt.preventDefault()
-        // add to velocity (positive deltaY = scroll‐down = zoom out)
-        orthoScrollVel += evt.deltaY
-      }
+    (e) => {
+      e.preventDefault()
+      const n = notchesOf(e.deltaY, e.deltaMode)
+      state.trigger_redraw = Math.max(state.trigger_redraw, 3)
+      if (pinching(e) || !(e.ctrlKey || e.shiftKey)) zoomLeft += Math.log(ZOOM_STEP) * n
+      else if (e.ctrlKey) panBy(n, 0)
+      else panBy(0, -(e.deltaY ? n : notchesOf(e.deltaX, e.deltaMode)))
     },
     { passive: false },
   )
-
-  // ─── Manage default wheel input on ortho/persp ───
-  function updateMouseWheelInput() {
-    const attached = camera.inputs.attached
-    // remove default wheel zoom in ortho
-    if (camera.mode === Camera.ORTHOGRAPHIC_CAMERA) {
-      if (attached.mousewheel) {
-        camera.inputs.remove(attached.mousewheel)
-      }
-    } else {
-      // re-add it when back to perspective
-      if (!attached.mousewheel) {
-        camera.inputs.add(new ArcRotateCameraMouseWheelInput())
-      }
-    }
-  }
-
-  // call once on init
-  updateMouseWheelInput()
-
-  // also call whenever we toggle ortho/persp
-  const origToggleOrtho = toggleOrtho
-  toggleOrtho = () => {
-    origToggleOrtho()
-    updateMouseWheelInput()
-  }
+  // eased by the clock: the engine's frame time leaves out frames skipped while the GPU is busy
+  let easedAt = 0
+  scene.onBeforeRenderObservable.add(() => {
+    const now = performance.now()
+    const elapsed = Math.min(now - easedAt, 100)
+    easedAt = now
+    if (Math.abs(zoomLeft) < 1e-4) return (zoomLeft = 0)
+    const step = zoomLeft * (1 - Math.exp(-elapsed / EASE_MS))
+    zoomBy(Math.exp(step))
+    zoomLeft -= step
+  })
 }
