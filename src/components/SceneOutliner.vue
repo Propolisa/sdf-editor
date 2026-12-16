@@ -5,7 +5,7 @@
       <q-btn ref="adder" flat dense round size="sm" icon="mdi-plus" aria-label="Add">
         <q-tooltip>Add to {{ nameOf(addTarget()) }} (Shift A)</q-tooltip>
         <q-menu ref="addMenu" @hide="restoreFocus">
-          <LibraryPicker @set-model="add" />
+          <LibraryPicker :title="`Add to ${nameOf(addTarget())}`" @set-model="add" />
         </q-menu>
       </q-btn>
     </div>
@@ -22,7 +22,7 @@
         :key="r.node.id"
         role="treeitem"
         class="row-item"
-        :class="{ selected: chosen.has(r.node.id), active: r.node.id === selectedId, [`drop-${dropAt?.place}`]: dropAt?.id === r.node.id }"
+        :class="{ selected: chosen.has(r.node.id), active: r.node.id === selectedId, dragging: dragged === r.node, [`drop-${dropAt?.place}`]: dropAt?.id === r.node.id }"
         :aria-level="r.depth + 1"
         :aria-selected="chosen.has(r.node.id)"
         :aria-expanded="r.node.children.length ? !closed.has(r.node.id) : undefined"
@@ -74,15 +74,22 @@
         <span class="col" />
         <span v-if="r.badge" class="badge">{{ r.badge }}</span>
         <span v-if="r.swatch" class="swatch" :style="{ background: r.swatch }" />
+        <span v-if="coarse && r.node.parent" class="grip" aria-label="Drag to move" @pointerdown="(e) => gripDown(e, r)" @click.stop>
+          <q-icon name="mdi-drag-horizontal-variant" />
+        </span>
       </div>
     </div>
 
-    <q-menu ref="nodeMenu" context-menu touch-position :target="$refs.list" @before-show="menuNode = current()">
+    <q-menu ref="nodeMenu" context-menu touch-position :target="$refs.list" @before-show="menuNode = current()" @hide="afterMenu()">
       <q-list dense style="min-width: 220px">
         <q-item v-close-popup clickable :disable="!isCombine(menuNode)" @click="openAdd"><q-item-section>Add</q-item-section><q-item-section side>Shift A</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="duplicate(menuNode)"><q-item-section>Duplicate</q-item-section><q-item-section side>Shift D</q-item-section></q-item>
-        <q-item v-close-popup clickable @click="rename(menuNode)"><q-item-section>Rename</q-item-section><q-item-section side>F2</q-item-section></q-item>
+        <q-item v-close-popup clickable @click="later(() => rename(menuNode))"><q-item-section>Rename</q-item-section><q-item-section side>F2</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="remove(menuNode)"><q-item-section>Delete</q-item-section><q-item-section side>X</q-item-section></q-item>
+        <q-separator />
+        <q-item v-close-popup clickable :disable="!canShift(menuNode, -1)" @click="shift(menuNode, -1)"><q-item-section>Move Up</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!canShift(menuNode, 1)" @click="shift(menuNode, 1)"><q-item-section>Move Down</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!canLift(menuNode)" @click="lift(menuNode)"><q-item-section>Move Out of {{ nameOf(menuNode?.parent) }}</q-item-section></q-item>
         <q-separator />
         <q-item v-close-popup clickable @click="exporting = menuNode"><q-item-section>Export code…</q-item-section></q-item>
         <q-item clickable>
@@ -236,7 +243,9 @@ const rows = computed(() => {
   return out
 })
 const selectedId = computed(() => state.value.selected_shape_id)
-const chosen = computed(() => new Set(state.value.selection ?? []))
+const chosen = computed(() => new Set(state.value.selection))
+// the active row stays in sight, however it was chosen
+watch(selectedId, (id) => nextTick(() => list.value?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" })))
 const current = () => rows.value.find((r) => r.node.id === selectedId.value)?.node ?? props.root
 const menuNode = ref(null)
 
@@ -254,11 +263,11 @@ onBeforeUnmount(() => removeEventListener("node-menu", viewportMenu))
 const list = ref(null)
 const addMenu = ref(null)
 const restoreFocus = () => list.value?.focus()
-// a click selects the row alone, Shift+click toggles it, Ctrl+click adds the rows from the active one to it
+// as Blender's Outliner: a click selects the row alone, Ctrl+click toggles it, Shift+click adds the rows from the active
+// one to it
 const select = (node, e = {}) => {
-  state.value.selection ??= []
-  if (e.shiftKey) toggleChosen(state.value, node.id)
-  else if (e.ctrlKey || e.metaKey) selectRange(state.value, rowsFromActive(node))
+  if (e.ctrlKey || e.metaKey) toggleChosen(state.value, node.id)
+  else if (e.shiftKey) selectRange(state.value, rowsFromActive(node))
   else {
     selectOnly(state.value, node.id)
     doSelect(node)
@@ -306,6 +315,13 @@ function remove(node) {
 }
 
 const renaming = ref(null)
+// what waits for the node menu to close, which would take the focus back from a rename's field
+let pending = null
+const later = (fn) => (pending = fn)
+const afterMenu = () => {
+  pending?.()
+  pending = null
+}
 const rename = (node) => (renaming.value = node?.id ?? null)
 const focusInput = (el) => {
   if (el && document.activeElement !== el) {
@@ -354,23 +370,71 @@ function dragStart(event, node) {
   event.dataTransfer.effectAllowed = "move"
   event.dataTransfer.setData("text/plain", String(node.id))
 }
-// the place a drop over this row means: before or after it among its siblings, or into it as its last child
-function placeOf(event, r) {
-  const box = event.currentTarget.getBoundingClientRect(), y = (event.clientY - box.top) / box.height
+// the place a drop at height y over this row's box means: before or after it among its siblings, or into it as its last
+// child
+function placeOf(box, y, r) {
+  const at = (y - box.top) / box.height
   const group = isCombine(r.node)
-  if (group && (y > 0.25 && y < 0.75)) return "into"
+  if (group && (at > 0.25 && at < 0.75)) return "into"
   if (!r.node.parent) return group ? "into" : null
-  return y < 0.5 ? "before" : "after"
+  return at < 0.5 ? "before" : "after"
+}
+// aims the dragged node at a row, true if it may drop there
+function aimAt(r, box, y) {
+  const node = dragged.value, place = node && placeOf(box, y, r)
+  const parent = place === "into" ? r.node : r.node.parent
+  if (!place || !node.parent || inside(r.node, node) || !isCombine(parent)) return !!(dropAt.value = null)
+  dropAt.value = { id: r.node.id, place, node: r.node }
+  return true
 }
 function dragOverRow(event, r) {
-  const node = dragged.value, place = node && placeOf(event, r)
-  const parent = place === "into" ? r.node : r.node.parent
-  if (!place || !node.parent || inside(r.node, node) || !isCombine(parent)) return (dropAt.value = null)
-  event.preventDefault()
-  dropAt.value = { id: r.node.id, place, node: r.node }
+  if (aimAt(r, event.currentTarget.getBoundingClientRect(), event.clientY)) event.preventDefault()
 }
 function drop(event) {
   event.preventDefault()
+  land()
+}
+
+// a touch screen has no drag and drop: a row's grip drags it by pointer events instead, scrolling near the list's edges
+const coarse = matchMedia("(pointer: coarse)").matches
+const EDGE = 48
+function aimUnder(x, y) {
+  const row = document.elementFromPoint(x, y)?.closest("[role=treeitem]")
+  const r = row && rows.value.find((r) => r.node.id === Number(row.dataset.id))
+  if (r) aimAt(r, row.getBoundingClientRect(), y)
+  else dropAt.value = null
+}
+function gripDown(event, r) {
+  event.preventDefault()
+  const grip = event.currentTarget
+  grip.setPointerCapture(event.pointerId)
+  dragged.value = r.node
+  let x = event.clientX, y = event.clientY, frame = 0
+  const follow = (e) => {
+    ;[x, y] = [e.clientX, e.clientY]
+    aimUnder(x, y)
+  }
+  const scroll = () => {
+    const box = list.value.getBoundingClientRect()
+    const over = Math.min(0, y - box.top - EDGE) || Math.max(0, y - box.bottom + EDGE)
+    if (over) {
+      list.value.scrollTop += over * 0.25
+      aimUnder(x, y)
+    }
+    frame = requestAnimationFrame(scroll)
+  }
+  const end = (e) => {
+    cancelAnimationFrame(frame)
+    for (const type of ["pointermove", "pointerup", "pointercancel"]) grip.removeEventListener(type, handlers[type])
+    if (e.type === "pointerup") land()
+    else dragged.value = dropAt.value = null
+  }
+  const handlers = { pointermove: follow, pointerup: end, pointercancel: end }
+  for (const [type, fn] of Object.entries(handlers)) grip.addEventListener(type, fn)
+  frame = requestAnimationFrame(scroll)
+}
+
+function land() {
   const node = dragged.value, at = dropAt.value
   dragged.value = dropAt.value = null
   if (!node || !at) return
@@ -379,6 +443,25 @@ function drop(event) {
   if (node.parent === parent && parent.children.indexOf(node) < index) index--
   closed.delete(parent.id)
   sdfScene.value.moveNode(node.id, parent.id, index)
+  select(node)
+}
+
+// moving without a drag, which a touch screen lacks: among its siblings, or out beside its parent
+const canShift = (node, step) => {
+  const siblings = node?.parent?.children ?? []
+  const to = siblings.indexOf(node) + step
+  return siblings.includes(node) && to >= 0 && to < siblings.length
+}
+function shift(node, step) {
+  if (!canShift(node, step)) return
+  sdfScene.value.moveNode(node.id, node.parent.id, node.parent.children.indexOf(node) + step)
+  select(node)
+}
+const canLift = (node) => isCombine(node?.parent?.parent)
+function lift(node) {
+  if (!canLift(node)) return
+  const parent = node.parent, grand = parent.parent
+  sdfScene.value.moveNode(node.id, grand.id, grand.children.indexOf(parent) + 1)
   select(node)
 }
 
@@ -408,6 +491,19 @@ function copy(c) {
   padding: 0 6px 0 10px;
   color: #a8a8a8;
   border-bottom: 1px solid #3c3c3c;
+}
+.grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  width: 36px;
+  margin-right: -4px;
+  color: #888;
+  touch-action: none;
+}
+.row-item.dragging {
+  opacity: 0.5;
 }
 .outliner-rows {
   overflow: auto;
