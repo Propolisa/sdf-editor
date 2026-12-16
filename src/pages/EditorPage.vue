@@ -51,7 +51,7 @@ import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
-import { PATHS } from "src/lib/postprocess.js"
+import { PATHS, nativeRatio } from "src/lib/postprocess.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -73,6 +73,8 @@ const global_settings = reactive({
     mode: DISPLAY_MODES.raymarched,
     raymarch: { epsilon: 0.005, adaptive_epsilon: true, max_steps: 70, max_dist: 300, relax: 1, ao_samples: 16 },
     resolution_multiplier: 3,
+    // the frame rate the march's resolution adapts to hold: a number, or "display" for the display's refresh
+    target_fps: storage.prefs.get("target-fps") ?? 60,
     outline: 4,
     show_world_grid: true,
     disable_animations: false,
@@ -84,6 +86,7 @@ const global_settings = reactive({
   extract: { enabled: false, points: 128 }
 })
 const stats = shallowRef(null)
+watch(() => global_settings.display.target_fps, (fps) => storage.prefs.set("target-fps", fps))
 // ?diag in the address shows what the GPU offers and which paths the editor takes on it
 const diagnosing = ref(new URLSearchParams(location.search).has("diag"))
 const report = () => diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS })
@@ -173,12 +176,8 @@ function setupScene(sceneData) {
   const thisScene = scene.value
 
   // apply resolution immediately
-  watch(
-    // the mesh alone draws at full resolution; the multiplier is the raymarch's
-    () => (global_settings.display.mode === DISPLAY_MODES.poly ? 1 : global_settings.display.resolution_multiplier),
-    (v) => engine.value.setHardwareScalingLevel(v),
-    { immediate: true }
-  )
+  // the view draws at the device's pixels; the march picks its own share of them
+  engine.value.setHardwareScalingLevel(1 / nativeRatio())
 
   scene.value.clearColor = new Color3(0.9, 1, 1.0)
 

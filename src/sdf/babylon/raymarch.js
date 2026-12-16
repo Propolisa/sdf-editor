@@ -21,11 +21,12 @@ import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
 
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice']
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine']
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
 const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale']
+const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
 // what a debug view writes for a pixel, in place of its colour: the count in x, and an id and depth that show it
@@ -46,6 +47,16 @@ function differences(a, b) {
   }
   return n
 }
+// the radical inverse of i in base b: Halton's low-discrepancy points in [0, 1)
+function halton(i, b) {
+  let f = 1
+  let r = 0
+  for (; i > 0; i = Math.floor(i / b)) {
+    f /= b
+    r += f * (i % b)
+  }
+  return r
+}
 const channelGap = (p, q) => Math.max(Math.abs((p % 256) - (q % 256)), Math.abs((Math.floor(p / 256) % 256) - (Math.floor(q / 256) % 256)), Math.abs(Math.floor(p / 65536) - Math.floor(q / 65536)))
 
 const GLUE = {
@@ -54,9 +65,10 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug) => `varying vUV: vec2f;
-${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f' }[u] ?? 'f32'};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${u}: ${{ camInverse: 'mat4x4f', camPosition: 'vec3f', camForward: 'vec3f', camRight: 'vec3f', camUp: 'vec3f', light: 'vec3f', orthoHalf: 'vec2f', bound: 'vec4f', slice: 'vec4f', jitter: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
+var sdfBase: texture_2d<f32>;
 ${sdf}
 ${raymarchW.CODE}
 // a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
@@ -69,9 +81,26 @@ fn packColour(c: vec3f) -> f32 {
   let b = floor(clamp(c, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
   return b.r + b.g * 256.0 + b.b * 65536.0;
 }
+// whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
+fn nearEdge(px: vec2i) -> bool {
+  let size = vec2i(textureDimensions(sdfBase));
+  let c = textureLoad(sdfBase, px, 0);
+  for (var y = -1; y <= 1; y++) {
+    for (var x = -1; x <= 1; x++) {
+      let n = textureLoad(sdfBase, clamp(px + vec2i(x, y), vec2i(0), size - 1), 0);
+      if (n.z != c.z || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) { return true; }
+    }
+  }
+  return false;
+}
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
-  let ns = input.vUV * 2.0 - 1.0;
+  if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * vec2f(textureDimensions(sdfBase))))) {
+    var skipped: FragmentOutputs;
+    skipped.color = vec4f(0.0, -1.0, 0.0, 0.0);
+    return skipped;
+  }
+  let ns = input.vUV * 2.0 - 1.0 + uniforms.jitter;
   var origin = uniforms.camPosition;
   var dir = uniforms.camForward;
   if (uniforms.ortho > 0.5) {
@@ -106,6 +135,30 @@ ${debug ? `  out.color = vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0);
   out.color = vec4f(packColour(lit(s.colour.rgb, r[1].xyz, dir, uniforms.light, m.w)), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward));
   return out;
 }`}`}`,
+    accumulate: `varying vUV: vec2f;
+uniform weight: f32;
+var sdfBase: texture_2d<f32>;
+var sdfSample: texture_2d<f32>;
+var sdfPrevious: texture_2d<f32>;
+fn unpackColour(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let px = vec2i(input.vUV * vec2f(textureDimensions(sdfBase)));
+  var out: FragmentOutputs;
+  out.color = premultiplied(textureLoad(sdfBase, px, 0));
+  if (uniforms.weight < 1.0) {
+    let s = textureLoad(sdfSample, px, 0);
+    let previous = textureLoad(sdfPrevious, px, 0);
+    out.color = select(mix(previous, premultiplied(s), uniforms.weight), previous, s.y < 0.0);
+  }
+  return out;
+}`,
     compose: `varying vUV: vec2f;
 uniform selected: f32;
 uniform hovered: f32;
@@ -120,8 +173,20 @@ var sceneDepthSampler: sampler;
 var sceneDepth: texture_2d<f32>;
 #endif
 var sdfMarch: texture_2d<f32>;
+var sdfAccum: texture_2d<f32>;
 fn unpackColour(v: f32) -> vec3f {
   return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn accumTexel(px: vec2i) -> vec4f {
+  return textureLoad(sdfAccum, clamp(px, vec2i(0), vec2i(textureDimensions(sdfAccum)) - 1), 0);
+}
+// the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
+// the view
+fn accumAt(uv: vec2f) -> vec4f {
+  let f = uv * vec2f(textureDimensions(sdfAccum)) - 0.5;
+  let b = vec2i(floor(f));
+  let t = fract(f);
+  return mix(mix(accumTexel(b), accumTexel(b + vec2i(1, 0)), t.x), mix(accumTexel(b + vec2i(0, 1)), accumTexel(b + vec2i(1, 1)), t.x), t.y);
 }
 fn marchAt(px: vec2i) -> vec4f {
   let size = vec2i(textureDimensions(sdfMarch));
@@ -156,9 +221,10 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
 #else
   let meshDepth = textureSample(sceneDepth, sceneDepthSampler, input.vUV).r;
 #endif
-  if (m.z > 0.5 && m.w < meshDepth) {
-    colour = vec4f(mix(colour.rgb, unpackColour(m.x), m.y), 1.0);
-    if (m.z == uniforms.hovered) {
+  let sdf = accumAt(input.vUV);
+  if (sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth)) {
+    colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+    if (m.z > 0.5 && m.z == uniforms.hovered) {
       let grey = dot(colour.rgb, vec3f(0.299, 0.587, 0.114));
       colour = vec4f(mix(vec3f(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
@@ -188,7 +254,8 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4' }[u] ?? 'float'} ${u};`).join('\n')}
+${MARCH_UNIFORMS.map((u) => `uniform ${{ camInverse: 'mat4', camPosition: 'vec3', camForward: 'vec3', camRight: 'vec3', camUp: 'vec3', light: 'vec3', orthoHalf: 'vec2', bound: 'vec4', slice: 'vec4', jitter: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+uniform highp usampler2D sdfBase;
 ${sdf}
 ${raymarchG.CODE}
 // the march's values as the bits of an unsigned target, which every WebGL 2 device renders to (many phones render
@@ -199,8 +266,24 @@ float packColour(vec3 c) {
   vec3 b = floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
   return b.r + b.g * 256.0 + b.b * 65536.0;
 }
+// whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
+bool nearEdge(ivec2 px) {
+  ivec2 size = textureSize(sdfBase, 0);
+  vec4 c = uintBitsToFloat(texelFetch(sdfBase, px, 0));
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec4 n = uintBitsToFloat(texelFetch(sdfBase, clamp(px + ivec2(x, y), ivec2(0), size - 1), 0));
+      if (n.z != c.z || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) return true;
+    }
+  }
+  return false;
+}
 void main(void) {
-  vec2 ns = vUV * 2.0 - 1.0;
+  if (refine > 0.5 && !nearEdge(ivec2(vUV * vec2(textureSize(sdfBase, 0))))) {
+    SDF_OUT(vec4(0.0, -1.0, 0.0, 0.0));
+    return;
+  }
+  vec2 ns = vUV * 2.0 - 1.0 + jitter;
   vec3 origin = camPosition;
   vec3 dir = camForward;
   if (ortho > 0.5) {
@@ -227,6 +310,33 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
   SdfSurface s = sdfSurface(origin + dir * m.x);
   SDF_OUT(vec4(packColour(lit(s.colour.rgb, r[1].xyz, dir, light, m.w)), s.colour.a, s.id, m.x * dot(dir, camForward)));
 }`}`}`,
+    accumulate: `precision highp float;
+precision highp int;
+precision highp usampler2D;
+varying vec2 vUV;
+uniform float weight;
+uniform highp usampler2D sdfBase;
+uniform highp usampler2D sdfSample;
+uniform highp usampler2D sdfPrevious;
+layout(location = 0) out highp uvec4 sdfOut;
+vec3 unpackColour(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+void main(void) {
+  ivec2 px = ivec2(vUV * vec2(textureSize(sdfBase, 0)));
+  vec4 base = uintBitsToFloat(texelFetch(sdfBase, px, 0));
+  if (weight >= 1.0) {
+    sdfOut = floatBitsToUint(premultiplied(base));
+    return;
+  }
+  vec4 s = uintBitsToFloat(texelFetch(sdfSample, px, 0));
+  vec4 previous = uintBitsToFloat(texelFetch(sdfPrevious, px, 0));
+  sdfOut = floatBitsToUint(s.y < 0.0 ? previous : mix(previous, premultiplied(s), weight));
+}`,
     compose: `precision highp float;
 precision highp int;
 precision highp sampler2D;
@@ -243,8 +353,20 @@ uniform sampler2D textureSampler;
 uniform sampler2D sceneDepth;
 #endif
 uniform highp usampler2D sdfMarch;
+uniform highp usampler2D sdfAccum;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 accumTexel(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfAccum, clamp(px, ivec2(0), textureSize(sdfAccum, 0) - 1), 0));
+}
+// the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
+// the view
+vec4 accumAt(vec2 uv) {
+  vec2 f = uv * vec2(textureSize(sdfAccum, 0)) - 0.5;
+  ivec2 b = ivec2(floor(f));
+  vec2 t = fract(f);
+  return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
 }
 vec4 marchAt(ivec2 px) {
   ivec2 size = textureSize(sdfMarch, 0);
@@ -274,9 +396,10 @@ void main(void) {
 #else
   float meshDepth = texture2D(sceneDepth, vUV).r;
 #endif
-  if (m.z > 0.5 && m.w < meshDepth) {
-    colour = vec4(mix(colour.rgb, unpackColour(m.x), m.y), 1.0);
-    if (m.z == hovered) {
+  vec4 sdf = accumAt(vUV);
+  if (sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth)) {
+    colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+    if (m.z > 0.5 && m.z == hovered) {
       float grey = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
       colour = vec4(mix(vec3(grey), colour.rgb, 1.8) * 1.5, 1.0);
     }
@@ -317,7 +440,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const shaderLanguage = engine.isWebGPU ? ShaderLanguage.WGSL : ShaderLanguage.GLSL
   const renderer = new EffectRenderer(engine)
   const wrapper = (sdf, debug) => {
-    const w = new EffectWrapper({ engine, name: 'sdfMarch', fragmentShader: glue.march(sdf, debug), useShaderStore: false, uniformNames: [...MARCH_UNIFORMS], samplerNames: ['sdfProgram', 'sdfCells'], shaderLanguage })
+    const w = new EffectWrapper({ engine, name: 'sdfMarch', fragmentShader: glue.march(sdf, debug), useShaderStore: false, uniformNames: [...MARCH_UNIFORMS], samplerNames: [...MARCH_SAMPLERS], shaderLanguage })
     w.onApplyObservable.add(() => apply(w.effect))
     return w
   }
@@ -381,7 +504,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       setCells(noCells(program.length))
     } else if (!pruner) {
       setCells(noCells(program.length))
-      worker.postMessage({ id: ++pruned, program, options: { region } })
+      // a worker takes the program's data, not its methods (refill)
+      const data = Object.fromEntries(Object.entries(program).filter(([, v]) => typeof v !== 'function'))
+      worker.postMessage({ id: ++pruned, program: data, options: { region } })
     } else {
       if (cellsTexture?.height !== pruner.texture.height) {
         const data = new Uint32Array(4 * CELLS_WIDTH * pruner.texture.height)
@@ -401,6 +526,12 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     } else engine.updateRawTexture(cellsTexture, data, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
   let target = null
+  // a jittered sample of the edges, and the running average of the samples, as colour times coverage (two, in turn)
+  let sampleTarget = null
+  let accums = []
+  let refined = 0
+  let refining = false
+  let jitter = [0, 0]
   let marches = 0
   let drawn = ''
   let hovered = 0
@@ -433,8 +564,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   function ensureTarget() {
     const { width, height } = size()
     if (target && target.width === width && target.height === height) return
-    target?.dispose()
-    target = engine.createRenderTargetTexture({ width, height }, targetOptions())
+    for (const t of [target, sampleTarget, ...accums]) t?.dispose()
+    const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
+    target = make()
+    sampleTarget = make()
+    accums = [make(), make()]
     drawn = ''
   }
   // WebGPU renders to floats; WebGL to their bits, unsigned
@@ -445,11 +579,14 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     generateMipMaps: false,
   })
 
-  // what the march's picture depends on: when it is unchanged, the last picture stands
-  const state = () => {
+  // what the march's picture depends on: when it is unchanged, the last picture stands. The view's part leaves out
+  // the picture's size
+  const viewState = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, light.asArray().join(), drawer()?.name, size().width, size().height].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, light.asArray().join(), drawer()?.name].join('|')
   }
+  let viewed = ''
+  let changes = 0
 
   function apply(e) {
     const s = settings()
@@ -471,6 +608,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('aoSamples', s.ao_samples ?? 16)
     e.setVector3('light', light)
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
+    e.setFloat2('jitter', ...jitter)
+    e.setFloat('refine', refining ? 1 : 0)
+    e._bindTexture('sdfBase', (refining ? target : sampleTarget).texture)
     const b = program.bound
     e.setFloat4('bound', ...(b ? [b[0], b[1], b[2], b[3] + s.epsilon] : [0, 0, 0, 3e38]))
     e._bindTexture('sdfProgram', programTexture)
@@ -520,14 +660,54 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (!program) return
     compose(composing.debug, occluded())
     ensureTarget()
-    const key = state()
-    if (key === drawn && !force) return
+    const view = viewState()
+    if (view !== viewed) changes++
+    viewed = view
+    const { width, height } = size()
+    const key = `${view}|${width}|${height}`
+    if (key === drawn && !force) return refine()
     const made = drawer()
     if (!made) return
     compose(settings().debug ?? 'none', occluded())
+    jitter = [0, 0]
     renderer.render(made.w, target)
+    accumulate(1)
+    refined = 0
     drawn = key
     marches++
+  }
+
+  // while the view stands still, the pixels by an edge take another sample, jittered within the pixel, into the
+  // running average, up to settings().samples
+  function refine() {
+    const s = settings()
+    if (refined >= (s.samples ?? 0) || (s.debug ?? 'none') !== 'none') return
+    const made = drawer()
+    if (!made) return
+    refined++
+    const { width, height } = size()
+    jitter = [(2 * halton(refined, 2) - 1) / width, (2 * halton(refined, 3) - 1) / height]
+    refining = true
+    renderer.render(made.w, sampleTarget)
+    refining = false
+    accumulate(1 / (refined + 1))
+  }
+
+  const accumulator = new EffectWrapper({ engine, name: 'sdfAccumulate', fragmentShader: glue.accumulate, useShaderStore: false, uniformNames: ['weight'], samplerNames: ['sdfBase', 'sdfSample', 'sdfPrevious'], shaderLanguage })
+  let weight = 1
+  accumulator.onApplyObservable.add(() => {
+    const e = accumulator.effect
+    e.setFloat('weight', weight)
+    e._bindTexture('sdfBase', target.texture)
+    e._bindTexture('sdfSample', sampleTarget.texture)
+    e._bindTexture('sdfPrevious', accums[0].texture)
+  })
+  // folds the latest picture into the average with this weight (1 starts it afresh from the unjittered picture)
+  function accumulate(w) {
+    if (!accumulator.effect.isReady()) return
+    weight = w
+    renderer.render(accumulator, accums[1])
+    accums.reverse()
   }
 
   const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
@@ -536,7 +716,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
   const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: ['sceneDepth', 'sdfMarch'],
+    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum'],
     size: 1,
     camera,
     engine,
@@ -558,9 +738,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (composing.debug !== 'none') e.setFloat('debugScale', debugScale())
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat('hovered', hovered)
-    e.setFloat('outline', (settings().outline ?? 4) / (settings().resolution_multiplier ?? 1))
+    // the outline is in CSS pixels, drawn in the march's
+    e.setFloat('outline', ((settings().outline ?? 4) * size().width) / engine.getRenderingCanvas().clientWidth)
     if (!composing.over) e.setTexture('sceneDepth', depth.getDepthMap())
     e._bindTexture('sdfMarch', target?.texture)
+    e._bindTexture('sdfAccum', accums[0]?.texture)
   })
 
   let enabled = true
@@ -590,10 +772,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (reading || !target) return
     reading = true
     const { width, height } = size()
-    // the pointer is in CSS pixels, the target in render pixels (fewer under hardware scaling)
-    const scale = 1 / engine.getHardwareScalingLevel()
-    const x = Math.min(width - 1, Math.max(0, Math.floor(scene.pointerX * scale)))
-    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - scene.pointerY * scale)))
+    // the pointer is in CSS pixels, the target in its own
+    const canvas = engine.getRenderingCanvas()
+    const x = Math.min(width - 1, Math.max(0, Math.floor((scene.pointerX * width) / canvas.clientWidth)))
+    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - (scene.pointerY * height) / canvas.clientHeight)))
     try {
       const texel = await read(target.texture, x, y, 1, 1)
       hovered = texel?.[2] ?? hovered
@@ -639,6 +821,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     program: () => program,
     /** marches drawn so far */
     marches: () => marches,
+    /** times the view (camera, scene or settings, not the picture's size) has changed */
+    changes: () => changes,
+    /** jittered samples taken of the edges since the view last changed */
+    refined: () => refined,
     /** the march's picture as it stands: { width, height, data: [packed colour, opacity, id, depth] a pixel, bottom row
      * first }; under the slice view [distance, 1, 1, depth] where the plane is, else [0, 0, 0, 3e38] */
     pixels: async () => {
@@ -654,7 +840,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       disposeShaders(debugging)
       worker?.terminate()
       cellsTexture?.dispose()
-      target?.dispose()
+      for (const t of [target, sampleTarget, ...accums]) t?.dispose()
+      accumulator.dispose()
       programTexture?.dispose()
       renderer.dispose()
     },

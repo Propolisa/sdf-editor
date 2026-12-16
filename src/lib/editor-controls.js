@@ -62,8 +62,10 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     }
 
     // for translate, we need both baseScreenPos and currentScreenPos
+    const typed = transformState.inputStr !== ''
     if (
       transformState.mode === 'translate' &&
+      !typed &&
       (!transformState.baseScreenPos || !transformState.currentScreenPos)
     ) {
       return
@@ -124,7 +126,11 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       newMatrix = Matrix.Compose(newScale, origRotation, origTranslation)
     } else if (transformState.mode === 'translate') {
       var newTranslation
-      if (transformState.axis) {
+      if (typed) {
+        // a typed distance moves along the axis, X when none is chosen, as in Blender
+        var along = { x: Vector3.Right(), y: Vector3.Up(), z: Vector3.Forward() }[transformState.axis ?? 'x']
+        newTranslation = origTranslation.add(along.scale(transformState.amount || 0))
+      } else if (transformState.axis) {
         var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
         var projectedCenter = Vector3.Project(
           meshCenter,
@@ -230,11 +236,6 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       var key = evt.sourceEvent.key
       var lowerKey = key.toLowerCase()
 
-      if (lowerKey === 'escape') {
-        transformState = TransformState()
-        return
-      }
-
       if (lowerKey === 'delete') {
         transformState = TransformState()
         if (state.selected_shape_id) {
@@ -298,40 +299,37 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
         transformState.inputStr === '' ? undefined : parseFloat(transformState.inputStr)
       console.log('Amount:', transformState.amount)
       updateTransform()
+    } else if (lowerKey === 'enter') {
+      transformState = TransformState()
+    } else if (lowerKey === '-' && transformState.mode) {
+      transformState.inputStr = transformState.inputStr.startsWith('-') ? transformState.inputStr.slice(1) : '-' + transformState.inputStr
+      transformState.amount = parseFloat(transformState.inputStr) || undefined
+      updateTransform()
     } else if (lowerKey === 'escape') {
-      if (transformState.startMatrix) {
-        var origScale = new Vector3(),
-          origRotation = new Quaternion(),
-          origTranslation = new Vector3()
-        transformState.startMatrix.decompose(origScale, origRotation, origTranslation)
-        selectedMesh.scaling.copyFrom(origScale)
-        if (!selectedMesh.rotationQuaternion) {
-          selectedMesh.rotationQuaternion = Quaternion.FromEulerVector(selectedMesh.rotation)
-        }
-        selectedMesh.rotationQuaternion.copyFrom(origRotation)
-        selectedMesh.position.copyFrom(origTranslation)
-        console.log('Transform canceled')
-      }
-      transformState = {
-        mode: null,
-        axis: null,
-        amount: undefined,
-        inputStr: '',
-        startMatrix: null,
-        startScreenPos: null,
-        baseScreenPos: null,
-        initialRotationAngle: undefined,
-        baseDistance: undefined,
-        baseMeshScreenPos: null,
-        mouseTranslation: Vector3.Zero(),
-        currentScreenPos: null,
-      }
+      cancelTransform()
     } else if (!isNaN(parseInt(key)) || lowerKey === '.') {
       transformState.inputStr += key
       transformState.amount = parseFloat(transformState.inputStr)
-      console.log('Amount:', transformState.amount)
       updateTransform()
     }
+  }
+
+  // puts the selection back where the transform found it
+  function cancelTransform() {
+    if (transformState.startMatrix) {
+      var origScale = new Vector3(),
+        origRotation = new Quaternion(),
+        origTranslation = new Vector3()
+      transformState.startMatrix.decompose(origScale, origRotation, origTranslation)
+      selectedMesh.scaling.copyFrom(origScale)
+      if (!selectedMesh.rotationQuaternion) {
+        selectedMesh.rotationQuaternion = Quaternion.FromEulerVector(selectedMesh.rotation)
+      }
+      selectedMesh.rotationQuaternion.copyFrom(origRotation)
+      selectedMesh.position.copyFrom(origTranslation)
+      sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
+    }
+    transformState = TransformState()
   }
 
   scene.actionManager.registerAction(
@@ -403,8 +401,8 @@ scene.onDisposeObservable.add(() => {
   // Handle pointer movement in screen space.
   scene.onPointerMove = function (evt) {
     var currentScreenPos = new Vector2(
-      evt.clientX / global_settings.display.resolution_multiplier,
-      evt.clientY / global_settings.display.resolution_multiplier,
+      evt.clientX / scene.getEngine().getHardwareScalingLevel(),
+      evt.clientY / scene.getEngine().getHardwareScalingLevel(),
     )
     transformState.currentScreenPos = currentScreenPos
     if (transformState.mode) {

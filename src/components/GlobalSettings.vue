@@ -19,8 +19,12 @@
           <q-slider v-model="global_settings.extract.points" :min="32" :max="512" :step="16" dense dark label :label-value="`${global_settings.extract.points}³`" />
         </div>
         <div class="row-field">
-          <span>Resolution<q-tooltip v-bind="TIP">Share of the screen's pixels the raymarch draws. Lower is faster and blockier</q-tooltip></span>
+          <span>Resolution<q-tooltip v-bind="TIP">The least share of the screen's pixels the raymarch draws while the view moves. It draws more as the frame rate allows, and every pixel once the view is still</q-tooltip></span>
           <q-slider v-model="HW_SCALING" :min="0.1" :max="1" :step="0.01" dense dark label :label-value="`${Math.round(HW_SCALING * 100)}%`" />
+        </div>
+        <div class="row-field">
+          <span>Target frame rate<q-tooltip v-bind="TIP">The frame rate the raymarch's resolution adapts to hold while the view moves</q-tooltip></span>
+          <q-select v-model="global_settings.display.target_fps" :options="fpsOptions" emit-value map-options dense outlined dark options-dense />
         </div>
         <div class="row-field">
           <span>Outline<q-tooltip v-bind="TIP">Width of the selection outline in screen pixels</q-tooltip></span>
@@ -85,6 +89,7 @@ export default {
         this.global_settings.display.resolution_multiplier = 1 / v
       }
     },
+    fpsOptions: () => [30, 60, 90, 120].map((fps) => ({ label: `${fps} fps`, value: fps })).concat({ label: "Display's rate", value: "display" }),
     debugOptions: () => [
       { label: "Off", value: "none" },
       { label: "Steps", value: "steps" },
