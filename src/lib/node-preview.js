@@ -3,15 +3,13 @@
 // stalls the GPU; while a read is pending no march starts, so changes coalesce to the latest.
 import { Scene, ArcRotateCamera, Vector3 } from '@babylonjs/core'
 import { createRaymarcher } from 'src/sdf/babylon/index.js'
-import { distanceOf } from 'src/sdf/evaluate.js'
+import { surfaceBox } from './surface-box.js'
+export { surfaceBox }
 
 const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }
 // the camera's angles looking along each axis, for the slice
 const FACING = { x: [0, Math.PI / 2], y: [-Math.PI / 2, 0.01], z: [-Math.PI / 2, Math.PI / 2] }
 const BACKGROUND = [32, 32, 36, 255]
-const UNBOUNDED = [0, 0, 0, 2]
-// cells a side of the grid the surface's box is found on
-const GRID = 16
 // the share of the view's shorter side the surface fills when framed
 const FILL = 0.8
 
@@ -155,27 +153,6 @@ export function createNodePreview({ engine, canvas, march }) {
     },
     dispose,
   }
-}
-
-// the box the surface lies in: of a grid's cells over the program's bound, those the surface may cross
-export function surfaceBox(program) {
-  const [x, y, z, r] = program.bound && program.bound[3] < 1e30 ? program.bound : UNBOUNDED
-  const sdf = distanceOf(program, { bounds: false })
-  const h = (2 * r) / GRID
-  const lo = [Infinity, Infinity, Infinity]
-  const hi = [-Infinity, -Infinity, -Infinity]
-  for (let i = 0; i < GRID; i++)
-    for (let j = 0; j < GRID; j++)
-      for (let k = 0; k < GRID; k++) {
-        const p = [x - r + (i + 0.5) * h, y - r + (j + 0.5) * h, z - r + (k + 0.5) * h]
-        if (Math.abs(sdf(...p)) > 0.87 * h) continue
-        p.forEach((v, a) => {
-          lo[a] = Math.min(lo[a], v - h / 2)
-          hi[a] = Math.max(hi[a], v + h / 2)
-        })
-      }
-  if (lo[0] > hi[0] || r < 1e-6) return { centre: [x, y, z], half: [1, 1, 1] }
-  return { centre: lo.map((l, a) => (l + hi[a]) / 2), half: lo.map((l, a) => (hi[a] - l) / 2) }
 }
 
 // colours write a pixel's RGBA into out at `at`

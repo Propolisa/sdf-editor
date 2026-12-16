@@ -282,6 +282,8 @@ function setupScene(sceneData) {
     detach()
   })
   const onKey = (event) => {
+    const typing = event.target.closest?.("input, textarea, [contenteditable]")
+    if (event.key === "Home" && !typing) return frame(0)
     if (!(event.ctrlKey || event.metaKey)) return
     const key = event.key.toLowerCase()
     if (key === "s") {
@@ -290,7 +292,7 @@ function setupScene(sceneData) {
       else saveProject().catch(() => {})
       return
     }
-    if (event.target.closest?.("input, textarea, [contenteditable]")) return
+    if (typing) return
     const redo = key === "y" || (key === "z" && event.shiftKey)
     if (key !== "z" && !redo) return
     event.preventDefault()
