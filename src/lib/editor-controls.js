@@ -43,12 +43,14 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     }
   }
   var transformState = TransformState()
+  // a selection redraws the view, not the tree's program: it changes no shape
+  const repaint = () => (state.trigger_redraw = Math.max(state.trigger_redraw, 3))
 
   // the selected node's handle, which the keyboard transforms move
   function select(id) {
     transformState = TransformState()
     selectedMesh = scene.getMeshByName('node_' + id)
-    sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
+    repaint()
   }
 
   // Helper to compute a flip factor based on the mesh-to-camera orientation relative to an axis.
@@ -387,7 +389,6 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
 let pressedAt = null
 const press = (e) => (pressedAt = [e.clientX, e.clientY])
 async function handleCanvasClick(event) {
-  sdf_scene.onNeedsRedrawObservable.notifyObservers(true);
   const dragged = pressedAt && Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 4
   if (!transformState.mode && !dragged) {
     const id = await pick(event.offsetX, event.offsetY)
@@ -396,7 +397,7 @@ async function handleCanvasClick(event) {
   if (transformState.mode) {
     transformState = new TransformState();
   }
-  sdf_scene.onNeedsRedrawObservable.notifyObservers(true);
+  repaint()
 }
 
 
