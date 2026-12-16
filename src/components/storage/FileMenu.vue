@@ -48,6 +48,10 @@
       <q-item-section avatar><RotateCcw :size="16" /></q-item-section>
       <q-item-section>Revert</q-item-section>
     </q-item>
+    <q-item v-close-popup clickable data-export @click="ui.exporting = true">
+      <q-item-section avatar><Code :size="16" /></q-item-section>
+      <q-item-section>Export Code…</q-item-section>
+    </q-item>
     <q-separator />
     <q-item v-close-popup clickable @click="show('projects')">
       <q-item-section avatar><Files :size="16" /></q-item-section>
@@ -65,7 +69,7 @@
 <script setup>
 import { computed, ref } from "vue"
 import { useMediaQuery } from "@vueuse/core"
-import { FilePlus, LayoutGrid, FolderOpen, History, Save, SaveAll, RotateCcw, Files, Database, ChevronRight } from "lucide-vue-next"
+import { FilePlus, LayoutGrid, FolderOpen, History, Save, SaveAll, RotateCcw, Files, Database, ChevronRight, Code } from "lucide-vue-next"
 import { status as s, ui, newScene, openProject, saveProject, revertProject, sceneOf } from "src/stores/scenes"
 import ExamplesGallery from "./ExamplesGallery.vue"
 import { when } from "./when.js"

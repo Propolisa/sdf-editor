@@ -146,6 +146,20 @@
   color: white;
   border-right: 4px solid #99999955;
 }
+.prop-container.stacked {
+  flex-direction: column;
+  .tab-content {
+    min-height: 0;
+  }
+  .icon-tabs {
+    border-right: 0;
+    border-bottom: 1px solid #99999955;
+  }
+}
+.tab-content .hint {
+  color: #aaa;
+  padding: 8px 4px;
+}
 .tab-content {
   flex: 1;
   padding: 12px;
@@ -210,4 +224,11 @@
   // transform: none !important;
   animation: none !important;
   --q-transition-duration: 0s;
+}
+
+// a tap would show a tooltip over what it opened: they are for pointers that hover
+@media (hover: none) {
+  .q-tooltip {
+    display: none !important;
+  }
 }

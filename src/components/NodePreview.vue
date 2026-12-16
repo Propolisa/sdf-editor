@@ -34,7 +34,8 @@ const remembered = (key, fallback) => {
   watch(value, (v) => localStorage.setItem(key, JSON.stringify(v)))
   return value
 }
-const open = remembered('preview-open', true)
+// folded at first on a phone, where the sheet has little room
+const open = remembered('preview-open', !matchMedia('(max-width: 900px)').matches)
 const height = remembered('preview-height', 160)
 const mode = remembered('preview-mode', 'shaded')
 const axis = ref('z')

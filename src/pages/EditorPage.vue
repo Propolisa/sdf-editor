@@ -228,15 +228,15 @@ async function resetBabylon() {
 }
 
 function setupCamera(scene, canvas) {
+  // the gallery pictures' view: three quarters round from the front, 25 degrees above the ground
   const camera = new ArcRotateCamera(
     "camera1",
-    Math.PI / 2 + Math.PI / 7,
-    Math.PI / 2,
+    Tools.ToRadians(35 - 90),
+    Tools.ToRadians(90 - 25),
     2,
-    new Vector3(0, 20, 0),
+    Vector3.Zero(),
     scene
   )
-  camera.setTarget(Vector3.Zero())
   shiftLens(camera)
   camera.attachControl(canvas, true)
   // a pinch keeps the scene under the fingers, never zooming through the target

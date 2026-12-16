@@ -16,7 +16,7 @@
           <q-toggle v-model="editorView" :disable="!editorCamera" dense dark size="sm" label="Editor's camera" />
         </div>
       </q-card-section>
-      <q-card-section class="q-pt-none">
+      <q-card-section class="q-pt-none code-section">
         <div v-if="failure" class="text-negative">{{ failure }}</div>
         <!-- eslint-disable-next-line vue/no-v-html -->
         <pre v-else class="export-code" v-html="highlighted" />
@@ -84,6 +84,18 @@ function copy() {
 .export-card {
   width: min(960px, 94vw);
   max-width: 94vw;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+/* the code scrolls in what the options and actions leave, so Copy stays in sight */
+.code-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.code-section > * {
+  flex: 1;
 }
 .export-options {
   display: grid;
@@ -117,6 +129,7 @@ function copy() {
 .export-code :deep(.hl-call) { color: #dcdcaa; }
 .export-code {
   max-height: 60vh;
+  min-height: 0;
   overflow: auto;
   margin: 0;
   padding: 8px;
@@ -125,5 +138,18 @@ function copy() {
   color: #d4d4d4;
   border-radius: 4px;
   white-space: pre;
+}
+@media (max-width: 600px) {
+  .export-choice {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .segmented {
+    flex-wrap: wrap;
+  }
+  .export-note {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
 }
 </style>

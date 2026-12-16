@@ -24,6 +24,10 @@
       </q-btn>
       <StorageStatus compact />
       <q-space />
+      <template v-if="sheet.open">
+        <q-btn flat aria-label="Undo" @click="viewport.undo()"><Undo2 :size="20" /></q-btn>
+        <q-btn flat aria-label="Redo" @click="viewport.redo()"><Redo2 :size="20" /></q-btn>
+      </template>
       <q-btn flat aria-label="Scene" :class="{ on: sheet.open && sheet.tab === 'tree' }" @click="showSheet('tree')"><ListTree :size="20" /></q-btn>
       <q-btn flat aria-label="Properties" :class="{ on: sheet.open && sheet.tab === 'props' }" @click="showSheet('props')"><SlidersHorizontal :size="20" /></q-btn>
     </q-bar>
@@ -60,6 +64,7 @@
      <SidePane :open="showSettings && !narrow" storage-key="settings-pane-width">
       <template #pane><GlobalSettingsPane v-if="!narrow" /></template>
       <CheatSheetOverlay v-model="showCheatSheet" />
+      <ExportDialog :node="ui.exporting ? sdf_scene.root : null" @close="ui.exporting = false" />
       <MobileSheet v-if="narrow" v-model:open="sheet.open" v-model:tab="sheet.tab">
         <template #settings><GlobalSettingsPane /></template>
       </MobileSheet>
@@ -87,11 +92,11 @@
           <Teleport defer to="#sheet-props" :disabled="!narrow">
           <div class="column no-wrap" style="height: 100%">
           <NodePreview />
-          <div class="prop-container" style="min-height: 0">
-            <q-tabs dark vertical dense class="icon-tabs" v-model="activeTab">
-              <q-tab name="object" icon="mdi-cube-outline" />
-              <q-tab name="material" icon="mdi-palette-outline" />
-              <q-tab name="modifiers" icon="mdi-cog-outline" />
+          <div class="prop-container" :class="{ stacked: narrow }" style="min-height: 0">
+            <q-tabs dark :vertical="!narrow" dense inline-label no-caps class="icon-tabs" v-model="activeTab">
+              <q-tab v-for="t in PROPERTY_TABS" :key="t.name" :name="t.name" :icon="t.icon" :label="narrow ? t.label : undefined">
+                <q-tooltip v-if="!narrow" anchor="center right" self="center left">{{ t.label }}</q-tooltip>
+              </q-tab>
             </q-tabs>
 
             <q-tab-panels
@@ -120,13 +125,14 @@
                     :type="selected.def?.args?.[key]"
                   />
                 </q-form>
+                <div v-else class="hint">{{ narrow ? "Tap" : "Click" }} a shape in the view, or a row in the Scene list, to edit it here.</div>
               </q-tab-panel>
 
               <q-tab-panel name="material">
-                <div v-if="selected?.material">
-                  <q-color dense dark v-model="colorModel" format-model="rgba" flat />
+                <div v-if="selected?.material?.r !== undefined">
+                  <MaterialPanel :material="selected.material" />
                 </div>
-                <div v-else>No material</div>
+                <div v-else class="hint">{{ selected ? "A combine takes its children's colours." : "Select a shape to colour it." }}</div>
               </q-tab-panel>
 
               <q-tab-panel v-if="selected && selected.modifiers" key="selected.id" name="modifiers">
@@ -202,10 +208,12 @@ import SidePane from "./SidePane.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
-import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal } from "lucide-vue-next"
+import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2 } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
-import { storage } from "src/stores/scenes"
+import { storage, ui } from "src/stores/scenes"
+import ExportDialog from "./ExportDialog.vue"
 import NodePreview from "./NodePreview.vue"
+import MaterialPanel from "./MaterialPanel.vue"
 import { useScreenOrientation, useMediaQuery } from "@vueuse/core"
 import { useIntervalFn } from 'src/composables/useIntervalFn.js'
 
@@ -220,6 +228,8 @@ export default {
     CircleHelp,
     ListTree,
     SlidersHorizontal,
+    Undo2,
+    Redo2,
     StorageStatus,
     SceneOutliner,
     PropertyField,
@@ -227,7 +237,9 @@ export default {
     CheatSheetOverlay,
     GlobalSettingsPane,
     SidePane,
-    NodePreview
+    NodePreview,
+    MaterialPanel,
+    ExportDialog
   },
 
   inject: ["sdf_scene", "adapter", "state", "viewport"],
@@ -250,13 +262,18 @@ export default {
     // a phone or a small tablet: the viewport full screen, the panels in a sheet
     const narrow = useMediaQuery("(max-width: 900px)")
     const portrait = computed(() => orientation.value?.startsWith("portrait") ?? false)
-    return { time, orientation, portrait, narrow, formattedTime }
+    return { time, orientation, portrait, narrow, formattedTime, ui }
   },
 
   
   
   data() {
     return {
+      PROPERTY_TABS: [
+        { name: "object", icon: "mdi-cube-outline", label: "Node" },
+        { name: "material", icon: "mdi-palette-outline", label: "Material" },
+        { name: "modifiers", icon: "mdi-wrench-outline", label: "Modifiers" },
+      ],
 
       // splitters
       splitWidth: 70,
@@ -306,32 +323,6 @@ export default {
       validateDrop: this.validateDrop,
       doMove: this.doMove,
       doSelect: this.doSelect
-    }
-  },
-
-  computed: {
-    colorModel: {
-      get() {
-        if (!this.selected?.material) return "rgba(0,0,0,1)"
-        const [r, g, b] = [
-          this.selected.material.r,
-          this.selected.material.g,
-          this.selected.material.b
-        ].map((c) => Math.round(c * 255))
-        return `rgba(${r},${g},${b},${this.selected.material.a})`
-      },
-      set(rgba) {
-        const parts = rgba
-          .replace(/rgba?\(|\)/g, "")
-          .split(",")
-          .map((s) => s.trim())
-        const [r, g, b, a] = parts.map((v, i) =>
-          i < 3 ? parseInt(v) / 255 : parseFloat(v)
-        )
-        if (this.selected?.material) {
-          Object.assign(this.selected.material, { r, g, b, a })
-        }
-      }
     }
   },
 

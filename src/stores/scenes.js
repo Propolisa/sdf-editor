@@ -10,7 +10,13 @@ import { IMPORTED } from "src/lib/scenes/imported/index.js"
 export const TEMPLATES = { ...SCENES, ...IMPORTED }
 export const FIRST = "BLOBBY"
 // the built-in scenes as a gallery: a title and a picture each (made by scripts/example-pictures.mjs)
-const titled = (key) => TEMPLATES[key].name ?? key.charAt(0) + key.slice(1).replace(/[A-Z]{2,}/, (w) => w.toLowerCase())
+// the imported scenes' names, which their generated modules keep as their sources' file names
+const TITLES = {
+  Axis3D: "Axes", FishBase2: "Fish body", LpTest: "Blob", LpTrees: "Trees", LpMonument: "Monument", LpMolecule: "Molecule",
+  ScSphere: "Sphere", ScSpheres: "Spheres", ScBox: "Box", ScCylinder: "Cylinder", ScCad1: "Bracket", ScCad2: "Flange",
+  ScTeapot: "Teapot", AkaiBody: "Akai", AkaiSkeleton: "Akai's skeleton", AkaiBones: "Akai on bones",
+}
+const titled = (key) => TITLES[key] ?? TEMPLATES[key].name ?? key.charAt(0) + key.slice(1).replace(/[A-Z]{2,}/, (w) => w.toLowerCase())
 export const EXAMPLES = Object.keys(TEMPLATES)
   .filter((key) => key !== "DEFAULT")
   .map((key) => ({ key, title: titled(key), picture: `${import.meta.env.BASE_URL}examples/${key}.jpg` }))
@@ -29,7 +35,8 @@ storage.subscribe((s) => (status.value = s))
 
 // which dialog the storage UI shows
 // suggested: the name Save As offers an untitled scene, from its example or file
-export const ui = reactive({ dialog: false, tab: "projects", saveAs: false, examples: false, discard: null, suggested: "" })
+// exporting: the whole scene's code is shown to copy, for Shadertoy and the like
+export const ui = reactive({ dialog: false, tab: "projects", saveAs: false, examples: false, discard: null, suggested: "", exporting: false })
 
 // before an untitled scene's edits are replaced, as Blender asks: true to go on
 const mayReplace = () =>

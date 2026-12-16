@@ -360,7 +360,8 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    */
   constructor({ material = {}, modifiers = [], children = [] }, scene, parent = null) {
     super(...arguments)
-    this.material = material
+    // a colour edit redraws and makes an undo step, as an argument's does
+    this.material = proxify(material, () => this.onChange())
     // wrap and store modifiers
     this.modifiers = modifiers?.length ? modifiers.map((m) => new SDFModifier(m, scene, this)) : []
     // recursively build children, passing along scene & parent

@@ -37,7 +37,7 @@ const places = computed(() => [
     value: "folder",
     icon: FolderSync,
     label: "Folder on disk",
-    caption: s.value.folder ? `Synced with "${s.value.folder.name}"` : s.value.folderSupported ? "Pick a folder to keep projects in" : "Needs Chrome or Edge",
+    caption: s.value.folder ? `Synced with "${s.value.folder.name}"` : s.value.folderSupported ? "Pick a folder to keep projects in" : "Needs Chrome or Edge on a computer",
     disable: !s.value.folderSupported,
   },
 ])
