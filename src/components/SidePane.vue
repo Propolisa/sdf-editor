@@ -10,6 +10,7 @@
 
 <script setup>
 import { ref, watch } from "vue"
+import { storage } from "src/stores/scenes"
 
 const props = defineProps({
   open: { type: Boolean, default: true },
@@ -19,9 +20,9 @@ const props = defineProps({
 })
 
 const clamp = (w) => Math.min(props.max, Math.max(props.min, w))
-const width = ref(clamp(Number(localStorage.getItem(props.storageKey)) || 280))
+const width = ref(clamp(storage.prefs.get(props.storageKey, Number(localStorage.getItem(props.storageKey))) || 280))
 const dragging = ref(false)
-watch(width, (w) => localStorage.setItem(props.storageKey, String(w)))
+watch(width, (w) => storage.prefs.set(props.storageKey, w))
 
 function startDrag(down) {
   const start = width.value - down.clientX

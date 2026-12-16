@@ -1,95 +1,97 @@
-import { defineStore, acceptHMRUpdate } from 'pinia'
-import { SCENES } from 'src/lib/scenes.js'
-import { IMPORTED } from 'src/lib/scenes/imported/index.js'
-import localforage from 'localforage'
+// The editor's projects: each an SDF scene kept by @propolisa/project-storage under the sdf-editor namespace, in this
+// browser's storage or synced with a folder on disk. The built-in scenes are templates a new project starts from.
+import { reactive, shallowRef } from "vue"
+import localforage from "localforage"
+import { createProjectStorage } from "@propolisa/project-storage"
+import { SCENES } from "src/lib/scenes.js"
+import { IMPORTED } from "src/lib/scenes/imported/index.js"
 
-export const useScenesStore = defineStore('scenes', {
-  state: () => ({
-    // Each scene holds its serialized JSON plus a history of revisions
-    scenes: Object.fromEntries(Object.entries({ ...SCENES, ...IMPORTED }).map(([name, scene]) => [name, {current: JSON.stringify(scene),
-        revisions: [],
-      }]
-    )),
-    // The key of the active scene
-    activeScene: 'DEFAULT',
-  }),
+export const TEMPLATES = { ...SCENES, ...IMPORTED }
+const FIRST = "DEFAULT"
 
-  getters: {
-    // Parsed data for the active scene
-    activeSceneData(state) {
-      const entry = state.scenes[state.activeScene]
-      return entry ? JSON.parse(entry.current) : null
-    },
-    // Retrieve revision list for any scene (parsed)
-    getRevisions: (state) => (name) => {
-      const entry = state.scenes[name]
-      return entry ? entry.revisions.map((json) => JSON.parse(json)) : []
-    },
-  },
+// the scene the editor shows, replaced when a project loads and never on an edit
+export const loaded = shallowRef(null)
+const load = (doc) => {
+  if (doc) loaded.value = { doc }
+  return doc
+}
 
-  actions: {
-    /**
-     * Update a scene's JSON.
-     * @param {string} name       The scene key (e.g. 'BLOBBY')
-     * @param {string} jsonString The new serialized scene JSON
-     * @param {boolean} revision  If true, push the old version into revisions; else clear history
-     */
-    updateScene(name, jsonString, revision = false) {
-      if (!this.scenes[name]) {
-        // If scene doesn't exist, create it
-        this.scenes[name] = { current: jsonString, revisions: [] }
-      } else {
-        if (revision) {
-          // snapshot: keep previous in history
-          this.scenes[name].revisions.push(this.scenes[name].current)
-        } else {
-          // full overwrite: drop past history
-          this.scenes[name].revisions = []
-        }
-        this.scenes[name].current = jsonString
-      }
-    },
+export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: load })
+export const status = shallowRef(storage.getState())
+storage.subscribe((s) => (status.value = s))
 
-    /**
-     * Change which scene is active
-     */
-    setActiveScene(name) {
-      if (!this.scenes[name]) {
-        throw new Error(`Scene "${name}" does not exist.`)
-      }
-      this.activeScene = name
-    },
+// which dialog the storage UI shows
+export const ui = reactive({ dialog: false, tab: "projects" })
 
-    /**
-     * Revert a scene to one of its past revisions
-     * @param {string} name  Scene key
-     * @param {number} idx   Index in the revisions array
-     */
-    revertToRevision(name, idx) {
-      const entry = this.scenes[name]
-      if (!entry) throw new Error(`Scene "${name}" not found.`)
-      if (idx < 0 || idx >= entry.revisions.length) {
-        throw new Error(`Invalid revision index ${idx}.`)
-      }
-      // push current state into history
-      entry.revisions.push(entry.current)
-      // restore requested revision
-      entry.current = entry.revisions[idx]
-    },
-  },
+// the editor's live scene: snapshot() for Save, flush() to hand over an edit still settling
+let editor = null
+export const attachEditor = (live) => {
+  editor = live
+  return () => editor === live && (editor = null)
+}
+const settled = () => editor?.flush()
 
-  // Persist store to localStorage
-  persist: {
-    enabled: true,
-    storage: {
-      getItem: (key) => localforage.getItem(key),
-      setItem: (key, value) => localforage.setItem(key, value),
-      removeItem: (key) => localforage.removeItem(key),
-    },
-  },
-})
+// scenes the old store kept in localforage, imported once as projects when they differ from their template
+async function migrate() {
+  const kept = await localforage.getItem("scenes").catch(() => null)
+  const old = typeof kept === "string" ? JSON.parse(kept) : kept
+  let imported = 0
+  for (const [name, { current } = {}] of Object.entries(old?.scenes ?? {})) {
+    if (!current || (TEMPLATES[name] && current === JSON.stringify(TEMPLATES[name]))) continue
+    await storage.create(name, JSON.parse(current))
+    imported++
+  }
+  storage.prefs.set("migrated", true)
+  if (imported) await localforage.removeItem("scenes")
+  return old?.activeScene
+}
 
-// Hot Module Replacement support
-if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(useScenesStore, import.meta.hot))
+export async function startStorage() {
+  let doc = await storage.init()
+  if (!doc && !storage.prefs.get("migrated")) {
+    const active = await migrate().catch((e) => console.warn("Old scenes not imported:", e))
+    if (status.value.project) doc = await storage.open(status.value.project.id)
+    else if (active && TEMPLATES[active]) return newProject(active, active)
+  }
+  if (!doc && status.value.projects.length) doc = await storage.open(status.value.projects[0].id)
+  if (!doc) return newProject("Untitled", FIRST)
+  return load(doc)
+}
+
+export async function newProject(name, template = FIRST) {
+  settled()
+  const doc = structuredClone(TEMPLATES[template] ?? TEMPLATES[FIRST])
+  await storage.create(name, doc)
+  return load(doc)
+}
+export async function openProject(id) {
+  settled()
+  return load(await storage.open(id))
+}
+export async function saveProject() {
+  settled()
+  if (editor) await storage.save(editor.snapshot())
+}
+export const revertProject = async () => load(await storage.revert())
+export const restoreRecovery = async () => load(await storage.restoreRecovery())
+
+export async function removeProject(id) {
+  const wasOpen = status.value.project?.id === id
+  await storage.remove(id)
+  if (!wasOpen) return
+  const next = status.value.projects[0]
+  return next ? openProject(next.id) : newProject("Untitled")
+}
+
+// this app's data only, then a fresh start
+export async function resetApp() {
+  await storage.reset()
+  location.reload()
+}
+
+if (typeof window !== "undefined") {
+  addEventListener("pagehide", () => {
+    settled()
+    storage.flush()
+  })
 }

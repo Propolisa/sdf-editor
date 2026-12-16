@@ -17,6 +17,7 @@
 
       <q-space />
 
+      <StorageStatus />
       <div class="q-px-sm">{{ formattedTime }}</div>
 
     </q-bar>
@@ -187,6 +188,8 @@ import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
 import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
+import StorageStatus from "./storage/StorageStatus.vue"
+import { storage } from "src/stores/scenes"
 import { useScreenOrientation } from "@vueuse/core"
 import { useIntervalFn } from 'src/composables/useIntervalFn.js'
 
@@ -194,6 +197,7 @@ export default {
   name: "EditorOverlay",
   components: {
     SceneSelector,
+    StorageStatus,
     TreeNode,
     PropertyField,
     LibraryPicker,
@@ -245,14 +249,14 @@ export default {
       draggingFab: false,
 
       // the settings pane, kept open or closed across visits
-      showSettings: localStorage.getItem("settings-pane-open") !== "false",
+      showSettings: storage.prefs.get("settings-pane-open", localStorage.getItem("settings-pane-open") !== "false"),
       showCheatSheet: false
     }
   },
 
   watch: {
     showSettings(open) {
-      localStorage.setItem("settings-pane-open", String(open))
+      storage.prefs.set("settings-pane-open", open)
     },
     orientation(n,o){debugger},
     "state.selected_shape_id"(newId) {

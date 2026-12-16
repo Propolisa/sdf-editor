@@ -17,8 +17,9 @@ const PASSES = {
 export const PASS_NAMES = Object.keys(PASSES)
 const ARGS_OF = { scanBricks: ['scanArgs', 0], placeCrossings: ['listArgs', 0], placeVertices: ['listArgs', 12], joinQuads: ['listArgs', 0] }
 const MAX_POINTS = 512
-const STORAGE = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST
-const ARGS = GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST
+// (WebGPU's usage flags by value, so the module loads where WebGPU is missing)
+const STORAGE = 0x80 | 0x04 | 0x08
+const ARGS = 0x80 | 0x100 | 0x08
 
 /**
  * Meshes the zero set of a signed distance field on a WebGPU device by dual contouring.

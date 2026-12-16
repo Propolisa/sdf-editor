@@ -1,0 +1,23 @@
+<template>
+  <q-dialog :model-value="!!s.recovery" persistent>
+    <q-card style="width: 420px" data-recovery-prompt>
+      <q-card-section>
+        <div class="text-h6">Pick up where you left off?</div>
+        <div class="text-body2 q-mt-sm">
+          Unsaved work on "{{ s.project?.name }}" from {{ when(s.recovery?.time) }} is newer than the saved project.
+        </div>
+      </q-card-section>
+      <q-card-actions align="right">
+        <q-btn flat label="Open last save" @click="act(storage.discardRecovery)" />
+        <q-btn unelevated color="primary" label="Restore" @click="act(restoreRecovery)" />
+      </q-card-actions>
+    </q-card>
+  </q-dialog>
+</template>
+
+<script setup>
+import { status as s, storage, restoreRecovery } from "src/stores/scenes"
+import { when } from "./when.js"
+
+const act = (action) => action().catch(() => {})
+</script>

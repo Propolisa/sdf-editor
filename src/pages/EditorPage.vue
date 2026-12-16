@@ -24,7 +24,7 @@ import {
   provide,
   toRef,
   shallowReactive, shallowRef, effectScope } from "vue"
-import { useScenesStore } from "src/stores/scenes"
+import { loaded, startStorage, storage, attachEditor, saveProject } from "src/stores/scenes"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
   WebGPUEngine,
@@ -58,8 +58,6 @@ const engine = shallowRef(null)
 const scene = shallowRef(null)
 const sdf_scene = ref(null)
 const adapter = ref(null)
-
-const store = useScenesStore()
 
 // reactive app-level settings & state
 // webgpu, webgl or cpu (the surface meshed on the CPU and drawn with WebGL); ?engine= picks the first
@@ -150,20 +148,9 @@ function restartScene() {
 }
 
 async function initializeScene() {
-  const activeId = store.activeScene
-  if (!activeId) {
-    console.warn("No activeScene set; skipping.")
-    return
-  }
-
-  // parse the JSON for this scene
-  const rec = store.scenes[activeId]
-  let sceneData = {}
-  try {
-    sceneData = JSON.parse(rec.current || "{}")
-  } catch (err) {
-    console.error("Invalid scene JSON:", err)
-  }
+  // the open project's scene, a copy so the editor never changes what the store holds
+  const sceneData = loaded.value && structuredClone(loaded.value.doc)
+  if (!sceneData) return
 
   // tear down & rebuild; the watchers a scene's setup makes stop with it, so a later scene's don't run them too
   await resetBabylon()
@@ -221,9 +208,36 @@ function setupScene(sceneData) {
   sdf_scene.value = reactiveScene
 
   const history = createHistory(reactiveScene)
+  // an edit reaches the project store once it settles; notifications that leave the tree as it was are none
+  const snapshot = () => reactiveScene.root.snapshot()
+  let kept = JSON.stringify(snapshot())
+  let settling = null
+  const flushEdit = () => {
+    clearTimeout(settling)
+    settling = null
+    const now = snapshot(), json = JSON.stringify(now)
+    if (json === kept) return
+    kept = json
+    storage.change(now)
+  }
+  sdfObj.onNeedsRedrawObservable.add(() => {
+    clearTimeout(settling)
+    settling = setTimeout(flushEdit, 300)
+  })
+  const detach = attachEditor({ snapshot, flush: flushEdit })
+  thisScene.onDisposeObservable.add(() => {
+    clearTimeout(settling)
+    detach()
+  })
   const onKey = (event) => {
-    if (!(event.ctrlKey || event.metaKey) || event.target.closest?.("input, textarea, [contenteditable]")) return
+    if (!(event.ctrlKey || event.metaKey)) return
     const key = event.key.toLowerCase()
+    if (key === "s") {
+      event.preventDefault()
+      saveProject().catch(() => {})
+      return
+    }
+    if (event.target.closest?.("input, textarea, [contenteditable]")) return
     const redo = key === "y" || (key === "z" && event.shiftKey)
     if (key !== "z" && !redo) return
     event.preventDefault()
@@ -300,11 +314,11 @@ function setupScene(sceneData) {
 onMounted(() => {
   window.addEventListener("resize", onResize)
 
-  // after the page has painted, so it shows styled while Babylon starts
-  requestAnimationFrame(() => requestAnimationFrame(restartScene))
+  // the open project, once the page has painted so it shows styled while Babylon starts
+  requestAnimationFrame(() => requestAnimationFrame(() => startStorage().catch((e) => console.error("Storage did not start:", e))))
 
-  // re-run on every activeScene change (no immediate)
-  watch(() => store.activeScene, restartScene)
+  // re-run whenever a project loads
+  watch(loaded, restartScene)
   watch(() => global_settings.device, restartScene)
 })
 
