@@ -54,18 +54,20 @@ const FILMIC = {
   wgsl: `fn filmic(c: vec3f) -> vec3f {
   let l = max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6);
   let curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
-  return pow(clamp(c * (curve / l), vec3f(0.0), vec3f(1.0)), vec3f(1.0 / 2.2));
+  return pow(clamp(c * (curve / l), vec3f(1e-9), vec3f(1.0)), vec3f(1.0 / 2.2));
 }`,
   glsl: `vec3 filmic(vec3 c) {
   float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
   float curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
-  return pow(clamp(c * (curve / l), 0.0, 1.0), vec3(1.0 / 2.2));
+  return pow(clamp(c * (curve / l), 1e-9, 1.0), vec3(1.0 / 2.2));
 }`,
 }
+// Solid's rim light along silhouettes
+const RIM = 0.18
 // the steps of the march toward the sun in Rendered
 const SHADOW_STEPS = 32
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', 'shadows', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', 'shadows', 'rim', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -129,13 +131,15 @@ ${FILMIC.wgsl}
 fn shade(colour: vec3f, normal: vec4f, dir: vec3f, open: f32, t: f32) -> vec3f {
   let n = normal.xyz;
   if (uniforms.shading > 1.5) {
-    let lit = pow(colour, vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) * normal.w + uniforms.ambient * skyLight(n) * open);
+    let lit = pow(max(colour, vec3f(0.0)), vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) * normal.w + uniforms.ambient * skyLight(n) * open);
     return filmic(mix(uniforms.fogColour, lit, exp(-uniforms.fogDensity * t)));
   }
   if (uniforms.shading > 0.5) { return n * 0.5 + 0.5; }
   let key = normalize(uniforms.camUp * 0.6 - uniforms.camRight * 0.5 - uniforms.camForward * 0.6);
   let shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
-  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine;
+  // a rim along the silhouette, so a dark colour still shows its shape
+  let edge = pow(1.0 - max(dot(n, -dir), 0.0), 3.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine + uniforms.rim * edge;
 }
 fn packColour(c: vec3f) -> f32 {
   let b = floor(clamp(c, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
@@ -459,13 +463,15 @@ ${FILMIC.glsl}
 vec3 shade(vec3 colour, vec4 normal, vec3 dir, float open, float t) {
   vec3 n = normal.xyz;
   if (shading > 1.5) {
-    vec3 lit = pow(colour, vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) * normal.w + ambient * skyLight(n) * open);
+    vec3 lit = pow(max(colour, 0.0), vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) * normal.w + ambient * skyLight(n) * open);
     return filmic(mix(fogColour, lit, exp(-fogDensity * t)));
   }
   if (shading > 0.5) return n * 0.5 + 0.5;
   vec3 key = normalize(camUp * 0.6 - camRight * 0.5 - camForward * 0.6);
   float shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
-  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine;
+  // a rim along the silhouette, so a dark colour still shows its shape
+  float edge = pow(1.0 - max(dot(n, -dir), 0.0), 3.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine + rim * edge;
 }
 float packColour(vec3 c) {
   vec3 b = floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
@@ -970,6 +976,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat2('jitter', ...jitter)
     setWorld(e, WORLD_LIGHT)
     e.setFloat('shadows', s.shading === 'rendered' ? SHADOW_STEPS : 0)
+    e.setFloat('rim', s.rim ?? RIM)
     e.setFloat('refine', refining || edging ? 1 : 0)
     e.setFloat2('region', passSize().width, passSize().height)
     e.setFloat2('baseRegion', size().width, size().height)

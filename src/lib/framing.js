@@ -17,12 +17,12 @@ export function frameTree(camera, tree, aspect) {
   const placed = place(surfaceBox(compile(tree), (box) => poseOf(camera) === placed && place(box)))
 }
 
-// the distance from the box's centre at which each point's offset across the view, over its depth, is within FILL
-function distanceToFit({ alpha, beta, fov }, { centre, half, points }, aspect) {
+/** the distance from the box's centre at which each point's offset across the view, over its depth, is within fill */
+export function distanceToFit({ alpha, beta, fov }, { centre, half, points }, aspect, fill = FILL) {
   const back = [Math.cos(alpha) * Math.sin(beta), Math.cos(beta), Math.sin(alpha) * Math.sin(beta)]
   const right = normalised([back[2], 0, -back[0]])
   const up = cross(back, right)
-  const tall = FILL * Math.tan(fov / 2)
+  const tall = fill * Math.tan(fov / 2)
   const wide = tall * aspect
   let distance = 0
   for (const offset of offsets(centre, half, points)) {
