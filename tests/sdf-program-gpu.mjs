@@ -1,6 +1,6 @@
 // Each example scene's program on the GPU, by the interpreter and by the specialised shader, as WGSL on WebGPU and
 // GLSL on WebGL 2, against its CPU evaluation: distance, colour and shape id per point.
-// node tests/sdf-program-gpu.mjs [dev server, default http://localhost:5540/sdf-editor/spa/]
+// node tests/sdf-program-gpu.mjs [dev server, default http://localhost:5540/sdf-editor/]
 import { chromium } from 'playwright'
 import { compile, image } from '../src/sdf/program.js'
 import { evaluate } from '../src/sdf/evaluate.js'
@@ -31,7 +31,7 @@ for (const [name, scene] of Object.entries(SCENES)) {
 
 const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
-await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/spa/')
+await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/')
 const out = await page.evaluate(async (cases) => (await import(new URL('tests/sdf-program.page.js', location.href).href)).run(cases), cases)
 await browser.close()
 
