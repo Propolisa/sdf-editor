@@ -17,7 +17,7 @@
         <q-menu>
           <FileMenu>
             <q-separator />
-            <q-item v-close-popup clickable @click="showSheet('settings')"><q-item-section avatar><Settings :size="16" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="openSettings"><q-item-section avatar><Settings :size="16" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
             <q-item v-close-popup clickable @click="showCheatSheet = true"><q-item-section avatar><CircleHelp :size="16" /></q-item-section><q-item-section>Help</q-item-section></q-item>
           </FileMenu>
         </q-menu>
@@ -30,7 +30,13 @@
      <q-bar v-else class="fit" >
       <div class="q-px-xs text-weight-medium">SDF Editor</div>
       <q-btn flat dense no-caps label="File" class="q-ml-sm" data-file>
-        <q-menu><FileMenu /></q-menu>
+        <q-menu>
+          <FileMenu>
+            <q-separator />
+            <q-item v-close-popup clickable @click="openSettings"><q-item-section avatar><Settings :size="16" /></q-item-section><q-item-section>{{ showSettings ? "Hide settings" : "Settings" }}</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="showCheatSheet = true"><q-item-section avatar><CircleHelp :size="16" /></q-item-section><q-item-section>Help</q-item-section></q-item>
+          </FileMenu>
+        </q-menu>
       </q-btn>
 
 
@@ -53,29 +59,6 @@
     <template #before>
      <SidePane :open="showSettings && !narrow" storage-key="settings-pane-width">
       <template #pane><GlobalSettingsPane v-if="!narrow" /></template>
-      <div class="">
-        <q-page-sticky v-if="!narrow" class="q-pa-md" style="z-index: 99999; position:absolute" position="top-left">
-          <SceneSelector />
-          <div>
-            <q-btn
-              @click="showSettings = !showSettings"
-              fab-mini
-              icon="mdi-cog-outline"
-              flat
-              style="color: #181818"
-            />
-          </div>
-          <div>
-            <q-btn
-              @click="showCheatSheet = true"
-              fab-mini
-              icon="mdi-help-circle-outline"
-              flat
-              style="color: #181818"
-            />
-          </div>
-        </q-page-sticky>
-      </div>
       <CheatSheetOverlay v-model="showCheatSheet" />
       <MobileSheet v-if="narrow" v-model:open="sheet.open" v-model:tab="sheet.tab">
         <template #settings><GlobalSettingsPane /></template>
@@ -216,7 +199,6 @@ import PropertyField from "./PropertyField.vue"
 import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
 import SidePane from "./SidePane.vue"
-import SceneSelector from "./SceneSelector.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
@@ -230,7 +212,6 @@ import { useIntervalFn } from 'src/composables/useIntervalFn.js'
 export default {
   name: "EditorOverlay",
   components: {
-    SceneSelector,
     MobileSheet,
     FileMenu,
     ViewportToolbar,
@@ -351,6 +332,11 @@ export default {
   methods: {
     showSheet(tab) {
       this.sheet = { open: !(this.sheet.open && this.sheet.tab === tab), tab }
+    },
+    // the settings: a sheet on a phone, the side pane otherwise
+    openSettings() {
+      if (this.narrow) this.showSheet("settings")
+      else this.showSettings = !this.showSettings
     },
     
     // —— Modifiers & tree ops ——
