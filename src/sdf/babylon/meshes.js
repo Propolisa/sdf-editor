@@ -26,7 +26,7 @@ export function createSceneMeshes({ scene, meshes, settled = () => true }) {
       mesh.position.set(...(d.position ?? [0, 0, 0]))
       mesh.rotation.set(...(d.rotation ?? [0, 0, 0]))
       mesh.material = babylonMaterial(scene, `mesh${i}`, d.material)
-      mesh.isPickable = false
+      Object.assign(mesh, { isPickable: false, receiveShadows: true, metadata: { sdfScene: true } })
       mesh.setEnabled(settled())
       return mesh
     })

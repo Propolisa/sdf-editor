@@ -2,6 +2,8 @@
 // see what the World says: the sun a directional light, the sky an environment for image-based light (its irradiance
 // from spherical harmonics, its reflections prefiltered by roughness), ambient the environment's intensity, and fog.
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
+import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
+import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent'
 import { RawCubeTexture } from '@babylonjs/core/Materials/Textures/rawCubeTexture'
 import { HDRFiltering } from '@babylonjs/core/Materials/Textures/Filtering/hdrFiltering'
 import { CubeMapToSphericalPolynomialTools } from '@babylonjs/core/Misc/HighDynamicRange/cubemapToSphericalPolynomial'
@@ -47,12 +49,27 @@ export function createBabylonWorld({ scene, world }) {
   // its penumbra on the SDF (src/sdf/babylon/raymarch.js secondary): a directional light's radius is the tangent of its
   // angular radius
   sun.radius = 0.125
+  // its shadow map's depth runs from far up the light: the SDF floor may lie beyond the meshes it frames
+  Object.assign(sun, { shadowMinZ: 1, shadowMaxZ: 400 })
+  // the scene's meshes (src/sdf/babylon/meshes.js) shadow everything by the sun's shadow map, made while there are any;
+  // the SDF shadows itself and them by its own rays
+  let shadows = null
+  const casters = () => {
+    const cast = scene.meshes.filter((m) => m.metadata?.sdfScene && m.isEnabled())
+    if (cast.length && !shadows) {
+      shadows = new ShadowGenerator(2048, sun)
+      Object.assign(shadows, { usePercentageCloserFiltering: true, filteringQuality: ShadowGenerator.QUALITY_MEDIUM, bias: 0.002, normalBias: 0.01 })
+    }
+    if (!cast.length && shadows) shadows = void shadows.dispose()
+    if (shadows) shadows.getShadowMap().renderList = cast
+  }
   let shown = null
   let environment = null
   let pending = 0
   const apply = (w) => {
     const u = worldUniforms(w)
     sun.direction = new Vector3(...u.sunDirection).negate()
+    sun.position = sun.direction.scale(-200)
     sun.diffuse = new Color3(...u.sunColour)
     sun.specular = sun.diffuse
     sun.intensity = 1
@@ -76,6 +93,7 @@ export function createBabylonWorld({ scene, world }) {
     })
   }
   const observer = scene.onBeforeRenderObservable.add(() => {
+    casters()
     const key = JSON.stringify(world())
     if (key === shown) return
     shown = key
@@ -86,6 +104,7 @@ export function createBabylonWorld({ scene, world }) {
     settled: () => !!environment && scene.environmentTexture === environment,
     dispose() {
       scene.onBeforeRenderObservable.remove(observer)
+      shadows?.dispose()
       sun.dispose()
       environment?.dispose()
     },

@@ -21,6 +21,14 @@ import { materialOf } from '../material.js'
 const thin = new WeakMap()
 const asTexture = (internal) => thin.get(internal) ?? thin.set(internal, new ThinTexture(internal)).get(internal)
 
+// a light's shadow map sampled where the SDF surface is: the quad's varyings hold no position (lights 0 to 7)
+const GLSL_LIGHT_SPACE = [0, 1, 2, 3, 4, 5, 6, 7]
+  .map((x) => `#if defined(SHADOW${x}) && !defined(SHADOWCSM${x}) && !defined(SHADOWCUBE${x})
+#define vPositionFromLight${x} (lightMatrix${x} * vec4(sdfPositionW, 1.0))
+#define vDepthMetric${x} sdfDepthMetric(lightMatrix${x} * vec4(sdfPositionW, 1.0), light${x}.depthValues)
+#endif`)
+  .join('\n')
+
 const WGSL = {
   CUSTOM_FRAGMENT_DEFINITIONS: `var sdfG0: texture_2d<f32>;
 var sdfG1: texture_2d<f32>;
@@ -46,6 +54,13 @@ fn sdfAxisOf(w: f32) -> vec3f {
   var a = vec3f(p.x, 1.0 - abs(p.x) - abs(p.y), p.y);
   if (a.y < 0.0) { a = vec3f((1.0 - abs(p.y)) * select(-1.0, 1.0, p.x >= 0.0), a.y, (1.0 - abs(p.x)) * select(-1.0, 1.0, p.y >= 0.0)); }
   return normalize(a);
+}
+fn sdfDepthMetric(p: vec4f, d: vec2f) -> f32 {
+#ifdef USE_REVERSE_DEPTHBUFFER
+  return (-p.z + d.x) / d.y;
+#else
+  return (p.z + d.x) / d.y;
+#endif
 }
 // a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
 // whose share each channel holds)
@@ -103,10 +118,13 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   '!\\b(input|fragmentInputs)\\.vPositionW\\b': 'sdfPositionW',
   // a light without a shadow map is as lit as the SDF's own shadow says
   '!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;': 'var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
-  '!\\bshadow=1\\.;': 'shadow=sdfLightShare;',
+  // a light's shadow map (Babylon's meshes) and the SDF's own soft shadow both darken it
+  '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
   '!var anisotropy: f32=vAnisotropy\\.b;': 'var anisotropy: f32=vAnisotropy.b*sdfRound;',
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
   '!\\b(input|fragmentInputs)\\.vNormalW\\b': 'sdfNormalW',
+  '!\\bfragmentInputs\\.vPositionFromLight(\\d+)\\b': '(uniforms.lightMatrix$1 * vec4f(sdfPositionW, 1.0))',
+  '!\\bfragmentInputs\\.vDepthMetric((\\d+))\\b': 'sdfDepthMetric(uniforms.lightMatrix$1 * vec4f(sdfPositionW, 1.0), light$2.depthValues)',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
 }
 
@@ -138,6 +156,14 @@ vec3 sdfAxisOf(float w) {
   if (a.y < 0.0) a = vec3((1.0 - abs(p.y)) * (p.x >= 0.0 ? 1.0 : -1.0), a.y, (1.0 - abs(p.x)) * (p.y >= 0.0 ? 1.0 : -1.0));
   return normalize(a);
 }
+float sdfDepthMetric(vec4 p, vec2 d) {
+#ifdef USE_REVERSE_DEPTHBUFFER
+  return (-p.z + d.x) / d.y;
+#else
+  return (p.z + d.x) / d.y;
+#endif
+}
+${GLSL_LIGHT_SPACE}
 // a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
 // whose share each channel holds)
 float sdfShade(int light) {
@@ -190,7 +216,8 @@ gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2(sdfMaterial.x, sdfMaterial.y);',
   '!cotangent_frame\\(normalW,\\s*vPositionW,\\s*TBNUV,\\s*vec2\\(1\\.,\\s*1\\.\\)\\);': 'sdfFrame(normalW);',
   '!vec4 diffuse(\\d+)=light((\\d+))\\.vLightDiffuse;': 'vec4 diffuse$1=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
-  '!\\bshadow=1\\.;': 'shadow=sdfLightShare;',
+  // a light's shadow map (Babylon's meshes) and the SDF's own soft shadow both darken it
+  '!\\baggShadow\\+=shadow;': 'shadow*=sdfLightShare;aggShadow+=shadow*1.0;',
   '!float anisotropy=vAnisotropy\\.b;': 'float anisotropy=vAnisotropy.b*sdfRound;',
   '!float thickness=vThicknessParam\\.y;': 'float thickness=sdfThickness > 0.0 ? sdfThickness : vThicknessParam.y;',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
@@ -310,7 +337,7 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
     data.normals = [0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1]
     data.indices = [0, 2, 1, 0, 3, 2]
     data.applyToMesh(mesh)
-    Object.assign(mesh, { alwaysSelectAsActiveMesh: true, isPickable: false, doNotSerialize: true, metadata: { sdfSurface: true } })
+    Object.assign(mesh, { alwaysSelectAsActiveMesh: true, isPickable: false, doNotSerialize: true, receiveShadows: true, metadata: { sdfSurface: true } })
     const material = new PBRMaterial(`sdfSurface${slot}`, scene)
     // the metallic workflow, its numbers the G-buffer's
     Object.assign(material, { metallic: 0, roughness: 0.5, backFaceCulling: false })
