@@ -101,7 +101,8 @@ export function setupTouch({ canvas, scene, camera, pick, state, holder, redraw,
   }
 
   function down(e) {
-    if (e.pointerType !== 'touch') return
+    // the host holds the sheets too: only a finger on the view itself is the view's
+    if (e.pointerType !== 'touch' || e.target !== canvas) return
     // a finger on a handle is the handle's
     if (!fingers.size && onHandle(local(e).x, local(e).y)) return
     e.preventDefault()
