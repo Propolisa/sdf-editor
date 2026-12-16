@@ -2,7 +2,8 @@
 // wrapper, compute.toys' WGSL in WebGPU under its prelude, in a headed browser off the screen. Each form's map(p) and
 // colourAt(p) against the CPU evaluator at points, and each shaded and normals picture against the editor's own
 // drawing of the program (its specialised shader and raymarch) from the same camera. Writes a contact sheet.
-// node tests/export-shaders.mjs [gate server, default http://localhost:5542/sdf-editor/] [--sheet file.png] [scene ...]
+// node tests/export-shaders.mjs [gate server, default http://localhost:5542/sdf-editor/] [--sheet file.png] [--quick] [scene ...]
+// --quick: the gate's check, Showcase shaded inlined with colours and by the interpreter on both platforms
 import { compile } from '../src/sdf/program.js'
 import { evaluate } from '../src/sdf/evaluate.js'
 import { specialised } from '../src/sdf/shader.js'
@@ -10,6 +11,7 @@ import { glsl } from '../src/sdf/dialect/glsl.js'
 import { LIBRARY as G } from '../src/sdf/gen/library.glsl.js'
 import { CODE as RAYMARCH } from '../src/sdf/gen/raymarch.glsl.js'
 import { exportScene, framing, FORMS, PLATFORMS, VIEWS } from '../src/sdf/export.js'
+import { skyCode, worldUniforms } from '../src/sdf/world.js'
 import { SCENES } from '../src/lib/scenes.js'
 import { IMPORTED } from '../src/lib/scenes/imported/index.js'
 
@@ -17,6 +19,7 @@ const BROWSER = 'C:/Users/nifty/Documents/dev/Aya/scripts/browser.mjs'
 const args = process.argv.slice(2)
 const sheetAt = args.indexOf('--sheet')
 const sheetFile = sheetAt >= 0 ? args.splice(sheetAt, 2)[1] : null
+const quick = args.includes('--quick') && args.splice(args.indexOf('--quick'), 1).length > 0
 const [url = 'http://localhost:5542/sdf-editor/', ...only] = args
 const [WIDTH, HEIGHT, COUNT] = [240, 180, 4096]
 
@@ -55,13 +58,14 @@ const ALL = {
   ...SCENES,
   Showcase: SHOWCASE,
   'FISH tail': SCENES.FISH.children[0].children[2],
-  'BLOBBY part': SCENES.BLOBBY.children[1],
+  'BLOBBY part': SCENES.BLOBBY.children[0].children[0],
   'Showcase ring': SHOWCASE.children[2],
   ScCad2: imported('ScCad2'),
   ScTeapot: imported('ScTeapot'),
   AkaiBody: imported('AkaiBody'),
 }
-const scenes = Object.entries(ALL).filter(([name]) => !only.length || only.includes(name))
+const scenes = Object.entries(ALL).filter(([name]) => (quick ? name === 'Showcase' : !only.length || only.includes(name)))
+const forms = quick ? ['colours', 'interpreter'] : Object.keys(FORMS)
 
 // the camera's vectors as Babylon's orbit camera makes them
 function cameraOf({ target, alpha, beta, radius, fov }) {
@@ -72,8 +76,9 @@ function cameraOf({ target, alpha, beta, radius, fov }) {
   const right = norm(cross([0, 1, 0], forward))
   return { eye, forward, right, up: cross(forward, right), tanHalf: Math.tan(fov / 2) }
 }
-// the editor's drawing of a program: its specialised shader, the program at full precision, and its raymarch
-function editorShader(program, view) {
+// the editor's drawing of a program in Rendered: its specialised shader, the program at full precision, its raymarch
+// with the sun's soft shadow, and the World's light
+function editorShader(program, view, world) {
   const texels = []
   for (let i = 0; i < program.texels.length; i += 4) texels.push(`vec4(${[...program.texels.subarray(i, i + 4)].map((v) => glsl.float(v)).join(', ')})`)
   const target = { ...glsl, texels: () => [`const vec4 T[${texels.length}] = vec4[${texels.length}](${texels.join(', ')});`, 'vec4 sdfTexel(int i) { return T[i]; }'] }
@@ -86,15 +91,16 @@ uniform float tanHalf;
 out vec4 colour;
 ${specialised(target, G, program)}
 ${RAYMARCH}
+${skyCode('glsl', worldUniforms(world))}
 void main() {
   vec2 uv = (2.0 * gl_FragCoord.xy - size) / size.y;
   vec3 dir = normalize(forward + tanHalf * (uv.x * right + uv.y * up));
   vec2 span = clipped(eye, dir, vec4(${b ? [...b.slice(0, 3), b[3] + 0.005].map(glsl.float).join(', ') : '0.0, 0.0, 0.0, 3.0e38'}), 300.0);
   float c = dot(dir, forward);
   mat4 r = mat4(0.0);
-  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 4.0, 0.001, 16.0, 0.1, vec3(0.0, 1.0, 0.0), 0.0);
-  if (r[0].y < 0.5) { colour = vec4(0.9, 1.0, 1.0, 1.0); return; }
-  ${view === 'normals' ? 'colour = vec4(r[1].xyz * 0.5 + 0.5, 1.0);' : 'colour = vec4(lit(sdfSurface(eye + dir * r[0].x).colour.rgb, r[1].xyz, dir, vec3(0.0, 1.0, 0.0), r[0].w), 1.0);'}
+  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 4.0, 0.001, 16.0, 0.1, SUN_DIR, 32.0);
+  if (r[0].y < 0.5) { colour = vec4(filmic(skyColour(dir)), 1.0); return; }
+  ${view === 'normals' ? 'colour = vec4(r[1].xyz * 0.5 + 0.5, 1.0);' : 'vec3 lit = pow(max(sdfSurface(eye + dir * r[0].x).colour.rgb, 0.0), vec3(2.2)) * (SUN_COLOUR * max(dot(r[1].xyz, SUN_DIR), 0.0) * r[1].w + AMBIENT * skyLight(r[1].xyz) * r[0].w); colour = vec4(filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * r[0].x))), 1.0);'}
 }`
 }
 
@@ -112,12 +118,12 @@ for (const [name, scene] of scenes) {
   evaluate(program, points, distances, colours)
   cpu[name] = { distances, colours }
   const picture = { width: WIDTH, height: HEIGHT }
-  for (const view of ['shaded', 'normals']) cases.push({ name: `${name} editor ${view}`, kind: 'editor', code: editorShader(program, view), camera: cameraOf(camera), ...picture })
+  for (const view of quick ? ['shaded'] : ['shaded', 'normals']) cases.push({ name: `${name} editor ${view}`, kind: 'editor', code: editorShader(program, view, scene.world), camera: cameraOf(camera), ...picture })
   for (const platform of Object.keys(PLATFORMS))
-    for (const form of Object.keys(FORMS)) {
-      const views = form === 'colours' ? Object.keys(VIEWS) : ['shaded']
+    for (const form of forms) {
+      const views = form === 'colours' && !quick ? Object.keys(VIEWS) : ['shaded']
       for (const view of views) {
-        const code = exportScene(scene, { platform, form, view, title: name })
+        const code = exportScene(scene, { platform, form, view, title: name, world: scene.world })
         cases.push({ name: `${name} ${platform} ${form} ${view}`, scene: name, platform, form, view, code, ...picture, points: view === 'shaded' ? Array.from(points) : null })
       }
     }

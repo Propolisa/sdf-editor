@@ -66,7 +66,7 @@ const vector = (lang, values) => {
 
 // names: the scene's own where they make an identifier, each used once
 const SHADER_WORDS = new Set(
-  `map colourAt march normalAt occlusion render distanceColour heat mainImage main_image main p q d k
+  `map colourAt march normalAt occlusion shadow filmic skyLight skyColour render distanceColour heat mainImage main_image main p q d k
   time mouse custom screen dispatch keyboard nearest bilinear trilinear pass_in pass_out channel0 channel1
   iResolution iTime iTimeDelta iFrame iFrameRate iMouse iDate iSampleRate iChannel0 iChannel1 iChannel2 iChannel3
   int uint float bool int2 int3 int4 uint2 uint3 uint4 float2 float3 float4 bool2 bool3 bool4 float2x2 float3x3 float4x4
@@ -300,12 +300,15 @@ function settingsOf(lang, { target, alpha, beta, radius, fov, bound }) {
     lang.constant(lang === LANGUAGES.glsl ? 'int' : 'i32', 'MAX_STEPS', String(STEPS)),
     lang.constant(T.f32, 'EPS', tidy(EPS)),
     lang.constant(T.f32, 'FAR', tidy(FAR)),
+    lang.constant(lang === LANGUAGES.glsl ? 'int' : 'i32', 'SHADOW_STEPS', String(SHADOW_STEPS)),
   ].join('\n')
 }
 // the editor's march: its steps, surface distance and reach
 const STEPS = 70
 const EPS = 0.005
 const FAR = 300
+// the steps of the march toward the sun, as Rendered's
+const SHADOW_STEPS = 32
 
 const RENDER = {
   glsl: (s) => `${settingsOf(LANGUAGES.glsl, s)}
@@ -349,6 +352,20 @@ float occlusion(vec3 p, vec3 n) {
   return clamp(1.0 - closed / total, 0.0, 1.0);
 }
 
+// the share of the sun reaching p: a march toward it keeping the least of 8 times each distance over the way gone
+// (Quilez's soft shadow)
+float shadow(vec3 p, vec3 n) {
+  float lit = 1.0;
+  float along = 0.02;
+  for (int i = 0; i < SHADOW_STEPS; i++) {
+    float d = map(p + n * 0.01 + SUN_DIR * along);
+    lit = min(lit, 8.0 * d / along);
+    along += clamp(d, 0.02, 0.5);
+    if (lit < 0.01 || along > FAR) break;
+  }
+  return clamp(lit, 0.0, 1.0);
+}
+
 // distance as Quilez colours it: orange outside, blue inside, rings a step apart, white at the surface
 vec3 distanceColour(float d) {
   vec3 col = d > 0.0 ? vec3(0.9, 0.6, 0.3) : vec3(0.65, 0.85, 1.0);
@@ -380,12 +397,13 @@ vec3 render(vec2 fragCoord, vec2 size, vec2 mouse) {
   float c = dot(rd, forward);
   vec2 hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
   if (VIEW == 3) return heat(hit.y);
-  if (hit.x < 0.0) return skyColour(rd);
+  if (hit.x < 0.0) return filmic(skyColour(rd));
   vec3 p = ro + rd * hit.x;
   vec3 n = normalAt(p);
   if (VIEW == 1) return n * 0.5 + 0.5;
-  vec3 lit = colourAt(p) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) + AMBIENT * skyLight(n)) * occlusion(p, n);
-  return mix(lit, FOG_COLOUR, 1.0 - exp(-FOG_DENSITY * hit.x));
+  // in linear light: the sun under its soft shadow, the sky's light by how open the surface is, then the fog
+  vec3 lit = pow(max(colourAt(p), 0.0), vec3(2.2)) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) * shadow(p, n) + AMBIENT * skyLight(n) * occlusion(p, n));
+  return filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * hit.x)));
 }
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
@@ -433,6 +451,20 @@ fn occlusion(p: vec3f, n: vec3f) -> f32 {
   return clamp(1.0 - closed / total, 0.0, 1.0);
 }
 
+// the share of the sun reaching p: a march toward it keeping the least of 8 times each distance over the way gone
+// (Quilez's soft shadow)
+fn shadow(p: vec3f, n: vec3f) -> f32 {
+  var lit = 1.0;
+  var along = 0.02;
+  for (var i = 0; i < SHADOW_STEPS; i++) {
+    let d = map(p + n * 0.01 + SUN_DIR * along);
+    lit = min(lit, 8.0 * d / along);
+    along += clamp(d, 0.02, 0.5);
+    if (lit < 0.01 || along > FAR) { break; }
+  }
+  return clamp(lit, 0.0, 1.0);
+}
+
 // distance as Quilez colours it: orange outside, blue inside, rings a step apart, white at the surface
 fn distanceColour(d: f32) -> vec3f {
   var col = select(vec3f(0.65, 0.85, 1.0), vec3f(0.9, 0.6, 0.3), d > 0.0);
@@ -465,12 +497,13 @@ fn render(fragCoord: vec2f, size: vec2f, turn: vec2f) -> vec3f {
   let c = dot(rd, forward);
   let hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
   if (VIEW == 3) { return heat(hit.y); }
-  if (hit.x < 0.0) { return skyColour(rd); }
+  if (hit.x < 0.0) { return filmic(skyColour(rd)); }
   let p = ro + rd * hit.x;
   let n = normalAt(p);
   if (VIEW == 1) { return n * 0.5 + 0.5; }
-  let lit = colourAt(p) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) + AMBIENT * skyLight(n)) * occlusion(p, n);
-  return mix(lit, FOG_COLOUR, 1.0 - exp(-FOG_DENSITY * hit.x));
+  // in linear light: the sun under its soft shadow, the sky's light by how open the surface is, then the fog
+  let lit = pow(max(colourAt(p), vec3f(0.0)), vec3f(2.2)) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) * shadow(p, n) + AMBIENT * skyLight(n) * occlusion(p, n));
+  return filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * hit.x)));
 }
 
 @compute @workgroup_size(16, 16)
