@@ -1,21 +1,30 @@
 // Draws the gallery's picture of each built-in scene, the whole scene as the Properties preview frames it, into
 // public/examples/<key>.jpg.
-// node scripts/example-pictures.mjs [gate server, default http://localhost:5542/sdf-editor/] [key ...]
+// node scripts/example-pictures.mjs [gate server, default http://localhost:5542/sdf-editor/] [--headed] [key ...]
+// --headed: in Chrome off the screen (Aya's realBrowser), for scenes headless Chromium cannot draw in time
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const [url = 'http://localhost:5542/sdf-editor/', ...only] = process.argv.slice(2)
+const { realBrowser } = await import('file:///C:/Users/nifty/Documents/dev/Aya/scripts/browser.mjs')
+
+const args = process.argv.slice(2)
+const headed = args.includes('--headed') && args.splice(args.indexOf('--headed'), 1).length > 0
+const [url = 'http://localhost:5542/sdf-editor/', ...only] = args
 const out = resolve(import.meta.dirname, '../public/examples')
 mkdirSync(out, { recursive: true })
 
-const launch = () => chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
+const headless = () => chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 // a fresh browser each, so a heavy scene cannot hold up the next
 let browser
 async function opened() {
   await browser?.close()
-  browser = await launch()
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 })
+  let page
+  if (headed) ({ browser, page } = await realBrowser({ size: [1280, 800], viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 }))
+  else {
+    browser = await headless()
+    page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 })
+  }
   page.on('pageerror', (e) => console.log('pageerror', e.message))
   await page.goto(url)
   await page.waitForFunction(() => document.querySelector('[data-storage-status]')?.textContent.includes('Untitled') || document.querySelector('[data-start]'), null, { timeout: 60000 })

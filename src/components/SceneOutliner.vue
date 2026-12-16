@@ -49,7 +49,11 @@
         </button>
         <span v-else class="toggle" />
         <span class="type" :style="{ color: KINDS[r.kind]?.color }">
-          <q-icon :name="r.icon" />
+          <template v-if="thumbOf(r.node.id)">
+            <img class="thumb" :src="thumbOf(r.node.id)" alt="" />
+            <span class="kind" />
+          </template>
+          <q-icon v-else :name="r.icon" />
           <span v-if="r.mark" class="mark">{{ r.mark }}</span>
         </span>
         <input
@@ -99,12 +103,13 @@
 <script setup>
 // The scene as Blender's Outliner draws it: compact rows with disclosure triangles and indent guides, each node's type
 // icon coloured by its kind, a combine's blend width and a shape's material. Actions sit in the context menu and keys.
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue"
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue"
 import { copyToClipboard, useQuasar } from "quasar"
 import { CATALOGUE } from "src/sdf/catalogue.js"
 import { quickExport } from "src/lib/export-code"
 import ExportDialog from "./ExportDialog.vue"
 import LibraryPicker from "./LibraryPicker.vue"
+import { createNodeIcons } from "src/lib/node-icons.js"
 
 const props = defineProps({ root: { type: Object, required: true } })
 const sdfScene = inject("sdf_scene")
@@ -113,7 +118,21 @@ const doSelect = inject("doSelect")
 const engine = inject("engine", null)
 const exporting = ref(null)
 const validateDrop = inject("validateDrop")
+const globalSettings = inject("global_settings")
 const $q = useQuasar()
+
+// each row's picture of its subtree, drawn in idle time; a new scene comes on a new engine
+const icons = shallowRef(null)
+const drawn = ref(0)
+const countDrawn = () => drawn.value++
+watch(sdfScene, (scene) => {
+  icons.value?.events.removeEventListener("icons", countDrawn)
+  icons.value?.dispose()
+  icons.value = scene && engine?.value && !engine.value.isDisposed ? createNodeIcons({ engine: engine.value, sdf: scene, march: () => globalSettings.value.display.raymarch }) : null
+  icons.value?.events.addEventListener("icons", countDrawn)
+}, { immediate: true, flush: "sync" })
+onBeforeUnmount(() => icons.value?.dispose())
+const thumbOf = (id) => drawn.value >= 0 && icons.value?.iconFor(id).url
 
 const INDENT = 14
 // one hue per kind, as Blender colours object, modifier and data icons
@@ -458,6 +477,20 @@ function copy(c) {
     bottom: -5px;
     font: 700 10px/1 monospace;
   }
+}
+.thumb {
+  width: 18px;
+  height: 18px;
+}
+// the kind's colour, under its picture
+.kind {
+  position: absolute;
+  left: -2px;
+  bottom: -1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 .name {
   min-width: 0;

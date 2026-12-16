@@ -4,6 +4,7 @@
 import { Scene, ArcRotateCamera, Vector3 } from '@babylonjs/core'
 import { createRaymarcher } from 'src/sdf/babylon/index.js'
 import { surfaceBox } from './surface-box.js'
+import { distanceToFit } from './framing.js'
 export { surfaceBox }
 
 const AXES = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] }
@@ -46,13 +47,16 @@ export function createNodePreview({ engine, canvas, march }) {
 
   // frames the surface's box, then refines on what the next pictures show
   function frame() {
-    box = surfaceBox(raymarcher.program())
+    // the measured box, when it comes, sizes the distance colours and the slice's reach; the pictures fit the view
+    const program = raymarcher.program()
+    box = surfaceBox(program, (measured) => raymarcher.program() === program && (box = measured))
     camera.target.set(...box.centre)
     const main = engine.scenes[0]?.activeCamera
     if (view.mode === 'distance') [camera.alpha, camera.beta] = FACING[view.axis]
     else if (main?.alpha !== undefined) [camera.alpha, camera.beta] = [main.alpha, main.beta]
-    const shorter = Math.tan(camera.fov / 2) * Math.min(1, canvas.width / canvas.height)
-    camera.radius = framedHalf() / (FILL * shorter) + (view.mode === 'distance' ? 0 : framedHalf())
+    const aspect = canvas.width / canvas.height
+    if (view.mode === 'distance') camera.radius = framedHalf() / (FILL * Math.tan(camera.fov / 2) * Math.min(1, aspect))
+    else camera.radius = distanceToFit(camera, box, aspect, FILL)
     fitting = 2
   }
 
