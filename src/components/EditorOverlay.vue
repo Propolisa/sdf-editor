@@ -4,11 +4,31 @@
     after-class="se_panel_root"
     separator-style="background:#ccc"
     class="absolute-full"
-    :horizontal="orientation == 'portrait-primary' || orientation ==  'portrait-secondary' ? false : true"
-    v-model="menuWidth" unit="px" 
+    :class="{ narrow }"
+    :horizontal="narrow || !portrait"
+    :disable="narrow"
+    :model-value="narrow ? 48 : menuWidth"
+    unit="px"
+    @update:model-value="(w) => narrow || (menuWidth = w)"
   >
   <template #before>
-     <q-bar class="fit" >
+     <q-bar v-if="narrow" class="fit narrow-bar" data-narrow-bar>
+      <q-btn flat icon="mdi-menu" aria-label="Menu">
+        <q-menu>
+          <q-list style="min-width: 220px">
+            <q-item v-close-popup clickable @click="openStorage('projects')"><q-item-section avatar><q-icon name="mdi-folder-multiple-outline" /></q-item-section><q-item-section>Projects</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="openStorage('storage')"><q-item-section avatar><q-icon name="mdi-database-cog-outline" /></q-item-section><q-item-section>Storage</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="showSheet('settings')"><q-item-section avatar><q-icon name="mdi-cog-outline" /></q-item-section><q-item-section>Settings</q-item-section></q-item>
+            <q-item v-close-popup clickable @click="showCheatSheet = true"><q-item-section avatar><q-icon name="mdi-help-circle-outline" /></q-item-section><q-item-section>Help</q-item-section></q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+      <StorageStatus compact />
+      <q-space />
+      <q-btn flat icon="mdi-file-tree-outline" aria-label="Scene" :class="{ on: sheet.open && sheet.tab === 'tree' }" @click="showSheet('tree')" />
+      <q-btn flat icon="mdi-tune-variant" aria-label="Properties" :class="{ on: sheet.open && sheet.tab === 'props' }" @click="showSheet('props')" />
+    </q-bar>
+     <q-bar v-else class="fit" >
       <q-btn dense flat icon="mdi-palette" />
       <div>
         SDF Editor
@@ -27,14 +47,15 @@
     before-class="sdfe-do-not-overflow"
     after-class="se_panel_root"
     class="fill"
-    :horizontal="orientation == 'portrait-primary' || orientation ==  'portrait-secondary' ? true : false"
+    :class="{ 'sheet-mode': narrow }"
+    :horizontal="portrait"
     v-model="splitWidth"
   >
     <template #before>
-     <SidePane :open="showSettings" storage-key="settings-pane-width">
-      <template #pane><GlobalSettingsPane /></template>
+     <SidePane :open="showSettings && !narrow" storage-key="settings-pane-width">
+      <template #pane><GlobalSettingsPane v-if="!narrow" /></template>
       <div class="">
-        <q-page-sticky class="q-pa-md" style="z-index: 99999; position:absolute" position="top-left">
+        <q-page-sticky v-if="!narrow" class="q-pa-md" style="z-index: 99999; position:absolute" position="top-left">
           <SceneSelector />
           <div>
             <q-btn
@@ -57,6 +78,9 @@
         </q-page-sticky>
       </div>
       <CheatSheetOverlay v-model="showCheatSheet" />
+      <MobileSheet v-if="narrow" v-model:open="sheet.open" v-model:tab="sheet.tab">
+        <template #settings><GlobalSettingsPane /></template>
+      </MobileSheet>
 
       <slot />
      </SidePane>
@@ -67,16 +91,17 @@
         after-class="se_panel"
         id="splitter_view"
         v-model="splitPanelHeight"
-         :horizontal="orientation == 'portrait-primary' || orientation ==  'portrait-secondary' ? undefined : true"
+         :horizontal="!portrait"
         :limits="[20, 80]"
       >
         <template #before>
-          <q-scroll-area class="scene-tree" style="height: 100%">
-            <TreeNode :node="sdf_scene.root" :selected="selected" />
-          </q-scroll-area>
+          <Teleport defer to="#sheet-tree" :disabled="!narrow">
+          <SceneOutliner :root="sdf_scene.root" />
+          </Teleport>
         </template>
 
         <template #after>
+          <Teleport defer to="#sheet-props" :disabled="!narrow">
           <div class="column no-wrap" style="height: 100%">
           <NodePreview />
           <div class="prop-container" style="min-height: 0">
@@ -173,6 +198,7 @@
             </q-tab-panels>
           </div>
           </div>
+          </Teleport>
         </template>
       </q-splitter>
     </template>
@@ -184,25 +210,27 @@
 <script>
 import SD_LIB from "src/lib/sd-lib"
 import { ref, computed, watch as vueWatch } from "vue" // only if you still need watch in setup of other comps
-import TreeNode from "./TreeNode.vue"
+import SceneOutliner from "./SceneOutliner.vue"
 import LibraryPicker from "./LibraryPicker.vue"
 import PropertyField from "./PropertyField.vue"
 import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
 import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
-import NodePreview from "./NodePreview.vue"
+import MobileSheet from "./MobileSheet.vue"
 import StorageStatus from "./storage/StorageStatus.vue"
-import { storage } from "src/stores/scenes"
-import { useScreenOrientation } from "@vueuse/core"
+import { storage, ui } from "src/stores/scenes"
+import NodePreview from "./NodePreview.vue"
+import { useScreenOrientation, useMediaQuery } from "@vueuse/core"
 import { useIntervalFn } from 'src/composables/useIntervalFn.js'
 
 export default {
   name: "EditorOverlay",
   components: {
     SceneSelector,
+    MobileSheet,
     StorageStatus,
-    TreeNode,
+    SceneOutliner,
     PropertyField,
     LibraryPicker,
     CheatSheetOverlay,
@@ -228,7 +256,10 @@ export default {
       const mm = String(d.getMinutes()).padStart(2, '0')
       return `${dayName} ${day}, ${hh}:${mm}`
     })
-    return { time, orientation, formattedTime }
+    // a phone or a small tablet: the viewport full screen, the panels in a sheet
+    const narrow = useMediaQuery("(max-width: 900px)")
+    const portrait = computed(() => orientation.value?.startsWith("portrait") ?? false)
+    return { time, orientation, portrait, narrow, formattedTime }
   },
 
   
@@ -255,7 +286,9 @@ export default {
 
       // the settings pane, kept open or closed across visits
       showSettings: storage.prefs.get("settings-pane-open", localStorage.getItem("settings-pane-open") !== "false"),
-      showCheatSheet: false
+      showCheatSheet: false,
+      // the narrow layout's sheet: open, and which panel it shows
+      sheet: { open: false, tab: "tree" }
     }
   },
 
@@ -306,6 +339,12 @@ export default {
   },
 
   methods: {
+    showSheet(tab) {
+      this.sheet = { open: !(this.sheet.open && this.sheet.tab === tab), tab }
+    },
+    openStorage(tab) {
+      Object.assign(ui, { dialog: true, tab })
+    },
     
     // —— Modifiers & tree ops ——
     onModifierPick(val, i) {
@@ -386,5 +425,22 @@ export default {
 </script>
 
 <style scoped lang="scss">
-/* no extra styles needed */
+.narrow-bar {
+  padding: 0 4px;
+}
+.narrow-bar .q-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+.narrow-bar .q-btn.on {
+  color: var(--q-primary);
+}
+.sheet-mode > :deep(.q-splitter__before) {
+  width: 100% !important;
+  height: 100% !important;
+}
+.sheet-mode > :deep(.q-splitter__separator),
+.sheet-mode > :deep(.q-splitter__after) {
+  display: none;
+}
 </style>

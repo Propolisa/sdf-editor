@@ -128,6 +128,9 @@ function setupCamera(scene, canvas) {
   )
   camera.setTarget(Vector3.Zero())
   camera.attachControl(canvas, true)
+  // a pinch keeps the scene under the fingers, never zooming through the target
+  camera.useNaturalPinchZoom = true
+  camera.lowerRadiusLimit = 0.1
   // camera.wheelPrecision = 50;
 
   camera.onViewMatrixChangedObservable.add(() => {

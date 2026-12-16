@@ -1,0 +1,502 @@
+<template>
+  <div class="outliner column no-wrap fit" data-outliner>
+    <div class="outliner-head row items-center no-wrap">
+      <span class="col text-caption">Scene</span>
+      <q-btn ref="adder" flat dense round size="sm" icon="mdi-plus" aria-label="Add">
+        <q-tooltip>Add to {{ nameOf(addTarget()) }} (Shift A)</q-tooltip>
+        <q-menu ref="addMenu" @hide="restoreFocus">
+          <LibraryPicker @set-model="add" />
+        </q-menu>
+      </q-btn>
+    </div>
+    <div
+      ref="list"
+      class="outliner-rows col"
+      role="tree"
+      aria-label="Scene"
+      tabindex="0"
+      @keydown="onKey"
+    >
+      <div
+        v-for="r in rows"
+        :key="r.node.id"
+        role="treeitem"
+        class="row-item"
+        :class="{ selected: r.node.id === selectedId, [`drop-${dropAt?.place}`]: dropAt?.id === r.node.id }"
+        :aria-level="r.depth + 1"
+        :aria-selected="r.node.id === selectedId"
+        :aria-expanded="r.node.children.length ? !closed.has(r.node.id) : undefined"
+        :data-id="r.node.id"
+        :style="{ paddingLeft: `${r.depth * INDENT + 2}px`, '--drop-indent': `${r.depth * INDENT + 20}px` }"
+        draggable="true"
+        @click="select(r.node)"
+        @dblclick="rename(r.node)"
+        @contextmenu="select(r.node)"
+        @dragstart="(e) => dragStart(e, r.node)"
+        @dragover="(e) => dragOverRow(e, r)"
+        @dragend="dropAt = null"
+        @drop="(e) => drop(e)"
+      >
+        <span
+          v-for="(owner, level) in r.ancestors"
+          :key="level"
+          class="guide"
+          :class="{ tinted: owner === selectedId }"
+          :style="{ left: `${level * INDENT + 10}px` }"
+        />
+        <button v-if="r.node.children.length" type="button" class="toggle" :aria-label="closed.has(r.node.id) ? 'Open' : 'Close'" @click.stop="toggle(r.node)">
+          <q-icon name="mdi-menu-right" :class="{ open: !closed.has(r.node.id) }" />
+        </button>
+        <span v-else class="toggle" />
+        <span class="type" :style="{ color: KINDS[r.kind]?.color }">
+          <q-icon :name="r.icon" />
+          <span v-if="r.mark" class="mark">{{ r.mark }}</span>
+        </span>
+        <input
+          v-if="renaming === r.node.id"
+          :ref="focusInput"
+          class="rename"
+          :value="nameOf(r.node)"
+          aria-label="Name"
+          @click.stop
+          @keydown.stop.enter="$event.target.blur()"
+          @keydown.stop.esc="renaming = null"
+          @blur="finishRename(r.node, $event)"
+        />
+        <span v-else class="name ellipsis">{{ nameOf(r.node) }}</span>
+        <span v-for="m in r.modifiers" :key="m.icon" class="modifier" :style="{ color: KINDS[m.kind]?.color }">
+          <q-icon :name="m.icon" /><q-tooltip>{{ m.titles }}</q-tooltip>
+        </span>
+        <span class="col" />
+        <span v-if="r.badge" class="badge">{{ r.badge }}</span>
+        <span v-if="r.swatch" class="swatch" :style="{ background: r.swatch }" />
+      </div>
+    </div>
+
+    <q-menu context-menu touch-position :target="$refs.list" @before-show="menuNode = current()">
+      <q-list dense style="min-width: 220px">
+        <q-item v-close-popup clickable :disable="!isCombine(menuNode)" @click="openAdd"><q-item-section>Add</q-item-section><q-item-section side>Shift A</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="duplicate(menuNode)"><q-item-section>Duplicate</q-item-section><q-item-section side>Shift D</q-item-section></q-item>
+        <q-item v-close-popup clickable @click="rename(menuNode)"><q-item-section>Rename</q-item-section><q-item-section side>F2</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="remove(menuNode)"><q-item-section>Delete</q-item-section><q-item-section side>X</q-item-section></q-item>
+        <q-separator />
+        <q-item v-close-popup clickable @click="exporting = menuNode"><q-item-section>Export code…</q-item-section></q-item>
+        <q-item clickable>
+          <q-item-section>Copy as</q-item-section>
+          <q-item-section side><q-icon name="mdi-chevron-right" /></q-item-section>
+          <q-menu anchor="top end" self="top start">
+            <q-list dense>
+              <q-item v-for="c in COPIES" :key="c.label" v-close-popup clickable @click="copy(c)"><q-item-section>{{ c.label }}</q-item-section></q-item>
+            </q-list>
+          </q-menu>
+        </q-item>
+      </q-list>
+    </q-menu>
+    <ExportDialog :node="exporting" @close="exporting = null" />
+  </div>
+</template>
+
+<script setup>
+// The scene as Blender's Outliner draws it: compact rows with disclosure triangles and indent guides, each node's type
+// icon coloured by its kind, a combine's blend width and a shape's material. Actions sit in the context menu and keys.
+import { computed, inject, nextTick, reactive, ref } from "vue"
+import { copyToClipboard, useQuasar } from "quasar"
+import { CATALOGUE } from "src/sdf/catalogue.js"
+import { quickExport } from "src/lib/export-code"
+import ExportDialog from "./ExportDialog.vue"
+import LibraryPicker from "./LibraryPicker.vue"
+
+const props = defineProps({ root: { type: Object, required: true } })
+const sdfScene = inject("sdf_scene")
+const state = inject("state")
+const doSelect = inject("doSelect")
+const engine = inject("engine", null)
+const exporting = ref(null)
+const validateDrop = inject("validateDrop")
+const $q = useQuasar()
+
+const INDENT = 14
+// one hue per kind, as Blender colours object, modifier and data icons
+const KINDS = {
+  shape: { color: "#f2a65a" },
+  combine: { color: "#6aa9ff" },
+  warp: { color: "#b993f5" },
+  modify: { color: "#5fd08f" },
+}
+const SHAPE_ICONS = [
+  [/Bunny/, "mdi-rabbit"],
+  [/Sphere|ScSphere/, "mdi-circle-outline"],
+  [/Ellipsoid/, "mdi-egg-outline"],
+  [/BoxFrame/, "mdi-cube-scan"],
+  [/RoundBox/, "mdi-checkbox-blank-outline"],
+  [/Box/, "mdi-cube-outline"],
+  [/Pyramid/, "mdi-pyramid"],
+  [/Octahedron/, "mdi-octahedron"],
+  [/HexPrism/, "mdi-hexagon-outline"],
+  [/TriPrism|Triangle/, "mdi-triangle-outline"],
+  [/CappedTorus/, "mdi-circle-slice-6"],
+  [/Torus/, "mdi-circle-double"],
+  [/Link/, "mdi-link-variant"],
+  [/Capsule/, "mdi-pill"],
+  [/Cylinder|Tubular/, "mdi-cylinder"],
+  [/Hub/, "mdi-hubspot"],
+  [/Cone/, "mdi-cone"],
+  [/SolidAngle/, "mdi-angle-acute"],
+  [/Plane/, "mdi-square-outline"],
+  [/Gyroid|Wave/, "mdi-sine-wave"],
+  [/Bezier/, "mdi-vector-bezier"],
+]
+const COMBINE_ICONS = [
+  [/Union/, "mdi-set-all"],
+  [/Subtract/, "mdi-set-left"],
+  [/Intersect/, "mdi-set-center"],
+  [/Displace/, "mdi-waves"],
+]
+const WARP_ICONS = [
+  [/Translate/, MOVE],
+  [/Rotate/, TURN],
+  [/Scale/, SIZE],
+  [/Symmetry|Fold/, "mdi-mirror"],
+  [/Array/, "mdi-dots-grid"],
+  [/Twist|Bend/, "mdi-rotate-orbit"],
+]
+const kindOf = (op) => CATALOGUE[op]?.kind ?? "shape"
+const iconOf = (op) => {
+  const table = { shape: SHAPE_ICONS, combine: COMBINE_ICONS, warp: WARP_ICONS }[kindOf(op)] ?? []
+  return table.find(([pattern]) => pattern.test(op))?.[1] ?? { shape: "mdi-shape-outline", warp: "mdi-axis-arrow", modify: "mdi-rounded-corner" }[kindOf(op)] ?? "mdi-set-all"
+}
+// a combine's variant, marked beside its glyph: smooth or chamfer
+const markOf = (op) => (/Smooth/.test(op) ? "~" : /Chamfer/.test(op) ? "/" : "")
+const fixed = (v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Number(v.toPrecision(2)).toString())
+const badgeOf = (node) => {
+  const [name] = CATALOGUE[node.op]?.args?.[0] ?? []
+  return kindOf(node.op) === "combine" && typeof node.args?.[name] === "number" ? `${name} ${fixed(node.args[name])}` : ""
+}
+const swatchOf = (node) => {
+  const m = node.material
+  if (kindOf(node.op) !== "shape" || typeof m?.r !== "number") return ""
+  return `rgb(${[m.r, m.g, m.b].map((c) => Math.round(c * 255)).join(",")})`
+}
+// what a modifier changes, as icons: none where it leaves the shape as it was (a move by zero, a scale by one)
+const MOVE = "mdi-arrow-all", TURN = "mdi-rotate-3d-variant", SIZE = "mdi-resize"
+const near = (a, b) => Math.abs(a - b) < 1e-5
+const same = (a, b) => (Array.isArray(a) ? a.every((v, i) => near(v, b[i])) : near(a, b))
+function changesOf(m) {
+  if (m.op === "opTransform") {
+    const t = m.args.transform, cols = [0, 4, 8].map((o) => [t[o], t[o + 1], t[o + 2]])
+    const lengths = cols.map((c) => Math.hypot(...c))
+    const turned = cols.some((c, i) => c.some((v, j) => !near(v / lengths[i], i === j ? 1 : 0)))
+    return [[12, 13, 14].some((i) => !near(t[i], 0)) && MOVE, turned && TURN, lengths.some((l) => !near(l, 1)) && SIZE].filter(Boolean)
+  }
+  const defaults = CATALOGUE[m.op]?.defaults ?? {}
+  const identity = /^op(Translate|Rotate[XYZE]|Scale)$/.test(m.op) && Object.entries(defaults).every(([k, v]) => same(m.args[k], v))
+  return identity ? [] : [iconOf(m.op)]
+}
+// a node's modifier stack as one icon per kind of change, its titles in the tooltip
+const modifiersOf = (node) => {
+  const byIcon = new Map()
+  for (const m of node.modifiers)
+    for (const icon of changesOf(m)) {
+      const seen = byIcon.get(icon) ?? byIcon.set(icon, { icon, kind: kindOf(m.op), titles: [] }).get(icon)
+      seen.titles.push(CATALOGUE[m.op]?.title ?? m.op)
+    }
+  return [...byIcon.values()].map((m) => ({ ...m, titles: m.titles.join(", ") }))
+}
+const nameOf = (node) => (node ? node.name || CATALOGUE[node.op]?.title || node.def?.title || node.op : "")
+const isCombine = (node) => !!node && validateDrop(node.id)
+
+const closed = reactive(new Set())
+const rows = computed(() => {
+  const out = []
+  const walk = (node, depth, ancestors) => {
+    out.push({ node, depth, ancestors, kind: kindOf(node.op), icon: iconOf(node.op), mark: markOf(node.op), badge: badgeOf(node), swatch: swatchOf(node), modifiers: modifiersOf(node) })
+    if (!closed.has(node.id)) for (const child of node.children) walk(child, depth + 1, [...ancestors, node.id])
+  }
+  walk(props.root, 0, [])
+  return out
+})
+const selectedId = computed(() => state.value.selected_shape_id)
+const current = () => rows.value.find((r) => r.node.id === selectedId.value)?.node ?? props.root
+const menuNode = ref(null)
+
+const list = ref(null)
+const addMenu = ref(null)
+const restoreFocus = () => list.value?.focus()
+const select = (node) => {
+  doSelect(node)
+  list.value?.focus()
+}
+const toggle = (node) => (closed.has(node.id) ? closed.delete(node.id) : closed.add(node.id))
+
+// where Add puts a node: into the selected combine, else beside the selected node
+const addTarget = () => {
+  const node = menuNode.value ?? current()
+  return isCombine(node) ? node : node.parent ?? props.root
+}
+const openAdd = () => nextTick(() => addMenu.value?.show())
+function add(picked) {
+  addMenu.value?.hide()
+  if (!picked) return
+  const parent = addTarget()
+  closed.delete(parent.id)
+  const made = sdfScene.value.addNode(parent.id, picked.value)
+  menuNode.value = null
+  if (made) select(made)
+}
+function duplicate(node) {
+  if (!node?.parent) return
+  const made = sdfScene.value.duplicateNode(node.id, true)
+  if (made) select(made)
+}
+function remove(node) {
+  if (!node?.parent) return
+  const siblings = node.parent.children, at = siblings.indexOf(node)
+  const next = siblings[at + 1] ?? siblings[at - 1] ?? node.parent
+  sdfScene.value.removeNodeById(node.id)
+  select(next)
+}
+
+const renaming = ref(null)
+const rename = (node) => (renaming.value = node?.id ?? null)
+const focusInput = (el) => {
+  if (el && document.activeElement !== el) {
+    el.focus()
+    el.select()
+  }
+}
+function finishRename(node, event) {
+  if (renaming.value !== node.id) return
+  renaming.value = null
+  const name = event.target.value.trim()
+  if (name && name !== nameOf(node)) node.name = name
+  restoreFocus()
+}
+
+function onKey(event) {
+  const node = current(), at = rows.value.findIndex((r) => r.node === node)
+  const step = (d) => rows.value[at + d] && select(rows.value[at + d].node)
+  const key = event.key
+  const actions = {
+    ArrowDown: () => step(1),
+    ArrowUp: () => step(-1),
+    ArrowRight: () => (node.children.length && closed.has(node.id) ? toggle(node) : step(1)),
+    ArrowLeft: () => (node.children.length && !closed.has(node.id) ? toggle(node) : node.parent && select(node.parent)),
+    F2: () => rename(node),
+    Delete: () => remove(node),
+    x: () => !event.shiftKey && remove(node),
+    D: () => event.shiftKey && duplicate(node),
+    A: () => event.shiftKey && ((menuNode.value = null), openAdd()),
+  }
+  const action = actions[key.length === 1 && event.shiftKey ? key.toUpperCase() : key]
+  if (!action || event.ctrlKey || event.metaKey || event.altKey) return
+  event.preventDefault()
+  action()
+}
+
+// drag as in Blender's Outliner: between rows reorders, onto a group parents into it; order matters (Subtract)
+const dragged = ref(null)
+const dropAt = ref(null)
+const inside = (node, ancestor) => {
+  for (let n = node; n; n = n.parent) if (n === ancestor) return true
+  return false
+}
+function dragStart(event, node) {
+  dragged.value = node
+  event.dataTransfer.effectAllowed = "move"
+  event.dataTransfer.setData("text/plain", String(node.id))
+}
+// the place a drop over this row means: before or after it among its siblings, or into it as its last child
+function placeOf(event, r) {
+  const box = event.currentTarget.getBoundingClientRect(), y = (event.clientY - box.top) / box.height
+  const group = isCombine(r.node)
+  if (group && (y > 0.25 && y < 0.75)) return "into"
+  if (!r.node.parent) return group ? "into" : null
+  return y < 0.5 ? "before" : "after"
+}
+function dragOverRow(event, r) {
+  const node = dragged.value, place = node && placeOf(event, r)
+  const parent = place === "into" ? r.node : r.node.parent
+  if (!place || !node.parent || inside(r.node, node) || !isCombine(parent)) return (dropAt.value = null)
+  event.preventDefault()
+  dropAt.value = { id: r.node.id, place, node: r.node }
+}
+function drop(event) {
+  event.preventDefault()
+  const node = dragged.value, at = dropAt.value
+  dragged.value = dropAt.value = null
+  if (!node || !at) return
+  const parent = at.place === "into" ? at.node : at.node.parent
+  let index = at.place === "into" ? parent.children.length : parent.children.indexOf(at.node) + (at.place === "after" ? 1 : 0)
+  if (node.parent === parent && parent.children.indexOf(node) < index) index--
+  closed.delete(parent.id)
+  sdfScene.value.moveNode(node.id, parent.id, index)
+  select(node)
+}
+
+const COPIES = [
+  { label: "Scene JSON at node", text: (n) => JSON.stringify(n.serialize(true), null, "  ") },
+  { label: "Shadertoy (GLSL)", text: (n) => quickExport(n, "shadertoy", engine?.value) },
+  { label: "compute.toys (WGSL)", text: (n) => quickExport(n, "computetoys", engine?.value) },
+]
+// (a node that cannot compile, as an empty combine, says so instead of copying)
+function copy(c) {
+  try {
+    copyToClipboard(c.text(menuNode.value ?? current())).then(() => $q.notify({ message: `Copied ${c.label}` }), () => {})
+  } catch (e) {
+    $q.notify({ type: "negative", message: `Cannot export: ${e.message}` })
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.outliner {
+  color: #e6e6e6;
+  font-size: 12px;
+  user-select: none;
+}
+.outliner-head {
+  height: 28px;
+  padding: 0 6px 0 10px;
+  color: #a8a8a8;
+  border-bottom: 1px solid #3c3c3c;
+}
+.outliner-rows {
+  overflow: auto;
+  outline: none;
+  padding: 2px 0;
+}
+.row-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding-right: 8px;
+  cursor: default;
+  &:nth-child(even) {
+    background: rgba(255, 255, 255, 0.025);
+  }
+  &:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  &.selected {
+    background: #3d5a85;
+  }
+  &.drop-into {
+    outline: 1px solid #6aa9ff;
+    outline-offset: -1px;
+  }
+  &.drop-before::before,
+  &.drop-after::after {
+    content: "";
+    position: absolute;
+    left: var(--drop-indent, 24px);
+    right: 4px;
+    height: 2px;
+    background: #6aa9ff;
+    z-index: 1;
+  }
+  &.drop-before::before {
+    top: -1px;
+  }
+  &.drop-after::after {
+    bottom: -1px;
+  }
+}
+.outliner-rows:focus-within .row-item.selected {
+  background: #4772b3;
+}
+.guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.09);
+  &.tinted {
+    background: #6aa9ff;
+    opacity: 0.75;
+  }
+}
+.toggle {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b8b8b8;
+  cursor: pointer;
+  .q-icon {
+    font-size: 16px;
+    transition: transform 0.12s;
+  }
+  .q-icon.open {
+    transform: rotate(90deg);
+  }
+}
+.type {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  font-size: 15px;
+  .mark {
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    font: 700 10px/1 monospace;
+  }
+}
+.name {
+  min-width: 0;
+  margin-left: 3px;
+}
+.modifier {
+  flex: none;
+  display: inline-flex;
+  font-size: 12px;
+  opacity: 0.9;
+}
+.badge {
+  flex: none;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(106, 169, 255, 0.14);
+  color: #b9d4ff;
+  font: 10px/16px ui-monospace, monospace;
+}
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+.rename {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  margin-left: 3px;
+  padding: 0 4px;
+  border: 1px solid #4772b3;
+  border-radius: 3px;
+  background: #1d1d1d;
+  color: #fff;
+  font: inherit;
+  outline: none;
+}
+@media (pointer: coarse) {
+  .row-item {
+    height: 38px;
+    font-size: 14px;
+  }
+  .toggle {
+    width: 28px;
+    height: 32px;
+  }
+  .type {
+    font-size: 18px;
+  }
+}
+</style>
