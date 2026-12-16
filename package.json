@@ -19,7 +19,7 @@
     "build": "quasar build",
     "postinstall": "quasar prepare",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist",
+    "deploy": "gh-pages -d dist/spa",
     "build:sdf": "node scripts/build-sdf.mjs",
     "test:sdf": "node scripts/build-sdf.mjs --check && node tests/sdf-program.mjs && node tests/sdf-ops.mjs && node tests/sdf-cs.mjs && node tests/sdf-program-gpu.mjs && node tests/dual-contouring.mjs && node tests/prune.mjs && node tests/prune-gpu.mjs && node tests/edit.mjs"
   },
