@@ -10,21 +10,30 @@
     <div v-else-if="field.kind === 'blend'" class="row items-center no-wrap q-gutter-sm">
       <q-slider dark dense :model-value="modelValue" :min="0" :max="2" :step="0.01" class="col"
         @update:model-value="(v) => emit('update:modelValue', v)" />
-      <vector-or-scalar-editor :model-value="modelValue" @update:model-value="(v) => emit('update:modelValue', v)" />
+      <vector-or-scalar-editor :model-value="modelValue" :default-value="fallback" @update:model-value="(v) => emit('update:modelValue', v)" />
     </div>
-    <vector-or-scalar-editor v-else :model-value="field.show(modelValue)"
+    <vector-or-scalar-editor v-else :model-value="field.show(modelValue)" :default-value="fallback === null ? null : field.show(fallback)"
       @update:model-value="(v) => emit('update:modelValue', field.store(field.kind === 'count' ? v.map?.(Math.round) ?? Math.round(v) : v))" />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, inject } from 'vue'
 import VectorOrScalarEditor from './VectorOrScalarEditor.vue'
 import { fieldOf } from 'src/sdf/fields.js'
 
 const props = defineProps({ modelValue: { type: [Number, Array], required: true }, op: String, name: String, type: String })
 const emit = defineEmits(['update:modelValue'])
 const field = computed(() => fieldOf(props.op, props.name, props.type))
+const sdfScene = inject('sdf_scene')
+// the op's own value for this argument, which Backspace puts back
+const fallback = computed(() => {
+  try {
+    return sdfScene.value?._makeConfigFromLib(props.op).args?.[props.name] ?? null
+  } catch {
+    return null
+  }
+})
 
 // a transform is edited as position, rotation in degrees and scale
 const TRANSFORM_PARTS = { Position: 'position', Rotation: 'rotation', Scale: 'scale' }

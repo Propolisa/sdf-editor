@@ -16,6 +16,14 @@ const SAMPLES = 16
 // the view's pixels for each CSS pixel: the device's, at most 2
 export const nativeRatio = () => Math.min(devicePixelRatio, 2)
 
+// what local view shows: the node alone, still placed and warped by its ancestors, or the whole tree given 0
+export function shownTree(sdf, id) {
+  const path = []
+  for (let n = id && sdf.findNodeById(id); n; n = n.parent) path.unshift(n)
+  if (!path.length) return sdf.root
+  return path.reduceRight((inner, n) => Object.create(n, { op: { value: 'opUnion' }, children: { value: [inner] } }))
+}
+
 export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state) {
   const engine = scene.getEngine()
   // the Resolution setting is the least the march draws, in its CSS pixels a march pixel
@@ -46,10 +54,12 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       selected: state.selected_shape_id,
     }),
   })
-  raymarcher.setTree(sdf.root, { prune: PATHS.prune })
+  const show = () => raymarcher.setTree(shownTree(sdf, state.local_view), { prune: PATHS.prune })
+  show()
   scene.onAfterRenderObservable.add(() => adaptive.frame(raymarcher.changes()))
   raymarcher.adaptive = adaptive
-  sdf.onNeedsRedrawObservable.add(() => raymarcher.setTree(sdf.root, { prune: PATHS.prune }))
+  sdf.onNeedsRedrawObservable.add(show)
+  watch(toRef(state, 'local_view'), show)
   scene.onAfterRenderObservable.add(() => {
     state.selected_shape_id_buffer = raymarcher.hovered()
   })

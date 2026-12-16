@@ -324,10 +324,22 @@ export function interpreter(target, library, ops, { cells = false, count = false
   return [...preamble(target, library, names, { cells, count, gradient }), lengths(target, names), ...formsOf(gradient).map((f) => signature(target, f, body(f)))].join('\n')
 }
 
+// a register of the specialised code, read at a constant index
+const REGISTER = /\b(points|distances|colours|ids)\[(\d+)\]/g
+const REGISTER_TYPES = { points: 'vec3', distances: 'f32', colours: 'vec4', ids: 'f32' }
+// the lines with each register a variable of its own in place of the arrays, for drivers that miscompile them
+function scalarRegisters(target, lines) {
+  const renamed = ['points[0] = p;', ...lines].map((l) => l.replace(REGISTER, '$1_$2'))
+  const used = new Set(renamed.join('\n').match(/\b(points|distances|colours|ids)_\d+\b/g))
+  const zero = (type) => (type === 'f32' ? '0.0' : target.construct(type, ['0.0']))
+  return [...[...used].map((n) => target.declare(true, n, REGISTER_TYPES[n.split('_')[0]], zero(REGISTER_TYPES[n.split('_')[0]]))), ...renamed]
+}
+
 /** a shader for programs of this one's structure, its numbers still read from the texture. Several of them go in one
  * shader by name (each pair named sdfDistance<name> and sdfSurface<name>), one alone made with shared, the ops of all,
- * holding the declarations they share */
-export function specialised(target, library, program, { cells = false, count = false, gradient = false, name = '', shared = undefined } = {}) {
+ * holding the declarations they share. Its constructs can be turned off for drivers that miscompile them: skips (a
+ * bound's test around what it skips) and arrays (scalars: each register a variable; not for the gradient's form) */
+export function specialised(target, library, program, { cells = false, count = false, gradient = false, name = '', shared = undefined, skips = true, scalars = false } = {}) {
   const t = program.texels
   const all = libraryOf(library)
   const names = new Set()
@@ -341,7 +353,7 @@ export function specialised(target, library, program, { cells = false, count = f
         const inner = block(at + BOUND_TEXELS, past, surface).map((l) => `  ${l}`)
         const sphere = `sdfTexel(${at + 1})`, margin = `sdfTexel(${at}).w`
         if (op === FIRST && surface === 'near') lines.push(`if (${far(sphere, margin, 'reach', surface)}) {`, ...lowered(target, sphere, margin, a).map((l) => `  ${l}`), '} else {', ...inner, '}')
-        else if (op === FIRST) lines.push(...inner)
+        else if (op === FIRST || !skips) lines.push(...inner)
         else lines.push(`if (!(${far(sphere, margin, against(target, surface, op === CUT, a), surface)})) {`, ...inner, '}')
         at = past
         continue
@@ -354,7 +366,11 @@ export function specialised(target, library, program, { cells = false, count = f
     }
     return lines
   }
-  const body = (surface) => [...(cells ? farCell(target, surface) : []), ...registers(target, surface), ...block(0, program.length, surface), ...ending(target, surface)]
+  const body = (surface) => {
+    const code = [...block(0, program.length, surface), ...ending(target, surface)]
+    const held = scalars && surface !== 'near' ? scalarRegisters(target, code) : [...registers(target, surface), ...code]
+    return [...(cells ? farCell(target, surface) : []), ...held]
+  }
   const forms = formsOf(gradient).map((f) => signature(target, f, body(f), name))
   const declared = shared === undefined ? names : shared && new Set([...shared].filter((n) => OPS[n]))
   return [...(declared ? preamble(target, library, declared, { cells, count, gradient }) : []), ...forms].join('\n')

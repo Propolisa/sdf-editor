@@ -4,7 +4,7 @@
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
         <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
         <StatsOverlay v-if="stats" :stats="stats" />
-        <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" @close="diagnosing = false" />
+        <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
@@ -52,7 +52,7 @@ import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
-import { PATHS, nativeRatio } from "src/lib/postprocess.js"
+import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
 import { createFramePacing } from "src/lib/frame-pacing.js"
 import { setupTouch } from "src/lib/touch-controls.js"
 import { frameTree } from "src/lib/framing.js"
@@ -111,6 +111,7 @@ let canvasResizes = 0
 // the viewport's commands for its toolbars: the tool a drag on the selection uses ('move', 'rotate' or 'scale'),
 // framing a node (0 for everything), undo and redo
 const viewport = reactive({ tool: "move", frame: () => {}, undo: () => {}, redo: () => {} })
+const testVariants = () => window.__editor?.raymarcher?.testVariants() ?? Promise.resolve([])
 const report = () => ({
   ...diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS }),
   "input to frame done (ms, median)": pacing?.latency()?.toFixed(1) ?? "no input yet",
@@ -124,6 +125,8 @@ const canvasKey = ref(0)
 const state = reactive({
   selected_shape_id: 0,
   selected_shape_id_buffer: 0,
+  // the node local view shows alone, 0 for the whole scene
+  local_view: 0,
   trigger_redraw: 1
 })
 
@@ -286,6 +289,7 @@ function setupScene(sceneData) {
   const onKey = (event) => {
     const typing = event.target.closest?.("input, textarea, [contenteditable]")
     if (event.key === "Home" && !typing) return frame(0)
+    if (event.key === "/" && !typing && !event.ctrlKey) return toggleLocalView()
     if (!(event.ctrlKey || event.metaKey)) return
     const key = event.key.toLowerCase()
     if (key === "s") {
@@ -312,7 +316,7 @@ function setupScene(sceneData) {
   sdf.registerAdapter(bazAdapter)
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
-  setupEditorView(scene.value, camera, global_settings, state, sdf)
+  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y))
   let surface = null
   const meshSurface = () => surface?.setTree(sdf.root)
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
@@ -356,6 +360,23 @@ function setupScene(sceneData) {
     stats.value?.dispose()
     stats.value = null
   })
+
+  // Blender's local view: the selection alone, framed; leaving it puts the view back
+  let viewBefore = null
+  const toggleLocalView = () => {
+    if (state.local_view || !state.selected_shape_id) {
+      state.local_view = 0
+      if (viewBefore) {
+        camera.setTarget(viewBefore.target)
+        Object.assign(camera, { alpha: viewBefore.alpha, beta: viewBefore.beta, radius: viewBefore.radius })
+      }
+      viewBefore = null
+      return
+    }
+    viewBefore = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.clone() }
+    state.local_view = state.selected_shape_id
+    frameTree(camera, shownTree(sdf, state.local_view), canvas.value.clientWidth / canvas.value.clientHeight)
+  }
 
   // frames a node by its handle, or the whole scene given 0
   const frame = (id) => {

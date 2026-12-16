@@ -5,8 +5,8 @@
       <div class="matrix-row row no-wrap items-center q-mb-xs" v-for="(row, r) in rows" :key="r">
         <q-input v-for="(num, c) in row" :key="`r${r}c${c}`" dense dark outlined class="vector-cell"
           input-class="vose-text-input-centered" :model-value="shown(num)"
-          @update:model-value="val => updateValue(r * cols + c, val)" @wheel.prevent="onWheel(r * cols + c, $event)"
-          @pointerdown="scrub(r * cols + c, $event)"
+          @update:model-value="val => updateValue(r * cols + c, val)" @wheel="onWheel(r * cols + c, $event)"
+          @pointerdown="scrub(r * cols + c, $event)" @pointerenter="hovered = r * cols + c" @pointerleave="hovered = null"
           :class="cellClasses(r, c, row.length)" />
       </div>
     </template>
@@ -16,7 +16,7 @@
       <div class="matrix-row row no-wrap items-center">
         <q-input v-for="(num, i) in internalValues" :key="i" dense dark outlined class="vector-cell"
           input-class="vose-text-input-centered" :model-value="shown(num)" @update:model-value="val => updateValue(i, val)"
-          @wheel.prevent="onWheel(i, $event)" @pointerdown="scrub(i, $event)"
+          @wheel="onWheel(i, $event)" @pointerdown="scrub(i, $event)" @pointerenter="hovered = i" @pointerleave="hovered = null"
           :class="[cellClasses(0, i, internalValues.length), axisClass(i)]" />
       </div>
     </template>
@@ -24,7 +24,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 const props = defineProps({
   modelValue: {
@@ -39,6 +39,11 @@ const props = defineProps({
   wgslType: {
     type: String,
     default: ''
+  },
+  // the value Backspace over a field puts back, as Blender's
+  defaultValue: {
+    type: [Number, Array],
+    default: null
   }
 })
 const emit = defineEmits(['update:modelValue'])
@@ -147,15 +152,27 @@ function scrub(index, down) {
   window.addEventListener('pointerup', up)
 }
 
+// Ctrl+wheel steps the value under the pointer (Shift finer), as Blender's; the wheel alone scrolls the panel
 function onWheel(index, e) {
+  if (!e.ctrlKey) return
+  e.preventDefault()
   const dir = e.deltaY < 0 ? 1 : -1
-  let step = 1
-  if (e.shiftKey) step *= 0.25
-  if (e.ctrlKey) step *= 4
+  const step = e.shiftKey ? 0.1 : 1
 
   const curr = Number(internalValues.value[index]) || 0
   setValue(index, curr + dir * step)
 }
+
+// Backspace over a field, not typing in it, puts back its default
+const hovered = ref(null)
+function reset(e) {
+  if (e.key !== 'Backspace' || hovered.value === null || props.defaultValue === null || document.activeElement?.closest?.('input, textarea')) return
+  e.preventDefault()
+  const fallback = Array.isArray(props.defaultValue) ? props.defaultValue[hovered.value] : props.defaultValue
+  setValue(hovered.value, fallback)
+}
+window.addEventListener('keydown', reset)
+onBeforeUnmount(() => window.removeEventListener('keydown', reset))
 </script>
 
 <style>

@@ -33,7 +33,8 @@ function webgpu(engine) {
 
 /** engine: the editor's Babylon engine; raymarcher: its main raymarcher; paths: the editor's switches */
 export function diagnose({ engine, raymarcher, paths }) {
-  const caps = engine.getCaps()
+  // a WebGPU engine still starting has no caps yet
+  const caps = engine.getCaps() ?? {}
   const stats = raymarcher?.stats()
   return {
     device: engine.isWebGPU ? 'WebGPU' : `WebGL ${engine.webGLVersion}`,

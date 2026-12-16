@@ -19,6 +19,7 @@ import { LIBRARY as libraryW } from '../gen/library.wgsl.js'
 import { LIBRARY as libraryG } from '../gen/library.glsl.js'
 import * as raymarchW from '../gen/raymarch.wgsl.js'
 import * as raymarchG from '../gen/raymarch.glsl.js'
+import { FILMIC_CODE as FILMIC } from '../world.js'
 
 // the World's values (src/sdf/world.js worldUniforms) the sky reads, and those the lighting reads besides
 const WORLD_SKY = ['skyKind', 'zenith', 'horizon', 'ground', 'sunDirection', 'sunColour', 'sunDisc']
@@ -48,20 +49,6 @@ const SKY = {
   return c;
 }`,
 }
-// linear light to the display's: the ACES filmic curve (Narkowicz's fit) on luminance, so bright light rolls off rather
-// than clips and a colour keeps its hue and saturation
-const FILMIC = {
-  wgsl: `fn filmic(c: vec3f) -> vec3f {
-  let l = max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6);
-  let curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
-  return pow(clamp(c * (curve / l), vec3f(1e-9), vec3f(1.0)), vec3f(1.0 / 2.2));
-}`,
-  glsl: `vec3 filmic(vec3 c) {
-  float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
-  float curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
-  return pow(clamp(c * (curve / l), 1e-9, 1.0), vec3(1.0 / 2.2));
-}`,
-}
 // Solid's rim light along silhouettes
 const RIM = 0.18
 // the steps of the march toward the sun in Rendered
@@ -83,6 +70,15 @@ const NO_SLICE = [0, 0, 1, 0]
 // its pixels that may differ
 const CHECK_SIZE = { width: 48, height: 48 }
 const CHECK_TOLERANCE = 0.002
+// the ways to make a structure's own shader, tried in turn until one draws as the interpreter does: as made, then
+// without the constructs some drivers miscompile
+const VARIANTS = [
+  { label: 'as made' },
+  { label: 'scalars', scalars: true },
+  { label: 'no bound skips', skips: false },
+  { label: 'no cells', cells: false },
+  { label: 'plain', scalars: true, skips: false, cells: false },
+]
 
 // pixels of two march pictures that differ: in what they hit, or beyond a little in colour or depth
 function differences(a, b) {
@@ -821,6 +817,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     release(made?.own)
   }
   // the structure's own shader, started once the interpreter draws and dropped if not made in OWN_BUDGET ms
+  // the variant that drew right last, kept for the device's later structures
+  let variant = 0
+  const ownShader = ({ label, ...v }, debug) => wrapper(specialised(glue.target, glue.library, program, { cells: true, count: debug in DEBUG_VALUE, ...v }), debug)
+
   function specialise(made) {
     if (!own) return
     if (made.ownOf !== structure) {
@@ -828,7 +828,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       made.own = made.ownOf = null
     }
     if (made.tried !== structure && usable(made.general)) {
-      made.own = wrapper(specialised(glue.target, glue.library, program, { cells: true, count: made.debug in DEBUG_VALUE }), made.debug)
+      made.own = ownShader(VARIANTS[variant], made.debug)
       made.ownOf = made.tried = structure
       made.since = performance.now()
     } else if (made.own && !usable(made.own) && performance.now() - made.since > OWN_BUDGET) {
@@ -1016,22 +1016,43 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // (Xclipse on ANGLE's Vulkan), and a picture of both is the test that names no device
   const trusted = (made) => usable(made.own) && made.trusted === structure
   let checked = 'none yet'
+  // the test picture a shader draws, read back
+  async function testPicture(w) {
+    const test = engine.createRenderTargetTexture(CHECK_SIZE, targetOptions())
+    drawInto(w, test, false)
+    const data = await read(test.texture, 0, 0, CHECK_SIZE.width, CHECK_SIZE.height)
+    test.dispose()
+    return data
+  }
+  // each variant of the structure's own shader against the interpreter: [name, pixels that differ, or why none]
+  async function testVariants() {
+    if (!usable(plain.general)) return [['interpreter', 'not ready']]
+    const general = await testPicture(plain.general)
+    const results = []
+    for (const v of VARIANTS) {
+      const w = ownShader(v)
+      const since = performance.now()
+      while (!usable(w) && !w.effect?.getCompilationError?.() && performance.now() - since < OWN_BUDGET) await new Promise((r) => setTimeout(r, 50))
+      const error = w.effect?.getCompilationError?.()
+      results.push([v.label, usable(w) ? `${differences(general, await testPicture(w))} of ${CHECK_SIZE.width * CHECK_SIZE.height} pixels differ` : error ? `failed to compile: ${error.slice(0, 120)}` : 'not made in time'])
+      release(w)
+    }
+    return results
+  }
   async function check(made) {
     made.checking = structure
     const of = structure
-    const draw = async (w) => {
-      const test = engine.createRenderTargetTexture(CHECK_SIZE, targetOptions())
-      drawInto(w, test, false)
-      const data = await read(test.texture, 0, 0, CHECK_SIZE.width, CHECK_SIZE.height)
-      test.dispose()
-      return data
-    }
-    const [general, own] = await Promise.all([draw(made.general), draw(made.own)])
+    const [general, own] = await Promise.all([testPicture(made.general), testPicture(made.own)])
     if (made.ownOf !== of || !general || !own) return
     const differing = differences(general, own)
-    const limit = CHECK_TOLERANCE * CHECK_SIZE.width * CHECK_SIZE.height
-    checked = `${differing} of ${CHECK_SIZE.width * CHECK_SIZE.height} pixels differ${differing > limit ? ': the interpreter draws' : ''}`
-    if (differing > limit) return
+    const failed = differing > CHECK_TOLERANCE * CHECK_SIZE.width * CHECK_SIZE.height
+    const next = failed && variant < VARIANTS.length - 1
+    checked = `${VARIANTS[variant].label}: ${differing} of ${CHECK_SIZE.width * CHECK_SIZE.height} pixels differ${failed ? (next ? `, trying ${VARIANTS[variant + 1].label}` : ': the interpreter draws') : ''}`
+    if (next) {
+      variant++
+      made.tried = made.checking = null
+    }
+    if (failed) return
     made.trusted = of
     drawn = ''
   }
@@ -1213,6 +1234,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       else camera.detachPostProcess(composer)
     },
     hovered: () => hovered,
+    testVariants,
     /** whether the scene's meshes hide the SDF behind them */
     occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */

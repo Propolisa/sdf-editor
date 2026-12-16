@@ -3,6 +3,7 @@
     <div class="row items-center no-wrap q-mb-xs">
       <span class="title">Diagnostics</span>
       <q-space />
+      <q-btn v-if="testVariants" dense flat no-caps size="sm" label="Test shader variants" :loading="testing" @click="test" />
       <q-btn dense flat no-caps size="sm" label="Copy" @click="copy" />
       <q-btn dense flat round size="sm" icon="mdi-close" @click="emit('close')" />
     </div>
@@ -16,10 +17,22 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { copyToClipboard } from 'quasar'
 
-const props = defineProps({ diagnose: { type: Function, required: true } })
+const props = defineProps({ diagnose: { type: Function, required: true }, testVariants: { type: Function, default: null } })
 const emit = defineEmits(['close'])
+// what the last test of the shader variants found, shown with the report
+const variants = ref({})
+const testing = ref(false)
 const report = ref(props.diagnose())
-const timer = setInterval(() => (report.value = props.diagnose()), 1000)
+const timer = setInterval(() => (report.value = { ...props.diagnose(), ...variants.value }), 1000)
+async function test() {
+  testing.value = true
+  try {
+    variants.value = Object.fromEntries((await props.testVariants()).map(([name, result]) => [`variant ${name}`, result]))
+    report.value = { ...props.diagnose(), ...variants.value }
+  } finally {
+    testing.value = false
+  }
+}
 onBeforeUnmount(() => clearInterval(timer))
 const copy = () => copyToClipboard(Object.entries(report.value).map(([k, v]) => `${k}: ${v}`).join('\n'))
 </script>

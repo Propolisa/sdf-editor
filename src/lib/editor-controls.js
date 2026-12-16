@@ -17,7 +17,8 @@ import {
 import { HW_SCALING } from './defaults'
 import { toRef, watch } from 'vue'
 
-export function setupEditorView(scene, camera, global_settings, state, sdf_scene) {
+/** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise */
+export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick) {
   const engine = scene.getEngine()
   // --- Transform State Machine Integration with Realtime Preview ---
   // We'll work with sphereGlass as the selected mesh.
@@ -240,6 +241,7 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
         transformState = TransformState()
         if (state.selected_shape_id) {
           sdf_scene.removeNodeById(state.selected_shape_id)
+          state.selected_shape_id = 0
         }
         return
       }
@@ -285,11 +287,9 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       transformState.baseMeshScreenPos = null
       transformState.mouseTranslation = Vector3.Zero()
       transformState.currentScreenPos = null
-      console.log('Started:', transformState.mode)
       updateTransform()
     } else if (['x', 'y', 'z'].includes(lowerKey)) {
       transformState.axis = transformState.axis === lowerKey ? null : lowerKey
-      console.log('Axis:', transformState.axis)
       updateTransform()
     } else if (lowerKey === 'backspace') {
       if (transformState.inputStr.length > 0) {
@@ -297,7 +297,6 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       }
       transformState.amount =
         transformState.inputStr === '' ? undefined : parseFloat(transformState.inputStr)
-      console.log('Amount:', transformState.amount)
       updateTransform()
     } else if (lowerKey === 'enter') {
       transformState = TransformState()
@@ -355,14 +354,16 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
   // assume canvasEl, scene, sdf_scene, state, transformState, TransformState, toRef, PointerEventTypes are all in scope
 
 // 1) define your handlers
-function handleCanvasClick() {
-  // ↳ POINTERTAP logic
+// a click selects what is under it then, not what the last hover found; a drag (an orbit) selects nothing
+let pressedAt = null
+const press = (e) => (pressedAt = [e.clientX, e.clientY])
+async function handleCanvasClick(event) {
   sdf_scene.onNeedsRedrawObservable.notifyObservers(true);
-  if (!transformState.mode) {
-    const ssid = toRef(state, 'selected_shape_id');
-    ssid.value = toRef(state, 'selected_shape_id_buffer').value;
+  const dragged = pressedAt && Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 4
+  if (!transformState.mode && !dragged) {
+    const id = await pick(event.offsetX, event.offsetY)
+    if (id !== undefined) state.selected_shape_id = id
   }
-  console.log('Transform state cleared due to canvas click');
   if (transformState.mode) {
     transformState = new TransformState();
   }
@@ -372,11 +373,16 @@ function handleCanvasClick() {
 
 // 2) attach to the canvas element
 canvasEl.addEventListener('click', handleCanvasClick);
+canvasEl.addEventListener('pointerdown', press);
+// the view takes the keys as the pointer enters it, as Blender's areas do, unless a field is being typed in
+const focusView = () => document.activeElement?.closest?.('input, textarea, [contenteditable]') || canvasEl.focus({ preventScroll: true })
+canvasEl.addEventListener('pointerenter', focusView);
 
 // 3) remove them when the scene is disposed
 scene.onDisposeObservable.add(() => {
   canvasEl.removeEventListener('click', handleCanvasClick);
-  canvasEl.removeEventListener('pointerup', handleCanvasPointerUp);
+  canvasEl.removeEventListener('pointerdown', press);
+  canvasEl.removeEventListener('pointerenter', focusView);
 });
 
   canvasEl.tabIndex = 0

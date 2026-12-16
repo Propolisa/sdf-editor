@@ -6,9 +6,13 @@
             <q-card-section>
                 <div><strong>General</strong></div>
                 <ul>
+                    <li>Click: Select (on empty space: deselect)</li>
                     <li><kbd>Esc</kbd>: Cancel transform</li>
-                    <li><kbd>Ctrl+Alt+I</kbd>: Toggle inspector</li>
                     <li><kbd>Shift+D</kbd>: Duplicate selection</li>
+                    <li><kbd>Delete</kbd>: Delete selection</li>
+                    <li><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Shift+Z</kbd> or <kbd>Ctrl+Y</kbd>: Undo / Redo</li>
+                    <li><kbd>Ctrl+S</kbd>: Save (<kbd>Ctrl+Shift+S</kbd>: Save as)</li>
+                    <li><kbd>Ctrl+Alt+I</kbd>: Toggle inspector</li>
                 </ul>
                 <div><strong>Transforms</strong></div>
                 <ul>
@@ -31,8 +35,17 @@
                     <li><kbd>0</kbd>: Camera view (<kbd>Ctrl+Alt+0</kbd>: Reset)</li>
                     <li><kbd>2/4/6/8</kbd>: Rotate/Pan view</li>
                     <li><kbd>.</kbd>: Zoom to selection</li>
+                    <li><kbd>Home</kbd>: Frame all</li>
+                    <li><kbd>/</kbd>: Local view (the selection alone)</li>
+                    <li>Scroll wheel: Zoom</li>
                 </ul>
-                <div><strong>Ortho Zoom</strong>: Scroll wheel + inertia</div>
+                <div><strong>Property fields</strong></div>
+                <ul>
+                    <li>Drag sideways: Change (<kbd>Shift</kbd>: finer, <kbd>Ctrl</kbd>: whole steps)</li>
+                    <li><kbd>Ctrl</kbd>+wheel: Step the value (<kbd>Shift</kbd>: finer)</li>
+                    <li><kbd>Backspace</kbd> over a field: Reset to default</li>
+                    <li>Click: Type a value</li>
+                </ul>
             </q-card-section>
             <q-card-actions align="right">
                 <q-btn flat dark label="Close" @click="$emit('update:modelValue', false)" />
