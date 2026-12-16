@@ -4,6 +4,7 @@
 import { DirectionalLight } from '@babylonjs/core/Lights/directionalLight'
 import { ShadowGenerator } from '@babylonjs/core/Lights/Shadows/shadowGenerator'
 import '@babylonjs/core/Lights/Shadows/shadowGeneratorSceneComponent'
+import { createSoftShadow } from './softShadow.js'
 import { RawCubeTexture } from '@babylonjs/core/Materials/Textures/rawCubeTexture'
 import { HDRFiltering } from '@babylonjs/core/Materials/Textures/Filtering/hdrFiltering'
 import { CubeMapToSphericalPolynomialTools } from '@babylonjs/core/Misc/HighDynamicRange/cubemapToSphericalPolynomial'
@@ -49,21 +50,55 @@ export function createBabylonWorld({ scene, world }) {
   // its penumbra on the SDF (src/sdf/babylon/raymarch.js secondary): a directional light's radius is the tangent of its
   // angular radius
   sun.radius = 0.125
-  // its shadow map's depth runs from far up the light: the SDF floor may lie beyond the meshes it frames
-  Object.assign(sun, { shadowMinZ: 1, shadowMaxZ: 400 })
   // the scene's meshes (src/sdf/babylon/meshes.js) shadow everything by the sun's shadow map, made while there are any;
   // the SDF shadows itself and them by its own rays
   let shadows = null
+  let soft = null
+  let fitting = null
+  // the map's depth runs from just before the casters to one of its widths beyond them, where the sun's disc has worn
+  // most shadows away (the SDF floor may lie further). The penumbra (src/sdf/babylon/softShadow.js) is the depth below
+  // the caster, as a share of that range, times the ratio: the sun's radius times the range over the map's width. The
+  // bias is about 1 cm of the range, so a mesh standing on a surface still shadows it (only meshes write the map, so the
+  // SDF never shadows itself by it; normalBias keeps a mesh from doing so)
+  const fit = () => {
+    const d = sun.direction.normalizeToNew()
+    const x = Vector3.Cross(Math.abs(d.y) > 0.999 ? Vector3.Forward() : Vector3.Up(), d).normalize()
+    const y = Vector3.Cross(d, x)
+    const low = [Infinity, Infinity, Infinity]
+    const high = [-Infinity, -Infinity, -Infinity]
+    for (const mesh of shadows.getShadowMap().renderList) {
+      if (!mesh.isEnabled()) continue
+      for (const c of mesh.getBoundingInfo().boundingBox.vectorsWorld) {
+        const v = c.subtract(sun.position)
+        ;[Vector3.Dot(v, x), Vector3.Dot(v, y), Vector3.Dot(v, d)].forEach((t, i) => {
+          low[i] = Math.min(low[i], t)
+          high[i] = Math.max(high[i], t)
+        })
+      }
+    }
+    if (low[2] === Infinity) return
+    const width = Math.max(high[0] - low[0], high[1] - low[1], 0.01) * (1 + 2 * sun.shadowOrthoScale)
+    const near = Math.max(low[2] - 0.5, 0.1)
+    const far = high[2] + width
+    if (sun.shadowMinZ !== near || sun.shadowMaxZ !== far) Object.assign(sun, { shadowMinZ: near, shadowMaxZ: far })
+    shadows.contactHardeningLightSizeUVRatio = (sun.radius * (far - near)) / width
+    shadows.bias = 0.01 / (far - near)
+  }
   const casters = () => {
     // made with the meshes, before any material compiles: one made later compiles each again (a disabled mesh casts nothing)
     const cast = scene.meshes.filter((m) => m.metadata?.sdfScene)
     if (cast.length && !shadows) {
       shadows = new ShadowGenerator(2048, sun)
-      // the bias is a share of the depth's 399 m: about 1 cm, so a mesh standing on a surface still shadows it (only
-      // meshes write the map, so the SDF never shadows itself by it; normalBias keeps a mesh from doing so)
-      Object.assign(shadows, { usePercentageCloserFiltering: true, filteringQuality: ShadowGenerator.QUALITY_MEDIUM, bias: 0.000025, normalBias: 0.01 })
+      // Babylon's contact hardening binds the map's depths as well as its comparisons; the lookup is our own
+      Object.assign(shadows, { useContactHardeningShadow: true, normalBias: 0.01 })
+      soft = createSoftShadow(scene, shadows)
+      fitting = scene.onBeforeRenderObservable.add(fit)
     }
-    if (!cast.length && shadows) shadows = void shadows.dispose()
+    if (!cast.length && shadows) {
+      scene.onBeforeRenderObservable.remove(fitting)
+      soft.dispose()
+      shadows = void shadows.dispose()
+    }
     if (shadows) shadows.getShadowMap().renderList = cast
   }
   let shown = null
@@ -107,6 +142,8 @@ export function createBabylonWorld({ scene, world }) {
     settled: () => !!environment && scene.environmentTexture === environment,
     dispose() {
       scene.onBeforeRenderObservable.remove(observer)
+      scene.onBeforeRenderObservable.remove(fitting)
+      soft?.dispose()
       shadows?.dispose()
       sun.dispose()
       environment?.dispose()

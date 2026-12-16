@@ -17,6 +17,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Matrix, Vector2 } from '@babylonjs/core/Maths/math.vector'
 import { materialOf } from '../material.js'
+import { SOFT, SOFT_CALL, SOFT_SAMPLERS, softLevels } from './softShadow.js'
 
 // each target's texture as a material binds one, made once
 const thin = new WeakMap()
@@ -139,8 +140,8 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   '!var anisotropy: f32=vAnisotropy\\.b;': 'var anisotropy: f32=vAnisotropy.b*sdfRound;',
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
   '!\\b(input|fragmentInputs)\\.vNormalW\\b': 'sdfNormalW',
-  '!\\bfragmentInputs\\.vPositionFromLight(\\d+)\\b': '(uniforms.lightMatrix$1 * vec4f(sdfPositionW, 1.0))',
-  '!\\bfragmentInputs\\.vDepthMetric((\\d+))\\b': 'sdfDepthMetric(uniforms.lightMatrix$1 * vec4f(sdfPositionW, 1.0), light$2.depthValues)',
+  '!\\b(input|fragmentInputs)\\.vPositionFromLight(\\d+)\\b': '(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0))',
+  '!\\b(input|fragmentInputs)\\.vDepthMetric(\\d+)\\b': 'sdfDepthMetric(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0), light$2.depthValues)',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
 }
 
@@ -245,6 +246,17 @@ const VERTEX = {
   },
 }
 
+// the sun's contact-hardening shadow (src/sdf/babylon/softShadow.js) in place of Babylon's, on the SDF and on meshes
+const withSoft = (code, language, call = SOFT_CALL) => ({ ...code, CUSTOM_FRAGMENT_DEFINITIONS: `${code.CUSTOM_FRAGMENT_DEFINITIONS}\n${SOFT[language]}`, ...call })
+const bindSoft = (ubo, scene) => SOFT_SAMPLERS.forEach((name, i) => ubo.setTexture(name, softLevels(scene)[i]))
+// on the SDF the call takes its light-space position and depth from the surface (WGSL's rewrite of the varyings misses
+// the call as Babylon writes it; GLSL's are macros). Babylon fills each $n once, so the index is caught twice
+const SURFACE_CALL = {
+  '!\\bshadow\\s*=\\s*computeShadowWithPCSS(16|32|64)\\(\\s*(input|fragmentInputs)\\.vPositionFromLight(\\d+)\\s*,\\s*(input|fragmentInputs)\\.vDepthMetric((\\d+))':
+    'shadow = sdfSoftShadow((uniforms.lightMatrix$3 * vec4f(sdfPositionW, 1.0)), sdfDepthMetric(uniforms.lightMatrix$5 * vec4f(sdfPositionW, 1.0), light$6.depthValues)',
+}
+const SURFACE_SOFT = { wgsl: withSoft(WGSL, 'wgsl', SURFACE_CALL), glsl: withSoft(GLSL, 'glsl') }
+
 /** surface: the raymarcher's surface() (src/sdf/babylon/raymarch.js), read as each frame binds */
 export class SdfSurfacePlugin extends MaterialPluginBase {
   constructor(material, surface, slot) {
@@ -286,7 +298,7 @@ uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfG3', 'sdfE0', 'sdfE1')
+    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfG3', 'sdfE0', 'sdfE1', ...SOFT_SAMPLERS)
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const camera = scene.activeCamera
@@ -310,15 +322,17 @@ uniform vec4 sdfLights;`,
     ubo.setTexture('sdfE1', asTexture((edges ?? march)[1]))
     ubo.setTexture('sdfG2', asTexture((shares ?? march)[0]))
     ubo.setTexture('sdfG3', asTexture((shares ?? march)[1]))
+    bindSoft(ubo, scene)
   }
   getCustomCode(shaderType, language) {
     const wgsl = language === 1
     if (shaderType === 'vertex') return VERTEX[wgsl ? 'wgsl' : 'glsl']
-    return wgsl ? WGSL : GLSL
+    return wgsl ? SURFACE_SOFT.wgsl : SURFACE_SOFT.glsl
   }
 }
 
 // the SDF's shadows on a Babylon mesh: each light's share where it shows (src/sdf/babylon/raymarch.js meshShadow)
+let MESH_SOFT = null
 const MESH = {
   wgsl: {
     CUSTOM_FRAGMENT_DEFINITIONS: `var sdfMeshShares: texture_2d<f32>;
@@ -366,7 +380,7 @@ uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfMeshShares')
+    samplers.push('sdfMeshShares', ...SOFT_SAMPLERS)
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const { march, shares, meshes, scale, lights } = this.surface()
@@ -376,10 +390,12 @@ uniform vec4 sdfLights;`,
     ubo.updateFloat4('sdfLights', ...[0, 1, 2, 3].map((i) => (lights[i] ? sources.indexOf(lights[i]) : -1)))
     // never unbound: the march's shares stand in until the meshes' are drawn
     ubo.setTexture('sdfMeshShares', asTexture(meshes ?? (shares ?? march)[0]))
+    bindSoft(ubo, scene)
   }
   getCustomCode(shaderType, language) {
     if (shaderType !== 'fragment') return null
-    return MESH[language === 1 ? 'wgsl' : 'glsl']
+    MESH_SOFT ??= { wgsl: withSoft(MESH.wgsl, 'wgsl'), glsl: withSoft(MESH.glsl, 'glsl') }
+    return MESH_SOFT[language === 1 ? 'wgsl' : 'glsl']
   }
 }
 
