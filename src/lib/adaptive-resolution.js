@@ -15,6 +15,7 @@ const SLOW = 1.15
  * in ms, given the display's refresh interval. Call frame(changes) once a frame with the raymarcher's count of view
  * changes; size() is the march's size */
 export function createAdaptiveResolution({ engine, floor, frameTime }) {
+  let measure = null
   let share = floor()
   let ceiling = 1
   let idle = 0
@@ -31,10 +32,12 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
     idle = changes === seen ? idle + 1 : 0
     seen = changes
     ceiling = Math.min(1, ceiling * RECOVERY)
-    const took = [...intervals].sort((a, b) => a - b)[intervals.length >> 1]
+    const interval = [...intervals].sort((a, b) => a - b)[intervals.length >> 1]
+    // the GPU's own time where measured: the gaps between frames include those paced away
+    const took = measure?.() ?? interval
     // a still view's frames come at the display's refresh
     if (idle) {
-      refresh = Math.min(refresh * 1.001, took)
+      refresh = Math.min(refresh * 1.001, interval)
       return
     }
     const target = frameTime(refresh)
@@ -49,6 +52,10 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
   const current = () => (idle >= IDLE_FRAMES ? 1 : share)
   return {
     frame,
+    /** gives the GPU's frame time in ms (null until known), to drive on in place of the gaps between frames */
+    measureBy(fn) {
+      measure = fn
+    },
     /** the share of the view's pixels drawn on a side */
     share: current,
     size() {

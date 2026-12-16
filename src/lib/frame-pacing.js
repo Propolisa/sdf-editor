@@ -13,8 +13,12 @@ export function createFramePacing(engine) {
   let waited = 0
   let waiting = 0
   const latencies = []
+  const gpuTimes = []
+  const median = (list) => [...list].sort((a, b) => a - b)[list.length >> 1] ?? null
 
   function done(inputAt) {
+    gpuTimes.push(performance.now() - pending.at)
+    if (gpuTimes.length > 5) gpuTimes.shift()
     pending = null
     if (inputAt === null) return
     latencies.push(performance.now() - inputAt)
@@ -32,9 +36,9 @@ export function createFramePacing(engine) {
       if (gl) {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
         gl.flush()
-        pending = { sync, inputAt }
+        pending = { sync, inputAt, at: performance.now() }
       } else {
-        const p = { inputAt }
+        const p = { inputAt, at: performance.now() }
         pending = p
         engine._device.queue.onSubmittedWorkDone().then(() => pending === p && done(inputAt))
       }
@@ -55,9 +59,8 @@ export function createFramePacing(engine) {
     },
     /** frames skipped while the GPU finished the last */
     waited: () => waited,
-    latency() {
-      const sorted = [...latencies].sort((a, b) => a - b)
-      return sorted.length ? sorted[sorted.length >> 1] : null
-    },
+    latency: () => median(latencies),
+    /** ms from a frame's submission to the GPU finishing it, the median of the last few */
+    gpuTime: () => median(gpuTimes),
   }
 }

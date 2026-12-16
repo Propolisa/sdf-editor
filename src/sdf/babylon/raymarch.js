@@ -36,7 +36,7 @@ const NO_SLICE = [0, 0, 1, 0]
 // the picture a structure's own shader and the interpreter both draw before the own one is trusted, and the share of
 // its pixels that may differ
 const CHECK_SIZE = { width: 48, height: 48 }
-const CHECK_TOLERANCE = 0.02
+const CHECK_TOLERANCE = 0.002
 
 // pixels of two march pictures that differ: in what they hit, or beyond a little in colour or depth
 function differences(a, b) {

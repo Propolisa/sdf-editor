@@ -56,6 +56,7 @@ import { createFramePacing } from "src/lib/frame-pacing.js"
 import { setupTouch } from "src/lib/touch-controls.js"
 import { frameTree } from "src/lib/framing.js"
 import { createTouchGizmo } from "src/lib/touch-gizmo.js"
+import { presentOnce } from "src/lib/present.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -184,6 +185,9 @@ function setupCamera(scene, canvas) {
 
 // starts run one after another: two at once would build on an engine the other disposed
 let starting = Promise.resolve()
+// the view a rebuild keeps, and the load it was framed for: an opened scene is framed whole once
+let view = null
+let framedFor = null
 function restartScene() {
   starting = starting.then(initializeScene, initializeScene)
 }
@@ -368,6 +372,10 @@ function setupScene(sceneData) {
   // handles show on touch screens only, beside the gestures
   if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, viewport.tool], gizmo.update, { immediate: true })
   Object.assign(viewport, { frame, undo: () => history.undo(), redo: () => history.redo() })
+  if (loaded.value.opened && loaded.value !== framedFor) frame(0)
+  else if (view) Object.assign(camera, { alpha: view.alpha, beta: view.beta, radius: view.radius }).setTarget(view.target)
+  framedFor = loaded.value
+  thisScene.onDisposeObservable.add(() => (view = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.clone() }))
   thisScene.onDisposeObservable.add(() => {
     touch.dispose()
     gizmo.dispose()
@@ -377,6 +385,12 @@ function setupScene(sceneData) {
   const makeTexture = eng._createHardwareTexture.bind(eng)
   eng._createHardwareTexture = (...args) => (texturesMade++, makeTexture(...args))
   pacing = createFramePacing(eng)
+  raymarcher.adaptive.measureBy(pacing.gpuTime)
+  // a canvas shown without compositing gets each frame whole, in one draw
+  if (!eng.isWebGPU && global_settings.display.low_latency) {
+    const presenting = presentOnce(thisScene, camera)
+    thisScene.onDisposeObservable.add(() => presenting.dispose())
+  }
   const noteInput = (e) => pacing.input(e.timeStamp)
   for (const type of ["pointermove", "pointerdown", "wheel"]) window.addEventListener(type, noteInput, true)
   thisScene.onDisposeObservable.add(() => {
