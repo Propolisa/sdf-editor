@@ -842,7 +842,7 @@ void main(void) {
  * builds no cells, for a tree whose values change every frame.
  */
 export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true }) {
-  const { EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
+  const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
   const shaderLanguage = engine.isWebGPU ? ShaderLanguage.WGSL : ShaderLanguage.GLSL
@@ -855,10 +855,19 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let pass = null
   const passSize = () => pass ?? size()
   let edging = false
-  // the camera's matrices as the view sees them: read with a target bound, they take its aspect
+  // the camera's matrices as the view sees them: Babylon's take the aspect of whatever target is bound
   let eye = null
+  const viewEye = () => {
+    const lens = camera.getProjectionMatrix().m.slice()
+    const aspect = engine.getAspectRatio(camera, true)
+    if (camera.mode === Camera.PERSPECTIVE_CAMERA) {
+      if (camera.fovMode === Camera.FOVMODE_VERTICAL_FIXED) lens[0] = lens[5] / aspect
+      else lens[5] = lens[0] * aspect
+    }
+    return { inverse: camera.getViewMatrix().multiply(Matrix.FromArray(lens)).invert(), lens }
+  }
   const drawInto = (w, into, region = true, fills = size()) => {
-    eye = { inverse: camera.getTransformationMatrix().clone().invert(), lens: camera.getProjectionMatrix().m.slice() }
+    eye = viewEye()
     pass = fills
     view = region ? new Viewport(0, 0, fills.width / into.width, fills.height / into.height) : fullView
     renderer.render(w, into)
@@ -1025,13 +1034,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     drawn = ''
   }
 
-  size ??= () => ({ width: engine.getRenderWidth(), height: engine.getRenderHeight() })
+  size ??= () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
   // the targets hold the largest picture asked for and the view's own size, and are made again only to grow
   function ensureTarget() {
     const { width: w, height: h } = size()
     if (target && target.width >= w && target.height >= h) return
-    const width = Math.max(w, engine.getRenderWidth(), target?.width ?? 0)
-    const height = Math.max(h, engine.getRenderHeight(), target?.height ?? 0)
+    const width = Math.max(w, engine.getRenderWidth(true), target?.width ?? 0)
+    const height = Math.max(h, engine.getRenderHeight(true), target?.height ?? 0)
     for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
     target = make()
@@ -1186,7 +1195,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     jitter = [0, 0]
     drawInto(made.w, target)
     accumulate(1)
-    const full = { width: engine.getRenderWidth(), height: engine.getRenderHeight() }
+    const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
     edged = (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
     if (edged) {
       edging = true
@@ -1260,7 +1269,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (composing.debug !== 'none') e.setFloat('debugScale', debugScale())
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat2('region', size().width, size().height)
-    e.setFloat2('view', engine.getRenderWidth(), engine.getRenderHeight())
+    e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
     // a program waiting for its cells shows nothing, not the last one's picture
     e.setFloat('blank', ready ? 0 : 1)
     e.setFloat('edges', edged && ready ? 1 : 0)

@@ -83,6 +83,23 @@ for (const own of [true, false]) {
       return { done, differing }
     })
     check(same.done && same.differing === 0, `node icons leave the view's march as it was (${same.differing} pixels differ${same.done ? '' : ', no icons drawn'})`)
+    // the self-test draws into a square target: a march with one bound sees the view as the view does
+    const squared = await page.evaluate(async () => {
+      const r = window.__editor.raymarcher
+      const engine = window.__editor.scene.getEngine()
+      r.march(true)
+      const before = (await r.pixels()).data
+      const square = engine.createRenderTargetTexture({ width: 48, height: 48 }, {})
+      if (!window.__control) engine.bindFramebuffer(square)
+      r.march(true)
+      if (!window.__control) engine.unBindFramebuffer(square)
+      square.dispose()
+      const after = (await r.pixels()).data
+      let differing = 0
+      for (let i = 2; i < before.length; i += 4) if (before[i] !== after[i]) differing++
+      return differing
+    })
+    check(squared === 0, `a march with a square target bound draws the view's aspect (${squared} pixels differ)`)
   }
   await page.close()
 }

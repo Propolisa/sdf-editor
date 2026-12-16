@@ -65,7 +65,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     return marks
   }
   const raymarcher = createRaymarcher({
-    size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth() * PATHS.share), height: Math.ceil(engine.getRenderHeight() * PATHS.share) }) : adaptive.size,
+    size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth(true) * PATHS.share), height: Math.ceil(engine.getRenderHeight(true) * PATHS.share) }) : adaptive.size,
     scene,
     camera,
     light: lightDir,

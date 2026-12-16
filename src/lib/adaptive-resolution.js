@@ -60,7 +60,7 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
     share: current,
     size() {
       const s = current()
-      return { width: Math.max(1, Math.round(engine.getRenderWidth() * s)), height: Math.max(1, Math.round(engine.getRenderHeight() * s)) }
+      return { width: Math.max(1, Math.round(engine.getRenderWidth(true) * s)), height: Math.max(1, Math.round(engine.getRenderHeight(true) * s)) }
     },
   }
 }
