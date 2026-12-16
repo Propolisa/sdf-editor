@@ -37,6 +37,7 @@ var<private> sdfLightShare: f32;
 // the light's path through the SDF where its material lets light through, measured by the march (0 elsewhere)
 var<private> sdfThickness: f32;
 var<private> sdfAxis: vec3f;
+var<private> sdfRound: f32 = 1.0;
 // the slot and the shape's own up axis (src/sdf/program.js slotWithAxis)
 fn sdfSlotOf(w: f32) -> f32 { return w - 64.0 * floor(w / 64.0); }
 fn sdfAxisOf(w: f32) -> vec3f {
@@ -53,9 +54,12 @@ fn sdfShade(light: i32) -> f32 {
   let s = select(vec4f(1.0), sdfShares, mine);
   return s.x * s.y * s.z * s.w;
 }
-// a tangent frame from the normal alone, its tangent round the world's up, as a sphere's or a cylinder's run
+// a tangent frame from the normal alone, its tangent round the shape's axis, as a sphere's or a torus's run; where the
+// normal lies along the axis that way is undefined, so anisotropy fades there (sdfRound)
 fn sdfFrame(n: vec3f) -> mat3x3f {
-  let t = normalize(select(cross(sdfAxis, n), cross(sdfAxis.yzx, n), abs(dot(sdfAxis, n)) > 0.999));
+  let round = cross(sdfAxis, n);
+  sdfRound = smoothstep(0.05, 0.25, length(round));
+  let t = normalize(select(round, cross(sdfAxis.yzx, n), length(round) < 1e-4));
   return mat3x3f(t, cross(n, t), n);
 }
 fn sdfUnpack8(v: f32) -> vec3f {
@@ -100,6 +104,7 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   // a light without a shadow map is as lit as the SDF's own shadow says
   '!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;': 'var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
   '!\\bshadow=1\\.;': 'shadow=sdfLightShare;',
+  '!var anisotropy: f32=vAnisotropy\\.b;': 'var anisotropy: f32=vAnisotropy.b*sdfRound;',
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
   '!\\b(input|fragmentInputs)\\.vNormalW\\b': 'sdfNormalW',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
@@ -123,6 +128,7 @@ vec4 sdfShares;
 float sdfLightShare;
 float sdfThickness;
 vec3 sdfAxis;
+float sdfRound = 1.0;
 // the slot and the shape's own up axis (src/sdf/program.js slotWithAxis)
 float sdfSlotOf(float w) { return w - 64.0 * floor(w / 64.0); }
 vec3 sdfAxisOf(float w) {
@@ -138,9 +144,11 @@ float sdfShade(int light) {
   vec4 s = mix(vec4(1.0), sdfShares, vec4(lessThan(abs(sdfLights - vec4(float(light))), vec4(0.5))));
   return s.x * s.y * s.z * s.w;
 }
-// a tangent frame from the normal alone, its tangent round the world's up, as a sphere's or a cylinder's run
+// a tangent frame round the shape's axis (see the WGSL's sdfFrame)
 mat3 sdfFrame(vec3 n) {
-  vec3 t = normalize(abs(dot(sdfAxis, n)) > 0.999 ? cross(sdfAxis.yzx, n) : cross(sdfAxis, n));
+  vec3 round = cross(sdfAxis, n);
+  sdfRound = smoothstep(0.05, 0.25, length(round));
+  vec3 t = normalize(length(round) < 1e-4 ? cross(sdfAxis.yzx, n) : round);
   return mat3(t, cross(n, t), n);
 }
 vec3 sdfUnpack8(float v) {
@@ -183,6 +191,7 @@ gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   '!cotangent_frame\\(normalW,\\s*vPositionW,\\s*TBNUV,\\s*vec2\\(1\\.,\\s*1\\.\\)\\);': 'sdfFrame(normalW);',
   '!vec4 diffuse(\\d+)=light((\\d+))\\.vLightDiffuse;': 'vec4 diffuse$1=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
   '!\\bshadow=1\\.;': 'shadow=sdfLightShare;',
+  '!float anisotropy=vAnisotropy\\.b;': 'float anisotropy=vAnisotropy.b*sdfRound;',
   '!float thickness=vThicknessParam\\.y;': 'float thickness=sdfThickness > 0.0 ? sdfThickness : vThicknessParam.y;',
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
 }
