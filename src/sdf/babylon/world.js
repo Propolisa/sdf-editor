@@ -59,7 +59,9 @@ export function createBabylonWorld({ scene, world }) {
     const cast = scene.meshes.filter((m) => m.metadata?.sdfScene)
     if (cast.length && !shadows) {
       shadows = new ShadowGenerator(2048, sun)
-      Object.assign(shadows, { usePercentageCloserFiltering: true, filteringQuality: ShadowGenerator.QUALITY_MEDIUM, bias: 0.002, normalBias: 0.01 })
+      // the bias is a share of the depth's 399 m: about 1 cm, so a mesh standing on a surface still shadows it (only
+      // meshes write the map, so the SDF never shadows itself by it; normalBias keeps a mesh from doing so)
+      Object.assign(shadows, { usePercentageCloserFiltering: true, filteringQuality: ShadowGenerator.QUALITY_MEDIUM, bias: 0.000025, normalBias: 0.01 })
     }
     if (!cast.length && shadows) shadows = void shadows.dispose()
     if (shadows) shadows.getShadowMap().renderList = cast

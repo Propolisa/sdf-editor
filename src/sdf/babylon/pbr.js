@@ -6,8 +6,9 @@
 //
 // The G-buffer, at the march's size (scale: its pixels per view pixel):
 //   G0 [albedo packed 8 bits a channel, opacity (> 0.5 a hit), shape id, view depth]
-//   G1 [normal octahedral 12 bits an axis, metallic | roughness | occlusion 8 bits each, slot, shadow]
-// On WebGL 2 both are unsigned integer targets holding the floats' bits.
+//   G1 [normal octahedral 12 bits an axis, metallic | roughness | occlusion 8 bits each, slot | axis, 0]
+// and the light pass's, at the same size: G2 the share of each shadowed light, G3 [thickness in mm, 0, 0, 0].
+// On WebGL 2 all are unsigned integer targets holding the floats' bits.
 import { MaterialPluginBase } from '@babylonjs/core/Materials/materialPluginBase'
 import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial'
 import { ThinTexture } from '@babylonjs/core/Materials/Textures/thinTexture'
@@ -53,11 +54,13 @@ const SHARES = {
 }
 
 const WGSL = {
-  CUSTOM_FRAGMENT_DEFINITIONS: `var sdfG0: texture_2d<f32>;
+  CUSTOM_FRAGMENT_DEFINITIONS: `varying sdfNdc: vec2f;
+var sdfG0: texture_2d<f32>;
 var sdfG1: texture_2d<f32>;
 var sdfE0: texture_2d<f32>;
 var sdfE1: texture_2d<f32>;
 var sdfG2: texture_2d<f32>;
+var sdfG3: texture_2d<f32>;
 var<private> sdfPositionW: vec3f;
 var<private> sdfNormalW: vec3f;
 var<private> sdfAlbedo: vec3f;
@@ -105,9 +108,9 @@ fn sdfOctahedral(v: f32) -> vec3f {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `let sdfPixel = vec2i(fragmentInputs.position.xy * uniforms.sdfScale);
 var sdfA = textureLoad(sdfG0, sdfPixel, 0);
 var sdfB = textureLoad(sdfG1, sdfPixel, 0);
-// an edge's pixel keeps the march's soft shadows and thickness, smooth enough at its size
-sdfThickness = sdfB.w / 1000.0;
+// the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
 sdfShares = textureLoad(sdfG2, sdfPixel, 0);
+sdfThickness = textureLoad(sdfG3, sdfPixel, 0).x / 1000.0;
 // a pixel by an edge was marched at the view's own size
 if (uniforms.sdfEdged > 0.5) {
   let sdfEdge = textureLoad(sdfE0, vec2i(fragmentInputs.position.xy), 0);
@@ -118,7 +121,7 @@ if (uniforms.sdfEdged > 0.5) {
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - uniforms.sdfSlot) > 0.5) { discard; }
 sdfAxis = sdfAxisOf(sdfB.z);
-let sdfNdc = vec2f(fragmentInputs.position.x / uniforms.sdfView.x * 2.0 - 1.0, 1.0 - fragmentInputs.position.y / uniforms.sdfView.y * 2.0);
+let sdfNdc = fragmentInputs.sdfNdc;
 var sdfView = uniforms.sdfInvProjection * vec4f(sdfNdc, 0.0, 1.0);
 sdfView = sdfView / sdfView.w;
 let sdfAt = select(vec3f(sdfView.xy / sdfView.z * sdfA.w, sdfA.w), vec3f(sdfView.xy, sdfA.w), uniforms.sdfOrtho > 0.5);
@@ -142,11 +145,13 @@ fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
 }
 
 const GLSL = {
-  CUSTOM_FRAGMENT_DEFINITIONS: `uniform highp usampler2D sdfG0;
+  CUSTOM_FRAGMENT_DEFINITIONS: `varying vec2 sdfNdcV;
+uniform highp usampler2D sdfG0;
 uniform highp usampler2D sdfG1;
 uniform highp usampler2D sdfE0;
 uniform highp usampler2D sdfE1;
 uniform highp usampler2D sdfG2;
+uniform highp usampler2D sdfG3;
 vec3 sdfPositionW;
 vec3 sdfNormalW;
 // every later use of the mesh's varyings reads the SDF's (a regex key would also rename their declarations)
@@ -196,9 +201,9 @@ vec3 sdfOctahedral(float v) {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `ivec2 sdfPixel = ivec2(gl_FragCoord.xy * sdfScale);
 vec4 sdfA = uintBitsToFloat(texelFetch(sdfG0, sdfPixel, 0));
 vec4 sdfB = uintBitsToFloat(texelFetch(sdfG1, sdfPixel, 0));
-// an edge's pixel keeps the march's soft shadows and thickness, smooth enough at its size
-sdfThickness = sdfB.w / 1000.0;
+// the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
 sdfShares = uintBitsToFloat(texelFetch(sdfG2, sdfPixel, 0));
+sdfThickness = uintBitsToFloat(texelFetch(sdfG3, sdfPixel, 0)).x / 1000.0;
 // a pixel by an edge was marched at the view's own size
 if (sdfEdged > 0.5) {
   vec4 sdfEdge = uintBitsToFloat(texelFetch(sdfE0, ivec2(gl_FragCoord.xy), 0));
@@ -209,8 +214,7 @@ if (sdfEdged > 0.5) {
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - sdfSlot) > 0.5) discard;
 sdfAxis = sdfAxisOf(sdfB.z);
-vec2 sdfNdc = gl_FragCoord.xy / sdfView * 2.0 - 1.0;
-vec4 sdfViewAt = sdfInvProjection * vec4(sdfNdc, 0.0, 1.0);
+vec4 sdfViewAt = sdfInvProjection * vec4(sdfNdcV, 0.0, 1.0);
 sdfViewAt /= sdfViewAt.w;
 vec3 sdfAt = sdfOrtho > 0.5 ? vec3(sdfViewAt.xy, sdfA.w) : vec3(sdfViewAt.xy / sdfViewAt.z * sdfA.w, sdfA.w);
 sdfPositionW = (sdfInvView * vec4(sdfAt, 1.0)).xyz;
@@ -228,10 +232,17 @@ gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   '!outParams\\.ambientOcclusionColor=ambientOcclusionColor;': 'outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;',
 }
 
-// the quad covers the view whatever the camera: its corners are placed in clip space
+// the quad covers the view whatever the camera: its corners are placed in clip space, and carry it as the camera's
+// NDC, which Babylon's flip of a render target's y comes after
 const VERTEX = {
-  wgsl: { CUSTOM_VERTEX_MAIN_END: 'vertexOutputs.position = vec4f(vertexInputs.position.xy, 0.5, 1.0);' },
-  glsl: { CUSTOM_VERTEX_MAIN_END: 'gl_Position = vec4(position.xy, 0.5, 1.0);' },
+  wgsl: {
+    CUSTOM_VERTEX_DEFINITIONS: 'varying sdfNdc: vec2f;',
+    CUSTOM_VERTEX_MAIN_END: 'vertexOutputs.position = vec4f(vertexInputs.position.xy, 0.5, 1.0);\nvertexOutputs.sdfNdc = vertexInputs.position.xy;',
+  },
+  glsl: {
+    CUSTOM_VERTEX_DEFINITIONS: 'varying vec2 sdfNdcV;',
+    CUSTOM_VERTEX_MAIN_END: 'gl_Position = vec4(position.xy, 0.5, 1.0);\nsdfNdcV = position.xy;',
+  },
 }
 
 /** surface: the raymarcher's surface() (src/sdf/babylon/raymarch.js), read as each frame binds */
@@ -275,11 +286,11 @@ uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfE0', 'sdfE1')
+    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfG3', 'sdfE0', 'sdfE1')
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const camera = scene.activeCamera
-    const { march, edges, scale, view, lights } = this.surface()
+    const { march, shares, edges, scale, view, lights } = this.surface()
     const [sx, sy] = scale
     const [w, h] = view
     ubo.updateMatrix('sdfInvView', Matrix.Invert(camera.getViewMatrix()))
@@ -297,7 +308,8 @@ uniform vec4 sdfLights;`,
     ubo.setTexture('sdfG1', asTexture(march[1]))
     ubo.setTexture('sdfE0', asTexture((edges ?? march)[0]))
     ubo.setTexture('sdfE1', asTexture((edges ?? march)[1]))
-    ubo.setTexture('sdfG2', asTexture(march[2]))
+    ubo.setTexture('sdfG2', asTexture((shares ?? march)[0]))
+    ubo.setTexture('sdfG3', asTexture((shares ?? march)[1]))
   }
   getCustomCode(shaderType, language) {
     const wgsl = language === 1
@@ -357,13 +369,13 @@ uniform vec4 sdfLights;`,
     samplers.push('sdfMeshShares')
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
-    const { march, meshes, scale, lights } = this.surface()
+    const { march, shares, meshes, scale, lights } = this.surface()
     ubo.updateFloat2('sdfScale', ...scale)
     ubo.updateFloat('sdfOn', meshes ? 1 : 0)
     const sources = subMesh.getMesh().lightSources
     ubo.updateFloat4('sdfLights', ...[0, 1, 2, 3].map((i) => (lights[i] ? sources.indexOf(lights[i]) : -1)))
-    // never unbound: the march's own shares stand in until the meshes' are drawn
-    ubo.setTexture('sdfMeshShares', asTexture(meshes ?? march[2]))
+    // never unbound: the march's shares stand in until the meshes' are drawn
+    ubo.setTexture('sdfMeshShares', asTexture(meshes ?? (shares ?? march)[0]))
   }
   getCustomCode(shaderType, language) {
     if (shaderType !== 'fragment') return null

@@ -41,14 +41,14 @@ const ON = { prune: true, own: true, dynamic: true, temporal: true, edges: true,
 const BASE = JSON.parse(process.env.BASE ?? '{}')
 // not pruning a long program outlasts the GPU's watchdog
 const runs = [['all on', {}], ...(process.env.ONLY ? [] : Object.keys(ON).filter((k) => k !== 'prune' && (!process.env.RUNS || process.env.RUNS.split(',').includes(k))).map((k) => [`${k} off`, { [k]: false }]))]
-console.log('run'.padEnd(16), 'fps', 'median ms', 'p90 ms', 'march GPU ms', 'main GPU ms', 'share', 'measured ms', 'shader')
+console.log('run'.padEnd(16), 'fps', 'median ms', 'p90 ms', 'march GPU ms', 'light GPU ms', 'main GPU ms', 'share', 'measured ms', 'shader')
 for (const [name, change] of runs) {
   const r = await page.evaluate(
     async ([options, seconds]) => {
       const { camera, raymarcher, global_settings, scene } = window.__editor
       Object.assign(global_settings.display.optimise, options)
       await new Promise((done) => setTimeout(done, 1500))
-      const frames = [], march = [], main = [], share = [], took = [], trace = []
+      const frames = [], march = [], light = [], main = [], share = [], took = [], trace = []
       const engine = scene.getEngine()
       const full = engine.getRenderWidth() * engine.getRenderHeight()
       let last = performance.now()
@@ -60,6 +60,7 @@ for (const [name, change] of runs) {
           camera.alpha += 0.01
           const s = raymarcher.stats()
           if (s.gpu.march) march.push(s.gpu.march / 1e6)
+          if (s.gpu.light) light.push(s.gpu.light / 1e6)
           const m = engine.gpuTimeInFrameForMainPass?.counter.current
           if (m) main.push(m / 1e6)
           share.push((s.size.width * s.size.height) / full)
@@ -71,11 +72,11 @@ for (const [name, change] of runs) {
         requestAnimationFrame(tick)
       })
       const q = (a, f) => (a.length ? [...a].sort((x, y) => x - y)[Math.floor(f * (a.length - 1))] : NaN)
-      return { fps: frames.length / seconds, median: q(frames, 0.5), p90: q(frames, 0.9), march: q(march, 0.5), main: q(main, 0.5), share: q(share, 0.5), took: q(took, 0.5), trace: trace.filter((_, i) => i % Math.ceil(trace.length / 24) === 0).join(' '), shader: raymarcher.stats().shader }
+      return { fps: frames.length / seconds, median: q(frames, 0.5), p90: q(frames, 0.9), march: q(march, 0.5), light: q(light, 0.5), main: q(main, 0.5), share: q(share, 0.5), took: q(took, 0.5), trace: trace.filter((_, i) => i % Math.ceil(trace.length / 24) === 0).join(' '), shader: raymarcher.stats().shader }
     },
     [{ ...ON, ...BASE, ...change }, Number(seconds)],
   )
-  console.log(name.padEnd(16), r.fps.toFixed(0), r.median.toFixed(2), r.p90.toFixed(2), r.march.toFixed(2), r.main.toFixed(2), r.share.toFixed(2), r.took.toFixed(2), r.shader)
+  console.log(name.padEnd(16), r.fps.toFixed(0), r.median.toFixed(2), r.p90.toFixed(2), r.march.toFixed(2), r.light.toFixed(2), r.main.toFixed(2), r.share.toFixed(2), r.took.toFixed(2), r.shader)
   // TRACE=1: the share (e: edges on) and the measured ms through the run
   if (process.env.TRACE) console.log('  ', r.trace)
   if (process.env.OUT) await page.screenshot({ path: `${process.env.OUT}/monument-${name.replace(' ', '-')}.png`, clip: { x: 0, y: 0, width: 1280, height: 720 } })
