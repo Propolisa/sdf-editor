@@ -165,7 +165,9 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   })
   // Rendered lights the SDF with Babylon's own materials, under the World as Babylon's lights and environment
   const lighting = createBabylonWorld({ scene, world: () => sdf.world })
-  sdfMaterials = createSdfMaterials({ scene, raymarcher, settled: lighting.settled })
-  createSceneMeshes({ scene, meshes: () => sdf.meshes, settled: lighting.settled })
+  // Babylon's materials compile once the World is in place and the SDF's own shaders are done
+  const settled = () => lighting.settled() && raymarcher.compiled()
+  sdfMaterials = createSdfMaterials({ scene, raymarcher, settled })
+  createSceneMeshes({ scene, meshes: () => sdf.meshes, settled })
   return raymarcher
 }

@@ -44,6 +44,9 @@ function skyFaces(u) {
 export function createBabylonWorld({ scene, world }) {
   const engine = scene.getEngine()
   const sun = new DirectionalLight('sdfWorldSun', new Vector3(0, -1, 0), scene)
+  // its penumbra on the SDF (src/sdf/babylon/raymarch.js secondary): a directional light's radius is the tangent of its
+  // angular radius
+  sun.radius = 0.125
   let shown = null
   let environment = null
   let pending = 0

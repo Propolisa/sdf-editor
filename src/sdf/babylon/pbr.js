@@ -26,11 +26,13 @@ const WGSL = {
 var sdfG1: texture_2d<f32>;
 var sdfE0: texture_2d<f32>;
 var sdfE1: texture_2d<f32>;
+var sdfG2: texture_2d<f32>;
+var sdfE2: texture_2d<f32>;
 var<private> sdfPositionW: vec3f;
 var<private> sdfNormalW: vec3f;
 var<private> sdfAlbedo: vec3f;
 var<private> sdfMaterial: vec3f;
-var<private> sdfSunShare: f32;
+var<private> sdfShares: vec4f;
 var<private> sdfLightShare: f32;
 // the light's path through the SDF where its material lets light through, measured by the march (0 elsewhere)
 var<private> sdfThickness: f32;
@@ -44,9 +46,12 @@ fn sdfAxisOf(w: f32) -> vec3f {
   if (a.y < 0.0) { a = vec3f((1.0 - abs(p.y)) * select(-1.0, 1.0, p.x >= 0.0), a.y, (1.0 - abs(p.x)) * select(-1.0, 1.0, p.y >= 0.0)); }
   return normalize(a);
 }
-// the World's sun reaches an SDF surface as far as the SDF's own soft shadow lets it
+// a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
+// whose share each channel holds)
 fn sdfShade(light: i32) -> f32 {
-  return select(1.0, sdfSunShare, f32(light) == uniforms.sdfSun);
+  let mine = abs(uniforms.sdfLights - vec4f(f32(light))) < vec4f(0.5);
+  let s = select(vec4f(1.0), sdfShares, mine);
+  return s.x * s.y * s.z * s.w;
 }
 // a tangent frame from the normal alone, its tangent round the world's up, as a sphere's or a cylinder's run
 fn sdfFrame(n: vec3f) -> mat3x3f {
@@ -65,12 +70,14 @@ fn sdfOctahedral(v: f32) -> vec3f {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `let sdfPixel = vec2i(fragmentInputs.position.xy * uniforms.sdfScale);
 var sdfA = textureLoad(sdfG0, sdfPixel, 0);
 var sdfB = textureLoad(sdfG1, sdfPixel, 0);
+sdfShares = textureLoad(sdfG2, sdfPixel, 0);
 // a pixel by an edge was marched at the view's own size
 if (uniforms.sdfEdged > 0.5) {
   let sdfEdge = textureLoad(sdfE0, vec2i(fragmentInputs.position.xy), 0);
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
     sdfB = textureLoad(sdfE1, vec2i(fragmentInputs.position.xy), 0);
+    sdfShares = textureLoad(sdfE2, vec2i(fragmentInputs.position.xy), 0);
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - uniforms.sdfSlot) > 0.5) { discard; }
@@ -83,15 +90,14 @@ sdfPositionW = (uniforms.sdfInvView * vec4f(sdfAt, 1.0)).xyz;
 sdfNormalW = sdfOctahedral(sdfB.x);
 sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3f(2.2));
 sdfMaterial = sdfUnpack8(sdfB.y);
-sdfSunShare = (sdfB.w - 256.0 * floor(sdfB.w / 256.0)) / 255.0;
-sdfThickness = floor(sdfB.w / 256.0) / 1000.0;
+sdfThickness = sdfB.w / 1000.0;
 let sdfClip = scene.viewProjection * vec4f(sdfPositionW, 1.0);
 fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2f(sdfMaterial.x, sdfMaterial.y);',
   '!cotangent_frame\\(normalW,(input|fragmentInputs)\\.vPositionW,TBNUV, vec2f\\(1\\.,1\\.\\)\\);': 'sdfFrame(normalW);',
   '!\\b(input|fragmentInputs)\\.vPositionW\\b': 'sdfPositionW',
-  // a light without a shadow map is as lit as the SDF's own shadow says (only the World's sun has one)
+  // a light without a shadow map is as lit as the SDF's own shadow says
   '!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;': 'var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);',
   '!\\bshadow=1\\.;': 'shadow=sdfLightShare;',
   '!var thickness: f32=vThicknessParam\\.y;': 'var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);',
@@ -104,6 +110,8 @@ const GLSL = {
 uniform highp usampler2D sdfG1;
 uniform highp usampler2D sdfE0;
 uniform highp usampler2D sdfE1;
+uniform highp usampler2D sdfG2;
+uniform highp usampler2D sdfE2;
 vec3 sdfPositionW;
 vec3 sdfNormalW;
 // every later use of the mesh's varyings reads the SDF's (a regex key would also rename their declarations)
@@ -111,7 +119,7 @@ vec3 sdfNormalW;
 #define vNormalW sdfNormalW
 vec3 sdfAlbedo;
 vec3 sdfMaterial;
-float sdfSunShare;
+vec4 sdfShares;
 float sdfLightShare;
 float sdfThickness;
 vec3 sdfAxis;
@@ -124,9 +132,11 @@ vec3 sdfAxisOf(float w) {
   if (a.y < 0.0) a = vec3((1.0 - abs(p.y)) * (p.x >= 0.0 ? 1.0 : -1.0), a.y, (1.0 - abs(p.x)) * (p.y >= 0.0 ? 1.0 : -1.0));
   return normalize(a);
 }
-// the World's sun reaches an SDF surface as far as the SDF's own soft shadow lets it
+// a light reaches an SDF surface as far as the SDF's own soft shadow lets it (sdfLights: the mesh's index of the light
+// whose share each channel holds)
 float sdfShade(int light) {
-  return float(light) == sdfSun ? sdfSunShare : 1.0;
+  vec4 s = mix(vec4(1.0), sdfShares, vec4(lessThan(abs(sdfLights - vec4(float(light))), vec4(0.5))));
+  return s.x * s.y * s.z * s.w;
 }
 // a tangent frame from the normal alone, its tangent round the world's up, as a sphere's or a cylinder's run
 mat3 sdfFrame(vec3 n) {
@@ -145,12 +155,14 @@ vec3 sdfOctahedral(float v) {
   CUSTOM_FRAGMENT_MAIN_BEGIN: `ivec2 sdfPixel = ivec2(gl_FragCoord.xy * sdfScale);
 vec4 sdfA = uintBitsToFloat(texelFetch(sdfG0, sdfPixel, 0));
 vec4 sdfB = uintBitsToFloat(texelFetch(sdfG1, sdfPixel, 0));
+sdfShares = uintBitsToFloat(texelFetch(sdfG2, sdfPixel, 0));
 // a pixel by an edge was marched at the view's own size
 if (sdfEdged > 0.5) {
   vec4 sdfEdge = uintBitsToFloat(texelFetch(sdfE0, ivec2(gl_FragCoord.xy), 0));
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
     sdfB = uintBitsToFloat(texelFetch(sdfE1, ivec2(gl_FragCoord.xy), 0));
+    sdfShares = uintBitsToFloat(texelFetch(sdfE2, ivec2(gl_FragCoord.xy), 0));
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - sdfSlot) > 0.5) discard;
@@ -163,8 +175,7 @@ sdfPositionW = (sdfInvView * vec4(sdfAt, 1.0)).xyz;
 sdfNormalW = sdfOctahedral(sdfB.x);
 sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3(2.2));
 sdfMaterial = sdfUnpack8(sdfB.y);
-sdfSunShare = (sdfB.w - 256.0 * floor(sdfB.w / 256.0)) / 255.0;
-sdfThickness = floor(sdfB.w / 256.0) / 1000.0;
+sdfThickness = sdfB.w / 1000.0;
 vec4 sdfClip = viewProjection * vec4(sdfPositionW, 1.0);
 gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
@@ -210,7 +221,7 @@ export class SdfSurfacePlugin extends MaterialPluginBase {
         { name: 'sdfSlot', size: 1, type: 'float' },
         { name: 'sdfOrtho', size: 1, type: 'float' },
         { name: 'sdfEdged', size: 1, type: 'float' },
-        { name: 'sdfSun', size: 1, type: 'float' },
+        { name: 'sdfLights', size: 4, type: 'vec4' },
       ],
       fragment: `uniform mat4 sdfInvView;
 uniform mat4 sdfInvProjection;
@@ -219,15 +230,15 @@ uniform vec2 sdfView;
 uniform float sdfSlot;
 uniform float sdfOrtho;
 uniform float sdfEdged;
-uniform float sdfSun;`,
+uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfG0', 'sdfG1', 'sdfE0', 'sdfE1')
+    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfE0', 'sdfE1', 'sdfE2')
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const camera = scene.activeCamera
-    const { march, edges, scale, view } = this.surface()
+    const { march, edges, scale, view, lights } = this.surface()
     const [sx, sy] = scale
     const [w, h] = view
     ubo.updateMatrix('sdfInvView', Matrix.Invert(camera.getViewMatrix()))
@@ -237,12 +248,16 @@ uniform float sdfSun;`,
     ubo.updateFloat('sdfSlot', this.slot)
     ubo.updateFloat('sdfOrtho', camera.mode === 1 ? 1 : 0)
     ubo.updateFloat('sdfEdged', edges ? 1 : 0)
-    // which of the mesh's lights is the World's sun (src/sdf/babylon/world.js), whose light the SDF's shadow takes
-    ubo.updateFloat('sdfSun', subMesh.getMesh().lightSources.indexOf(scene.getLightByName('sdfWorldSun')))
+    // which of the mesh's lights each channel of the march's shares is (src/sdf/babylon/raymarch.js secondary)
+    const sources = subMesh.getMesh().lightSources
+    const [a, b, c, d] = [0, 1, 2, 3].map((i) => (lights[i] ? sources.indexOf(lights[i]) : -1))
+    ubo.updateFloat4('sdfLights', a, b, c, d)
     ubo.setTexture('sdfG0', asTexture(march[0]))
     ubo.setTexture('sdfG1', asTexture(march[1]))
     ubo.setTexture('sdfE0', asTexture((edges ?? march)[0]))
     ubo.setTexture('sdfE1', asTexture((edges ?? march)[1]))
+    ubo.setTexture('sdfG2', asTexture(march[2]))
+    ubo.setTexture('sdfE2', asTexture((edges ?? march)[2]))
   }
   getCustomCode(shaderType, language) {
     const wgsl = language === 1

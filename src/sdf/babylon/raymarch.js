@@ -53,8 +53,13 @@ const SKY = {
 const RIM = 0.18
 // the steps of the march toward the sun in Rendered
 const SHADOW_STEPS = 32
+// steps a light's shadow takes at most, in Babylon's shading (secondary)
+const RAY_STEPS = 32
+// Babylon's light types (Light.LIGHTTYPEID_*) that cast an SDF shadow: point, directional, spot
+const LIGHT_DIRECTIONAL = 1
+const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -156,7 +161,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug, bake = false) => `varying vUV: vec2f;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', orthoHalf: 'vec2f', bound: 'vec4f', volumeBox: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', rays: 'mat4x4f', raySizes: 'vec4f', orthoHalf: 'vec2f', bound: 'vec4f', volumeBox: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
@@ -216,43 +221,90 @@ fn packNormal(n: vec3f) -> f32 {
   let q = floor((e * 0.5 + 0.5) * 4095.0 + 0.5);
   return q.x + q.y * 4096.0;
 }
-// the march's two targets: its picture [colour, opacity, id, view depth], and the surface for Babylon's materials
-// (src/sdf/babylon/pbr.js) [normal, metallic | roughness | openness, slot | axis, the sun's share | thickness]
-// how far the SDF runs inside along -n from p: the light's path through it, for the slots (thick, a bitmask) whose
-// materials let light through
-fn thicknessAt(at: vec3f, n: vec3f, slotAxis: f32) -> f32 {
+// the march's three targets: its picture [colour, opacity, id, view depth], the surface for Babylon's materials
+// (src/sdf/babylon/pbr.js) [normal, metallic | roughness | openness, slot | axis, thickness in mm], and the share of
+// each shadowed light that reaches it
+// what the surface's materials ask of the SDF beyond the hit, in one loop of one distance a turn (each call site
+// inlines the program): first, for the slots (thick, a bitmask) whose materials let light through, how far the SDF runs
+// inside along -n, its thickness; then the soft shadows (Quilez's, as the trace's) of up to four lights. rays holds a
+// column per light, [toward it, 1] or [its position, 2] (0: none), raySizes its penumbra, the tangent of its angular
+// radius or its radius. Returns the lights' shares, the thickness in mm into thickness
+fn secondary(at: vec3f, n: vec3f, slotAxis: f32, thickness: ptr<function, f32>) -> vec4f {
   let slot = slotAxis - 64.0 * floor(slotAxis / 64.0);
-  if (floor(uniforms.thick / exp2(slot)) % 2.0 < 0.5) { return 0.0; }
-  // one loop, one distance a turn (each call site inlines the program): first onto the surface, which the march stops
-  // short of by a varying way; then in along -n, each step at least a tenth of the way so far, since a face beside the
-  // path holds a sphere trace back; then the step that came out halved back to the surface
+  var shares = vec4f(1.0);
+  *thickness = 0.0;
+  // the thickness: onto the surface, which the march stops short of by a varying way; then in along -n, each step at
+  // least a tenth of the way so far, since a face beside the path holds a sphere trace back; then the step that came
+  // out halved back to the surface
+  var k = select(0, -1, floor(uniforms.thick / exp2(slot)) % 2.0 > 0.5);
   var p = at;
-  var t = 0.0;
+  var projected = false;
   var inside = 0.0;
   var outside = -1.0;
   var halved = 0;
-  for (var i = 0; i < 48; i++) {
+  let o = at + n * 0.02;
+  var t = 0.02;
+  var taken = 0.0;
+  var least = 1.0;
+  for (var i = 0; i < 48 + 4 * ${RAY_STEPS}; i++) {
+    if (k > 3) { break; }
+    var q = p;
+    var toward = n;
+    var reach = 0.0;
+    var size = 0.0;
     let along = select(0.5 * (inside + outside), t, outside < 0.0);
-    let d = sdfDistance(p - n * along);
-    if (i == 0) { p = at - n * d; t = 0.002; continue; }
-    if (outside < 0.0) {
-      if (d > 0.0) { outside = t; } else if (t > 60.0) { break; } else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+    if (k < 0) {
+      q = p - n * select(0.0, along, projected);
     } else {
-      if (d > 0.0) { outside = along; } else { inside = along; }
-      halved++;
-      if (halved >= 6) { break; }
+      let ray = uniforms.rays[k];
+      if (ray.w < 0.5) { k++; continue; }
+      let point = ray.w > 1.5;
+      toward = normalize(select(ray.xyz, ray.xyz - o, point));
+      reach = clipped(o, toward, uniforms.bound, select(1e30, distance(ray.xyz, o), point)).y;
+      let sized = dot(uniforms.raySizes, vec4f(vec4i(k) == vec4i(0, 1, 2, 3)));
+      size = select(sized, sized / max(distance(ray.xyz, o), 1e-3), point);
+      q = o + toward * t;
+    }
+    let d = sdfDistance(q);
+    if (k < 0) {
+      if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
+      var done = false;
+      if (outside < 0.0) {
+        if (d > 0.0) { outside = t; } else if (t > 60.0) { done = true; } else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+      } else {
+        if (d > 0.0) { outside = along; } else { inside = along; }
+        halved++;
+        done = halved >= 6;
+      }
+      if (done || i >= 47) {
+        *thickness = min(floor(select(0.5 * (inside + outside), t, outside < 0.0) * 1000.0 + 0.5), 16777215.0);
+        k = 0;
+        t = 0.02;
+      }
+    } else {
+      least = min(least, d / (max(size, 1e-3) * t));
+      t += clamp(d, 0.02, 0.5);
+      taken += 1.0;
+      if (least < 0.01 || t > reach || taken >= uniforms.raySteps) {
+        // (a one-hot select, not shares[k]: Direct3D's compiler is slow over indexed writes)
+        shares = select(shares, vec4f(clamp(least, 0.0, 1.0)), vec4i(k) == vec4i(0, 1, 2, 3));
+        k++;
+        t = 0.02;
+        taken = 0.0;
+        least = 1.0;
+      }
     }
   }
-  return select(0.5 * (inside + outside), t, outside < 0.0);
+  return shares;
 }
-// the sun's share in 8 bits and the thickness in millimetres in 16, in one exact float
-fn shareThickness(share: f32, thickness: f32) -> f32 {
-  return floor(clamp(share, 0.0, 1.0) * 255.0 + 0.5) + 256.0 * min(floor(thickness * 1000.0 + 0.5), 65535.0);
-}
-fn sdfOut(a: vec4f, b: vec4f) -> FragmentOutputs {
+fn sdfLit(a: vec4f, b: vec4f, c: vec4f) -> FragmentOutputs {
   fragmentOutputs.fragData0 = a;
   fragmentOutputs.fragData1 = b;
+  fragmentOutputs.fragData2 = c;
   return fragmentOutputs;
+}
+fn sdfOut(a: vec4f, b: vec4f) -> FragmentOutputs {
+  return sdfLit(a, b, vec4f(1.0));
 }
 // whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
 fn nearEdge(px: vec2i) -> bool {
@@ -317,7 +369,10 @@ ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.
   let s = sdfSurface(origin + dir * m.x);
   // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit
   let colour = select(shade(s.colour.rgb, r[1], dir, m.w, m.x), s.colour.rgb, uniforms.pbr > 0.5);
-  return sdfOut(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, shareThickness(r[1].w, thicknessAt(origin + dir * m.x, r[1].xyz, s.props.w))));
+  var thickness = 0.0;
+  var shares = vec4f(1.0);
+  if (uniforms.pbr > 0.5) { shares = secondary(origin + dir * m.x, r[1].xyz, s.props.w, &thickness); }
+  return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, thickness), shares);
 }`}`}`,
     accumulate: `varying vUV: vec2f;
 uniform weight: f32;
@@ -678,7 +733,7 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', rays: 'mat4', raySizes: 'vec4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
 uniform highp usampler2D sdfVolume;
 ${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
@@ -704,35 +759,73 @@ float sdfAt(vec3 p, float fine) {
   return mix(mix(x00, x10, f.y), mix(x01, x11, f.y), f.z);
 }
 float sdfDistance(vec3 p) { return sdfAt(p, 1.0); }
-// how far the SDF runs inside along -n from p, for the slots (thick, a bitmask) whose materials let light through
-float thicknessAt(vec3 at, vec3 n, float slotAxis) {
+// what the surface's materials ask of the SDF beyond the hit, in one loop of one distance a turn: the thickness for
+// the slots whose materials let light through, then up to four lights' soft shadows (see the WGSL's secondary)
+// (defined with the trace, below)
+vec2 clipped(vec3 origin, vec3 dir, vec4 bound, float far);
+vec4 secondary(vec3 at, vec3 n, float slotAxis, out float thickness) {
   float slot = slotAxis - 64.0 * floor(slotAxis / 64.0);
-  if (mod(floor(thick / exp2(slot)), 2.0) < 0.5) return 0.0;
-  // one loop, one distance a turn (each call site inlines the program): first onto the surface, which the march stops
-  // short of by a varying way; then in along -n, each step at least a tenth of the way so far, since a face beside the
-  // path holds a sphere trace back; then the step that came out halved back to the surface
+  vec4 shares = vec4(1.0);
+  thickness = 0.0;
+  int k = mod(floor(thick / exp2(slot)), 2.0) > 0.5 ? -1 : 0;
   vec3 p = at;
-  float t = 0.0;
+  bool projected = false;
   float inside = 0.0;
   float outside = -1.0;
   int halved = 0;
-  for (int i = 0; i < 48; i++) {
+  vec3 o = at + n * 0.02;
+  float t = 0.02;
+  float taken = 0.0;
+  float least = 1.0;
+  for (int i = 0; i < 48 + 4 * ${RAY_STEPS}; i++) {
+    if (k > 3) break;
+    vec3 q = p;
+    vec3 toward = n;
+    float reach = 0.0;
+    float size = 0.0;
     float along = outside < 0.0 ? t : 0.5 * (inside + outside);
-    float d = sdfDistance(p - n * along);
-    if (i == 0) { p = at - n * d; t = 0.002; continue; }
-    if (outside < 0.0) {
-      if (d > 0.0) outside = t; else if (t > 60.0) break; else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+    if (k < 0) {
+      q = p - n * (projected ? along : 0.0);
     } else {
-      if (d > 0.0) outside = along; else inside = along;
-      halved++;
-      if (halved >= 6) break;
+      vec4 ray = rays[k];
+      if (ray.w < 0.5) { k++; continue; }
+      bool point = ray.w > 1.5;
+      toward = normalize(point ? ray.xyz - o : ray.xyz);
+      reach = clipped(o, toward, bound, point ? distance(ray.xyz, o) : 1e30).y;
+      float sized = dot(raySizes, vec4(equal(ivec4(k), ivec4(0, 1, 2, 3))));
+      size = point ? sized / max(distance(ray.xyz, o), 1e-3) : sized;
+      q = o + toward * t;
+    }
+    float d = sdfDistance(q);
+    if (k < 0) {
+      if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
+      bool done = false;
+      if (outside < 0.0) {
+        if (d > 0.0) outside = t; else if (t > 60.0) done = true; else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+      } else {
+        if (d > 0.0) outside = along; else inside = along;
+        halved++;
+        done = halved >= 6;
+      }
+      if (done || i >= 47) {
+        thickness = min(floor((outside < 0.0 ? t : 0.5 * (inside + outside)) * 1000.0 + 0.5), 16777215.0);
+        k = 0;
+        t = 0.02;
+      }
+    } else {
+      least = min(least, d / (max(size, 1e-3) * t));
+      t += clamp(d, 0.02, 0.5);
+      taken += 1.0;
+      if (least < 0.01 || t > reach || taken >= raySteps) {
+        shares = mix(shares, vec4(clamp(least, 0.0, 1.0)), vec4(equal(ivec4(k), ivec4(0, 1, 2, 3))));
+        k++;
+        t = 0.02;
+        taken = 0.0;
+        least = 1.0;
+      }
     }
   }
-  return outside < 0.0 ? t : 0.5 * (inside + outside);
-}
-// the sun's share in 8 bits and the thickness in millimetres in 16, in one exact float
-float shareThickness(float share, float thickness) {
-  return floor(clamp(share, 0.0, 1.0) * 255.0 + 0.5) + 256.0 * min(floor(thickness * 1000.0 + 0.5), 65535.0);
+  return shares;
 }
 ${bake ? `// a bake's texel, at a fragment's position in the target: the program's distance at its four voxels
 vec4 baked(vec2 at) {
@@ -750,7 +843,8 @@ ${raymarchG.CODE}
 // to no float target)
 layout(location = 0) out highp uvec4 sdfOut;
 layout(location = 1) out highp uvec4 sdfSurfaceOut;
-#define SDF_OUT(v) sdfOut = floatBitsToUint(v); sdfSurfaceOut = uvec4(0u)
+layout(location = 2) out highp uvec4 sdfShadowOut;
+#define SDF_OUT(v) sdfOut = floatBitsToUint(v); sdfSurfaceOut = uvec4(0u); sdfShadowOut = floatBitsToUint(vec4(1.0))
 ${SKY.glsl}
 ${FILMIC.glsl}
 // a surface of colour seen along dir, t away, open to the sky by open, lit as the shading mode says: Solid by a studio
@@ -841,7 +935,9 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
   // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit
   vec3 colour = pbr > 0.5 ? s.colour.rgb : shade(s.colour.rgb, r[1], dir, m.w, m.x);
   sdfOut = floatBitsToUint(vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
-  sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, shareThickness(r[1].w, thicknessAt(origin + dir * m.x, r[1].xyz, s.props.w))));
+  float thickness = 0.0;
+  sdfShadowOut = floatBitsToUint(pbr > 0.5 ? secondary(origin + dir * m.x, r[1].xyz, s.props.w, thickness) : vec4(1.0));
+  sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, thickness));
 }`}`}`,
     accumulate: `precision highp float;
 precision highp int;
@@ -1249,6 +1345,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const wantsPbr = () => settings().shading === 'rendered' && pbr()
   // (until its materials are made, the SDF keeps its own shading)
   const lit = () => wantsPbr() && pbrReady()
+  const lightKey = (l) => [l.getTypeID(), l.getAbsolutePosition().asArray(), l.direction?.asArray() ?? [], l.radius].join()
+  // the scene's lights whose shadows the SDF casts: directional, point and spot lights that cast shadows, four at most
+  const shadowLights = () => scene.lights.filter((l) => l.isEnabled() && l.shadowEnabled && RAY_LIGHTS.has(l.getTypeID())).slice(0, 4)
   // a shader is let go once the driver is done with it, whatever Babylon made of it (it gives up waiting after 120 s):
   // deleting one still compiling stalls the GPU until it is made
   const release = (w) => {
@@ -1435,10 +1534,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const height = Math.max(h, refines ? engine.getRenderHeight(true) : 0, target?.height ?? 0)
     for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories]) t?.dispose()
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
-    // a march Babylon's materials read: its picture and its surface (see sdfOut)
+    // a march Babylon's materials read: its picture, its surface and its lights' shares (see sdfLit)
     const withSurface = () => {
       const o = targetOptions()
-      return engine.createMultipleRenderTarget({ width, height }, { types: [o.type, o.type], formats: [o.format, o.format], samplingModes: [o.samplingMode, o.samplingMode], generateMipMaps: false, generateDepthBuffer: false, textureCount: 2 }, true)
+      const types = [o.type, o.type, o.type]
+      return engine.createMultipleRenderTarget({ width, height }, { types, formats: types.map(() => o.format), samplingModes: types.map(() => o.samplingMode), generateMipMaps: false, generateDepthBuffer: false, textureCount: 3 }, true)
     }
     target = withSurface()
     // a march that is only read (refines: false) needs none of the targets that refine a view
@@ -1465,7 +1565,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // must not read as a move, or it never settles
   const shown = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name, lit() ? shadowLights().map(lightKey).join(';') : ''].join('|')
   }
   const viewState = () => `${shown()}|${settings().ao_samples}|${settings().ao_every ?? 1}|${volumed()}|${lit()}`
 
@@ -1565,8 +1665,20 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
     setWorld(e, WORLD_LIGHT)
-    e.setFloat('shadows', s.shading === 'rendered' ? SHADOW_STEPS : 0)
+    // under Babylon's lights each light's shadow is its own ray (secondary), not the trace's sun's
+    e.setFloat('shadows', s.shading === 'rendered' && !lit() ? SHADOW_STEPS : 0)
     e.setFloat('pbr', lit() ? 1 : 0)
+    const rays = new Float32Array(16)
+    const sizes = [0, 0, 0, 0]
+    if (lit()) shadowLights().forEach((l, i) => {
+      const point = l.getTypeID() !== LIGHT_DIRECTIONAL
+      const v = point ? l.getAbsolutePosition() : (l.transformedDirection ?? l.direction).scale(-1)
+      rays.set([v.x, v.y, v.z, point ? 2 : 1], 4 * i)
+      sizes[i] = l.radius
+    })
+    e.setMatrix('rays', Matrix.FromArray(rays))
+    e.setFloat4('raySizes', ...sizes)
+    e.setFloat('raySteps', RAY_STEPS)
     // the slots whose light runs through them, which the march measures the thickness of
     e.setFloat('thick', lit() ? (program?.slots ?? []).reduce((mask, s, i) => (s.subSurface?.isTranslucencyEnabled || s.subSurface?.isRefractionEnabled ? mask + 2 ** i : mask), 0) : 0)
     e.setFloat('rim', s.rim ?? RIM)
@@ -1967,6 +2079,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
     /** the debug view shown ('none', 'steps' or 'nodes') and the count its ramp's top stands for */
     debugView: () => ({ view: composing.debug, scale: composing.debug === 'none' ? 0 : debugScale() }),
+    // no shader of the SDF's still compiling: a WebGL driver compiles one at a time, so what waits behind them may time out
+    compiled: () => usable(plain.general) && [plain.own, plain.bake].every((w) => !w || usable(w) || !!w.effect?.getCompilationError?.()),
     stats: () => ({
       marches,
       texels: program?.length ?? 0,
@@ -2008,6 +2122,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
         scale: [width / w, height / h],
         view: [w, h],
         slots: program?.slots ?? [],
+        lights: shadowLights(),
       }
     },
     volume: () => ({ texture: volumeTarget, box: volumeBox, on: volumed(), read: (x, y, width, height) => volumeTarget && read(volumeTarget.texture, x, y, width, height) }),
