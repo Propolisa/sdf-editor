@@ -277,6 +277,7 @@ var sdfAccum: texture_2d<f32>;
 var sdfEdges: texture_2d<f32>;
 var sdfSelection: texture_2d<f32>;
 var sdfHidden: texture_2d<f32>;
+var sdfFrames: texture_2d<f32>;
 fn unpackColour(v: f32) -> vec3f {
   return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
 }
@@ -363,6 +364,16 @@ fn marchAt(px: vec2i) -> vec4f {
   let size = vec2i(uniforms.region);
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
 }
+// a world point in the space of the shape with this id, so the Wireframe lattice moves with it
+fn inFrame(id: f32, p: vec3f) -> vec3f {
+  let i = i32(id);
+  if (id < 0.5 || i >= i32(textureDimensions(sdfFrames).y) * ${MASK_WIDTH}) { return p; }
+  let at = vec2i(3 * (i % ${MASK_WIDTH}), i / ${MASK_WIDTH});
+  let r0 = textureLoad(sdfFrames, at, 0);
+  let r1 = textureLoad(sdfFrames, at + vec2i(1, 0), 0);
+  let r2 = textureLoad(sdfFrames, at + vec2i(2, 0), 0);
+  return vec3f(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
+}
 // the selection alone, marched apart: where its shapes lie, also behind others
 fn hiddenAt(px: vec2i) -> vec4f {
   return textureLoad(sdfHidden, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0);
@@ -421,7 +432,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   let floorGrid = gridAt(input.vUV);
   let ray = rayAt(input.vUV);
   // the lattice traced on the surface in Wireframe, wire.x apart
-  let lattice = (ray[0] + ray[1] * ((min(m.w, 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
+  let lattice = inFrame(m.z, ray[0] + ray[1] * ((min(m.w, 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
   let latticeWidth = max(fwidth(lattice), vec3f(1e-6));
   let latticeLines = vec3f(1.0) - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, vec3f(1.0));
   let contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
@@ -637,12 +648,23 @@ uniform highp usampler2D sdfAccum;
 uniform highp usampler2D sdfEdges;
 uniform highp sampler2D sdfSelection;
 uniform highp usampler2D sdfHidden;
+uniform highp sampler2D sdfFrames;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
 }
 vec4 premultiplied(vec4 m) {
   float a = m.z > 0.5 ? m.y : 0.0;
   return vec4(unpackColour(m.x) * a, a);
+}
+// a world point in the space of the shape with this id, so the Wireframe lattice moves with it
+vec3 inFrame(float id, vec3 p) {
+  int i = int(id);
+  if (id < 0.5 || i >= textureSize(sdfFrames, 0).y * ${MASK_WIDTH}) return p;
+  ivec2 at = ivec2(3 * (i % ${MASK_WIDTH}), i / ${MASK_WIDTH});
+  vec4 r0 = texelFetch(sdfFrames, at, 0);
+  vec4 r1 = texelFetch(sdfFrames, at + ivec2(1, 0), 0);
+  vec4 r2 = texelFetch(sdfFrames, at + ivec2(2, 0), 0);
+  return vec3(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
 }
 vec4 hiddenAt(ivec2 px) {
   return uintBitsToFloat(texelFetch(sdfHidden, clamp(px, ivec2(0), ivec2(region) - 1), 0));
@@ -776,7 +798,7 @@ void main(void) {
   vec3 rayDir;
   rayAt(vUV, rayOrigin, rayDir);
   // the lattice traced on the surface in Wireframe, wire.x apart
-  vec3 lattice = (rayOrigin + rayDir * ((min(m.w, 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
+  vec3 lattice = inFrame(m.z, rayOrigin + rayDir * ((min(m.w, 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
   vec3 latticeWidth = max(fwidth(lattice), vec3(1e-6));
   vec3 latticeLines = 1.0 - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, 1.0);
   float contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
@@ -841,7 +863,7 @@ void main(void) {
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true }) {
   const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -988,11 +1010,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     cellsTexture?.dispose()
     return engine.createRawTexture(data, CELLS_WIDTH, height, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
+  // the cells uploaded through one buffer as tall as the texture, which only grows: an edit allocates nothing
+  let padded = null
   function setCells(data) {
     cells = data
     const height = data.length / 4 / CELLS_WIDTH
-    if (!cellsTexture || cellsTexture.height !== height) cellsTexture = cellsOf(data, height)
-    else engine.updateRawTexture(cellsTexture, data, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
+    if (!cellsTexture || cellsTexture.height < height) cellsTexture = cellsOf(null, height)
+    if (padded?.length !== 4 * CELLS_WIDTH * cellsTexture.height) padded = new Uint32Array(4 * CELLS_WIDTH * cellsTexture.height)
+    padded.set(data)
+    padded.fill(0, data.length)
+    engine.updateRawTexture(cellsTexture, padded, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
   let target = null
   // a jittered sample of the edges, and the running average of the samples, as colour times coverage (two, in turn)
@@ -1022,6 +1049,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       programTexture?.dispose()
       programTexture = engine.createRawTexture(data, width, height, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
     } else engine.updateRawTexture(programTexture, data, Constants.TEXTUREFORMAT_RGBA, false, null, Constants.TEXTURETYPE_FLOAT)
+    shapeFrames(program)
     structure = program.structure
     if (![...program.ops].every((op) => interpreted.has(op))) {
       interpreted = new Set([...interpreted, ...program.ops])
@@ -1039,14 +1067,19 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   function ensureTarget() {
     const { width: w, height: h } = size()
     if (target && target.width >= w && target.height >= h) return
-    const width = Math.max(w, engine.getRenderWidth(true), target?.width ?? 0)
-    const height = Math.max(h, engine.getRenderHeight(true), target?.height ?? 0)
+    // a view's march also refines its edges at the view's own size
+    const width = Math.max(w, refines ? engine.getRenderWidth(true) : 0, target?.width ?? 0)
+    const height = Math.max(h, refines ? engine.getRenderHeight(true) : 0, target?.height ?? 0)
     for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
     target = make()
-    sampleTarget = make()
-    edgeTarget = make()
-    accums = [make(), make()]
+    // a march that is only read (refines: false) needs none of the targets that refine a view
+    // (its sample a texel, bound as the march's unused base: a target is never read while drawn into)
+    sampleTarget = refines ? make() : engine.createRenderTargetTexture({ width: 1, height: 1 }, targetOptions())
+    if (refines) {
+      edgeTarget = make()
+      accums = [make(), make()]
+    }
     drawn = ''
   }
   // WebGPU renders to floats; WebGL to their bits, unsigned
@@ -1180,6 +1213,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   /** draws the march if what it shows changed (or always, given force) */
   function march(force = false) {
     if (!program) return
+    // made before the frame draws: a texture made while compose draws leaves WebGL's bindings to it, a black frame
+    selectionMask(settings().selection ?? {})
     compose(composing.debug, occluded())
     ensureTarget()
     const view = viewState()
@@ -1194,9 +1229,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     compose(settings().debug ?? 'none', occluded())
     jitter = [0, 0]
     drawInto(made.w, target)
-    accumulate(1)
+    if (refines) accumulate(1)
     const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
-    edged = (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
+    edged = refines && (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
     if (edged) {
       edging = true
       drawInto(made.w, edgeTarget, true, full)
@@ -1211,7 +1246,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // running average, up to settings().samples
   function refine() {
     const s = settings()
-    if (!ready || refined >= (s.samples ?? 0) || (s.debug ?? 'none') !== 'none') return
+    if (!refines || !ready || refined >= (s.samples ?? 0) || (s.debug ?? 'none') !== 'none') return
     const made = drawer()
     if (!made) return
     refined++
@@ -1247,7 +1282,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
   const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges', 'sdfSelection', 'sdfHidden'],
+    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges', 'sdfSelection', 'sdfHidden', 'sdfFrames'],
     size: 1,
     camera,
     engine,
@@ -1292,13 +1327,28 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e._bindTexture('sdfMarch', target?.texture)
     e._bindTexture('sdfAccum', accums[0]?.texture)
     e._bindTexture('sdfEdges', edgeTarget?.texture)
-    e._bindTexture('sdfSelection', selectionMask(settings().selection ?? {}))
+    e._bindTexture('sdfSelection', mask)
+    e._bindTexture('sdfFrames', frames)
     // the selection marched alone (settings().hidden(): its texture, or nothing), for X-ray's dashed silhouette
     const hidden = settings().hidden?.()
     e.setFloat('hiddenOn', hidden ? 1 : 0)
     e._bindTexture('sdfHidden', hidden ?? target?.texture)
   })
 
+  // each shape's own space as the affine from the world into it, three texels an id (rows of a 3x4 matrix): made with
+  // each compile, before any frame draws with it
+  let frames = null
+  const IDENTITY_ROWS = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]
+  function shapeFrames({ shapes, texels }) {
+    const rows = Math.max(1, Math.ceil((Math.max(0, ...shapes.map((s) => s.id)) + 1) / MASK_WIDTH))
+    const data = new Float32Array(12 * MASK_WIDTH * rows)
+    for (const { id, affine } of shapes) data.set(affine >= 0 ? texels.subarray(affine, affine + 12) : IDENTITY_ROWS, 12 * id)
+    if (frames?.height === rows) engine.updateRawTexture(frames, data, Constants.TEXTUREFORMAT_RGBA, false, null, Constants.TEXTURETYPE_FLOAT)
+    else {
+      frames?.dispose()
+      frames = engine.createRawTexture(data, 3 * MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
+    }
+  }
   // the selection as a mask, a texel each id: 1 selected, 2 active; made again only when the selection changes
   let mask = null
   let masked = ''
@@ -1310,8 +1360,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const data = new Float32Array(4 * MASK_WIDTH * rows)
     for (const id of ids) data[4 * id] = 1
     for (const id of active) data[4 * id] = 2
-    mask?.dispose()
-    mask = engine.createRawTexture(data, MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
+    if (mask?.height === rows) engine.updateRawTexture(mask, data, Constants.TEXTUREFORMAT_RGBA, false, null, Constants.TEXTURETYPE_FLOAT)
+    else {
+      mask?.dispose()
+      mask = engine.createRawTexture(data, MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
+    }
     return mask
   }
 
@@ -1331,12 +1384,34 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
 
   // the march's texels as floats, read without stalling the GPU: mapped on WebGPU, through a pixel buffer and fence
   // on WebGL 2. Null if the fence could not be made
-  async function read(texture, x, y, width, height) {
-    if (engine.isWebGPU) {
-      const texels = await engine._readTexturePixels(texture, width, height, -1, 0, null, true, false, x, y)
-      const floats = texels instanceof Float32Array ? texels : new Float32Array(texels.buffer, texels.byteOffset, texels.byteLength >> 2)
-      return floats.length >= 4 * width * height ? floats.subarray(0, 4 * width * height) : null
+  // WebGPU's reads go through mappable buffers kept for reuse, one a read in flight
+  const staging = []
+  async function readOnDevice(texture, x, y, width, height) {
+    const device = engine._device
+    const row = Math.ceil((16 * width) / 256) * 256
+    const size = row * height
+    const at = staging.findIndex((b) => b.size >= size)
+    const buffer = at >= 0 ? staging.splice(at, 1)[0] : device.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+    // what is recorded so far goes first, so the copy sees this frame's march
+    engine.flushFramebuffer()
+    const encoder = device.createCommandEncoder()
+    encoder.copyTextureToBuffer({ texture: texture._hardwareTexture.underlyingResource, origin: { x, y } }, { buffer, bytesPerRow: row }, [width, height, 1])
+    device.queue.submit([encoder.finish()])
+    try {
+      await buffer.mapAsync(GPUMapMode.READ, 0, size)
+    } catch {
+      buffer.destroy()
+      return null
     }
+    const mapped = new Float32Array(buffer.getMappedRange(0, size))
+    const floats = new Float32Array(4 * width * height)
+    for (let r = 0; r < height; r++) floats.set(mapped.subarray((r * row) / 4, (r * row) / 4 + 4 * width), 4 * width * r)
+    buffer.unmap()
+    staging.push(buffer)
+    return floats
+  }
+  async function read(texture, x, y, width, height) {
+    if (engine.isWebGPU) return readOnDevice(texture, x, y, width, height)
     const gl = engine._gl
     const framebuffer = gl.createFramebuffer()
     gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
@@ -1434,7 +1509,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       pruner?.destroy()
       cellsTexture?.dispose()
       mask?.dispose()
-      for (const t of [target, sampleTarget, ...accums]) t?.dispose()
+      frames?.dispose()
+      for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
+      for (const b of staging.splice(0)) b.destroy()
       accumulator.dispose()
       programTexture?.dispose()
       renderer.dispose()

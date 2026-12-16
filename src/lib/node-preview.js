@@ -36,6 +36,7 @@ export function createNodePreview({ engine, canvas, march }) {
     light,
     size: () => ({ width: canvas.width, height: canvas.height }),
     own: false,
+    refines: false,
     settings: () => ({ ...march(), occluded: false, selected: 0, debug: view.mode === 'distance' ? 'slice' : 'none', slice: slice() }),
   })
   const context = canvas.getContext('2d')

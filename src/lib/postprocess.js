@@ -96,6 +96,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       camera,
       light: lightDir,
       own: PATHS.own,
+      refines: false,
       settings: () => ({ ...global_settings.display.raymarch, occluded: false, selected: 0, samples: 0, debug: 'none', shading: 'solid', grid: false }),
     })
     // marched only, never drawn on the view

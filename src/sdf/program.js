@@ -282,6 +282,8 @@ export function compile(scene) {
       }
       ;({ sphere: bound, holds } = spheres(move))
       const affine = placed
+      // where its own space's affine lies in the texels, or -1 where it has none: what draws in that space reads it
+      shapes.at(-1).affine = affine
       refill = () => {
         const move = moveOf()
         if (affine >= 0) write(affine, move.m)
@@ -328,7 +330,7 @@ export function compile(scene) {
     i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
   }
   texels = Float32Array.from([...program, ...materials])
-  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, lipschitz: known(lipschitz), slack }
+  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, shapes, lipschitz: known(lipschitz), slack }
   // its affines and bound spheres recomputed from its scene's rigid moves as they are now, in place (with any other
   // warp, compiled afresh): the numbers a moved bone changes, with no code made
   compiled.refill = () => {

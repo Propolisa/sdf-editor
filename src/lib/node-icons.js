@@ -37,6 +37,7 @@ export function createNodeIcons({ engine, sdf, march }) {
     light,
     own: false,
     size: () => ({ width: MARCHED, height: MARCHED }),
+    refines: false,
     settings: () => ({ ...march(), max_steps: STEPS, samples: 0, occluded: false, selected: 0, debug: 'none', shading: 'solid', grid: false, rim: RIM }),
   })
   const canvas = document.createElement('canvas')
