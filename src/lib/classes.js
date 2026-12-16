@@ -823,6 +823,23 @@ export class SDFScene {
     return node.parent.addChild(cfg)
   }
 
+  /**
+   * Moves a node under parentId at index, counted once the node has left its old place; one undo step.
+   * @returns {boolean} false if the move is impossible (the root, or into its own subtree)
+   */
+  moveNode(nodeId, parentId, index) {
+    const node = this.findNodeById(nodeId)
+    const parent = this.findNodeById(parentId)
+    if (!node?.parent || !parent) return false
+    for (let p = parent; p; p = p.parent) if (p === node) return false
+    const from = node.parent.children
+    from.splice(from.indexOf(node), 1)
+    parent.children.splice(Math.max(0, Math.min(index, parent.children.length)), 0, node)
+    node.parent = parent
+    this.updateAdapters()
+    return true
+  }
+
   // ——————————————————————————————————————————————————————————————
   // Helpers for building from SD_LIB
   // ——————————————————————————————————————————————————————————————
