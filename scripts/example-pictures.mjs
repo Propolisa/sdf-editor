@@ -63,7 +63,8 @@ for (const key of keys) {
       const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height)
       let drawn = 0
       for (let i = 0; i < data.length; i += 4) drawn += Math.abs(data[i] - data[0]) + Math.abs(data[i + 1] - data[1]) + Math.abs(data[i + 2] - data[2]) > 24
-      return drawn > (data.length / 4) * 0.05
+      // a sparse scene (the Library's wall of ops) covers less
+      return drawn > (data.length / 4) * 0.02
     }, null, { timeout: 180000, polling: 1000 })
     await page.waitForTimeout(4000)
     const box = await page.locator('.node-preview canvas').boundingBox()

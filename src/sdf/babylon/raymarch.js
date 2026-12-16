@@ -54,7 +54,7 @@ const RIM = 0.18
 // the steps of the march toward the sun in Rendered
 const SHADOW_STEPS = 32
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'region', 'baseRegion', 'shading', 'shadows', 'rim', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'region', 'baseRegion', 'shading', 'shadows', 'rim', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
@@ -66,7 +66,38 @@ const ACTIVE = '1.0, 0.667, 0.251'
 const SELECTED = '0.945, 0.345, 0.0'
 // ids a row of the selection's mask holds
 const MASK_WIDTH = 256
-const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+// Temporal upscaling, as a game's: each moving frame's smaller march is jittered within its pixels, and the view's
+// pixels keep a history, reprojected by the depth each shows into the last frame's view and limited to what the
+// samples around it show now, so detail gathers over frames while the view moves. A view pixel takes the new samples
+// at FEEDBACK_MOST when one lies on its centre, FEEDBACK_LEAST when they lie far off.
+const RESOLVE_COMMON = {
+  wgsl: `const FEEDBACK_LEAST = 0.08;
+const FEEDBACK_MOST = 0.6;
+fn unpackColour(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+fn tent(x: f32) -> f32 {
+  return max(0.0, 1.0 - abs(x));
+}`,
+  glsl: `const float FEEDBACK_LEAST = 0.08;
+const float FEEDBACK_MOST = 0.6;
+vec3 unpackColour(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+float tent(float x) {
+  return max(0.0, 1.0 - abs(x));
+}`,
+}
+const RESOLVE_UNIFORMS = ['region', 'view', 'jitter', 'eyeInverse', 'eye', 'eyeForward', 'previous', 'fresh']
+const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -161,6 +192,19 @@ fn nearEdge(px: vec2i) -> bool {
   }
   return false;
 }
+// the nearest view depth the unjittered picture hit around a pixel: a ray by an edge meets nothing nearer than its
+// neighbours unless a neighbour saw it, so its march may start just short of it
+fn nearestAround(px: vec2i) -> f32 {
+  let size = vec2i(uniforms.baseRegion);
+  var nearest = 3.0e38;
+  for (var y = -1; y <= 1; y++) {
+    for (var x = -1; x <= 1; x++) {
+      let n = textureLoad(sdfBase, clamp(px + vec2i(x, y), vec2i(0), size - 1), 0);
+      if (n.y > 0.5) { nearest = min(nearest, n.w); }
+    }
+  }
+  return nearest;
+}
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
   if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * uniforms.baseRegion))) {
@@ -187,7 +231,10 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
     out.color = vec4f(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, uniforms.camForward));
   }
   return out;
-}` : `  let span = clipped(origin, dir, uniforms.bound, uniforms.far);
+}` : `  var span = clipped(origin, dir, uniforms.bound, uniforms.far);
+  if (uniforms.refine > 0.5 && uniforms.warm > 0.5) {
+    span.x = max(span.x, 0.95 * nearestAround(vec2i(input.vUV * uniforms.baseRegion)) / dot(dir, uniforms.camForward));
+  }
   let cone = pixelCone(dir);
   var r = mat4x4f();
   if (span.x < span.y) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}); }
@@ -238,8 +285,75 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   }
   return out;
 }`,
+    resolve: `varying vUV: vec2f;
+uniform region: vec2f;
+uniform view: vec2f;
+uniform jitter: vec2f;
+uniform eyeInverse: mat4x4f;
+uniform eye: vec3f;
+uniform eyeForward: vec3f;
+uniform previous: mat4x4f;
+uniform fresh: f32;
+var sdfMarch: texture_2d<f32>;
+var sdfHistory: texture_2d<f32>;
+${RESOLVE_COMMON.wgsl}
+fn marchTexel(k: vec2i) -> vec4f {
+  return textureLoad(sdfMarch, clamp(k, vec2i(0), vec2i(uniforms.region) - 1), 0);
+}
+fn historyTexel(k: vec2i) -> vec4f {
+  return textureLoad(sdfHistory, clamp(k, vec2i(0), vec2i(uniforms.view) - 1), 0);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  // where this view pixel lies among the march's jittered samples, in march pixels
+  let at = input.vUV * uniforms.region - 0.5 - uniforms.jitter * uniforms.region * 0.5;
+  let base = vec2i(floor(at));
+  let t = fract(at);
+  var current = vec4f(0.0);
+  var low = vec4f(1e30);
+  var high = vec4f(-1e30);
+  var nearest = 3e38;
+  for (var y = -1; y <= 2; y++) {
+    for (var x = -1; x <= 2; x++) {
+      let m = marchTexel(base + vec2i(x, y));
+      let c = premultiplied(m);
+      let w = tent(f32(x) - t.x) * tent(f32(y) - t.y);
+      current += c * w;
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+        low = min(low, c);
+        high = max(high, c);
+        if (m.z > 0.5) { nearest = min(nearest, m.w); }
+      }
+    }
+  }
+  var out: FragmentOutputs;
+  // how near the nearest sample lies to this pixel's centre, in view pixels: a sample on it counts in full
+  let off = (t - round(t)) * uniforms.view / uniforms.region;
+  let near = exp(-dot(off, off));
+  let ns = input.vUV * 2.0 - 1.0;
+  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
+  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
+  let origin = a.xyz / a.w;
+  let dir = normalize(b.xyz / b.w - origin);
+  // the point this pixel shows, nearest of its samples' hits, or far along its ray where none hit
+  let depth = select(1e4, nearest, nearest < 1e30);
+  let point = origin + dir * (depth / max(dot(dir, uniforms.eyeForward), 1e-4));
+  let then = uniforms.previous * vec4f(point, 1.0);
+  let uv = then.xy / then.w * 0.5 + 0.5;
+  if (uniforms.fresh > 0.5 || then.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) {
+    out.color = current;
+    return out;
+  }
+  let h = uv * uniforms.view - 0.5;
+  let hb = vec2i(floor(h));
+  let ht = fract(h);
+  let history = mix(mix(historyTexel(hb), historyTexel(hb + vec2i(1, 0)), ht.x), mix(historyTexel(hb + vec2i(0, 1)), historyTexel(hb + vec2i(1, 1)), ht.x), ht.y);
+  out.color = mix(clamp(history, low, high), current, mix(FEEDBACK_LEAST, FEEDBACK_MOST, near));
+  return out;
+}`,
     compose: `varying vUV: vec2f;
 uniform region: vec2f;
+uniform accumRegion: vec2f;
 uniform selected: f32;
 uniform hovered: f32;
 uniform outline: f32;
@@ -349,12 +463,12 @@ fn gridAt(uv: vec2f) -> mat2x4f {
   return mat2x4f(vec4f(colour.rgb, colour.a * seen), vec4f(select(3e38, t * dot(dir, uniforms.eyeForward), seen > 0.0), 0.0, 0.0, 0.0));
 }
 fn accumTexel(px: vec2i) -> vec4f {
-  return textureLoad(sdfAccum, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0);
+  return textureLoad(sdfAccum, clamp(px, vec2i(0), vec2i(uniforms.accumRegion) - 1), 0);
 }
 // the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
 // the view
 fn accumAt(uv: vec2f) -> vec4f {
-  let f = uv * uniforms.region - 0.5;
+  let f = uv * uniforms.accumRegion - 0.5;
   let b = vec2i(floor(f));
   let t = fract(f);
   return mix(mix(accumTexel(b), accumTexel(b + vec2i(1, 0)), t.x), mix(accumTexel(b + vec2i(0, 1)), accumTexel(b + vec2i(1, 1)), t.x), t.y);
@@ -537,6 +651,19 @@ bool nearEdge(ivec2 px) {
   }
   return false;
 }
+// the nearest view depth the unjittered picture hit around a pixel: a ray by an edge meets nothing nearer than its
+// neighbours unless a neighbour saw it, so its march may start just short of it
+float nearestAround(ivec2 px) {
+  ivec2 size = ivec2(baseRegion);
+  float nearest = 3.0e38;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec4 n = uintBitsToFloat(texelFetch(sdfBase, clamp(px + ivec2(x, y), ivec2(0), size - 1), 0));
+      if (n.y > 0.5) nearest = min(nearest, n.w);
+    }
+  }
+  return nearest;
+}
 void main(void) {
   if (refine > 0.5 && !nearEdge(ivec2(vUV * baseRegion))) {
     SDF_OUT(vec4(0.0, -1.0, 0.0, 0.0));
@@ -557,6 +684,7 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
   SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
   if (t > 0.0 && t < far) SDF_OUT(vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward)));
 }` : `  vec2 span = clipped(origin, dir, bound, far);
+  if (refine > 0.5 && warm > 0.5) span.x = max(span.x, 0.95 * nearestAround(ivec2(vUV * baseRegion)) / dot(dir, camForward));
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
   mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}) : mat4(0.0);
@@ -607,12 +735,76 @@ void main(void) {
   }
   sdfOut = floatBitsToUint(s.y < 0.0 ? previous : mix(previous, clamp(premultiplied(s), low, high), weight));
 }`,
+    resolve: `precision highp float;
+precision highp int;
+precision highp usampler2D;
+varying vec2 vUV;
+uniform vec2 region;
+uniform vec2 view;
+uniform vec2 jitter;
+uniform mat4 eyeInverse;
+uniform vec3 eye;
+uniform vec3 eyeForward;
+uniform mat4 previous;
+uniform float fresh;
+uniform highp usampler2D sdfMarch;
+uniform highp usampler2D sdfHistory;
+layout(location = 0) out highp uvec4 sdfOut;
+${RESOLVE_COMMON.glsl}
+vec4 marchTexel(ivec2 k) {
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(k, ivec2(0), ivec2(region) - 1), 0));
+}
+vec4 historyTexel(ivec2 k) {
+  return uintBitsToFloat(texelFetch(sdfHistory, clamp(k, ivec2(0), ivec2(view) - 1), 0));
+}
+void main(void) {
+  vec2 at = vUV * region - 0.5 - jitter * region * 0.5;
+  ivec2 base = ivec2(floor(at));
+  vec2 t = fract(at);
+  vec4 current = vec4(0.0);
+  vec4 low = vec4(1e30);
+  vec4 high = vec4(-1e30);
+  float nearest = 3e38;
+  for (int y = -1; y <= 2; y++) {
+    for (int x = -1; x <= 2; x++) {
+      vec4 m = marchTexel(base + ivec2(x, y));
+      vec4 c = premultiplied(m);
+      current += c * tent(float(x) - t.x) * tent(float(y) - t.y);
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+        low = min(low, c);
+        high = max(high, c);
+        if (m.z > 0.5) nearest = min(nearest, m.w);
+      }
+    }
+  }
+  vec2 off = (t - round(t)) * view / region;
+  float near = exp(-dot(off, off));
+  vec2 ns = vUV * 2.0 - 1.0;
+  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
+  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
+  vec3 origin = a.xyz / a.w;
+  vec3 dir = normalize(b.xyz / b.w - origin);
+  float depth = nearest < 1e30 ? nearest : 1e4;
+  vec3 point = origin + dir * (depth / max(dot(dir, eyeForward), 1e-4));
+  vec4 then = previous * vec4(point, 1.0);
+  vec2 uv = then.xy / then.w * 0.5 + 0.5;
+  if (fresh > 0.5 || then.w <= 0.0 || any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+    sdfOut = floatBitsToUint(current);
+    return;
+  }
+  vec2 h = uv * view - 0.5;
+  ivec2 hb = ivec2(floor(h));
+  vec2 ht = fract(h);
+  vec4 history = mix(mix(historyTexel(hb), historyTexel(hb + ivec2(1, 0)), ht.x), mix(historyTexel(hb + ivec2(0, 1)), historyTexel(hb + ivec2(1, 1)), ht.x), ht.y);
+  sdfOut = floatBitsToUint(mix(clamp(history, low, high), current, mix(FEEDBACK_LEAST, FEEDBACK_MOST, near)));
+}`,
     compose: `precision highp float;
 precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
 uniform vec2 region;
+uniform vec2 accumRegion;
 uniform float selected;
 uniform float hovered;
 uniform float outline;
@@ -740,12 +932,12 @@ vec4 gridAt(vec2 uv, out float depth) {
   return vec4(colour.rgb, colour.a * seen);
 }
 vec4 accumTexel(ivec2 px) {
-  return uintBitsToFloat(texelFetch(sdfAccum, clamp(px, ivec2(0), ivec2(region) - 1), 0));
+  return uintBitsToFloat(texelFetch(sdfAccum, clamp(px, ivec2(0), ivec2(accumRegion) - 1), 0));
 }
 // the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
 // the view
 vec4 accumAt(vec2 uv) {
-  vec2 f = uv * region - 0.5;
+  vec2 f = uv * accumRegion - 0.5;
   ivec2 b = ivec2(floor(f));
   vec2 t = fract(f);
   return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
@@ -858,14 +1050,14 @@ void main(void) {
  * behind them, from their depth, or the SDF draws over them; debug 'slice' draws the distance on the plane slice
  * ([normal, offset]); light: a direction; ops: the ops the interpreter starts with (every op by default), grown by any a
  * tree uses beyond them; fewer compile quicker; size(): the picture's { width, height }, the engine's by default; own
- * (true unless false): whether a structure gets a shader of its own; refines (true unless false): whether a march
+ * (true unless false, or a function read each frame): whether a structure gets a shader of its own; refines (true unless false): whether a march
  * smaller than the view refines its edges, for a march only read; edges(): whether it does this frame, as the frame
- * budget allows.
+ * budget allows; temporal(): whether a march smaller than the view is upscaled over frames (RESOLVE_COMMON).
  * Returns { setTree(tree, { prune }), march(force), setEnabled(on), hovered(), drawing(), dispose() }:
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true, temporal = () => false, warm = () => false }) {
   const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -927,8 +1119,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let variant = 0
   const ownShader = ({ label, ...v }, debug) => wrapper(specialised(glue.target, glue.library, program, { cells: true, count: debug in DEBUG_VALUE, ...v }), debug)
 
+  const owns = typeof own === 'function' ? own : () => own
   function specialise(made) {
-    if (!own) return
+    if (!owns()) return
     if (made.ownOf !== structure) {
       release(made.own)
       made.own = made.ownOf = null
@@ -983,7 +1176,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const region = program.bound ?? UNBOUNDED_REGION
     const id = ++pruned
     ready = program.length <= LONG
-    if (!on || program.lipschitz >= LIPSCHITZ_UNKNOWN) {
+    // a long program is pruned whatever is asked: run whole at every point it outlasts the GPU's watchdog
+    if ((!on && ready) || program.lipschitz >= LIPSCHITZ_UNKNOWN) {
       ready = true
       setCells(noCells(program.length))
     } else if (!pruner) {
@@ -1031,6 +1225,14 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // holds this march's
   let edgeTarget = null
   let edged = false
+  // the view's pixels upscaled over frames: the last result and the next (two, in turn); resolved: whether compose
+  // shows them; fresh: whether the next starts again, after anything but the camera changed
+  let histories = []
+  let resolved = false
+  let fresh = true
+  let resolves = 0
+  let before = null
+  let unmoved = ''
   let refined = 0
   let refining = false
   let jitter = [0, 0]
@@ -1061,6 +1263,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       debugging = null
     }
     prune(program, pruning)
+    fresh = true
     drawn = ''
   }
 
@@ -1072,7 +1275,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // a view's march also refines its edges at the view's own size
     const width = Math.max(w, refines ? engine.getRenderWidth(true) : 0, target?.width ?? 0)
     const height = Math.max(h, refines ? engine.getRenderHeight(true) : 0, target?.height ?? 0)
-    for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
+    for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories]) t?.dispose()
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
     target = make()
     // a march that is only read (refines: false) needs none of the targets that refine a view
@@ -1081,7 +1284,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (refines) {
       edgeTarget = make()
       accums = [make(), make()]
+      histories = [make(), make()]
     }
+    fresh = true
     drawn = ''
   }
   // WebGPU renders to floats; WebGL to their bits, unsigned
@@ -1093,11 +1298,13 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   })
 
   // what the march's picture depends on: when it is unchanged, the last picture stands. The view's part leaves out
-  // the picture's size
-  const viewState = () => {
+  // the picture's size. Changes count what it shows alone, not how finely: a detail lowered while the view moves
+  // must not read as a move, or it never settles
+  const shown = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.ao_samples, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name].join('|')
   }
+  const viewState = () => `${shown()}|${settings().ao_samples}`
   let viewed = ''
   let changes = 0
 
@@ -1130,6 +1337,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('shadows', s.shading === 'rendered' ? SHADOW_STEPS : 0)
     e.setFloat('rim', s.rim ?? RIM)
     e.setFloat('refine', refining || edging ? 1 : 0)
+    e.setFloat('warm', warm() ? 1 : 0)
     e.setFloat2('region', passSize().width, passSize().height)
     e.setFloat2('baseRegion', size().width, size().height)
     e._bindTexture('sdfBase', (refining || edging ? target : sampleTarget).texture)
@@ -1160,7 +1368,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const made = debug === 'none' ? plain : debugging
     specialise(made)
     if (usable(made.own) && usable(made.general) && made.checking !== structure) check(made)
-    const w = trusted(made) ? made.own : usable(made.general) ? made.general : null
+    const w = trusted(made) && owns() ? made.own : usable(made.general) ? made.general : null
     return w && { w, name: `${debug} ${w === made.own ? 'own' : 'general'}` }
   }
 
@@ -1198,7 +1406,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     made.checking = structure
     const of = structure
     const [general, own] = await Promise.all([testPicture(made.general), testPicture(made.own)])
-    if (made.ownOf !== of || !general || !own) return
+    if (made.ownOf !== of || !general || !owns()) return
     const differing = differences(general, own)
     const failed = differing > CHECK_TOLERANCE * CHECK_SIZE.width * CHECK_SIZE.height
     const next = failed && variant < VARIANTS.length - 1
@@ -1219,9 +1427,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     selectionMask(settings().selection ?? {})
     compose(composing.debug, occluded())
     ensureTarget()
+    const seen = shown()
+    if (seen !== viewed) changes++
+    viewed = seen
     const view = viewState()
-    if (view !== viewed) changes++
-    viewed = view
     const { width, height } = size()
     const key = `${view}|${width}|${height}`
     if (key === drawn && !force) return refine()
@@ -1229,11 +1438,22 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const made = drawer()
     if (!made) return
     compose(settings().debug ?? 'none', occluded())
-    jitter = [0, 0]
-    drawInto(made.w, target)
-    if (refines) accumulate(1)
     const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
-    edged = refines && edges() && (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
+    const smaller = width < full.width || height < full.height
+    const upscaling = refines && smaller && temporal() && (settings().debug ?? 'none') === 'none' && resolver.effect.isReady()
+    // anything but the camera changed: the history shows another scene
+    const others = view.slice(view.indexOf('|', view.indexOf('|') + 1))
+    if (others !== unmoved || !resolved) fresh = true
+    unmoved = others
+    resolves = upscaling ? resolves + 1 : 0
+    jitter = upscaling ? [(2 * halton(1 + (resolves % 16), 2) - 1) / width, (2 * halton(1 + (resolves % 16), 3) - 1) / height] : [0, 0]
+    drawInto(made.w, target)
+    const jittered = jitter
+    jitter = [0, 0]
+    if (refines) accumulate(1)
+    resolved = upscaling
+    if (upscaling) resolve(jittered)
+    edged = refines && edges() && smaller && (settings().debug ?? 'none') === 'none'
     if (edged) {
       edging = true
       drawInto(made.w, edgeTarget, true, full)
@@ -1270,6 +1490,31 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e._bindTexture('sdfSample', sampleTarget.texture)
     e._bindTexture('sdfPrevious', accums[0].texture)
   })
+  const resolver = new EffectWrapper({ engine, name: 'sdfResolve', fragmentShader: glue.resolve, useShaderStore: false, uniformNames: [...RESOLVE_UNIFORMS], samplerNames: ['sdfMarch', 'sdfHistory'], shaderLanguage })
+  let resolving = null
+  resolver.onApplyObservable.add(() => {
+    const e = resolver.effect
+    const now = camera.getTransformationMatrix()
+    e.setFloat2('region', size().width, size().height)
+    e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
+    e.setFloat2('jitter', ...resolving)
+    e.setMatrix('eyeInverse', now.clone().invert())
+    e.setVector3('eye', camera.globalPosition)
+    e.setVector3('eyeForward', Vector3.TransformNormal(Vector3.Forward(), camera.getWorldMatrix()).normalize())
+    e.setMatrix('previous', before ?? now)
+    e.setFloat('fresh', fresh || !before ? 1 : 0)
+    e._bindTexture('sdfMarch', target.texture)
+    e._bindTexture('sdfHistory', histories[0].texture)
+  })
+  // the view's pixels from this march and the last ones', reprojected (RESOLVE_COMMON)
+  function resolve(jittered) {
+    resolving = jittered
+    drawInto(resolver, histories[1], true, { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
+    histories.reverse()
+    before = camera.getTransformationMatrix().clone()
+    fresh = false
+  }
+
   // folds the latest picture into the average with this weight (1 starts it afresh from the unjittered picture)
   function accumulate(w) {
     if (!accumulator.effect.isReady()) return
@@ -1307,6 +1552,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat2('region', size().width, size().height)
     e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
+    e.setFloat2('accumRegion', ...(resolved ? [engine.getRenderWidth(true), engine.getRenderHeight(true)] : [size().width, size().height]))
     // a program waiting for its cells shows nothing, not the last one's picture
     e.setFloat('blank', ready ? 0 : 1)
     e.setFloat('edges', edged && ready ? 1 : 0)
@@ -1327,7 +1573,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('outline', ((settings().outline ?? 4) * size().width) / engine.getRenderingCanvas().clientWidth)
     if (!composing.over) e.setTexture('sceneDepth', depth.getDepthMap())
     e._bindTexture('sdfMarch', target?.texture)
-    e._bindTexture('sdfAccum', accums[0]?.texture)
+    e._bindTexture('sdfAccum', (resolved ? histories[0] : accums[0])?.texture)
     e._bindTexture('sdfEdges', edgeTarget?.texture)
     e._bindTexture('sdfSelection', mask)
     e._bindTexture('sdfFrames', frames)
@@ -1468,7 +1714,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     /** whether the scene's meshes hide the SDF behind them */
     occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
-    drawing: () => (!ready ? 'preparing' : trusted(plain) ? 'own' : usable(plain.general) ? 'general' : 'none'),
+    drawing: () => (!ready ? 'preparing' : trusted(plain) && owns() ? 'own' : usable(plain.general) ? 'general' : 'none'),
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
     /** the debug view shown ('none', 'steps' or 'nodes') and the count its ramp's top stands for */
     debugView: () => ({ view: composing.debug, scale: composing.debug === 'none' ? 0 : debugScale() }),
@@ -1477,10 +1723,12 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       texels: program?.length ?? 0,
       cells: cells ? cells[7] - 2 : 0,
       pool: cells ? cells.length / 4 - cells[7] : 0,
-      shader: trusted(plain) ? 'own' : usable(plain.general) ? 'interpreter' : 'compiling',
+      shader: trusted(plain) && owns() ? 'own' : usable(plain.general) ? 'interpreter' : 'compiling',
       check: checked,
       error: [plain.own, plain.general].map((w) => w?.effect?.getCompilationError?.()).find(Boolean) ?? null,
       size: size(),
+      edged,
+      resolved,
       gpu: {
         march: target?.gpuTimeInFrame?.counter.current,
         depth: depth?.getDepthMap().renderTarget?.gpuTimeInFrame?.counter.current,
@@ -1512,7 +1760,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       cellsTexture?.dispose()
       mask?.dispose()
       frames?.dispose()
-      for (const t of [target, sampleTarget, edgeTarget, ...accums]) t?.dispose()
+      for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories]) t?.dispose()
+      resolver.dispose()
       for (const b of staging.splice(0)) b.destroy()
       accumulator.dispose()
       programTexture?.dispose()

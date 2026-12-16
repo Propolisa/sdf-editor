@@ -297,15 +297,19 @@ export function sdRoundCone(p_x, p_y, p_z, a_x, a_y, a_z, b_x, b_y, b_z, r1, r2)
   const l2 = (ba_x * ba_x + ba_y * ba_y + ba_z * ba_z)
   const rr = (r1 - r2)
   const a2 = (l2 - (rr * rr))
-  const il2 = (1 / l2)
   const t1_x = (p_x - a_x), t1_y = (p_y - a_y), t1_z = (p_z - a_z)
   const pa_x = t1_x, pa_y = t1_y, pa_z = t1_z
+  if ((a2 <= 0)) {
+    const t2_x = (p_x - b_x), t2_y = (p_y - b_y), t2_z = (p_z - b_z)
+    return min((sqrt(pa_x * pa_x + pa_y * pa_y + pa_z * pa_z) - r1), (sqrt(t2_x * t2_x + t2_y * t2_y + t2_z * t2_z) - r2))
+  }
+  const il2 = (1 / l2)
   const y = (pa_x * ba_x + pa_y * ba_y + pa_z * ba_z)
   const z = (y - l2)
-  const t2_x = (pa_x * l2), t2_y = (pa_y * l2), t2_z = (pa_z * l2)
-  const t3_x = (ba_x * y), t3_y = (ba_y * y), t3_z = (ba_z * y)
-  const t4_x = (t2_x - t3_x), t4_y = (t2_y - t3_y), t4_z = (t2_z - t3_z)
-  const w_x = t4_x, w_y = t4_y, w_z = t4_z
+  const t3_x = (pa_x * l2), t3_y = (pa_y * l2), t3_z = (pa_z * l2)
+  const t4_x = (ba_x * y), t4_y = (ba_y * y), t4_z = (ba_z * y)
+  const t5_x = (t3_x - t4_x), t5_y = (t3_y - t4_y), t5_z = (t3_z - t4_z)
+  const w_x = t5_x, w_y = t5_y, w_z = t5_z
   const x2 = (w_x * w_x + w_y * w_y + w_z * w_z)
   const y2 = ((y * y) * l2)
   const z2 = ((z * z) * l2)
@@ -495,5 +499,5 @@ export function udTriangle(p_x, p_y, p_z, a_x, a_y, a_z, b_x, b_y, b_z, c_x, c_y
   const t14_x = cb_y * nor_z - cb_z * nor_y, t14_y = cb_z * nor_x - cb_x * nor_z, t14_z = cb_x * nor_y - cb_y * nor_x
   const t15_x = ac_y * nor_z - ac_z * nor_y, t15_y = ac_z * nor_x - ac_x * nor_z, t15_z = ac_x * nor_y - ac_y * nor_x
   const t = ((sign((t13_x * pa_x + t13_y * pa_y + t13_z * pa_z)) + sign((t14_x * pb_x + t14_y * pb_y + t14_z * pb_z))) + sign((t15_x * pc_x + t15_y * pc_y + t15_z * pc_z)))
-  return sqrt(((t < 2) ? k1 : k0))
+  return sqrt(((t < 2) ? k0 : k1))
 }

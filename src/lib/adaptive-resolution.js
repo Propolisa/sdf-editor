@@ -89,6 +89,8 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
       measure = fn
     },
     dispose: () => cancelAnimationFrame(ticking),
+    /** whether the view changed within the last few frames */
+    moving: () => idle < IDLE_FRAMES,
     /** whether a smaller march refines its edges at the view's resolution this frame */
     edges: () => edges,
     /** the share of the view's pixels drawn on a side */

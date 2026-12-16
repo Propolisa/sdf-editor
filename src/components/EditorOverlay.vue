@@ -1,17 +1,6 @@
 <template>
-  <q-splitter 
-    before-class="sdfe-do-not-overflow"
-    after-class="se_panel_root"
-    separator-style="background:#ccc"
-    class="absolute-full"
-    :class="{ narrow }"
-    :horizontal="narrow || !portrait"
-    :disable="narrow"
-    :model-value="narrow ? 48 : menuWidth"
-    unit="px"
-    @update:model-value="(w) => narrow || (menuWidth = w)"
-  >
-  <template #before>
+  <div class="shell absolute-full" :class="{ narrow }">
+  <header class="shell-bar">
      <q-bar v-if="narrow" class="fit narrow-bar" data-narrow-bar>
       <q-btn flat aria-label="Menu"><Menu :size="20" />
         <q-menu>
@@ -50,11 +39,11 @@
       <div class="q-px-sm">{{ formattedTime }}</div>
 
     </q-bar>
-  </template>
-  <template #after>
+  </header>
+  <div class="shell-body">
   <q-splitter
     before-class="sdfe-do-not-overflow"
-    after-class="se_panel_root"
+    after-class="se_column"
     class="fill"
     :class="{ 'sheet-mode': narrow }"
     :horizontal="portrait"
@@ -192,8 +181,8 @@
       </q-splitter>
     </template>
   </q-splitter>
-   </template>
-  </q-splitter>
+  </div>
+  </div>
 </template>
 
 <script>
@@ -278,8 +267,6 @@ export default {
       // splitters
       splitWidth: 70,
       splitPanelHeight: 35,
-
-      menuWidth: 24,
 
       // selection & props panel
       selected: null,
@@ -422,6 +409,34 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-bg);
+}
+.shell-bar {
+  flex: none;
+  height: 32px;
+}
+.narrow .shell-bar {
+  height: 48px;
+}
+.shell-bar .q-bar {
+  background: transparent;
+}
+.shell-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+// the panels fill what the bar leaves, a gap from the window's edges
+.shell-body > .q-splitter {
+  position: absolute;
+  inset: 0 var(--ui-gap) var(--ui-gap);
+}
+.narrow .shell-body > .q-splitter {
+  inset: 0;
+}
 .narrow-bar {
   padding: 0 4px;
 }

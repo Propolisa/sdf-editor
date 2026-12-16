@@ -41,6 +41,19 @@
       </section>
 
       <section>
+        <h6>Performance</h6>
+        <p class="hint">Each speed-up on its own, to see what it does. Stats shows the frame and GPU times.</p>
+        <q-toggle v-model="global_settings.display.optimise.prune" dense dark label="Prune shapes"><q-tooltip v-bind="TIP">Divide space into cells, each holding only the shapes near it, so a step evaluates a few shapes rather than all</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.own" dense dark label="Scene shader"><q-tooltip v-bind="TIP">Compile a shader for this scene's structure, rather than interpreting the scene's program each step</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.dynamic" dense dark label="Dynamic resolution"><q-tooltip v-bind="TIP">March fewer pixels while the view moves, as many as the target frame rate allows, and every pixel once it is still</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.temporal" dense dark label="Temporal upscaling" :disable="!global_settings.display.optimise.dynamic"><q-tooltip v-bind="TIP">While the view moves, shift each frame's smaller march within its pixels and keep what earlier frames saw, moved to where it is now, so detail builds up over frames</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.edges" dense dark label="Sharp edges while moving" :disable="!global_settings.display.optimise.dynamic"><q-tooltip v-bind="TIP">March the pixels along edges again at full resolution while the view moves, when the frame has room for it</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.warm" dense dark label="Warm-start edges"><q-tooltip v-bind="TIP">Start each edge ray just short of the nearest depth its neighbours found, not at the camera</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.ao" dense dark label="Light occlusion while moving" :disable="!global_settings.display.optimise.dynamic"><q-tooltip v-bind="TIP">Take a quarter of the occlusion's samples while the view moves, and all of them once it is still</q-tooltip></q-toggle>
+        <q-toggle v-model="global_settings.display.optimise.refine" dense dark label="Refine when still"><q-tooltip v-bind="TIP">Once the view is still, sample the edges again over a few frames, so they are smooth</q-tooltip></q-toggle>
+      </section>
+
+      <section>
         <h6>Wireframe</h6>
         <div class="row-field">
           <span>Contours<q-tooltip v-bind="TIP">Spacing of the lines traced across the surface, in scene units</q-tooltip></span>
@@ -151,11 +164,16 @@ export default {
 </script>
 
 <style scoped>
+.hint {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #99a;
+}
 .settings-pane {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #262626;
+  background: var(--ui-panel);
   color: #ddd;
   font-size: 12px;
 }
@@ -171,8 +189,8 @@ export default {
 section {
   margin: 0 8px 8px;
   padding: 8px;
-  background: #303030;
-  border-radius: 6px;
+  background: var(--ui-section);
+  border-radius: var(--ui-radius-inner);
   display: flex;
   flex-direction: column;
   gap: 6px;

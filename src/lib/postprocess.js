@@ -13,6 +13,9 @@ export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') 
 
 // jittered samples each edge pixel of a still view takes
 const SAMPLES = 16
+// occlusion's samples a pixel while the view moves: a quarter of the usual 16 nearly halves the march where occlusion
+// weighs, and every sample comes back once the view is still
+const MOVING_AO = 4
 // the view's pixels for each CSS pixel: the device's, at most 2
 export const nativeRatio = () => Math.min(devicePixelRatio, 2)
 
@@ -64,22 +67,29 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     markedFor = key
     return marks
   }
+  const optimise = () => global_settings.display.optimise
+  const full = () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
   const raymarcher = createRaymarcher({
-    size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth(true) * PATHS.share), height: Math.ceil(engine.getRenderHeight(true) * PATHS.share) }) : adaptive.size,
-    edges: PATHS.share ? () => true : adaptive.edges,
+    size: PATHS.share
+      ? () => ({ width: Math.ceil(engine.getRenderWidth(true) * PATHS.share), height: Math.ceil(engine.getRenderHeight(true) * PATHS.share) })
+      : () => (optimise().dynamic ? adaptive.size() : full()),
+    edges: () => optimise().edges && (PATHS.share || adaptive.edges()),
+    temporal: () => optimise().temporal,
+    warm: () => optimise().warm,
     scene,
     camera,
     light: lightDir,
-    own: PATHS.own,
+    own: () => optimise().own,
     settings: () => ({
       ...global_settings.display.raymarch,
+      ao_samples: optimise().ao && optimise().dynamic && adaptive.moving() ? Math.min(MOVING_AO, global_settings.display.raymarch.ao_samples) : global_settings.display.raymarch.ao_samples,
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
       grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
       shading: global_settings.display.shading,
       wireframe: global_settings.display.wireframe,
       world,
-      samples: SAMPLES,
+      samples: optimise().refine ? SAMPLES : 0,
       debug: global_settings.display.debug,
       selected: state.selected_shape_id,
       selection: marked(),
@@ -96,7 +106,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       scene,
       camera,
       light: lightDir,
-      own: PATHS.own,
+      own: () => optimise().own,
       refines: false,
       settings: () => ({ ...global_settings.display.raymarch, occluded: false, selected: 0, samples: 0, debug: 'none', shading: 'solid', grid: false }),
     })
@@ -109,7 +119,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     const key = xray() && state.selection.join()
     if (key && key !== outlined) {
       selectionOnly ??= marchSelection()
-      selectionOnly.setTree(shownTree(sdf, state.selection), { prune: PATHS.prune })
+      selectionOnly.setTree(shownTree(sdf, state.selection), { prune: optimise().prune })
     }
     outlined = key
   }
@@ -120,7 +130,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   hidden = () => (outlined ? selectionOnly.marched() : null)
   const show = () => {
     marks = null
-    raymarcher.setTree(shownTree(sdf, state.local_view), { prune: PATHS.prune })
+    raymarcher.setTree(shownTree(sdf, state.local_view), { prune: optimise().prune })
     outlined = null
   }
   show()
@@ -128,6 +138,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   raymarcher.adaptive = adaptive
   sdf.onNeedsRedrawObservable.add(show)
   watch(toRef(state, 'local_view'), show)
+  watch(() => optimise().prune, show)
   scene.onAfterRenderObservable.add(() => {
     state.selected_shape_id_buffer = raymarcher.hovered()
   })

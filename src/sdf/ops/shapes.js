@@ -204,8 +204,10 @@ export function sdRoundCone(p = vec3, a = vec3, b = vec3, r1 = f32, r2 = f32) {
   const l2 = dot(ba, ba)
   const rr = r1 - r2
   const a2 = l2 - rr * rr
-  const il2 = 1.0 / l2
   const pa = p - a
+  // one end's sphere holds the other's: the cone is that sphere (the cone's formula is no distance there)
+  if (a2 <= 0.0) return min(length(pa) - r1, length(p - b) - r2)
+  const il2 = 1.0 / l2
   const y = dot(pa, ba)
   const z = y - l2
   const w = pa * l2 - ba * y
@@ -325,5 +327,5 @@ export function udTriangle(p = vec3, a = vec3, b = vec3, c = vec3) {
   const k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3))
   const k1 = (dot(nor, pa) * dot(nor, pa)) / dot(nor, nor)
   const t = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) + sign(dot(cross(ac, nor), pc))
-  return sqrt(t < 2.0 ? k1 : k0)
+  return sqrt(t < 2.0 ? k0 : k1)
 }

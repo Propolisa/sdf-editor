@@ -165,9 +165,11 @@ export async function run(names) {
   gl.getExtension('EXT_color_buffer_float')
   const out = { adapter: `${adapter.info?.vendor} ${adapter.info?.architecture} ${adapter.info?.description}` }
   const pruner = createPruner(device, GPU_LEVELS)
-  let seed = 5
+  let seed
   const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32)
   for (const name of names) {
+    // a scene's points are its own: adding a scene moves no other's
+    seed = [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 5)
     const program = compile({ ...SCENES, ...IMPORTED }[name])
     const region = program.bound ?? UNBOUNDED_REGION
     const cells = pruneCells(program, { region })

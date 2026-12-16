@@ -249,6 +249,11 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       }
 
       if (lowerKey === 'a' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
+        if (evt.sourceEvent.shiftKey) {
+          evt.sourceEvent.preventDefault()
+          state.add = (state.add ?? 0) + 1
+          return
+        }
         if (evt.sourceEvent.altKey) deselectAll(state)
         else selectAll(state, sdf_scene)
         return

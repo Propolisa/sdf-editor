@@ -8,14 +8,22 @@ import { CATALOGUE } from '../src/sdf/catalogue.js'
 import { SCENES } from '../src/lib/scenes.js'
 import * as bunny from '../src/sdf/gen/bunny.cpu.js'
 import * as combine from '../src/sdf/gen/combine.cpu.js'
+import * as imported from '../src/sdf/gen/imported.cpu.js'
 import * as shapes from '../src/sdf/gen/shapes.cpu.js'
 import * as warps from '../src/sdf/gen/warps.cpu.js'
 import { OPS } from '../src/sdf/gen/table.js'
 
-const F = { ...bunny, ...combine, ...shapes, ...warps }
+const F = { ...bunny, ...combine, ...imported, ...shapes, ...warps }
 const flat = (op, args = {}) => (op === 'opTransform' ? args.transform : OPS[op].params.flatMap(([n, t]) => (Array.isArray(args[n]) ? args[n] : [args[n] ?? 0]).slice(0, { f32: 1, vec2: 2, vec3: 3, vec4: 4 }[t])))
 
+// a node's distance, then its modify modifiers (round, onion) on it in its own units
 function walk(n, p, scale) {
+  const modifies = (n.modifiers ?? []).filter((m) => OPS[m.op]?.kind === 'modify')
+  const [d, at] = reach(n, p, scale)
+  return modifies.reduce((d, m) => F[m.op](d / at, ...flat(m.op, m.args)) * at, d)
+}
+
+function reach(n, p, scale) {
   const out = new Float64Array(3)
   for (const m of n.modifiers ?? []) {
     if (OPS[m.op]?.kind !== 'warp') continue
@@ -24,11 +32,11 @@ function walk(n, p, scale) {
     if (m.op === 'opTransform') scale /= Math.hypot(...m.args.transform.slice(0, 3))
     p = [...out]
   }
-  if (OPS[n.op].kind === 'shape') return F[n.op](...p, ...flat(n.op, n.args)) * scale
+  if (OPS[n.op].kind === 'shape') return [F[n.op](...p, ...flat(n.op, n.args)) * scale, scale]
   let d = walk(n.children[0], p, scale)
   const k = Object.values(n.args ?? {})[0] * scale
   for (const c of n.children.slice(1)) d = F[n.op](d, walk(c, p, scale), k)
-  return d
+  return [d, scale]
 }
 
 // a body sculpted as Fit Collider sculpts one: tapered boxes cut by planes (each plane first, as an intersection's

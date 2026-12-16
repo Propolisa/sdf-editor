@@ -120,7 +120,14 @@ export function createNodeIcons({ engine, sdf, march }) {
     })
   }
 
+  // the view's last matrix: icons wait while it moves, so the frame is the view's
+  const viewed = new Float32Array(16)
   function tick() {
+    const view = engine.scenes[0]?.activeCamera?.getViewMatrix().m
+    if (view && view.some((v, i) => v !== viewed[i])) {
+      viewed.set(view)
+      settling = performance.now() + SETTLE
+    }
     if (drawing || performance.now() < settling) return
     if (stale) plan()
     if (!queue.length) return

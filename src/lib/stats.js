@@ -49,6 +49,8 @@ export function createStats({ scene, raymarcher, surface, settings }) {
         shader: r.shader,
         'program texels': r.texels,
         size: `${r.size.width} × ${r.size.height}`,
+        'edge pass': r.edged ? 'on' : 'off',
+        'temporal upscaling': r.resolved ? 'on' : 'off',
         'marches a second': marchRate(r.marches).toFixed(1),
         'GPU ms': ms(r.gpu.march),
       }

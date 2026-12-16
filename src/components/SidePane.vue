@@ -54,17 +54,27 @@ function startDrag(down) {
 }
 .side-content {
   height: 100%;
+  border-radius: var(--ui-radius);
+  overflow: hidden;
 }
 .side-handle {
+  position: relative;
   flex: none;
-  width: 6px;
-  margin: 0 -3px;
-  z-index: 1;
+  width: var(--ui-gap);
   cursor: col-resize;
   touch-action: none;
 }
-.side-handle:hover {
-  background: rgba(138, 180, 255, 0.4);
+.side-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 2px;
+  margin: auto;
+  border-radius: 1px;
+  transition: background 0.15s;
+}
+.side-handle:hover::after {
+  background: var(--ui-handle);
 }
 .side-main {
   position: relative;

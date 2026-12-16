@@ -30,6 +30,9 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   let total = 0.0
   let lit = 1.0
   let along = 0.02
+  // how far short of the surface the march stopped: occlusion is measured from the surface, else the stop's distance,
+  // which steps with the march, reads as occlusion in bands
+  let shortfall = 0.0
   for (let i = 0.0; i < steps + taps + samples + shadows; i += 1.0) {
     const y = sign(k - 1.5)
     const z = fract(k * 0.5) * 4.0 - 1.0
@@ -42,6 +45,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
       if (d < max(eps, radius + spread * t)) {
         hit = 1.0
         at = q
+        shortfall = d
         k = 0.0
         if (taps < 0.5) {
           break
@@ -65,7 +69,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
         n = n + corner * d
         normal = normalize(n)
       } else if (k < taps + samples) {
-        closed = closed + clamp((out - d) / out, 0.0, 1.0) * weight
+        closed = closed + clamp((out - (d - shortfall)) / out, 0.0, 1.0) * weight
         total = total + weight
         weight = weight * 0.85
       } else {

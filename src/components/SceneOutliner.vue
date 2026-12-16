@@ -16,9 +16,12 @@
       aria-label="Scene"
       tabindex="0"
       @keydown="onKey"
+      @scroll="top = list.scrollTop"
     >
+      <div :style="{ height: `${rows.length * ROW}px` }">
+      <div :style="{ transform: `translateY(${shown.first * ROW}px)` }">
       <div
-        v-for="r in rows"
+        v-for="r in shown.rows"
         :key="r.node.id"
         role="treeitem"
         class="row-item"
@@ -51,9 +54,8 @@
         <span class="type" :style="{ color: KINDS[r.kind]?.color }">
           <template v-if="thumbOf(r.node.id)">
             <img class="thumb" :src="thumbOf(r.node.id)" alt="" />
-            <span class="kind" />
           </template>
-          <q-icon v-else :name="r.icon" />
+          <img class="op" v-bind="opIcon(r.node.op, true)" alt="" draggable="false" />
           <span v-if="r.mark" class="mark">{{ r.mark }}</span>
         </span>
         <input
@@ -68,8 +70,8 @@
           @blur="finishRename(r.node, $event)"
         />
         <span v-else class="name ellipsis">{{ nameOf(r.node) }}</span>
-        <span v-for="m in r.modifiers" :key="m.icon" class="modifier" :style="{ color: KINDS[m.kind]?.color }">
-          <q-icon :name="m.icon" /><q-tooltip>{{ m.titles }}</q-tooltip>
+        <span v-for="m in r.modifiers" :key="m.icon" class="modifier">
+          <img class="op" v-bind="opIcon(m.icon, true)" alt="" draggable="false" /><q-tooltip>{{ m.titles }}</q-tooltip>
         </span>
         <span class="col" />
         <span v-if="r.badge" class="badge">{{ r.badge }}</span>
@@ -77,6 +79,8 @@
         <span v-if="coarse && r.node.parent" class="grip" aria-label="Drag to move" @pointerdown="(e) => gripDown(e, r)" @click.stop>
           <q-icon name="mdi-drag-horizontal-variant" />
         </span>
+      </div>
+      </div>
       </div>
     </div>
 
@@ -117,6 +121,7 @@ import { quickExport } from "src/lib/export-code"
 import ExportDialog from "./ExportDialog.vue"
 import LibraryPicker from "./LibraryPicker.vue"
 import { createNodeIcons } from "src/lib/node-icons.js"
+import { KINDS, opIcon } from "src/lib/op-icons.js"
 import { selectOnly, toggle as toggleChosen, selectRange } from "src/lib/selection.js"
 
 const props = defineProps({ root: { type: Object, required: true } })
@@ -143,55 +148,7 @@ onBeforeUnmount(() => icons.value?.dispose())
 const thumbOf = (id) => drawn.value >= 0 && icons.value?.iconFor(id).url
 
 const INDENT = 14
-// one hue per kind, as Blender colours object, modifier and data icons
-const KINDS = {
-  shape: { color: "#f2a65a" },
-  combine: { color: "#6aa9ff" },
-  warp: { color: "#b993f5" },
-  modify: { color: "#5fd08f" },
-}
-const SHAPE_ICONS = [
-  [/Bunny/, "mdi-rabbit"],
-  [/Sphere|ScSphere/, "mdi-circle-outline"],
-  [/Ellipsoid/, "mdi-egg-outline"],
-  [/BoxFrame/, "mdi-cube-scan"],
-  [/RoundBox/, "mdi-checkbox-blank-outline"],
-  [/Box/, "mdi-cube-outline"],
-  [/Pyramid/, "mdi-pyramid"],
-  [/Octahedron/, "mdi-octahedron"],
-  [/HexPrism/, "mdi-hexagon-outline"],
-  [/TriPrism|Triangle/, "mdi-triangle-outline"],
-  [/CappedTorus/, "mdi-circle-slice-6"],
-  [/Torus/, "mdi-circle-double"],
-  [/Link/, "mdi-link-variant"],
-  [/Capsule/, "mdi-pill"],
-  [/Cylinder|Tubular/, "mdi-cylinder"],
-  [/Hub/, "mdi-hubspot"],
-  [/Cone/, "mdi-cone"],
-  [/SolidAngle/, "mdi-angle-acute"],
-  [/Plane/, "mdi-square-outline"],
-  [/Gyroid|Wave/, "mdi-sine-wave"],
-  [/Bezier/, "mdi-vector-bezier"],
-]
-const COMBINE_ICONS = [
-  [/Union/, "mdi-set-all"],
-  [/Subtract/, "mdi-set-left"],
-  [/Intersect/, "mdi-set-center"],
-  [/Displace/, "mdi-waves"],
-]
-const WARP_ICONS = [
-  [/Translate/, MOVE],
-  [/Rotate/, TURN],
-  [/Scale/, SIZE],
-  [/Symmetry|Fold/, "mdi-mirror"],
-  [/Array/, "mdi-dots-grid"],
-  [/Twist|Bend/, "mdi-rotate-orbit"],
-]
 const kindOf = (op) => CATALOGUE[op]?.kind ?? "shape"
-const iconOf = (op) => {
-  const table = { shape: SHAPE_ICONS, combine: COMBINE_ICONS, warp: WARP_ICONS }[kindOf(op)] ?? []
-  return table.find(([pattern]) => pattern.test(op))?.[1] ?? { shape: "mdi-shape-outline", warp: "mdi-axis-arrow", modify: "mdi-rounded-corner" }[kindOf(op)] ?? "mdi-set-all"
-}
 // a combine's variant, marked beside its glyph: smooth or chamfer
 const markOf = (op) => (/Smooth/.test(op) ? "~" : /Chamfer/.test(op) ? "/" : "")
 const fixed = (v) => (Math.abs(v) >= 100 ? v.toFixed(0) : Number(v.toPrecision(2)).toString())
@@ -204,8 +161,8 @@ const swatchOf = (node) => {
   if (kindOf(node.op) !== "shape" || typeof m?.r !== "number") return ""
   return `rgb(${[m.r, m.g, m.b].map((c) => Math.round(c * 255)).join(",")})`
 }
-// what a modifier changes, as icons: none where it leaves the shape as it was (a move by zero, a scale by one)
-const MOVE = "mdi-arrow-all", TURN = "mdi-rotate-3d-variant", SIZE = "mdi-resize"
+// what a modifier changes, as its ops' pictures: none where it leaves the shape as it was (a move by zero, a scale by one)
+const MOVE = "opTranslate", TURN = "opRotateY", SIZE = "opScale"
 const near = (a, b) => Math.abs(a - b) < 1e-5
 const same = (a, b) => (Array.isArray(a) ? a.every((v, i) => near(v, b[i])) : near(a, b))
 function changesOf(m) {
@@ -217,7 +174,7 @@ function changesOf(m) {
   }
   const defaults = CATALOGUE[m.op]?.defaults ?? {}
   const identity = /^op(Translate|Rotate[XYZE]|Scale)$/.test(m.op) && Object.entries(defaults).every(([k, v]) => same(m.args[k], v))
-  return identity ? [] : [iconOf(m.op)]
+  return identity ? [] : [m.op]
 }
 // a node's modifier stack as one icon per kind of change, its titles in the tooltip
 const modifiersOf = (node) => {
@@ -236,16 +193,36 @@ const closed = reactive(new Set())
 const rows = computed(() => {
   const out = []
   const walk = (node, depth, ancestors) => {
-    out.push({ node, depth, ancestors, kind: kindOf(node.op), icon: iconOf(node.op), mark: markOf(node.op), badge: badgeOf(node), swatch: swatchOf(node), modifiers: modifiersOf(node) })
+    out.push({ node, depth, ancestors, kind: kindOf(node.op), mark: markOf(node.op), badge: badgeOf(node), swatch: swatchOf(node), modifiers: modifiersOf(node) })
     if (!closed.has(node.id)) for (const child of node.children) walk(child, depth + 1, [...ancestors, node.id])
   }
   walk(props.root, 0, [])
   return out
 })
+// only the rows in sight, and a few either side, are drawn: a scene of thousands of nodes stays cheap to redraw
+const ROW = 24
+const SPARE = 8
+const top = ref(0)
+const tall = ref(0)
+let sized
+onMounted(() => (sized = new ResizeObserver(() => (tall.value = list.value?.clientHeight ?? 0))).observe(list.value))
+onBeforeUnmount(() => sized?.disconnect())
+const shown = computed(() => {
+  // from an even row, so the rows' stripes stay put
+  const first = Math.max(0, Math.floor(top.value / ROW) - SPARE) & ~1
+  const last = Math.min(rows.value.length, Math.ceil((top.value + tall.value) / ROW) + SPARE)
+  return { first, rows: rows.value.slice(first, last) }
+})
 const selectedId = computed(() => state.value.selected_shape_id)
 const chosen = computed(() => new Set(state.value.selection))
 // the active row stays in sight, however it was chosen
-watch(selectedId, (id) => nextTick(() => list.value?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" })))
+watch(selectedId, (id) => {
+  const at = rows.value.findIndex((r) => r.node.id === id) * ROW
+  const el = list.value
+  if (at < 0 || !el) return
+  if (at < el.scrollTop) el.scrollTop = at
+  else if (at + ROW > el.scrollTop + el.clientHeight) el.scrollTop = at + ROW - el.clientHeight
+})
 const current = () => rows.value.find((r) => r.node.id === selectedId.value)?.node ?? props.root
 const menuNode = ref(null)
 
@@ -591,6 +568,8 @@ function copy(c) {
   position: relative;
   flex: none;
   display: inline-flex;
+  align-items: center;
+  gap: 3px;
   font-size: 15px;
   .mark {
     position: absolute;
@@ -603,16 +582,6 @@ function copy(c) {
   width: 18px;
   height: 18px;
 }
-// the kind's colour, under its picture
-.kind {
-  position: absolute;
-  left: -2px;
-  bottom: -1px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-}
 .name {
   min-width: 0;
   margin-left: 3px;
@@ -622,6 +591,11 @@ function copy(c) {
   display: inline-flex;
   font-size: 12px;
   opacity: 0.9;
+}
+// an op's picture, at its own size
+img.op {
+  width: 18px;
+  height: 18px;
 }
 .badge {
   flex: none;

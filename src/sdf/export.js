@@ -340,12 +340,14 @@ vec3 normalAt(vec3 p) {
 
 // how open the surface is: steps out along the normal, each counting by how much nearer the surface lies than it
 float occlusion(vec3 p, vec3 n) {
+  // measured from the surface: the march stops short of it by as much as its tolerance, unevenly, which would band
+  float shortfall = map(p);
   float closed = 0.0;
   float total = 0.0;
   float weight = 1.0;
   for (int i = 1; i <= 16; i++) {
     float reach = 0.1 * float(i) / 16.0;
-    closed += clamp((reach - map(p + n * reach)) / reach, 0.0, 1.0) * weight;
+    closed += clamp((reach - (map(p + n * reach) - shortfall)) / reach, 0.0, 1.0) * weight;
     total += weight;
     weight *= 0.85;
   }
@@ -439,12 +441,14 @@ fn normalAt(p: vec3f) -> vec3f {
 
 // how open the surface is: steps out along the normal, each counting by how much nearer the surface lies than it
 fn occlusion(p: vec3f, n: vec3f) -> f32 {
+  // measured from the surface: the march stops short of it by as much as its tolerance, unevenly, which would band
+  let shortfall = map(p);
   var closed = 0.0;
   var total = 0.0;
   var weight = 1.0;
   for (var i = 1; i <= 16; i++) {
     let reach = 0.1 * f32(i) / 16.0;
-    closed += clamp((reach - map(p + n * reach)) / reach, 0.0, 1.0) * weight;
+    closed += clamp((reach - (map(p + n * reach) - shortfall)) / reach, 0.0, 1.0) * weight;
     total += weight;
     weight *= 0.85;
   }

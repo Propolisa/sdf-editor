@@ -290,7 +290,7 @@ let SD_LIB = {
         r2: 'f32',
       },
       returns: 'f32',
-      body: 'let ba = b - a;\n  let l2 = dot(ba, ba);\n  let rr = r1 - r2;\n  let a2 = l2 - rr * rr;\n  let il2 = 1. / l2;\n\n  let pa = p - a;\n  let y = dot(pa, ba);\n  let z = y - l2;\n  let w = pa * l2 - ba * y;\n  let x2 = dot(w, w);\n  let y2 = y * y * l2;\n  let z2 = z * z * l2;\n\n  let k = sign(rr) * rr * rr * x2;\n  if (sign(z) * a2 * z2 > k) { return sqrt(x2 + z2) * il2 - r2; }\n  if (sign(y) * a2 * y2 < k) { return sqrt(x2 + y2) * il2 - r1; }\n  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;',
+      body: 'let ba = b - a;\n  let l2 = dot(ba, ba);\n  let rr = r1 - r2;\n  let a2 = l2 - rr * rr;\n  let pa = p - a;\n  if (a2 <= 0.) { return min(length(pa) - r1, length(p - b) - r2); }\n  let il2 = 1. / l2;\n\n  let y = dot(pa, ba);\n  let z = y - l2;\n  let w = pa * l2 - ba * y;\n  let x2 = dot(w, w);\n  let y2 = y * y * l2;\n  let z2 = z * z * l2;\n\n  let k = sign(rr) * rr * rr * x2;\n  if (sign(z) * a2 * z2 > k) { return sqrt(x2 + z2) * il2 - r2; }\n  if (sign(y) * a2 * y2 < k) { return sqrt(x2 + y2) * il2 - r1; }\n  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;',
       thumb: '',
     },
     sdSolidAngle: {
@@ -404,7 +404,7 @@ let SD_LIB = {
         c: 'vec3f',
       },
       returns: 'f32',
-      body: 'let ba = b - a; let pa = p - a;\n  let cb = c - b; let pb = p - b;\n  let ac = a - c; let pc = p - c;\n  let nor = cross(ba, ac);\n   let d1 = ba * clamp(dot(ba, pa) / dot(ba, ba), 0., 1.) - pa;\n  let d2 = cb * clamp(dot(cb, pb) / dot(cb, cb), 0., 1.) - pb;\n  let d3 = ac * clamp(dot(ac, pc) / dot(ac, ac), 0., 1.) - pc;\n   let k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));\n  let k1 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);\n  let t = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) +\n      sign(dot(cross(ac, nor), pc));\n  return sqrt(select(k0, k1, t < 2.));',
+      body: 'let ba = b - a; let pa = p - a;\n  let cb = c - b; let pb = p - b;\n  let ac = a - c; let pc = p - c;\n  let nor = cross(ba, ac);\n   let d1 = ba * clamp(dot(ba, pa) / dot(ba, ba), 0., 1.) - pa;\n  let d2 = cb * clamp(dot(cb, pb) / dot(cb, cb), 0., 1.) - pb;\n  let d3 = ac * clamp(dot(ac, pc) / dot(ac, ac), 0., 1.) - pc;\n   let k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));\n  let k1 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);\n  let t = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) +\n      sign(dot(cross(ac, nor), pc));\n  return sqrt(select(k1, k0, t < 2.));',
       thumb: '',
     },
     sdBunny: {

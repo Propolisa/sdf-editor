@@ -2,11 +2,12 @@
   <q-page class="relative">
     <q-layout class="fill">
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
-        <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit" style="border-radius:16px;"></canvas>
+        <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit viewport-canvas"></canvas>
         <StatsOverlay v-if="stats" :stats="stats" />
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
         <ShadingPie :request="state.pie ?? 0" />
+        <AddMenu :request="state.add ?? 0" />
         <div v-if="notice || preparing" class="view-notice">{{ notice || "Preparing the scene's cells…" }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
@@ -55,6 +56,7 @@ import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
 import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
 import ShadingPie from "src/components/ShadingPie.vue"
+import AddMenu from "src/components/AddMenu.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
@@ -101,7 +103,11 @@ const global_settings = reactive({
     render_only_on_change: false,
     stats: false,
     // none, steps or nodes: a heat ramp of the march's steps or nodes evaluated a pixel
-    debug: "none"
+    debug: "none",
+    // each speed-up on its own, to see what it does: cells pruned to the shapes near them, a shader of each structure's
+    // own, a smaller march while the view moves, upscaled over frames, its edges marched again at full size, edges
+    // refined once still
+    optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, refine: true, ...storage.prefs.get("optimise") },
   },
   extract: { enabled: false, points: 128 }
 })
@@ -109,6 +115,7 @@ const stats = shallowRef(null)
 watch(() => global_settings.display.target_fps, (fps) => storage.prefs.set("target-fps", fps))
 watch(() => global_settings.display.low_latency, (on) => storage.prefs.set("low-latency", on))
 watch(() => global_settings.display.shading, (mode) => storage.prefs.set("shading", mode))
+watch(() => ({ ...global_settings.display.optimise }), (o) => storage.prefs.set("optimise", o))
 // ?diag in the address shows what the GPU offers and which paths the editor takes on it
 const diagnosing = ref(new URLSearchParams(location.search).has("diag"))
 let pacing = null
@@ -135,8 +142,9 @@ const state = reactive({
   selection: [],
   // the node local view shows alone, 0 for the whole scene
   local_view: 0,
-  // times Z asked for the shading pie
+  // times Z asked for the shading pie, and Shift A for the Add menu
   pie: 0,
+  add: 0,
   trigger_redraw: 1
 })
 
@@ -570,6 +578,9 @@ provide("viewport", viewport)
 </script>
 
 <style scoped>
+.viewport-canvas {
+  border-radius: var(--ui-radius);
+}
 .view-notice {
   position: absolute;
   left: 50%;
