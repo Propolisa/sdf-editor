@@ -1494,6 +1494,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let program = null
   let programTexture = null
   let cellsTexture = null
+  // while a long program's cells are built, it is marched whole through cells of one list
+  let wholeTexture = null
   let cells = null
   let pruned = 0
   let disposed = false
@@ -1528,6 +1530,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const region = program.bound ?? UNBOUNDED_REGION
     const id = ++pruned
     ready = program.length <= LONG
+    if (!ready) {
+      wholeTexture ??= cellsTextureOf(1)
+      engine.updateRawTexture(wholeTexture, noCells(program.length), Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
+    }
     // a long program is pruned whatever is asked: run whole at every point it outlasts the GPU's watchdog
     if ((!on && ready) || program.lipschitz >= LIPSCHITZ_UNKNOWN) {
       ready = true
@@ -1540,7 +1546,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // cells too many for the pruner's room grow it to fit, as far as the device allows, then are made coarser, and
   // only past that are built by the worker
   function buildOnDevice(program, region, id) {
-    if (cellsTexture?.height !== pruner.texture.height) cellsTexture = cellsOf(null, pruner.texture.height)
+    if (cellsTexture?.height !== pruner.texture.height) cellsTexture = cellsOf(pruner.texture.height)
     cells = null
     pruner.build(program, { region, into: cellsTexture._hardwareTexture.underlyingResource })
     pruner.needed().then((more) => {
@@ -1553,17 +1559,20 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // (a read cut short by a scene's disposal answers nothing)
     }, () => {})
   }
-  // a cells texture in place of the one there, holding data (or nothing yet)
-  function cellsOf(data, height) {
+  // a cells texture in place of the one there, holding nothing yet
+  function cellsOf(height) {
     cellsTexture?.dispose()
-    return engine.createRawTexture(data, CELLS_WIDTH, height, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
+    return cellsTextureOf(height)
+  }
+  function cellsTextureOf(height) {
+    return engine.createRawTexture(null, CELLS_WIDTH, height, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
   // the cells uploaded through one buffer as tall as the texture, which only grows: an edit allocates nothing
   let padded = null
   function setCells(data) {
     cells = data
     const height = data.length / 4 / CELLS_WIDTH
-    if (!cellsTexture || cellsTexture.height < height) cellsTexture = cellsOf(null, height)
+    if (!cellsTexture || cellsTexture.height < height) cellsTexture = cellsOf(height)
     if (padded?.length !== 4 * CELLS_WIDTH * cellsTexture.height) padded = new Uint32Array(4 * CELLS_WIDTH * cellsTexture.height)
     padded.set(data)
     padded.fill(0, data.length)
@@ -1641,6 +1650,14 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   }
 
   size ??= () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
+  // a long program marched whole while its cells are built keeps to the work of LONG texels at every pixel, which the
+  // GPU's watchdog allows, in fewer pixels
+  const sized = size
+  size = () => {
+    const s = sized()
+    const k = ready ? 1 : Math.sqrt(LONG / program.length)
+    return k >= 1 ? s : { width: Math.max(1, Math.floor(s.width * k)), height: Math.max(1, Math.floor(s.height * k)) }
+  }
   // the targets hold the largest picture asked for and the view's own size, and are made again only to grow
   function ensureTarget() {
     const { width: w, height: h } = size()
@@ -1823,7 +1840,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat4('volumeBox', ...volumeBox)
     // never the texture a bake draws into
     e._bindTexture('sdfVolume', (!baking && volumeTexture()) || noVolume())
-    e._bindTexture('sdfCells', cellsTexture)
+    e._bindTexture('sdfCells', ready ? cellsTexture : wholeTexture)
   }
 
   // the shading mode and the World's values the shader reads
@@ -1917,7 +1934,6 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       if (marched) bake()
       return refine()
     }
-    if (!ready) return
     const made = drawer()
     if (!made) return
     marched = made
@@ -2043,9 +2059,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat2('region', size().width, size().height)
     e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
     e.setFloat2('accumRegion', ...(resolved ? [engine.getRenderWidth(true), engine.getRenderHeight(true)] : [size().width, size().height]))
-    // a program waiting for its cells shows nothing, not the last one's picture
     // lit by Babylon, the SDF's colour is drawn in the scene's own pass
-    e.setFloat('blank', ready && !lit() ? 0 : 1)
+    e.setFloat('blank', lit() ? 1 : 0)
     e.setFloat('edges', edged && ready ? 1 : 0)
     const world = camera.getWorldMatrix()
     e.setMatrix('eyeInverse', camera.getTransformationMatrix().clone().invert())
@@ -2296,6 +2311,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       worker?.terminate()
       pruner?.destroy()
       cellsTexture?.dispose()
+      wholeTexture?.dispose()
       mask?.dispose()
       frames?.dispose()
       for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories, volumeTarget, volumeEmpty, volume3]) t?.dispose()

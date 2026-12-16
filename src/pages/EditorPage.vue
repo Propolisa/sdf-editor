@@ -8,7 +8,7 @@
         <DebugLegend v-if="legend" v-bind="legend" />
         <ShadingPie :request="state.pie ?? 0" />
         <AddMenu :request="state.add ?? 0" />
-        <div v-if="notice || preparing" class="view-notice">{{ notice || "Preparing the scene's cells…" }}</div>
+        <div v-if="notice" class="view-notice">{{ notice }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
@@ -200,7 +200,6 @@ function onResize() {
 
 // a passing message over the view, and whether a big scene waits for its cells before it draws
 const notice = ref("")
-const preparing = ref(false)
 const tell = (message) => {
   notice.value = message
   setTimeout(() => notice.value === message && (notice.value = ""), 5000)
@@ -385,7 +384,6 @@ function setupScene(sceneData) {
   sdf.registerAdapter(bazAdapter)
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, new Vector3(0, 1, 0), sdf, global_settings, state)
-  thisScene.onAfterRenderObservable.add(() => (preparing.value = raymarcher.drawing() === "preparing"))
   const holder = createHandle(scene.value, state, sdf)
   setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder)
   let surface = null
