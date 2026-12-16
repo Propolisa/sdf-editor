@@ -62,6 +62,8 @@ const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
+// ms a shared shader no raymarcher uses stays compiled
+const LINGER = 10000
 const OWN_BUDGET = 5000
 // texels of program past which a march waits for the program's cells, as every point running all of it would outlast
 // the GPU's watchdog, and no own shader is made, as compiling one would stall the device
@@ -1389,8 +1391,38 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   }
   // the march, the volume's bake or the light pass: each a shader of its own, since each place the program is called
   // from makes it again and Direct3D's compile slower than the sum of its parts (WebGL 2 waits 30 s at most)
+  const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
+  // a fragment shader in Babylon's store under a name of its text, so every raymarcher on the engine (the view, node
+  // icons and preview) shares one compile of it; its text leaves the store with its last user (src/lib/node-icons.js)
+  const stored = (source) => {
+    let h = 2166136261
+    for (let i = 0; i < source.length; i++) h = Math.imul(h ^ source.charCodeAt(i), 16777619)
+    const name = `sdf${(h >>> 0).toString(36)}${source.length.toString(36)}`
+    store[`${name}FragmentShader`] ??= source
+    return name
+  }
+  const shared = (options) => {
+    const w = new EffectWrapper({ engine, shaderLanguage, ...options, fragmentShader: stored(options.fragmentShader), useShaderStore: true })
+    w.stored = w.options.fragmentShader
+    return w
+  }
+  // released by its count of users: Babylon's wrapper forces its effect's disposal, which would take it from the others
+  // released by its count of users: Babylon's wrapper forces its effect's disposal, which would take it from the others.
+  // One still compiling is kept until compiled, so a raymarcher made meanwhile (a scene's load remakes them) takes it
+  // rather than compiling the same again beside it
+  const unstore = (w) => {
+    const { effect } = w
+    w.onApplyObservable.clear()
+    w.onEffectCreatedObservable.clear()
+    if (effect && !effect.isReady()) return effect.executeWhenCompiled(() => unstore(w))
+    // and a compiled one lingers, for the raymarchers of a scene opened next
+    setTimeout(() => {
+      effect?.dispose()
+      if (!effect || effect._isDisposed) delete store[`${w.stored}FragmentShader`]
+    }, LINGER)
+  }
   const wrapper = (sdf, debug, bake = false, light = false) => {
-    const w = new EffectWrapper({ engine, name: bake ? 'sdfBake' : light ? 'sdfLight' : 'sdfMarch', fragmentShader: glue.march(sdf, debug, bake, light), useShaderStore: false, uniformNames: [...MARCH_UNIFORMS], samplerNames: [...(light ? LIGHT_SAMPLERS : split ? MARCH_SAMPLERS : [...MARCH_SAMPLERS, 'meshDepth'])], shaderLanguage })
+    const w = shared({ name: bake ? 'sdfBake' : light ? 'sdfLight' : 'sdfMarch', fragmentShader: glue.march(sdf, debug, bake, light), uniformNames: [...MARCH_UNIFORMS], samplerNames: [...(light ? LIGHT_SAMPLERS : split ? MARCH_SAMPLERS : [...MARCH_SAMPLERS, 'meshDepth'])], shaderLanguage })
     w.onApplyObservable.add(() => apply(w.effect))
     w.sdf = sdf
     return w
@@ -1416,8 +1448,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       return !context?.program || context.isReady
     }
     if (w?.light) release(w.light)
-    if (!w || compiled()) return w?.dispose()
-    const waiting = setInterval(() => compiled() && (clearInterval(waiting), w.dispose()), 250)
+    if (!w || compiled()) return w && unstore(w)
+    const waiting = setInterval(() => compiled() && (clearInterval(waiting), unstore(w)), 250)
   }
   // the ops the interpreter runs: those given, grown by any a tree uses beyond them
   let interpreted = new Set(programOps(ops))
@@ -1934,7 +1966,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     accumulate(1 / (refined + 1))
   }
 
-  const accumulator = new EffectWrapper({ engine, name: 'sdfAccumulate', fragmentShader: glue.accumulate, useShaderStore: false, uniformNames: ['weight', 'region'], samplerNames: ['sdfBase', 'sdfSample', 'sdfPrevious'], shaderLanguage })
+  const accumulator = shared({ name: 'sdfAccumulate', fragmentShader: glue.accumulate, uniformNames: ['weight', 'region'], samplerNames: ['sdfBase', 'sdfSample', 'sdfPrevious'] })
   let weight = 1
   accumulator.onApplyObservable.add(() => {
     const e = accumulator.effect
@@ -1944,7 +1976,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e._bindTexture('sdfSample', sampleTarget.texture)
     e._bindTexture('sdfPrevious', accums[0].texture)
   })
-  const resolver = new EffectWrapper({ engine, name: 'sdfResolve', fragmentShader: glue.resolve, useShaderStore: false, uniformNames: [...RESOLVE_UNIFORMS], samplerNames: ['sdfMarch', 'sdfHistory'], shaderLanguage })
+  const resolver = shared({ name: 'sdfResolve', fragmentShader: glue.resolve, uniformNames: [...RESOLVE_UNIFORMS], samplerNames: ['sdfMarch', 'sdfHistory'] })
   let resolving = null
   resolver.onApplyObservable.add(() => {
     const e = resolver.effect
@@ -1977,7 +2009,6 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     accums.reverse()
   }
 
-  const store = engine.isWebGPU ? ShaderStore.ShadersStoreWGSL : ShaderStore.ShadersStore
   store.sdfComposeFragmentShader = glue.compose
   // compose's variants: drawn over the meshes, and the debug view while one is on
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
@@ -2268,9 +2299,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       mask?.dispose()
       frames?.dispose()
       for (const t of [target, sampleTarget, edgeTarget, ...accums, ...histories, volumeTarget, volumeEmpty, volume3]) t?.dispose()
-      resolver.dispose()
+      unstore(resolver)
       for (const b of staging.splice(0)) b.destroy()
-      accumulator.dispose()
+      unstore(accumulator)
       programTexture?.dispose()
       renderer.dispose()
     },
