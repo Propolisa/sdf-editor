@@ -138,6 +138,7 @@ function onResize() {
 }
 
 async function resetBabylon() {
+  if (viewed) view = { alpha: viewed.alpha, beta: viewed.beta, radius: viewed.radius, target: viewed.target.clone() }
   if (scene.value) await scene.value.dispose()
   if (engine.value) engine.value?.dispose()
   // a canvas keeps the first kind of context it gave, so each engine takes a new one
@@ -188,6 +189,7 @@ let starting = Promise.resolve()
 // the view a rebuild keeps, and the load it was framed for: an opened scene is framed whole once
 let view = null
 let framedFor = null
+let viewed = null
 function restartScene() {
   starting = starting.then(initializeScene, initializeScene)
 }
@@ -373,9 +375,12 @@ function setupScene(sceneData) {
   if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, viewport.tool], gizmo.update, { immediate: true })
   Object.assign(viewport, { frame, undo: () => history.undo(), redo: () => history.redo() })
   if (loaded.value.opened && loaded.value !== framedFor) frame(0)
-  else if (view) Object.assign(camera, { alpha: view.alpha, beta: view.beta, radius: view.radius }).setTarget(view.target)
+  else if (view) {
+    camera.setTarget(view.target)
+    Object.assign(camera, { alpha: view.alpha, beta: view.beta, radius: view.radius })
+  }
   framedFor = loaded.value
-  thisScene.onDisposeObservable.add(() => (view = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.clone() }))
+  viewed = camera
   thisScene.onDisposeObservable.add(() => {
     touch.dispose()
     gizmo.dispose()

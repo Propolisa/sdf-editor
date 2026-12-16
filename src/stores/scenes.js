@@ -15,14 +15,15 @@ export const EXAMPLES = Object.keys(TEMPLATES)
   .filter((key) => key !== "DEFAULT")
   .map((key) => ({ key, title: titled(key), picture: `${import.meta.env.BASE_URL}examples/${key}.jpg` }))
 
-// the scene the editor shows, replaced when a project loads and never on an edit
+// the scene the editor shows, replaced when a project loads and never on an edit; opened when the user opened it, not
+// when it arrived from another tab or the disk
 export const loaded = shallowRef(null)
-const load = (doc) => {
-  if (doc) loaded.value = { doc }
+const load = (doc, opened = true) => {
+  if (doc) loaded.value = { doc, opened }
   return doc
 }
 
-export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: load })
+export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: (doc) => load(doc, false) })
 export const status = shallowRef(storage.getState())
 storage.subscribe((s) => (status.value = s))
 
