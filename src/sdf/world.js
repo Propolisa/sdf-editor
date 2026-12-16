@@ -2,7 +2,8 @@
 // the source of truth: worldOf fills what a scene leaves out with its defaults and repairs what does not fit, so a scene
 // from before worlds loads as Studio grey. Presets are plain data on the same schema.
 
-const rgb = (r, g, b) => ({ r, g, b })
+import { repair, rgb } from './schema.js'
+
 const DEGREES = Math.PI / 180
 
 export const SKY_KINDS = ['solid', 'gradient', 'sky']
@@ -32,19 +33,6 @@ const SCHEMA = {
     density: { default: 0, min: 0, max: 1 },
   },
 }
-
-const isLeaf = (s) => 'default' in s
-const isColour = (v) => v && typeof v === 'object' && 'r' in v
-
-function repair(schema, value) {
-  if (!isLeaf(schema)) return Object.fromEntries(Object.entries(schema).map(([k, s]) => [k, repair(s, value?.[k])]))
-  const d = schema.default
-  if (schema.choices) return schema.choices.includes(value) ? value : d
-  if (typeof d === 'boolean') return typeof value === 'boolean' ? value : d
-  if (isColour(d)) return isColour(value) ? { r: num(value.r, d.r), g: num(value.g, d.g), b: num(value.b, d.b) } : { ...d }
-  return Math.min(schema.max, Math.max(schema.min, num(value, d)))
-}
-const num = (v, d) => (Number.isFinite(v) ? v : d)
 
 /** a scene's world with every field there and in range */
 export const worldOf = (world) => repair(SCHEMA, world)

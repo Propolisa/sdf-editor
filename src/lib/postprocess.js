@@ -1,6 +1,9 @@
 // The editor's SDF view: the raymarcher (src/sdf/babylon/raymarch.js) fed the scene tree and the editor's settings.
 import { watch, toRef } from 'vue'
 import { createRaymarcher } from 'src/sdf/babylon/index.js'
+import { createSdfMaterials } from 'src/sdf/babylon/pbr.js'
+import { createBabylonWorld } from 'src/sdf/babylon/world.js'
+import { createSceneMeshes } from 'src/sdf/babylon/meshes.js'
 import { createAdaptiveResolution } from './adaptive-resolution.js'
 import { DISPLAY_MODES } from './enums'
 import { worldUniforms } from 'src/sdf/world.js'
@@ -68,6 +71,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     return marks
   }
   const optimise = () => global_settings.display.optimise
+  // Babylon's materials for the SDF (src/sdf/babylon/pbr.js), made once the raymarcher is
+  let sdfMaterials = null
   const full = () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
   const raymarcher = createRaymarcher({
     size: PATHS.share
@@ -77,6 +82,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     temporal: () => optimise().temporal,
     warm: () => optimise().warm,
     volume: () => optimise().volume,
+    pbr: () => optimise().pbr,
+    pbrReady: () => !!sdfMaterials?.ready(),
     scene,
     camera,
     light: lightDir,
@@ -156,5 +163,9 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     adaptive.dispose()
     selectionOnly?.dispose()
   })
+  // Rendered lights the SDF with Babylon's own materials, under the World as Babylon's lights and environment
+  const lighting = createBabylonWorld({ scene, world: () => sdf.world })
+  sdfMaterials = createSdfMaterials({ scene, raymarcher, settled: lighting.settled })
+  createSceneMeshes({ scene, meshes: () => sdf.meshes, settled: lighting.settled })
   return raymarcher
 }

@@ -122,7 +122,7 @@ function instruction(target, name, { pc, a, b, c }, surface, count = false, all 
   if (kind === 'shape') {
     const scale = floatsOf(name) - 1
     const lines = [...reads, `distances[${a}] = ${target.call(name, [`points[${b}]`, ...args])} * t${scale >> 2}.${LANES[scale & 3]};`]
-    if (surface) lines.push(`colours[${a}] = sdfTexel(${target.int(c)});`, `ids[${a}] = sdfTexel(${target.int(c)} + 1).x;`)
+    if (surface) lines.push(`colours[${a}] = sdfTexel(${target.int(c)});`, `props[${a}] = sdfTexel(${target.int(c)} + 1);`, `ids[${a}] = props[${a}].x;`)
     return [...lines, ...counted]
   }
   const k = OPS[name].params.length ? [c] : []
@@ -137,6 +137,10 @@ function instruction(target, name, { pc, a, b, c }, surface, count = false, all 
       target.declare(false, 'share', 'f32', target.call(`${name}Share`, ['d1', 'd2', c])),
       `colours[${a}] = colours[${b}] * (1.0 - share) + colours[${a}] * share;`,
       `ids[${a}] = ${target.pick('share < 0.5', `ids[${b}]`, `ids[${a}]`)};`,
+      // metallic and roughness blend as the colour does; the slot is the nearer shape's, as the id is
+      target.declare(false, 'slot', 'f32', target.pick('share < 0.5', `props[${b}].w`, `props[${a}].w`)),
+      `props[${a}] = props[${b}] * (1.0 - share) + props[${a}] * share;`,
+      `props[${a}].w = slot;`,
     )
   }
   return lines
@@ -147,7 +151,7 @@ function registers(target, surface) {
   return [
     target.array('vec3', 'points', REGISTERS),
     target.array('f32', 'distances', REGISTERS),
-    ...(surface === true ? [target.array('vec4', 'colours', REGISTERS)] : []),
+    ...(surface === true ? [target.array('vec4', 'colours', REGISTERS), target.array('vec4', 'props', REGISTERS)] : []),
     ...(surface ? [target.array('f32', 'ids', REGISTERS)] : []),
     ...(near ? [...XYZ.map((e) => target.array('vec3', `j${e}`, REGISTERS)), target.array('vec3', 'grads', REGISTERS)] : []),
     ...(near ? [target.array('vec3', 'others', REGISTERS), target.array('f32', 'otherDistances', REGISTERS), 'others[0] = pOther;'] : []),
@@ -161,7 +165,7 @@ const farCell = (target, surface) => [
   target.declare(false, 'cell', 'SdfCell', 'sdfCellAt(p)'),
   target.declare(false, 'count', 'i32', `${target.pick('cell.record < 0', '2', target.int('sdfCellTexel(max(cell.record, 0)).z'))}`),
   'if (count == 0) {',
-  `  return ${surface ? target.construct('SdfSurface', [target.construct('vec4', ['0.0']), '0.0']) : 'sdfFarBound(cell, p)'};`,
+  `  return ${surface ? target.construct('SdfSurface', [target.construct('vec4', ['0.0']), '0.0', target.construct('vec4', ['0.0'])]) : 'sdfFarBound(cell, p)'};`,
   '}',
 ]
 // whether the world point lies beyond a bound's sphere by more than the margin and the distance it is against (the
@@ -193,7 +197,7 @@ const ending = (target, surface) => [
     surface === 'near'
       ? target.construct('SdfNear', [target.construct('vec4', ['distances[0]', 'grads[0].x', 'grads[0].y', 'grads[0].z']), 'ids[0]', target.pick('pair', 'otherDistances[0]', 'distances[0]')])
       : surface
-        ? target.construct('SdfSurface', ['colours[0]', 'ids[0]'])
+        ? target.construct('SdfSurface', ['colours[0]', 'ids[0]', 'props[0]'])
         : 'distances[0]'
   };`,
 ]
@@ -214,7 +218,7 @@ function preamble(target, library, names, { cells, count, gradient }) {
   return [
     ...target.texels('sdfProgram', WIDTH),
     ...(cells ? [cellReads(target.language)] : []),
-    target.struct('SdfSurface', [['colour', 'vec4'], ['id', 'f32']]),
+    target.struct('SdfSurface', [['colour', 'vec4'], ['id', 'f32'], ['props', 'vec4']]),
     ...(gradient ? [target.struct('SdfNear', [['near', 'vec4'], ['id', 'f32'], ['other', 'f32']])] : []),
     ...(count ? [target.global('f32', 'sdfNodes')] : []),
     target.define('sdfBeyond', [['dd', 'f32'], ['e', 'f32']], 'bool', ['return e <= 0.0 || dd >= e * e;']),
@@ -325,12 +329,12 @@ export function interpreter(target, library, ops, { cells = false, count = false
 }
 
 // a register of the specialised code, read at a constant index
-const REGISTER = /\b(points|distances|colours|ids)\[(\d+)\]/g
-const REGISTER_TYPES = { points: 'vec3', distances: 'f32', colours: 'vec4', ids: 'f32' }
+const REGISTER = /\b(points|distances|colours|props|ids)\[(\d+)\]/g
+const REGISTER_TYPES = { points: 'vec3', distances: 'f32', colours: 'vec4', props: 'vec4', ids: 'f32' }
 // the lines with each register a variable of its own in place of the arrays, for drivers that miscompile them
 function scalarRegisters(target, lines) {
   const renamed = ['points[0] = p;', ...lines].map((l) => l.replace(REGISTER, '$1_$2'))
-  const used = new Set(renamed.join('\n').match(/\b(points|distances|colours|ids)_\d+\b/g))
+  const used = new Set(renamed.join('\n').match(/\b(points|distances|colours|props|ids)_\d+\b/g))
   const zero = (type) => (type === 'f32' ? '0.0' : target.construct(type, ['0.0']))
   return [...[...used].map((n) => target.declare(true, n, REGISTER_TYPES[n.split('_')[0]], zero(REGISTER_TYPES[n.split('_')[0]]))), ...renamed]
 }

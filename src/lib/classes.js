@@ -632,6 +632,8 @@ export class SDFScene {
     // Build the actual tree; root will register itself (and its subtree)
     this._setRoot(sceneJson)
     this.world = worldOf(sceneJson.world)
+    // Babylon's own meshes beside the SDF (src/sdf/babylon/meshes.js), as plain data
+    this.meshes = sceneJson.meshes ?? []
     this.onWorldChangedObservable = new Observable()
     this.onNeedsRedrawObservable = new Observable()
     this.onNeedsRedrawDepthObservable = new Observable()
@@ -652,12 +654,13 @@ export class SDFScene {
     this.modifierMap = new Map()
     this._setRoot(snapshot)
     this.setWorld(snapshot.world, false)
+    this.meshes = snapshot.meshes ?? []
     this.updateAdapters()
   }
 
   /** The whole scene as its document: the tree with ids, and its world */
   snapshot() {
-    return { ...this.root.snapshot(), world: JSON.parse(JSON.stringify(this.world)) }
+    return { ...this.root.snapshot(), world: JSON.parse(JSON.stringify(this.world)), ...(this.meshes.length ? { meshes: JSON.parse(JSON.stringify(this.meshes)) } : {}) }
   }
 
   /** Replaces the world (filled to the schema), redrawing unless told not to */

@@ -11,6 +11,8 @@ import { Viewport } from '@babylonjs/core/Maths/math.viewport'
 import '@babylonjs/core/Shaders/postprocess.vertex'
 import '@babylonjs/core/ShadersWGSL/postprocess.vertex'
 import '@babylonjs/core/Rendering/depthRendererSceneComponent'
+import '@babylonjs/core/Engines/Extensions/engine.multiRender'
+import '@babylonjs/core/Engines/WebGPU/Extensions/engine.multiRender'
 import { createRaymarcher as create } from './raymarch.js'
 
 const B = { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport }

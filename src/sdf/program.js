@@ -13,12 +13,14 @@
 //   first    [-4, distance, texels to skip, margin] [x, y, z, radius] [index, lipschitz, 0, -1]: before a union's
 //            first child, which no point skips; a cell may, where a later child is nearer than all before it by the
 //            margin throughout, setting the distance to FAR so that the child's combination answers it alone
-// The program ends at a header of op -1. A shape's material is two texels after it: its colour, then [id, 0, 0, 0].
+// The program ends at a header of op -1. A shape's material is two texels after it: its colour, then [id, metallic,
+// roughness, slot], its slot an index into the program's slots: the materials' shared parts (src/sdf/material.js).
 // Translations, rotations, scales and free transforms in a row fold into one affine warp (opAffine) computed here,
 // so a value edit changes the numbers alone: `structure` changes only when a recompile of a specialised shader is due.
 import { OPS } from './gen/table.js'
 import * as warps from './gen/warps.cpu.js'
 import { BOUNDS, LIPSCHITZ, merge } from './bounds.js'
+import { shapeValues, slotOf } from './material.js'
 
 export const RIGID = new Set(['opTranslate', 'op90RotateX', 'op90RotateY', 'op90RotateZ', 'opRotateX', 'opRotateY', 'opRotateZ', 'opRotateE', 'opScale', 'opTransform'])
 /** the ops a program of scenes using these ops holds: its rigid warps folded into opAffine */
@@ -152,6 +154,8 @@ export function compile(scene) {
   const program = []
   const materials = []
   const shapes = []
+  const slots = []
+  const slotIndex = (key) => (slots.includes(key) ? slots.indexOf(key) : slots.push(key) - 1)
   const structure = []
   const ops = new Set()
   let bounds = 0
@@ -270,10 +274,11 @@ export function compile(scene) {
         return { sphere: grown(f.sphere, r.sphere), holds: grown(f.holds, r.holds) }
       }
     } else if (kind === 'shape') {
-      const { r = 1, g = 1, b = 1, a = 1 } = n.material ?? {}
+      const [r, g, b, a, metallic, roughness] = shapeValues(n.material)
       const values = argumentsOf(n.op, n.args)
       shapes.push({ address: materials.length / 4, id: n.id ?? shapes.length })
-      materials.push(r, g, b, a, n.id ?? shapes.length - 1, 0, 0, 0)
+      const slot = slotIndex(slotOf(n.material)), aligned = materials.length + 7
+      materials.push(r, g, b, a, n.id ?? shapes.length - 1, metallic, roughness, slotWithAxis(slot, axisOf(move)))
       emit(n.op, into, place(from, move), shapes.length - 1, [...values, move.scale])
       const local = BOUNDS[n.op]?.(named(n.op, values)) ?? null, surface = local ? null : SURFACES[n.op]?.(named(n.op, values)) ?? null
       const spheres = (move) => {
@@ -287,6 +292,7 @@ export function compile(scene) {
       refill = () => {
         const move = moveOf()
         if (affine >= 0) write(affine, move.m)
+        texels[program.length + aligned] = slotWithAxis(slot, axisOf(move))
         return spheres(move)
       }
       lipschitz = BOUNDS[n.op] ? stretch * stretchOf(move) * (LIPSCHITZ[n.op]?.(named(n.op, values)) ?? 1) : Infinity
@@ -330,7 +336,7 @@ export function compile(scene) {
     i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
   }
   texels = Float32Array.from([...program, ...materials])
-  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, shapes, lipschitz: known(lipschitz), slack }
+  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, shapes, slots: slots.map((k) => JSON.parse(k)), lipschitz: known(lipschitz), slack }
   // its affines and bound spheres recomputed from its scene's rigid moves as they are now, in place (with any other
   // warp, compiled afresh): the numbers a moved bone changes, with no code made
   compiled.refill = () => {
@@ -340,6 +346,17 @@ export function compile(scene) {
     return compiled
   }
   return compiled
+}
+
+// a shape's material slot with its own up axis (where its rigid moves turn (0, 1, 0)) in one exact float: the slot in
+// the low 6 bits, the axis octahedral in 9 + 9 bits, so its surface's tangents turn with it
+const axisOf = (move) => (move.folded ? [move.m[4], move.m[5], move.m[6]] : [0, 1, 0])
+export function slotWithAxis(slot, [x, y, z]) {
+  const l = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1
+  let u = x / l, v = z / l
+  if (y < 0) [u, v] = [(1 - Math.abs(v)) * Math.sign(u || 1), (1 - Math.abs(u)) * Math.sign(v || 1)]
+  const q = (c) => Math.round((c * 0.5 + 0.5) * 511)
+  return slot + 64 * (q(u) + 512 * q(v))
 }
 
 const NAMES = Object.fromEntries(Object.entries(OPS).map(([name, o]) => [o.code, name]))

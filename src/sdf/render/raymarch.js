@@ -35,8 +35,8 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   let total = 0.0
   let lit = 1.0
   let along = 0.02
-  // how far short of the surface the march stopped: occlusion is measured from the surface, else the stop's distance,
-  // which steps with the march, reads as occlusion in bands
+  // how far short of the surface the march stopped: occlusion and shadow are measured from the surface, else the stop's
+  // distance, which steps with the march, reads as occlusion and shadow in bands
   let shortfall = 0.0
   for (let i = 0.0; i < steps + taps + occluding + shadows; i += 1.0) {
     const y = sign(k - 1.5)
@@ -45,7 +45,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
     // the occlusion's sample of the whole set this iteration takes
     const j = (k - taps) * max(every, 1.0) + phase
     const out = reach * (j + 1.0) / max(samples, 1.0)
-    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : k < taps + occluding ? at + normal * out : at + normal * 0.01 + light * along
+    const q = k < 0.0 ? origin + dir * t : k < taps ? at + corner * h : k < taps + occluding ? at + normal * out : at + normal * (0.01 - shortfall) + light * along
     const fine = k >= 0.0 && k < taps ? 1.0 : 0.0
     const d = sdfAt(q, fine)
     if (k < 0.0) {

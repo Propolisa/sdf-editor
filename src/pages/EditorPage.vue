@@ -39,7 +39,6 @@ import {
   MeshBuilder,
   Color3,
   Color4,
-  HemisphericLight,
   ArcRotateCamera,
   Camera,
   Tools
@@ -107,7 +106,7 @@ const global_settings = reactive({
     // each speed-up on its own, to see what it does: cells pruned to the shapes near them, a shader of each structure's
     // own, a smaller march while the view moves, upscaled over frames, its edges marched again at full size, edges
     // refined once still
-    optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, volume: true, refine: true, ...storage.prefs.get("optimise") },
+    optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, volume: true, pbr: true, refine: true, ...storage.prefs.get("optimise") },
   },
   extract: { enabled: false, points: 128 }
 })
@@ -304,9 +303,6 @@ function setupScene(sceneData) {
 
   let camera = setupCamera(scene.value, canvas.value)
 
-  const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene.value)
-  light.intensity = 0.7
-
   // // sample geometry
   // const sphere = MeshBuilder.CreateSphere(
   //   "sphere",
@@ -388,7 +384,7 @@ function setupScene(sceneData) {
   adapter.value = markRaw(bazAdapter)
   sdf.registerAdapter(bazAdapter)
 
-  const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
+  const raymarcher = setupRaymarchingPp(scene.value, camera, new Vector3(0, 1, 0), sdf, global_settings, state)
   thisScene.onAfterRenderObservable.add(() => (preparing.value = raymarcher.drawing() === "preparing"))
   const holder = createHandle(scene.value, state, sdf)
   setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder)

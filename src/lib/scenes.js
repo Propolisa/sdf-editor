@@ -1,4 +1,5 @@
 import { library } from './scenes/library.js'
+import { gallery } from './scenes/gallery.js'
 export const FISH = {
   op: 'opUnion',
   args: {},
@@ -2137,4 +2138,4 @@ const FishBase3 = {
 }
 
 const DEFAULT = FishBase3
-export const SCENES = {FISH, Axis3D, BLOBBY, Tree, Tricolor, DEFAULT, FishBase2, LIBRARY: library()}
+export const SCENES = {FISH, Axis3D, BLOBBY, Tree, Tricolor, DEFAULT, FishBase2, LIBRARY: library(), PBR_GALLERY: gallery()}
