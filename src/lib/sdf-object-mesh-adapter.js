@@ -83,14 +83,13 @@ export class SDFBabylonAdapter {
     }
 
     // 4) Update node modifiers after world-matrix changes
+    // (read from the world matrix, as a mesh may be held for a while by the selection's pivot)
     mesh.registerAfterWorldMatrixUpdate(() => {
-      const { x: px, y: py, z: pz } = mesh.position
-      const {
-        x: rx,
-        y: ry,
-        z: rz,
-      } = mesh.rotationQuaternion ? mesh.rotationQuaternion.toEulerAngles() : mesh.rotation
-      const { x: sx } = mesh.scaling
+      const scaling = new Vector3(), rotation = new Quaternion(), position = new Vector3()
+      mesh.getWorldMatrix().decompose(scaling, rotation, position)
+      const { x: px, y: py, z: pz } = position
+      const { x: rx, y: ry, z: rz } = rotation.toEulerAngles()
+      const { x: sx } = scaling
 
       function almostEquals(val, target, threshold=0.00001){
         return Math.abs(target - val) < threshold
@@ -133,6 +132,8 @@ export class SDFBabylonAdapter {
   }
 
   _applyModifiersToMesh(node, mesh) {
+    // a mesh the selection's pivot holds is moved by it, and the node follows the mesh
+    if (mesh.parent) return
     const tfMod = node.modifiers.find((m) => m.op === 'opTransform')
     if (tfMod) {
       const invMat = Matrix.FromArray(tfMod.args.transform)

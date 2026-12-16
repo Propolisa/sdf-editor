@@ -8,9 +8,12 @@ import { shadedColour } from './node-preview.js'
 import { surfaceBox } from './surface-box.js'
 import { distanceToFit } from './framing.js'
 
-// CSS pixels a side, drawn at twice that
+// CSS pixels a side, shown at twice that, and marched at twice that again then averaged, so edges are smooth
 const SIZE = 20
 const PIXELS = 2 * SIZE
+const MARCHED = 2 * PIXELS
+// steps enough for a ray grazing a small subtree's blends, which the view's budget would cut short into specks
+const STEPS = 256
 // the view every icon is drawn from, as the editor's first view
 const ALPHA = (3 * Math.PI) / 4
 const BETA = 1.1
@@ -33,13 +36,14 @@ export function createNodeIcons({ engine, sdf, march }) {
     camera,
     light,
     own: false,
-    size: () => ({ width: PIXELS, height: PIXELS }),
-    settings: () => ({ ...march(), occluded: false, selected: 0, debug: 'none', shading: 'solid', grid: false, rim: RIM }),
+    size: () => ({ width: MARCHED, height: MARCHED }),
+    settings: () => ({ ...march(), max_steps: STEPS, samples: 0, occluded: false, selected: 0, debug: 'none', shading: 'solid', grid: false, rim: RIM }),
   })
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = PIXELS
   const context = canvas.getContext('2d')
   const image = context.createImageData(PIXELS, PIXELS)
+  const texel = new Uint8ClampedArray(4)
   const events = new EventTarget()
   // data of a subtree → its icon's URL
   const urls = new Map()
@@ -93,10 +97,18 @@ export function createNodeIcons({ engine, sdf, march }) {
       if (!data) return
       for (let row = 0; row < PIXELS; row++)
         for (let col = 0; col < PIXELS; col++) {
-          const from = 4 * ((PIXELS - 1 - row) * PIXELS + col)
+          // the four marched pixels under this one, averaged by coverage (colour premultiplied)
+          const sum = [0, 0, 0, 0]
+          for (const [dy, dx] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+            const from = 4 * ((MARCHED - 1 - (2 * row + dy)) * MARCHED + 2 * col + dx)
+            if (data[from + 2] <= 0.5) continue
+            shadedColour(data[from], texel, 0)
+            for (let k = 0; k < 3; k++) sum[k] += texel[k]
+            sum[3]++
+          }
           const to = 4 * (row * PIXELS + col)
-          if (data[from + 2] > 0.5) shadedColour(data[from], image.data, to)
-          else image.data[to + 3] = 0
+          for (let k = 0; k < 3; k++) image.data[to + k] = sum[3] ? sum[k] / sum[3] : 0
+          image.data[to + 3] = (255 * sum[3]) / 4
         }
       context.putImageData(image, 0, 0)
       const url = canvas.toDataURL()

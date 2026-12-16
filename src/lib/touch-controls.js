@@ -1,12 +1,16 @@
 // The viewport's touch gestures, as mobile 3D editors have them. One finger orbits, or moves the selection when it
 // starts on it; two fingers pan and pinch-zoom about their centre, or on the selection move, scale and turn it at once.
-// A tap selects what is under it, a double tap frames it (or everything), a long press asks for the node's menu. Mouse
+// A tap selects what is under it, a double tap frames it (or everything), a long press adds it to the selection, a
+// two-finger tap asks for its menu. Mouse
 // and pen go to the camera as before.
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core'
+import { selectOnly, toggle } from './selection.js'
 
 // px a finger may stray and still tap; ms of a long press; ms and px between the taps of a double tap
 const SLOP = 8
 const LONG_PRESS = 500
+// ms within which two fingers that barely moved are a tap
+const TWO_TAP = 300
 const DOUBLE_TAP = { ms: 300, px: 30 }
 // radians of orbit a CSS pixel
 const ORBIT = 0.008
@@ -30,7 +34,7 @@ const snap = (v, step, near) => {
 /** canvas, scene, camera: the view; pick(x, y): the id under a CSS point, async; state: the editor's (selected_shape_id);
  * redraw(): after the selection moves; frame(id): frames a node, or everything given 0; tool(): the one-finger tool
  * on the selection ('move', 'rotate' or 'scale') */
-export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, tool = () => 'move', onHandle = () => false }) {
+export function setupTouch({ canvas, scene, camera, pick, state, holder, redraw, frame, tool = () => 'move', onHandle = () => false }) {
   canvas.style.touchAction = 'none'
   const fingers = new Map()
   let gesture = null
@@ -71,8 +75,9 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
 
   // the selection's handle and its transform as the gesture found it
   function grab() {
-    const mesh = scene.getMeshByName('node_' + state.selected_shape_id)
+    const mesh = holder.handle()
     if (!mesh) return null
+    holder.hold()
     const scale = new Vector3()
     const rotation = new Quaternion()
     const position = new Vector3()
@@ -101,7 +106,8 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
     if (!fingers.size && onHandle(local(e).x, local(e).y)) return
     e.preventDefault()
     e.stopPropagation()
-    canvas.setPointerCapture?.(e.pointerId)
+    // (a pointer the browser no longer tracks cannot be captured)
+    try { canvas.setPointerCapture?.(e.pointerId) } catch { /* gone */ }
     fling = null
     const p = local(e)
     fingers.set(e.pointerId, { ...p, start: p, time: e.timeStamp })
@@ -113,12 +119,12 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
     } else if (fingers.size === 2) {
       clearTimeout(gesture?.pressing)
       const hit = gesture?.hit ?? Promise.resolve(0)
-      const pair = { kind: 'two', start: spread(), centre: centre(), last: { ...spread(), ...centre() }, velocity: [0, 0] }
+      const pair = { kind: 'two', start: spread(), centre: centre(), last: { ...spread(), ...centre() }, velocity: [0, 0], time: e.timeStamp, travel: 0, hit }
       gesture = pair
       // the first finger's pick says whether the pair holds the selection
       hit.then((id) => {
         if (gesture !== pair) return
-        const onSelection = !!state.selected_shape_id && id === state.selected_shape_id
+        const onSelection = !!id && state.selection.includes(id)
         pair.kind = onSelection ? 'transform' : 'camera'
         pair.held = onSelection ? grab() : null
         Object.assign(pair, { start: spread(), centre: centre(), last: { ...spread(), ...centre() } })
@@ -126,12 +132,16 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
     }
   }
 
+  // a long press adds to the selection, or takes the active one out, as Shift+click
   async function press(p, hit) {
     if (!gesture || gesture.moved) return
     const id = await hit
     gesture = { kind: 'done' }
-    canvas.dispatchEvent(new CustomEvent('node-menu', { bubbles: true, detail: { id, x: p.x, y: p.y } }))
+    toggle(state, id)
+    navigator.vibrate?.(10)
   }
+  // a two-finger tap asks for the node's menu
+  const menu = (id, at) => canvas.dispatchEvent(new CustomEvent('node-menu', { bubbles: true, detail: { id, x: at.x, y: at.y } }))
 
   function move(e) {
     if (e.pointerType !== 'touch' || !fingers.has(e.pointerId)) return
@@ -150,7 +160,7 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
       if (Math.hypot(finger.x - finger.start.x, finger.y - finger.start.y) < SLOP || gesture.hitId === undefined) return
       clearTimeout(gesture.pressing)
       gesture.moved = true
-      if (gesture.hitId && gesture.hitId === state.selected_shape_id) gesture = { kind: 'selection', held: grab(), start: finger.start, last: finger }
+      if (gesture.hitId && state.selection.includes(gesture.hitId)) gesture = { kind: 'selection', held: grab(), start: finger.start, last: finger }
       else gesture.kind = 'orbit'
     }
     const dx = finger.x - gesture.last.x
@@ -172,6 +182,7 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
 
   function two() {
     const now = { ...spread(), ...centre() }
+    gesture.travel = Math.max(gesture.travel ?? 0, Math.hypot(now.x - gesture.centre.x, now.y - gesture.centre.y), Math.abs(now.length - gesture.start.length))
     if (gesture.kind === 'transform' && gesture.held) {
       place(gesture.held, { dx: now.x - gesture.centre.x, dy: now.y - gesture.centre.y, angle: now.angle - gesture.start.angle, factor: now.length / Math.max(1, gesture.start.length) })
     } else if (gesture.kind === 'camera') {
@@ -192,6 +203,14 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
     fingers.delete(e.pointerId)
     if (!gesture) return
     clearTimeout(gesture.pressing)
+    if (fingers.size === 1 && gesture.hit && gesture.travel < SLOP && e.timeStamp - gesture.time < TWO_TAP) {
+      if (gesture.held) holder.release()
+      gesture.held = null
+      const at = gesture.centre
+      gesture.hit.then((id) => menu(id ?? 0, at))
+      gesture = { kind: 'done' }
+      return
+    }
     if (fingers.size === 1) {
       // the finger left stays still until it moves on its own
       const [rest] = fingers.values()
@@ -202,12 +221,13 @@ export function setupTouch({ canvas, scene, camera, pick, state, redraw, frame, 
     if (fingers.size) return
     const ended = gesture
     gesture = null
+    if (ended.held) holder.release()
     if (ended.kind === 'orbit' || ended.kind === 'camera') fling = { kind: ended.kind, velocity: ended.velocity }
     if (ended.kind !== 'pending' || e.type === 'pointercancel') return
     const id = await ended.hit
     // a tap selects at once; a second one soon after, near the first, frames
     const double = lastTap && e.timeStamp - lastTap.time < DOUBLE_TAP.ms && Math.hypot(finger.x - lastTap.x, finger.y - lastTap.y) < DOUBLE_TAP.px
-    state.selected_shape_id = id ?? 0
+    selectOnly(state, id ?? 0)
     if (double) {
       frame(id ?? 0)
       lastTap = null

@@ -14,17 +14,20 @@ import {
   ArcRotateCameraMouseWheelInput,
   ArcRotateCamera,
 } from '@babylonjs/core'
+import { selectOnly, toggle, selectAll, deselectAll, roots } from './selection.js'
 import { HW_SCALING } from './defaults'
 import { toRef, watch } from 'vue'
 
-/** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise */
-export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick) {
+/** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise; holder: the selection's
+ * handle (selection.js createHandle) */
+export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick, holder) {
   const engine = scene.getEngine()
   // --- Transform State Machine Integration with Realtime Preview ---
   // We'll work with sphereGlass as the selected mesh.
   var selectedMesh = null
 
   function TransformState() {
+    holder?.release()
     return {
       mode: null, // "rotate", "scale", "translate"
       axis: null, // "x", "y", "z" or null
@@ -239,10 +242,14 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
 
       if (lowerKey === 'delete') {
         transformState = TransformState()
-        if (state.selected_shape_id) {
-          sdf_scene.removeNodeById(state.selected_shape_id)
-          state.selected_shape_id = 0
-        }
+        for (const node of roots(state, sdf_scene)) sdf_scene.removeNodeById(node.id)
+        deselectAll(state)
+        return
+      }
+
+      if (lowerKey === 'a' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
+        if (evt.sourceEvent.altKey) deselectAll(state)
+        else selectAll(state, sdf_scene)
         return
       }
 
@@ -255,11 +262,11 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       }
 
       if (lowerKey === 'd' && evt.sourceEvent.shiftKey) {
-        if (state.selected_shape_id) {
-          sdf_scene.duplicateNode(state.selected_shape_id, true)
+        const copies = roots(state, sdf_scene).map((node) => sdf_scene.duplicateNode(node.id, true))
+        if (copies.length) {
           transformState = TransformState()
-          selectedMesh = scene.getNodeByName('node_' + state.selected_shape_id)
-
+          state.selection = copies.map((c) => c.id)
+          state.selected_shape_id = copies.at(-1).id
           handleKey('g')
         }
       }
@@ -275,7 +282,10 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
       !event?.shiftKey
     ) {
       // Start a transform operation and clear any previous numeric input.
+      transformState = TransformState()
+      selectedMesh = holder.handle()
       if (!selectedMesh) return
+      holder.hold()
       transformState.mode = lowerKey === 'r' ? 'rotate' : lowerKey === 's' ? 'scale' : 'translate'
       transformState.startMatrix = selectedMesh.getWorldMatrix().clone()
       transformState.inputStr = ''
@@ -362,7 +372,7 @@ async function handleCanvasClick(event) {
   const dragged = pressedAt && Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 4
   if (!transformState.mode && !dragged) {
     const id = await pick(event.offsetX, event.offsetY)
-    if (id !== undefined) state.selected_shape_id = id
+    if (id !== undefined) (event.shiftKey ? toggle : selectOnly)(state, id)
   }
   if (transformState.mode) {
     transformState = new TransformState();

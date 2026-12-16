@@ -55,6 +55,7 @@ import StatsOverlay from "src/components/StatsOverlay.vue"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
+import { followActive, createHandle } from "src/lib/selection.js"
 import { createFramePacing } from "src/lib/frame-pacing.js"
 import { setupTouch } from "src/lib/touch-controls.js"
 import { frameTree } from "src/lib/framing.js"
@@ -127,11 +128,14 @@ const canvasKey = ref(0)
 const state = reactive({
   selected_shape_id: 0,
   selected_shape_id_buffer: 0,
+  // every selected node's id, the active one among them (src/lib/selection.js)
+  selection: [],
   // the node local view shows alone, 0 for the whole scene
   local_view: 0,
   trigger_redraw: 1
 })
 
+watch(toRef(state, "selected_shape_id"), (id) => followActive(state, id))
 // keep focus on canvas when shape changes, unless the Outliner picked it and keeps its keys
 watch(toRef(state, "selected_shape_id"), () => {
   if (!document.activeElement?.closest("[data-outliner]")) canvas.value?.focus()
@@ -373,7 +377,8 @@ function setupScene(sceneData) {
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
   thisScene.onAfterRenderObservable.add(() => (preparing.value = raymarcher.drawing() === "preparing"))
-  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y))
+  const holder = createHandle(scene.value, state, sdf)
+  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder)
   let surface = null
   const meshSurface = () => surface?.setTree(sdf.root)
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
@@ -449,6 +454,7 @@ function setupScene(sceneData) {
     camera,
     pick: (x, y) => raymarcher.pickAt(x, y),
     state,
+    holder,
     redraw: () => sdf.onNeedsRedrawObservable.notifyObservers(true),
     frame,
     tool: () => viewport.tool,
@@ -456,12 +462,12 @@ function setupScene(sceneData) {
   })
   const gizmo = createTouchGizmo({
     scene: thisScene,
-    selected: () => state.selected_shape_id,
+    holder,
     tool: () => viewport.tool,
     redraw: () => sdf.onNeedsRedrawObservable.notifyObservers(true),
   })
   // handles show on touch screens only, beside the gestures
-  if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, viewport.tool], gizmo.update, { immediate: true })
+  if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, state.selection, viewport.tool], gizmo.update, { immediate: true })
   Object.assign(viewport, { frame, undo: () => history.undo(), redo: () => history.redo() })
   if (loaded.value.opened && loaded.value !== framedFor) frame(0)
   else if (view) {

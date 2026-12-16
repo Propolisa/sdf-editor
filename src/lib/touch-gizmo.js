@@ -4,9 +4,10 @@ import { GizmoManager } from '@babylonjs/core/Gizmos/gizmoManager'
 // the handles' size against Babylon's default, for a fingertip
 const SIZE = 1.8
 
-/** scene; selected(): the selected node's id; tool(): 'move', 'rotate' or 'scale'; redraw(): after a handle moves it.
- * Returns { update() after the selection or tool changes, hit(x, y) whether a CSS point is on a handle, dispose } */
-export function createTouchGizmo({ scene, selected, tool, redraw }) {
+/** scene; holder: the selection's handle (selection.js createHandle); tool(): 'move', 'rotate' or 'scale'; redraw():
+ * after a handle moves it. Returns { update() after the selection or tool changes, hit(x, y) whether a CSS point is on a
+ * handle, dispose } */
+export function createTouchGizmo({ scene, holder, tool, redraw }) {
   const gizmos = new GizmoManager(scene)
   gizmos.usePointerToAttachGizmos = false
   const kinds = { move: 'positionGizmo', rotate: 'rotationGizmo', scale: 'scaleGizmo' }
@@ -20,8 +21,10 @@ export function createTouchGizmo({ scene, selected, tool, redraw }) {
       gizmo.__wired = true
       gizmo.scaleRatio = SIZE
       gizmo.onDragObservable.add(redraw)
+      gizmo.onDragStartObservable.add(() => holder.hold())
+      gizmo.onDragEndObservable.add(() => holder.release())
     }
-    gizmos.attachToMesh(scene.getMeshByName('node_' + selected()) ?? null)
+    gizmos.attachToMesh(holder.handle())
   }
 
   return {

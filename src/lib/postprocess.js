@@ -52,6 +52,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       samples: SAMPLES,
       debug: global_settings.display.debug,
       selected: state.selected_shape_id,
+      selection: state.selection,
     }),
   })
   const show = () => raymarcher.setTree(shownTree(sdf, state.local_view), { prune: PATHS.prune })

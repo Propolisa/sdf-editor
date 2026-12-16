@@ -61,9 +61,12 @@ const OWN_BUDGET = 5000
 // texels of program past which a march waits for the program's cells, as every point running all of it would outlast
 // the GPU's watchdog, and no own shader is made, as compiling one would stall the device
 const LONG = 2048
-// the selection's outline, Blender's orange of the active object
-const SELECTED = '1.0, 0.667, 0.251'
-const COMPOSE_UNIFORMS = ['blank', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+// the selection's outlines, Blender's oranges: the active object's light, the other selected ones' dark
+const ACTIVE = '1.0, 0.667, 0.251'
+const SELECTED = '0.945, 0.345, 0.0'
+// ids a row of the selection's mask holds
+const MASK_WIDTH = 256
+const COMPOSE_UNIFORMS = ['blank', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -247,6 +250,7 @@ uniform eyeInverse: mat4x4f;
 uniform eye: vec3f;
 uniform eyeForward: vec3f;
 uniform gridAxis: f32;
+uniform gridBehind: f32;
 uniform grid: f32;
 uniform shading: f32;
 uniform background: vec3f;
@@ -270,6 +274,7 @@ var sceneDepth: texture_2d<f32>;
 var sdfMarch: texture_2d<f32>;
 var sdfAccum: texture_2d<f32>;
 var sdfEdges: texture_2d<f32>;
+var sdfSelection: texture_2d<f32>;
 fn unpackColour(v: f32) -> vec3f {
   return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
 }
@@ -356,17 +361,31 @@ fn marchAt(px: vec2i) -> vec4f {
   let size = vec2i(uniforms.region);
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
 }
-// how much of the selected shape covers uv, filtered bilinearly from the march's texels: the outline's anti-aliasing
-fn selectedAt(uv: vec2f) -> f32 {
+// whether a shape is the primary one, or (not primary) any selected one
+fn picked(id: f32, primary: bool) -> f32 {
+  if (primary) { return select(0.0, 1.0, id == uniforms.selected && id > 0.5); }
+  let i = i32(id);
+  return select(0.0, textureLoad(sdfSelection, vec2i(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r, id > 0.5 && i < i32(textureDimensions(sdfSelection).y) * ${MASK_WIDTH});
+}
+// how much of the selected shapes covers uv, filtered bilinearly from the march's texels: the outline's anti-aliasing
+fn selectedAt(uv: vec2f, primary: bool) -> f32 {
   let f = uv * uniforms.region - 0.5;
   let base = vec2i(floor(f));
   let t = fract(f);
-  let picked = vec4f(
-    select(0.0, 1.0, marchAt(base).z == uniforms.selected),
-    select(0.0, 1.0, marchAt(base + vec2i(1, 0)).z == uniforms.selected),
-    select(0.0, 1.0, marchAt(base + vec2i(0, 1)).z == uniforms.selected),
-    select(0.0, 1.0, marchAt(base + vec2i(1, 1)).z == uniforms.selected));
-  return mix(mix(picked.x, picked.y, t.x), mix(picked.z, picked.w, t.x), t.y);
+  let p = vec4f(picked(marchAt(base).z, primary), picked(marchAt(base + vec2i(1, 0)).z, primary), picked(marchAt(base + vec2i(0, 1)).z, primary), picked(marchAt(base + vec2i(1, 1)).z, primary));
+  return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
+}
+// how strongly uv lies on the outline, inside the selected shapes' edge
+fn outlineAt(uv: vec2f, primary: bool) -> f32 {
+  let inside = selectedAt(uv, primary);
+  if (inside <= 0.0) { return 0.0; }
+  let texel = 1.0 / uniforms.region;
+  var edge = 0.0;
+  for (var i = 0; i < 8; i++) {
+    let a = f32(i) * 0.785398;
+    edge = edge + 0.25 * (1.0 - selectedAt(uv + vec2f(cos(a), sin(a)) * uniforms.outline * texel, primary));
+  }
+  return min(edge, 1.0) * inside;
 }
 @fragment
 fn main(input: FragmentInputs) -> FragmentOutputs {
@@ -405,7 +424,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
   if (wireframe) { sdf = vec4f(behind * sdf.a, sdf.a); }
   let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
-  let gridFront = !shown || m.z < 0.5 || floorGrid[1].x < m.w || (wireframe && uniforms.wire.z > 0.5);
+  let gridFront = !shown || m.z < 0.5 || (uniforms.gridBehind < 0.5 && floorGrid[1].x < m.w) || (wireframe && uniforms.wire.z > 0.5);
   if (!gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
   if (shown) {
     colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
@@ -421,19 +440,13 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     let q = vec2i(input.vUV * uniforms.view);
     let c = surfaceAt(q);
     if (c.z > 0.5 && c.w < meshDepth) {
-      let ink = select(vec3f(0.85), vec3f(${SELECTED}), uniforms.selected > 0.5 && c.z == uniforms.selected);
+      let ink = select(select(vec3f(0.85), vec3f(${SELECTED}), picked(c.z, false) > 0.5), vec3f(${ACTIVE}), picked(c.z, true) > 0.5);
       colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
   }
-  let inside = selectedAt(input.vUV);
-  if (inside > 0.0 && uniforms.selected > 0.5 && !wireframe) {
-    let texel = 1.0 / uniforms.region;
-    var edge = 0.0;
-    for (var i = 0; i < 8; i++) {
-      let a = f32(i) * 0.785398;
-      edge = edge + 0.25 * (1.0 - selectedAt(input.vUV + vec2f(cos(a), sin(a)) * uniforms.outline * texel));
-    }
-    colour = mix(colour, vec4f(${SELECTED}, 1.0), min(edge, 1.0) * inside);
+  if (!wireframe) {
+    colour = mix(colour, vec4f(${SELECTED}, 1.0), outlineAt(input.vUV, false));
+    colour = mix(colour, vec4f(${ACTIVE}, 1.0), outlineAt(input.vUV, true));
   }
   var out: FragmentOutputs;
   out.color = colour;
@@ -578,6 +591,7 @@ uniform mat4 eyeInverse;
 uniform vec3 eye;
 uniform vec3 eyeForward;
 uniform float gridAxis;
+uniform float gridBehind;
 uniform float grid;
 uniform float shading;
 uniform vec3 background;
@@ -599,6 +613,7 @@ uniform sampler2D sceneDepth;
 uniform highp usampler2D sdfMarch;
 uniform highp usampler2D sdfAccum;
 uniform highp usampler2D sdfEdges;
+uniform highp sampler2D sdfSelection;
 vec3 unpackColour(float v) {
   return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
 }
@@ -687,16 +702,28 @@ vec4 accumAt(vec2 uv) {
   vec2 t = fract(f);
   return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
 }
-float selectedAt(vec2 uv) {
+float picked(float id, bool primary) {
+  if (primary) return id == selected && id > 0.5 ? 1.0 : 0.0;
+  int i = int(id);
+  return id > 0.5 && i < textureSize(sdfSelection, 0).y * ${MASK_WIDTH} ? texelFetch(sdfSelection, ivec2(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).r : 0.0;
+}
+float selectedAt(vec2 uv, bool primary) {
   vec2 f = uv * region - 0.5;
   ivec2 base = ivec2(floor(f));
   vec2 t = fract(f);
-  vec4 picked = vec4(
-    marchAt(base).z == selected ? 1.0 : 0.0,
-    marchAt(base + ivec2(1, 0)).z == selected ? 1.0 : 0.0,
-    marchAt(base + ivec2(0, 1)).z == selected ? 1.0 : 0.0,
-    marchAt(base + ivec2(1, 1)).z == selected ? 1.0 : 0.0);
-  return mix(mix(picked.x, picked.y, t.x), mix(picked.z, picked.w, t.x), t.y);
+  vec4 p = vec4(picked(marchAt(base).z, primary), picked(marchAt(base + ivec2(1, 0)).z, primary), picked(marchAt(base + ivec2(0, 1)).z, primary), picked(marchAt(base + ivec2(1, 1)).z, primary));
+  return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
+}
+float outlineAt(vec2 uv, bool primary) {
+  float inside = selectedAt(uv, primary);
+  if (inside <= 0.0) return 0.0;
+  vec2 texel = 1.0 / region;
+  float edge = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398;
+    edge += 0.25 * (1.0 - selectedAt(uv + vec2(cos(a), sin(a)) * outline * texel, primary));
+  }
+  return min(edge, 1.0) * inside;
 }
 void main(void) {
   ivec2 px = ivec2(vUV * region);
@@ -733,7 +760,7 @@ void main(void) {
   // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
   if (wireframe) sdf = vec4(behind * sdf.a, sdf.a);
   bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
-  bool gridFront = !shown || m.z < 0.5 || gridDepth < m.w || (wireframe && wire.z > 0.5);
+  bool gridFront = !shown || m.z < 0.5 || (gridBehind < 0.5 && gridDepth < m.w) || (wireframe && wire.z > 0.5);
   if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
   if (shown) colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
   if (gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
@@ -747,19 +774,13 @@ void main(void) {
     ivec2 q = ivec2(vUV * view);
     vec4 c = surfaceAt(q);
     if (c.z > 0.5 && c.w < meshDepth) {
-      vec3 ink = selected > 0.5 && c.z == selected ? vec3(${SELECTED}) : vec3(0.85);
+      vec3 ink = picked(c.z, true) > 0.5 ? vec3(${ACTIVE}) : picked(c.z, false) > 0.5 ? vec3(${SELECTED}) : vec3(0.85);
       colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
   }
-  float inside = selectedAt(vUV);
-  if (inside > 0.0 && selected > 0.5 && !wireframe) {
-    vec2 texel = 1.0 / region;
-    float edge = 0.0;
-    for (int i = 0; i < 8; i++) {
-      float a = float(i) * 0.785398;
-      edge += 0.25 * (1.0 - selectedAt(vUV + vec2(cos(a), sin(a)) * outline * texel));
-    }
-    colour = mix(colour, vec4(${SELECTED}, 1.0), min(edge, 1.0) * inside);
+  if (!wireframe) {
+    colour = mix(colour, vec4(${SELECTED}, 1.0), outlineAt(vUV, false));
+    colour = mix(colour, vec4(${ACTIVE}, 1.0), outlineAt(vUV, true));
   }
   gl_FragColor = colour;
 #endif
@@ -1170,7 +1191,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   const defines = ({ debug, over }) => [over ? '#define SDF_OVER' : '', debug === 'none' ? '' : '#define SDF_DEBUG'].join('\n')
   const composer = new PostProcess('sdfCompose', 'sdfCompose', {
     uniforms: [...COMPOSE_UNIFORMS],
-    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges'],
+    samplers: ['sceneDepth', 'sdfMarch', 'sdfAccum', 'sdfEdges', 'sdfSelection'],
     size: 1,
     camera,
     engine,
@@ -1201,6 +1222,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setVector3('eye', camera.globalPosition)
     e.setVector3('eyeForward', Vector3.TransformNormal(Vector3.Forward(), world).normalize())
     e.setFloat('gridAxis', gridAxis(world))
+    // in a view along an axis the grid is a backdrop, as Blender's, never over the shapes
+    e.setFloat('gridBehind', alongAxis(world) ? 1 : 0)
     e.setFloat('grid', settings().grid === false ? 0 : 1)
     e.setVector3('background', new Vector3(...BACKGROUND))
     const wire = settings().wireframe ?? {}
@@ -1213,14 +1236,33 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e._bindTexture('sdfMarch', target?.texture)
     e._bindTexture('sdfAccum', accums[0]?.texture)
     e._bindTexture('sdfEdges', edgeTarget?.texture)
+    e._bindTexture('sdfSelection', selectionMask(settings().selection ?? []))
   })
+
+  // the selected ids as a mask, a texel each, made again only when the selection changes
+  let mask = null
+  let masked = ''
+  function selectionMask(ids) {
+    const key = ids.join()
+    if (mask && key === masked) return mask
+    masked = key
+    const rows = Math.max(1, Math.ceil((Math.max(0, ...ids) + 1) / MASK_WIDTH))
+    const data = new Float32Array(4 * MASK_WIDTH * rows)
+    for (const id of ids) data[4 * id] = 1
+    mask?.dispose()
+    mask = engine.createRawTexture(data, MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
+    return mask
+  }
 
   // the grid's plane: the floor, or in an orthographic view along an axis the plane facing it, as Blender's
   function gridAxis(world) {
-    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) return 1
+    if (!alongAxis(world)) return 1
     const forward = Vector3.TransformNormal(Vector3.Forward(), world).normalize().asArray().map(Math.abs)
-    const axis = forward.indexOf(Math.max(...forward))
-    return forward[axis] > 0.999 ? axis : 1
+    return forward.indexOf(Math.max(...forward))
+  }
+  // whether the view is orthographic and looks along an axis
+  function alongAxis(world) {
+    return camera.mode === Camera.ORTHOGRAPHIC_CAMERA && Math.max(...Vector3.TransformNormal(Vector3.Forward(), world).normalize().asArray().map(Math.abs)) > 0.999
   }
 
   let enabled = true
@@ -1326,6 +1368,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       worker?.terminate()
       pruner?.destroy()
       cellsTexture?.dispose()
+      mask?.dispose()
       for (const t of [target, sampleTarget, ...accums]) t?.dispose()
       accumulator.dispose()
       programTexture?.dispose()
