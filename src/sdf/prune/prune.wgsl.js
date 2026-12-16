@@ -336,5 +336,20 @@ export function createPruner(device, { rows = 4096, n = 16, depth = 2 } = {}) {
     device.queue.submit([encoder.finish()])
     return into
   }
-  return { build, texture, cells, counters, compilation: (program) => pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).module.getCompilationInfo() }
+  // how much more room than it has the last build needed, read back: 1 or less when it held every cell it split
+  async function needed() {
+    const read = device.createBuffer({ size: 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+    const encoder = device.createCommandEncoder()
+    encoder.copyBufferToBuffer(counters, 0, read, 0, 8)
+    device.queue.submit([encoder.finish()])
+    await read.mapAsync(GPUMapMode.READ)
+    const [used, entries] = new Uint32Array(read.getMappedRange())
+    read.destroy()
+    return Math.max(used / records, entries / pool)
+  }
+  function destroy() {
+    for (const b of [cells, counters, ...queues, ...params, programBuffer]) b?.destroy()
+    texture.destroy()
+  }
+  return { build, needed, destroy, rows, depth, texture, cells, counters, compilation: (program) => pipelineOf(program.ops, Math.max(1, Math.ceil(program.bounds / 32))).module.getCompilationInfo() }
 }

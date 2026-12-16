@@ -6,6 +6,7 @@
         <StatsOverlay v-if="stats" :stats="stats" />
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
+        <div v-if="notice || preparing" class="view-notice">{{ notice || "Preparing the scene's cells…" }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
@@ -37,6 +38,7 @@ import {
   Color4,
   HemisphericLight,
   ArcRotateCamera,
+  Camera,
   Tools
 } from "@babylonjs/core"
 import { generateSceneAndBabylonAdapter } from "src/lib/sdf-object-mesh-adapter"
@@ -110,7 +112,7 @@ let texturesMade = 0
 let canvasResizes = 0
 // the viewport's commands for its toolbars: the tool a drag on the selection uses ('move', 'rotate' or 'scale'),
 // framing a node (0 for everything), undo and redo
-const viewport = reactive({ tool: "move", frame: () => {}, undo: () => {}, redo: () => {} })
+const viewport = reactive({ tool: "move", frame: () => {}, undo: () => {}, redo: () => {}, sheet: null })
 const testVariants = () => window.__editor?.raymarcher?.testVariants() ?? Promise.resolve([])
 const report = () => ({
   ...diagnose({ engine: engine.value, raymarcher: window.__editor?.raymarcher, paths: PATHS }),
@@ -136,9 +138,40 @@ watch(toRef(state, "selected_shape_id"), () => {
 })
 
 // 2) HELPERS
+// the share of the view's height a sheet covers from below, which the view frames above, and the share shown so far
+// as it eases there
+let inset = 0
+let shownInset = 0
+function measureInset() {
+  const box = canvas.value?.getBoundingClientRect()
+  const top = viewport.sheet?.getBoundingClientRect().top
+  inset = top !== undefined && box?.height ? Math.min(0.8, Math.max(0, (box.bottom - top) / box.height)) : 0
+}
+watch(() => viewport.sheet, measureInset)
+// the time an inset takes to ease most of the way in (ms)
+const INSET_EASE = 90
+function easeInset(ms) {
+  if (shownInset === inset) return
+  state.trigger_redraw = Math.max(state.trigger_redraw, 1)
+  shownInset += (inset - shownInset) * (1 - Math.exp(-ms / INSET_EASE))
+  if (Math.abs(inset - shownInset) < 1e-4) shownInset = inset
+}
+// the camera's lens shifted so its target sits in the middle of what the sheet leaves visible; the eye stays put
+function shiftLens(camera) {
+  const project = camera.getProjectionMatrix.bind(camera)
+  camera.getProjectionMatrix = (force) => {
+    const m = project(force)
+    const r = m.m
+    const shift = camera.mode === Camera.PERSPECTIVE_CAMERA ? shownInset * r[11] : 0
+    if (r[9] !== shift) m.setRowFromFloats(2, r[8], shift, r[10], r[11])
+    return m
+  }
+}
+
 // the canvas takes its size from its box only when the box or the device's pixels change, so the drawing buffer is
 // never cleared by a resize that changes nothing
 function onResize() {
+  measureInset()
   const eng = engine.value
   const canvas = eng?.getRenderingCanvas()
   if (!canvas) return
@@ -146,6 +179,25 @@ function onResize() {
   if (Math.round(canvas.clientWidth * scale) === canvas.width && Math.round(canvas.clientHeight * scale) === canvas.height) return
   canvasResizes++
   eng.resize()
+}
+
+// a passing message over the view, and whether a big scene waits for its cells before it draws
+const notice = ref("")
+const preparing = ref(false)
+const tell = (message) => {
+  notice.value = message
+  setTimeout(() => notice.value === message && (notice.value = ""), 5000)
+}
+// a lost graphics device (a driver reset, or a draw the GPU's watchdog stopped) starts the engine and scene again,
+// keeping the view
+function watchLoss(eng) {
+  const lost = () => {
+    if (eng.isDisposed || eng !== engine.value) return
+    tell("The graphics device was lost: starting the view again")
+    restartScene()
+  }
+  if (eng.isWebGPU) eng._device.lost.then((info) => info.reason !== "destroyed" && lost())
+  else eng.getRenderingCanvas().addEventListener("webglcontextlost", lost, { once: true })
 }
 
 async function resetBabylon() {
@@ -158,11 +210,13 @@ async function resetBabylon() {
   const webgl = global_settings.device !== "webgpu" || !navigator.gpu
   // an opaque canvas, and on WebGL a desynchronized one (Low latency), lets the browser show frames without
   // compositing them
-  if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: global_settings.display.low_latency })
+  // a lost device is made again whole, rather than restored by Babylon
+  if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: global_settings.display.low_latency, doNotHandleContextLost: true })
   else {
-    engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true, premultipliedAlpha: false })
+    engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true, premultipliedAlpha: false, doNotHandleContextLost: true })
     await engine.value.initAsync()
   }
+  watchLoss(engine.value)
 
   scene.value = new Scene(engine.value)
   // scene.value.useRightHandedSystem = true
@@ -178,6 +232,7 @@ function setupCamera(scene, canvas) {
     scene
   )
   camera.setTarget(Vector3.Zero())
+  shiftLens(camera)
   camera.attachControl(canvas, true)
   // a pinch keeps the scene under the fingers, never zooming through the target
   camera.useNaturalPinchZoom = true
@@ -316,6 +371,7 @@ function setupScene(sceneData) {
   sdf.registerAdapter(bazAdapter)
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, light.direction, sdf, global_settings, state)
+  thisScene.onAfterRenderObservable.add(() => (preparing.value = raymarcher.drawing() === "preparing"))
   setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y))
   let surface = null
   const meshSurface = () => surface?.setTree(sdf.root)
@@ -375,13 +431,13 @@ function setupScene(sceneData) {
     }
     viewBefore = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.clone() }
     state.local_view = state.selected_shape_id
-    frameTree(camera, shownTree(sdf, state.local_view), canvas.value.clientWidth / canvas.value.clientHeight)
+    frameTree(camera, shownTree(sdf, state.local_view), canvas.value.clientWidth / canvas.value.clientHeight, inset)
   }
 
   // frames a node by its handle, or the whole scene given 0
   const frame = (id) => {
     const mesh = id && thisScene.getMeshByName("node_" + id)
-    if (!mesh) return frameTree(camera, sdf.root, canvas.value.clientWidth / canvas.value.clientHeight)
+    if (!mesh) return frameTree(camera, sdf.root, canvas.value.clientWidth / canvas.value.clientHeight, inset)
     const sphere = mesh.getBoundingInfo().boundingSphere
     camera.setTarget(sphere.centerWorld.clone())
     camera.radius = sphere.radiusWorld * 3
@@ -441,6 +497,7 @@ function setupScene(sceneData) {
   // the page keeps showing the last one
   eng.runRenderLoop(() => {
     if (paced.busy()) return
+    easeInset(eng.getDeltaTime())
     camera.update()
     if (!global_settings.display.render_only_on_change || state.trigger_redraw >= 0) {
       thisScene.render(false, true)
@@ -496,6 +553,17 @@ provide("viewport", viewport)
 </script>
 
 <style scoped>
+.view-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(20, 20, 20, 0.85);
+  color: #eee;
+  pointer-events: none;
+}
 #vue_overlay {
   font-family: "Atkinson Hyperlegible Next";
   font-weight: 300;

@@ -58,7 +58,12 @@ const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', '
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 const OWN_BUDGET = 5000
-const COMPOSE_UNIFORMS = ['selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+// texels of program past which a march waits for the program's cells, as every point running all of it would outlast
+// the GPU's watchdog, and no own shader is made, as compiling one would stall the device
+const LONG = 2048
+// the selection's outline, Blender's orange of the active object
+const SELECTED = '1.0, 0.667, 0.251'
+const COMPOSE_UNIFORMS = ['blank', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase']
 // the region pruned for a program with no bound
 const UNBOUNDED_REGION = [0, 0, 0, 5]
@@ -237,6 +242,7 @@ uniform hovered: f32;
 uniform outline: f32;
 uniform view: vec2f;
 uniform edges: f32;
+uniform blank: f32;
 uniform eyeInverse: mat4x4f;
 uniform eye: vec3f;
 uniform eyeForward: vec3f;
@@ -346,6 +352,7 @@ fn accumAt(uv: vec2f) -> vec4f {
   return mix(mix(accumTexel(b), accumTexel(b + vec2i(1, 0)), t.x), mix(accumTexel(b + vec2i(0, 1)), accumTexel(b + vec2i(1, 1)), t.x), t.y);
 }
 fn marchAt(px: vec2i) -> vec4f {
+  if (uniforms.blank > 0.5) { return vec4f(0.0, 0.0, 0.0, 3e38); }
   let size = vec2i(uniforms.region);
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
 }
@@ -394,7 +401,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
 #endif
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   let gridCover = select(0.0, floorGrid[0].a, floorGrid[1].x < meshDepth);
-  var sdf = select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0);
+  var sdf = select(select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0), vec4f(0.0), uniforms.blank > 0.5);
   // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
   if (wireframe) { sdf = vec4f(behind * sdf.a, sdf.a); }
   let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
@@ -414,7 +421,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     let q = vec2i(input.vUV * uniforms.view);
     let c = surfaceAt(q);
     if (c.z > 0.5 && c.w < meshDepth) {
-      let ink = select(vec3f(0.85), vec3f(1.0, 0.55, 0.15), uniforms.selected > 0.5 && c.z == uniforms.selected);
+      let ink = select(vec3f(0.85), vec3f(${SELECTED}), uniforms.selected > 0.5 && c.z == uniforms.selected);
       colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
   }
@@ -426,7 +433,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
       let a = f32(i) * 0.785398;
       edge = edge + 0.25 * (1.0 - selectedAt(input.vUV + vec2f(cos(a), sin(a)) * uniforms.outline * texel));
     }
-    colour = mix(colour, vec4f(1.0, 0.0, 0.0, 1.0), min(edge, 1.0) * inside);
+    colour = mix(colour, vec4f(${SELECTED}, 1.0), min(edge, 1.0) * inside);
   }
   var out: FragmentOutputs;
   out.color = colour;
@@ -566,6 +573,7 @@ uniform float hovered;
 uniform float outline;
 uniform vec2 view;
 uniform float edges;
+uniform float blank;
 uniform mat4 eyeInverse;
 uniform vec3 eye;
 uniform vec3 eyeForward;
@@ -599,6 +607,7 @@ vec4 premultiplied(vec4 m) {
   return vec4(unpackColour(m.x) * a, a);
 }
 vec4 marchAt(ivec2 px) {
+  if (blank > 0.5) return vec4(0.0, 0.0, 0.0, 3e38);
   ivec2 size = ivec2(region);
   return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
 }
@@ -720,7 +729,7 @@ void main(void) {
 #endif
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   float gridCover = gridDepth < meshDepth ? floorGrid.a : 0.0;
-  vec4 sdf = exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
+  vec4 sdf = blank > 0.5 ? vec4(0.0) : exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
   // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
   if (wireframe) sdf = vec4(behind * sdf.a, sdf.a);
   bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
@@ -738,7 +747,7 @@ void main(void) {
     ivec2 q = ivec2(vUV * view);
     vec4 c = surfaceAt(q);
     if (c.z > 0.5 && c.w < meshDepth) {
-      vec3 ink = selected > 0.5 && c.z == selected ? vec3(1.0, 0.55, 0.15) : vec3(0.85);
+      vec3 ink = selected > 0.5 && c.z == selected ? vec3(${SELECTED}) : vec3(0.85);
       colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
   }
@@ -750,7 +759,7 @@ void main(void) {
       float a = float(i) * 0.785398;
       edge += 0.25 * (1.0 - selectedAt(vUV + vec2(cos(a), sin(a)) * outline * texel));
     }
-    colour = mix(colour, vec4(1.0, 0.0, 0.0, 1.0), min(edge, 1.0) * inside);
+    colour = mix(colour, vec4(${SELECTED}, 1.0), min(edge, 1.0) * inside);
   }
   gl_FragColor = colour;
 #endif
@@ -827,7 +836,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       release(made.own)
       made.own = made.ownOf = null
     }
-    if (made.tried !== structure && usable(made.general)) {
+    if (made.tried !== structure && usable(made.general) && program.length <= LONG) {
       made.own = ownShader(VARIANTS[variant], made.debug)
       made.ownOf = made.tried = structure
       made.since = performance.now()
@@ -845,42 +854,72 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let cellsTexture = null
   let cells = null
   let pruned = 0
-  // WebGPU builds the cells on the device, straight into the texture; WebGL has a worker build them
-  const pruner = engine.isWebGPU ? createPruner(engine._device) : null
-  const worker = pruner ? null : new Worker(new URL('../prune/prune.worker.js', import.meta.url), { type: 'module' })
-  if (worker)
-    worker.onmessage = ({ data }) => {
-      if (data.id !== pruned) return
-      setCells(data.cells)
-      drawn = ''
+  let disposed = false
+  // whether the cells for the program are in place, or it can be marched without them
+  let ready = true
+  // WebGPU builds the cells on the device, straight into the texture, and a worker builds those too many for it; WebGL
+  // has the worker build them all
+  let pruner = engine.isWebGPU ? createPruner(engine._device) : null
+  // the most rows of cells the device can hold
+  const maxRows = pruner && Math.min(engine._device.limits.maxTextureDimension2D, Math.floor(engine._device.limits.maxStorageBufferBindingSize / 16 / CELLS_WIDTH))
+  // a pruner of that shape in place of the one there
+  const reshape = (rows, depth) => {
+    pruner.destroy()
+    return (pruner = createPruner(engine._device, { rows, depth }))
+  }
+  let worker = null
+  function pruneOnCpu(program, region, id) {
+    if (!worker) {
+      worker = new Worker(new URL('../prune/prune.worker.js', import.meta.url), { type: 'module' })
+      worker.onmessage = ({ data }) => {
+        if (data.id !== pruned) return
+        setCells(data.cells)
+        ready = true
+        drawn = ''
+      }
     }
+    // a worker takes the program's data, not its methods (refill)
+    const data = Object.fromEntries(Object.entries(program).filter(([, v]) => typeof v !== 'function'))
+    worker.postMessage({ id, program: data, options: { region } })
+  }
   function prune(program, on) {
     const region = program.bound ?? UNBOUNDED_REGION
+    const id = ++pruned
+    ready = program.length <= LONG
     if (!on || program.lipschitz >= LIPSCHITZ_UNKNOWN) {
-      ++pruned
+      ready = true
       setCells(noCells(program.length))
     } else if (!pruner) {
       setCells(noCells(program.length))
-      // a worker takes the program's data, not its methods (refill)
-      const data = Object.fromEntries(Object.entries(program).filter(([, v]) => typeof v !== 'function'))
-      worker.postMessage({ id: ++pruned, program: data, options: { region } })
-    } else {
-      if (cellsTexture?.height !== pruner.texture.height) {
-        const data = new Uint32Array(4 * CELLS_WIDTH * pruner.texture.height)
-        data.set(noCells(program.length))
-        setCells(data)
-      }
-      cells = null
-      pruner.build(program, { region, into: cellsTexture._hardwareTexture.underlyingResource })
-    }
+      pruneOnCpu(program, region, id)
+    } else buildOnDevice(program, region, id)
+  }
+  // cells too many for the pruner's room grow it to fit, as far as the device allows, then are made coarser, and
+  // only past that are built by the worker
+  function buildOnDevice(program, region, id) {
+    if (cellsTexture?.height !== pruner.texture.height) cellsTexture = cellsOf(null, pruner.texture.height)
+    cells = null
+    pruner.build(program, { region, into: cellsTexture._hardwareTexture.underlyingResource })
+    pruner.needed().then((more) => {
+      if (id !== pruned || disposed) return
+      if (more <= 1) return ((ready = true), (drawn = ''))
+      const rows = Math.ceil((pruner.rows * more * 1.1) / 64) * 64
+      if (rows <= maxRows) return buildOnDevice(program, region, id, reshape(rows, pruner.depth))
+      if (pruner.depth > 0) return buildOnDevice(program, region, id, reshape(pruner.rows, pruner.depth - 1))
+      pruneOnCpu(program, region, id)
+    // (a read cut short by a scene's disposal answers nothing)
+    }, () => {})
+  }
+  // a cells texture in place of the one there, holding data (or nothing yet)
+  function cellsOf(data, height) {
+    cellsTexture?.dispose()
+    return engine.createRawTexture(data, CELLS_WIDTH, height, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
   function setCells(data) {
     cells = data
     const height = data.length / 4 / CELLS_WIDTH
-    if (!cellsTexture || cellsTexture.height !== height) {
-      cellsTexture?.dispose()
-      cellsTexture = engine.createRawTexture(data, CELLS_WIDTH, height, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
-    } else engine.updateRawTexture(cellsTexture, data, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
+    if (!cellsTexture || cellsTexture.height !== height) cellsTexture = cellsOf(data, height)
+    else engine.updateRawTexture(cellsTexture, data, Constants.TEXTUREFORMAT_RGBA_INTEGER, false, null, Constants.TEXTURETYPE_UNSIGNED_INTEGER)
   }
   let target = null
   // a jittered sample of the edges, and the running average of the samples, as colour times coverage (two, in turn)
@@ -1068,6 +1107,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const { width, height } = size()
     const key = `${view}|${width}|${height}`
     if (key === drawn && !force) return refine()
+    if (!ready) return
     const made = drawer()
     if (!made) return
     compose(settings().debug ?? 'none', occluded())
@@ -1090,7 +1130,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // running average, up to settings().samples
   function refine() {
     const s = settings()
-    if (refined >= (s.samples ?? 0) || (s.debug ?? 'none') !== 'none') return
+    if (!ready || refined >= (s.samples ?? 0) || (s.debug ?? 'none') !== 'none') return
     const made = drawer()
     if (!made) return
     refined++
@@ -1149,7 +1189,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat2('region', size().width, size().height)
     e.setFloat2('view', engine.getRenderWidth(), engine.getRenderHeight())
-    e.setFloat('edges', edged ? 1 : 0)
+    // a program waiting for its cells shows nothing, not the last one's picture
+    e.setFloat('blank', ready ? 0 : 1)
+    e.setFloat('edges', edged && ready ? 1 : 0)
     const world = camera.getWorldMatrix()
     e.setMatrix('eyeInverse', camera.getTransformationMatrix().clone().invert())
     e.setVector3('eye', camera.globalPosition)
@@ -1238,7 +1280,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     /** whether the scene's meshes hide the SDF behind them */
     occluding: () => !composing.over,
     /** which shader draws: 'own' once the structure's shader is ready, else 'general' */
-    drawing: () => (trusted(plain) ? 'own' : usable(plain.general) ? 'general' : 'none'),
+    drawing: () => (!ready ? 'preparing' : trusted(plain) ? 'own' : usable(plain.general) ? 'general' : 'none'),
     /** marches drawn so far, the program's size, which shader draws, and each pass's GPU time where measured (ns) */
     /** the debug view shown ('none', 'steps' or 'nodes') and the count its ramp's top stands for */
     debugView: () => ({ view: composing.debug, scale: composing.debug === 'none' ? 0 : debugScale() }),
@@ -1276,7 +1318,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       if (depth) depth.enabled = false
       disposeShaders(plain)
       disposeShaders(debugging)
+      disposed = true
       worker?.terminate()
+      pruner?.destroy()
       cellsTexture?.dispose()
       for (const t of [target, sampleTarget, ...accums]) t?.dispose()
       accumulator.dispose()

@@ -89,6 +89,7 @@ export function createNodePreview({ engine, canvas, march }) {
     if (!visible || reading || !canvas.width || !canvas.height) return
     fitAspect()
     camera.getDirection(Vector3.Backward()).add(camera.getDirection(Vector3.Up()).scale(0.7)).add(camera.getDirection(Vector3.Right()).scale(0.3)).normalizeToRef(light)
+    if (raymarcher.drawing() === 'preparing') return waiting()
     const before = raymarcher.marches()
     raymarcher.march()
     if (raymarcher.marches() === before) return
@@ -100,6 +101,15 @@ export function createNodePreview({ engine, canvas, march }) {
   const owner = engine.scenes[0]
   const disposing = owner?.onDisposeObservable.add(() => dispose())
 
+  // while a big subtree's cells are made, the preview says so rather than keep the last picture
+  function waiting() {
+    context.fillStyle = `rgb(${BACKGROUND.slice(0, 3).join()})`
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.fillStyle = '#bbb'
+    context.font = `${Math.round(canvas.height / 14)}px sans-serif`
+    context.textAlign = 'center'
+    context.fillText('Preparing…', canvas.width / 2, canvas.height / 2)
+  }
   function paint({ width, height, data }) {
     if (!data || width !== canvas.width || height !== canvas.height) return
     if (image?.width !== width || image.height !== height) image = context.createImageData(width, height)
@@ -139,7 +149,7 @@ export function createNodePreview({ engine, canvas, march }) {
     /** shows a node's subtree, framed on its surface when reframe */
     setNode(node, { reframe = false } = {}) {
       if (!node) return
-      raymarcher.setTree(node, { prune: false })
+      raymarcher.setTree(node)
       if (reframe) frame()
     },
     frame,

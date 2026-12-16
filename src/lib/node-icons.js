@@ -67,14 +67,17 @@ export function createNodeIcons({ engine, sdf, march }) {
     for (const key of urls.keys()) if (!shown.has(key)) urls.delete(key)
   }
 
+  // the subtree the raymarcher holds, by its data
+  let shown = null
   function draw(id) {
     const node = sdf.findNodeById(id)
     const key = keys.get(id)
     if (!node || urls.has(key)) return null
-    raymarcher.setTree(node, { prune: false })
-    // until its shader is made, the node waits its turn again
-    if (raymarcher.drawing() === 'none') {
-      queue.push(id)
+    if (shown !== key) raymarcher.setTree(node)
+    shown = key
+    // until its shader is made and its cells are in place, the node keeps its turn
+    if (['none', 'preparing'].includes(raymarcher.drawing())) {
+      queue.unshift(id)
       return null
     }
     // the coarse box now; the fine box, once measured, draws the icon again
