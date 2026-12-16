@@ -22,16 +22,16 @@
         :key="r.node.id"
         role="treeitem"
         class="row-item"
-        :class="{ selected: r.node.id === selectedId, [`drop-${dropAt?.place}`]: dropAt?.id === r.node.id }"
+        :class="{ selected: chosen.has(r.node.id), active: r.node.id === selectedId, [`drop-${dropAt?.place}`]: dropAt?.id === r.node.id }"
         :aria-level="r.depth + 1"
-        :aria-selected="r.node.id === selectedId"
+        :aria-selected="chosen.has(r.node.id)"
         :aria-expanded="r.node.children.length ? !closed.has(r.node.id) : undefined"
         :data-id="r.node.id"
         :style="{ paddingLeft: `${r.depth * INDENT + 2}px`, '--drop-indent': `${r.depth * INDENT + 20}px` }"
         draggable="true"
-        @click="select(r.node)"
+        @click="(e) => select(r.node, e)"
         @dblclick="rename(r.node)"
-        @contextmenu="select(r.node)"
+        @contextmenu="pointAt(r.node)"
         @dragstart="(e) => dragStart(e, r.node)"
         @dragover="(e) => dragOverRow(e, r)"
         @dragend="dropAt = null"
@@ -110,6 +110,7 @@ import { quickExport } from "src/lib/export-code"
 import ExportDialog from "./ExportDialog.vue"
 import LibraryPicker from "./LibraryPicker.vue"
 import { createNodeIcons } from "src/lib/node-icons.js"
+import { selectOnly, toggle as toggleChosen, selectRange } from "src/lib/selection.js"
 
 const props = defineProps({ root: { type: Object, required: true } })
 const sdfScene = inject("sdf_scene")
@@ -235,6 +236,7 @@ const rows = computed(() => {
   return out
 })
 const selectedId = computed(() => state.value.selected_shape_id)
+const chosen = computed(() => new Set(state.value.selection ?? []))
 const current = () => rows.value.find((r) => r.node.id === selectedId.value)?.node ?? props.root
 const menuNode = ref(null)
 
@@ -252,10 +254,27 @@ onBeforeUnmount(() => removeEventListener("node-menu", viewportMenu))
 const list = ref(null)
 const addMenu = ref(null)
 const restoreFocus = () => list.value?.focus()
-const select = (node) => {
-  doSelect(node)
+// a click selects the row alone, Shift+click toggles it, Ctrl+click adds the rows from the active one to it
+const select = (node, e = {}) => {
+  state.value.selection ??= []
+  if (e.shiftKey) toggleChosen(state.value, node.id)
+  else if (e.ctrlKey || e.metaKey) selectRange(state.value, rowsFromActive(node))
+  else {
+    selectOnly(state.value, node.id)
+    doSelect(node)
+  }
   list.value?.focus()
 }
+const rowsFromActive = (node) => {
+  const ids = rows.value.map((r) => r.node.id)
+  const to = ids.indexOf(node.id)
+  const from = ids.indexOf(selectedId.value)
+  if (from < 0) return [node.id]
+  const range = ids.slice(Math.min(from, to), Math.max(from, to) + 1)
+  return from > to ? range.reverse() : range
+}
+// a right click on a selected row keeps the selection, making the row active
+const pointAt = (node) => (chosen.value.has(node.id) ? (state.value.selected_shape_id = node.id) : select(node))
 const toggle = (node) => (closed.has(node.id) ? closed.delete(node.id) : closed.add(node.id))
 
 // where Add puts a node: into the selected combine, else beside the selected node
@@ -410,7 +429,10 @@ function copy(c) {
     background: rgba(255, 255, 255, 0.06);
   }
   &.selected {
-    background: #3d5a85;
+    background: rgba(241, 88, 0, 0.28);
+  }
+  &.active {
+    background: rgba(255, 170, 64, 0.34);
   }
   &.drop-into {
     outline: 1px solid #6aa9ff;
@@ -434,7 +456,10 @@ function copy(c) {
   }
 }
 .outliner-rows:focus-within .row-item.selected {
-  background: #4772b3;
+  background: rgba(241, 88, 0, 0.38);
+}
+.outliner-rows:focus-within .row-item.active {
+  background: rgba(255, 170, 64, 0.46);
 }
 .guide {
   position: absolute;
