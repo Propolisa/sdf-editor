@@ -1,12 +1,12 @@
 // Each scene's pruned program on the GPU (tests/prune.page.js): in a near cell identical to the program without
 // cells (distance, colour and id), in a far cell a bound that keeps the sign and is no further from the surface, and
 // close to the CPU's pruned answer.
-// node tests/prune-gpu.mjs [dev server, default http://localhost:5540/sdf-editor/] [scene ...]
+// node tests/prune-gpu.mjs [gate server, default http://localhost:5542/sdf-editor/] [scene ...]
 import { chromium } from 'playwright'
 import { SCENES } from '../src/lib/scenes.js'
 import { IMPORTED } from '../src/lib/scenes/imported/index.js'
 
-const [url = 'http://localhost:5540/sdf-editor/', ...only] = process.argv.slice(2)
+const [url = 'http://localhost:5542/sdf-editor/', ...only] = process.argv.slice(2)
 const names = only.length ? only : Object.keys({ ...SCENES, ...IMPORTED })
 const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--use-webgpu-power-preference=default-low-power'] })
 const page = await browser.newPage()

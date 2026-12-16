@@ -1,6 +1,6 @@
 // Every op of src/sdf/ops on the same random points and arguments: its WGSL on WebGPU and GLSL on WebGL 2 (in Chrome,
 // against the dev server) and its generated JS on the CPU, each against the library's earlier WGSL body where the op
-// keeps that body's arguments. node tests/sdf-ops.mjs [server, default http://localhost:5540/sdf-editor/]
+// keeps that body's arguments. node tests/sdf-ops.mjs [server, default http://localhost:5542/sdf-editor/]
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
@@ -73,7 +73,7 @@ for (const [file, module] of Object.entries(modules)) {
 
 const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
-await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/')
+await page.goto(process.argv[2] ?? 'http://localhost:5542/sdf-editor/')
 const { adapter, out } = await page.evaluate(async (cases) => (await import(new URL('tests/sdf-ops.page.js', location.href).href)).run(cases), cases)
 await browser.close()
 

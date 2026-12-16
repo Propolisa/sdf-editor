@@ -1,11 +1,11 @@
 // Draws the gallery's picture of each built-in scene, the whole scene as the Properties preview frames it, into
 // public/examples/<key>.jpg.
-// node scripts/example-pictures.mjs [dev server, default http://localhost:5540/sdf-editor/] [key ...]
+// node scripts/example-pictures.mjs [gate server, default http://localhost:5542/sdf-editor/] [key ...]
 import { chromium } from 'playwright'
 import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const [url = 'http://localhost:5540/sdf-editor/', ...only] = process.argv.slice(2)
+const [url = 'http://localhost:5542/sdf-editor/', ...only] = process.argv.slice(2)
 const out = resolve(import.meta.dirname, '../public/examples')
 mkdirSync(out, { recursive: true })
 

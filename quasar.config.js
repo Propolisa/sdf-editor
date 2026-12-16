@@ -71,7 +71,9 @@ export default defineConfig((/* ctx */) => {
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
     devServer: {
       // https: true,
-      open: true, // opens browser window automatically
+      open: !process.env.SDF_GATE,
+      // the gate's server (scripts/gate-server.mjs) serves each page fresh code but never reloads one under a test
+      ...(process.env.SDF_GATE ? { hmr: false, ws: false } : {}),
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework

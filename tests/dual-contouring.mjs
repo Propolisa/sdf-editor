@@ -1,7 +1,7 @@
 // Dual contouring on WebGPU (src/sdf/mesh/dual.js) against its CPU reference (dual-contouring.cpu.js) for each
 // example and imported scene: counts, vertices cell by cell, triangles as sets of cells, distance of the vertices
 // from the surface, culling against none, and closed edges.
-// node tests/dual-contouring.mjs [dev server, default http://localhost:5540/sdf-editor/]
+// node tests/dual-contouring.mjs [gate server, default http://localhost:5542/sdf-editor/]
 import { chromium } from 'playwright'
 import { compile } from '../src/sdf/program.js'
 import { distanceOf } from '../src/sdf/evaluate.js'
@@ -18,7 +18,7 @@ const ALL = { ...SCENES, ...IMPORTED }
 
 const browser = await chromium.launch({ headless: true, channel: 'chromium', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'] })
 const page = await browser.newPage()
-await page.goto(process.argv[2] ?? 'http://localhost:5540/sdf-editor/')
+await page.goto(process.argv[2] ?? 'http://localhost:5542/sdf-editor/')
 const gpu = await page.evaluate(
   async ([names, points]) => (await import(new URL('tests/dual-contouring.page.js', location.href).href)).run(names, points),
   [Object.keys(ALL), POINTS],

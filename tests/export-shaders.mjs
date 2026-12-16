@@ -2,7 +2,7 @@
 // wrapper, compute.toys' WGSL in WebGPU under its prelude, in a headed browser off the screen. Each form's map(p) and
 // colourAt(p) against the CPU evaluator at points, and each shaded and normals picture against the editor's own
 // drawing of the program (its specialised shader and raymarch) from the same camera. Writes a contact sheet.
-// node tests/export-shaders.mjs [dev server, default http://localhost:5540/sdf-editor/] [--sheet file.png] [scene ...]
+// node tests/export-shaders.mjs [gate server, default http://localhost:5542/sdf-editor/] [--sheet file.png] [scene ...]
 import { compile } from '../src/sdf/program.js'
 import { evaluate } from '../src/sdf/evaluate.js'
 import { specialised } from '../src/sdf/shader.js'
@@ -17,7 +17,7 @@ const BROWSER = 'C:/Users/nifty/Documents/dev/Aya/scripts/browser.mjs'
 const args = process.argv.slice(2)
 const sheetAt = args.indexOf('--sheet')
 const sheetFile = sheetAt >= 0 ? args.splice(sheetAt, 2)[1] : null
-const [url = 'http://localhost:5540/sdf-editor/', ...only] = args
+const [url = 'http://localhost:5542/sdf-editor/', ...only] = args
 const [WIDTH, HEIGHT, COUNT] = [240, 180, 4096]
 
 // smooth combines, warps and a rounded Bézier, none of which the built-in scenes hold
