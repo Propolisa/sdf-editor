@@ -1,5 +1,5 @@
 // Draws the gallery's picture of each built-in scene, the whole scene as the Properties preview frames it, into
-// public/examples/<key>.jpg.
+// public/examples/<key>.jpg, each from the same view.
 // node scripts/example-pictures.mjs [gate server, default http://localhost:5542/sdf-editor/] [--headed] [key ...]
 // --headed: in Chrome off the screen (Aya's realBrowser), for scenes headless Chromium cannot draw in time
 import { chromium } from 'playwright'
@@ -11,6 +11,9 @@ const { realBrowser } = await import('file:///C:/Users/nifty/Documents/dev/Aya/s
 const args = process.argv.slice(2)
 const headed = args.includes('--headed') && args.splice(args.indexOf('--headed'), 1).length > 0
 const [url = 'http://localhost:5542/sdf-editor/', ...only] = args
+// every picture's view: three quarters round from the front, 25 degrees above the ground
+const AZIMUTH = 35
+const ELEVATION = 25
 const out = resolve(import.meta.dirname, '../public/examples')
 mkdirSync(out, { recursive: true })
 
@@ -42,6 +45,15 @@ for (const key of keys) {
       ui.examples = false
       await newScene(key)
     }, [store, key])
+    await page.locator('[data-outliner] [role=treeitem]').first().waitFor({ timeout: 120000 })
+    // the scene rebuilds on load: wait for the live one
+    await page.waitForFunction(() => window.__editor?.scene.getEngine().scenes.includes(window.__editor.scene))
+    await page.waitForTimeout(1000)
+    await page.evaluate(([azimuth, elevation]) => {
+      const { camera } = window.__editor
+      camera.alpha = ((azimuth - 90) * Math.PI) / 180
+      camera.beta = ((90 - elevation) * Math.PI) / 180
+    }, [AZIMUTH, ELEVATION])
     await page.locator('[data-outliner] [role=treeitem]').first().click({ timeout: 120000 })
     await page.waitForTimeout(4000)
     const box = await page.locator('.node-preview canvas').boundingBox()

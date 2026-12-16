@@ -192,7 +192,7 @@
 
 <script>
 import SD_LIB from "src/lib/sd-lib"
-import { ref, computed, watch as vueWatch } from "vue" // only if you still need watch in setup of other comps
+import { ref, computed, watch as vueWatch, markRaw } from "vue" // only if you still need watch in setup of other comps
 import SceneOutliner from "./SceneOutliner.vue"
 import LibraryPicker from "./LibraryPicker.vue"
 import PropertyField from "./PropertyField.vue"
@@ -230,7 +230,7 @@ export default {
     NodePreview
   },
 
-  inject: ["sdf_scene", "adapter", "state"],
+  inject: ["sdf_scene", "adapter", "state", "viewport"],
   setup() {
     const { orientation } = useScreenOrientation()
     const time = ref(new Date())
@@ -287,6 +287,12 @@ export default {
     showSettings(open) {
       storage.prefs.set("settings-pane-open", open)
     },
+    "sheet.open"() {
+      this.coverViewport()
+    },
+    narrow() {
+      this.coverViewport()
+    },
     orientation(n,o){debugger},
     "state.selected_shape_id"(newId) {
       this.selected = this.sdf_scene.findNodeById(newId)
@@ -332,6 +338,13 @@ export default {
   methods: {
     showSheet(tab) {
       this.sheet = { open: !(this.sheet.open && this.sheet.tab === tab), tab }
+    },
+    // the open sheet, which covers the viewport's foot, so the view frames above it
+    coverViewport() {
+      this.$nextTick(() => {
+        const sheet = this.narrow && this.sheet.open && document.querySelector("[data-mobile-sheet]")
+        this.viewport.sheet = sheet ? markRaw(sheet) : null
+      })
     },
     // the settings: a sheet on a phone, the side pane otherwise
     openSettings() {

@@ -8,6 +8,8 @@ const UNBOUNDED = [0, 0, 0, 2]
 // cells a side of the coarse grid; the fine one has twice as many
 const GRID = 16
 const KEPT = 256
+// a program past this many texels gets its bound's box at once, sparing the page its coarse pass
+const QUICK = 2048
 
 const measured = new Map()
 const waiting = new Map()
@@ -20,7 +22,7 @@ export function surfaceBox(program, then) {
   if (measured.has(key)) return measured.get(key)
   const fine = measure(program, key)
   if (then) fine.then(then)
-  return coarseBox(program)
+  return program.length > QUICK ? unknown(program) : coarseBox(program)
 }
 
 /** both passes, at once: for the worker and for Node */
@@ -70,7 +72,11 @@ function start(program) {
   return { sdf: distanceOf(program, { bounds: false }), region }
 }
 
-const unknown = (program) => ({ centre: (program.bound ?? UNBOUNDED).slice(0, 3), half: [1, 1, 1] })
+// the cube about the program's bound sphere
+const unknown = ({ bound }) => {
+  const [x, y, z, r] = bound && bound[3] < 1e30 ? bound : UNBOUNDED
+  return { centre: [x, y, z], half: [r, r, r] }
+}
 const boxOf = ({ lo, hi, points }) => ({ centre: lo.map((l, a) => (l + hi[a]) / 2), half: lo.map((l, a) => (hi[a] - l) / 2), points: Float32Array.from(points) })
 
 // the cells of an n-cell grid over [lo, hi] nearer the surface than half their diagonal: their centres, and their

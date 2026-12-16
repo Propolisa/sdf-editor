@@ -7,11 +7,12 @@ import { compile } from 'src/sdf/program.js'
 
 const FILL = 0.8
 
-/** frames the camera on the surface of a tree (a scene's root or any node under it) */
-export function frameTree(camera, tree, aspect) {
+/** frames the camera on the surface of a tree (a scene's root or any node under it), in the view above the share
+ * inset of its height that a sheet covers */
+export function frameTree(camera, tree, aspect, inset = 0) {
   const place = (box) => {
     camera.setTarget(camera.target.copyFromFloats(...box.centre))
-    camera.radius = distanceToFit(camera, box, aspect)
+    camera.radius = distanceToFit(camera, box, aspect / (1 - inset), FILL * (1 - inset))
     return poseOf(camera)
   }
   const placed = place(surfaceBox(compile(tree), (box) => poseOf(camera) === placed && place(box)))
