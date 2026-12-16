@@ -82,6 +82,7 @@
       </MobileSheet>
 
       <slot />
+      <ViewportToolbar v-if="narrow && !sheet.open" />
      </SidePane>
     </template>
     <template #after v-if="sdf_scene">
@@ -218,6 +219,7 @@ import SidePane from "./SidePane.vue"
 import SceneSelector from "./SceneSelector.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
+import ViewportToolbar from "./ViewportToolbar.vue"
 import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage } from "src/stores/scenes"
@@ -231,6 +233,7 @@ export default {
     SceneSelector,
     MobileSheet,
     FileMenu,
+    ViewportToolbar,
     Menu,
     Settings,
     CircleHelp,
