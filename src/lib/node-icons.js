@@ -42,7 +42,8 @@ export function createNodeIcons({ engine, sdf, march }) {
   })
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = PIXELS
-  const context = canvas.getContext('2d')
+  // kept in memory: a GPU canvas's toDataURL waits for the GPU to finish everything queued, the view's frames too
+  const context = canvas.getContext('2d', { willReadFrequently: true })
   const image = context.createImageData(PIXELS, PIXELS)
   const texel = new Uint8ClampedArray(4)
   const events = new EventTarget()

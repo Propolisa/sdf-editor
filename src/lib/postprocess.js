@@ -66,6 +66,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   }
   const raymarcher = createRaymarcher({
     size: PATHS.share ? () => ({ width: Math.ceil(engine.getRenderWidth(true) * PATHS.share), height: Math.ceil(engine.getRenderHeight(true) * PATHS.share) }) : adaptive.size,
+    edges: PATHS.share ? () => true : adaptive.edges,
     scene,
     camera,
     light: lightDir,
@@ -140,6 +141,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   )
   scene.onDisposeObservable.add(() => {
     raymarcher.dispose()
+    adaptive.dispose()
     selectionOnly?.dispose()
   })
   return raymarcher

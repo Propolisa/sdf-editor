@@ -3,6 +3,8 @@
 // The share moves smoothly: it falls at once in proportion when frames run long, and otherwise rises toward a ceiling
 // with an ease-out, slowing to a stop. A long frame lowers the ceiling, which then creeps back up slowly, so a display
 // that waits on its refresh holds the share rather than hunting.
+// The edges of a smaller march, marched again at the view's resolution, cost more the smaller the march: a long frame
+// drops them first, and they come back once the frames have room for what they were measured to cost.
 const IDLE_FRAMES = 3
 // frame intervals the measure takes the median of, so one hitch moves nothing
 const WINDOW = 5
@@ -21,8 +23,26 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
   let idle = 0
   let seen = -1
   let last = performance.now()
-  let refresh = 1000 / 60
   const intervals = []
+  let edges = true
+  // ms the edges were last measured to add, and frames to wait after turning them on or off before measuring again
+  let edgeCost = 0
+  let withEdges = null
+  let settle = 0
+  // the display's refresh, from the browser's animation frames: they come at its rate whatever a frame draws, where
+  // drawn frames (a still view's at full size) can be far slower
+  const ticks = []
+  let refresh = 1000 / 60
+  let lastTick = null
+  let ticking = requestAnimationFrame(function tick(t) {
+    if (lastTick !== null) {
+      ticks.push(t - lastTick)
+      if (ticks.length > 120) ticks.shift()
+      refresh = Math.max(4, [...ticks].sort((a, b) => a - b)[Math.floor(ticks.length / 10)])
+    }
+    lastTick = t
+    ticking = requestAnimationFrame(tick)
+  })
 
   function frame(changes) {
     const now = performance.now()
@@ -35,12 +55,24 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
     const interval = [...intervals].sort((a, b) => a - b)[intervals.length >> 1]
     // the GPU's own time where measured: the gaps between frames include those paced away
     const took = measure?.() ?? interval
-    // a still view's frames come at the display's refresh
-    if (idle) {
-      refresh = Math.min(refresh * 1.001, interval)
+    if (idle) return
+    const target = frameTime(refresh)
+    if (settle > 0 && --settle) return
+    if (withEdges !== null) {
+      edgeCost = Math.max(0, withEdges - took)
+      withEdges = null
+    }
+    if (edges && took > SLOW * target) {
+      edges = false
+      withEdges = took
+      settle = WINDOW
       return
     }
-    const target = frameTime(refresh)
+    if (!edges && took + edgeCost < target / SLOW) {
+      edges = true
+      settle = WINDOW
+      return
+    }
     if (took > SLOW * target) {
       ceiling = Math.max(floor(), share * 0.97)
       // a march's cost goes with its pixels, the square of the share
@@ -56,6 +88,9 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
     measureBy(fn) {
       measure = fn
     },
+    dispose: () => cancelAnimationFrame(ticking),
+    /** whether a smaller march refines its edges at the view's resolution this frame */
+    edges: () => edges,
     /** the share of the view's pixels drawn on a side */
     share: current,
     size() {

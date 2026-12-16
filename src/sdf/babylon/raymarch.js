@@ -858,12 +858,14 @@ void main(void) {
  * behind them, from their depth, or the SDF draws over them; debug 'slice' draws the distance on the plane slice
  * ([normal, offset]); light: a direction; ops: the ops the interpreter starts with (every op by default), grown by any a
  * tree uses beyond them; fewer compile quicker; size(): the picture's { width, height }, the engine's by default; own
- * (true unless false): whether a structure gets a shader of its own.
+ * (true unless false): whether a structure gets a shader of its own; refines (true unless false): whether a march
+ * smaller than the view refines its edges, for a march only read; edges(): whether it does this frame, as the frame
+ * budget allows.
  * Returns { setTree(tree, { prune }), march(force), setEnabled(on), hovered(), drawing(), dispose() }:
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true }) {
   const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
@@ -1231,7 +1233,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     drawInto(made.w, target)
     if (refines) accumulate(1)
     const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
-    edged = refines && (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
+    edged = refines && edges() && (width < full.width || height < full.height) && (settings().debug ?? 'none') === 'none'
     if (edged) {
       edging = true
       drawInto(made.w, edgeTarget, true, full)
