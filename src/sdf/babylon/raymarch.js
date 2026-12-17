@@ -2312,7 +2312,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the shape under the pointer, read from the march's picture
   let reading = false
   async function pick() {
-    if (reading || !target) return
+    // no hover while a transform runs: nothing reads it, and it would light other shapes
+    if (settings().transforming) hovered = 0
+    if (reading || !target || settings().transforming) return
     reading = true
     try {
       hovered = (await pickAt(scene.pointerX, scene.pointerY)) ?? hovered

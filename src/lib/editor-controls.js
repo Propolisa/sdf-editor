@@ -14,6 +14,7 @@ import {
   ArcRotateCamera,
 } from '@babylonjs/core'
 import { selectOnly, toggle, selectAll, deselectAll, roots } from './selection.js'
+import { worldTransform } from './world-transform.js'
 import { HW_SCALING } from './defaults'
 import { nextTick, toRef, watch } from 'vue'
 
@@ -27,19 +28,16 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
 
   function TransformState() {
     holder?.release()
+    state.transforming = false
     return {
       mode: null, // "rotate", "scale", "translate"
       axis: null, // "x", "y", "z" or null
       amount: 0, // Scalar value (either from keyboard or computed from mouse)
       inputStr: '', // String input from numeric keys (if any)
-      startMatrix: null, // Backup of the world matrix at the start of the transform
-      startScreenPos: null, // Screen-space starting pointer position (Vector2)
-      baseScreenPos: null, // Captured pointer position when the transform is initiated
-      initialRotationAngle: undefined, // (For rotation) saved initial arc angle (radians) after threshold is met
-      baseDistance: undefined, // (For scaling) initial distance from the mesh center in screen space
-      baseMeshScreenPos: null, // (For translation) the initial screen position of the mesh center
-      mouseTranslation: Vector3.Zero(), // (For free translate) computed offset in world space
-      currentScreenPos: null, // Current pointer position (updated on pointer move)
+      local: false, // the axis is the nodes' own
+      tool: null, // the world transform being driven (world-transform.js)
+      from: null, // the pointer where it began, in render pixels
+      current: null, // the pointer now
     }
   }
   var transformState = TransformState()
@@ -53,184 +51,13 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     repaint()
   }
 
-  // Helper to compute a flip factor based on the mesh-to-camera orientation relative to an axis.
-  function getFlipFactor(axisVector, mesh) {
-    var meshCenter = mesh.getBoundingInfo().boundingSphere.center
-    var cameraToMesh = Vector3.Normalize(meshCenter.subtract(camera.position))
-    return Vector3.Dot(cameraToMesh, axisVector) < 0 ? -1 : 1
-  }
-
+  // places the selection as the transform's mode, axis and the pointer or typed amount say
   function updateTransform() {
-    // nothing to do until a mode & matrix are set
-    if (!transformState.mode || !transformState.startMatrix) {
-      return
-    }
-
-    // for translate, we need both baseScreenPos and currentScreenPos
-    const typed = transformState.inputStr !== ''
-    if (
-      transformState.mode === 'translate' &&
-      !typed &&
-      (!transformState.baseScreenPos || !transformState.currentScreenPos)
-    ) {
-      return
-    }
-
-    var origScale = new Vector3(),
-      origRotation = new Quaternion(),
-      origTranslation = new Vector3()
-    transformState.startMatrix.decompose(origScale, origRotation, origTranslation)
-    var newMatrix
-    if (transformState.mode === 'rotate') {
-      var angleDeg = transformState.amount || 0
-      var angle = Tools.ToRadians(angleDeg)
-      var axisVector
-      if (transformState.axis) {
-        axisVector =
-          transformState.axis === 'x' ? Axis.X : transformState.axis === 'y' ? Axis.Y : Axis.Z
-        angle *= getFlipFactor(axisVector, selectedMesh)
-      } else {
-        axisVector = Vector3.Normalize(camera.getTarget().subtract(camera.position))
-      }
-      var deltaQuat = Quaternion.RotationAxis(axisVector, angle)
-      var newRotation = deltaQuat.multiply(origRotation)
-      newMatrix = Matrix.Compose(origScale, newRotation, origTranslation)
-    } else if (transformState.mode === 'scale') {
-      var newScale
-      // isNumericInput = did the user type digits?  (inputStr non-empty)
-      var isNumericInput = transformState.inputStr !== ''
-      // amt = the raw number they typed, or the interactive “1 + delta” factor
-      var amt = transformState.amount == null ? 1 : transformState.amount
-
-      if (!isNumericInput) {
-        // —— interactive, relative scaling ——
-        // amt around 1.0, so origScale*1 === no jump
-        if (transformState.axis === 'x') {
-          newScale = origScale.multiplyByFloats(amt, 1, 1)
-        } else if (transformState.axis === 'y') {
-          newScale = origScale.multiplyByFloats(1, amt, 1)
-        } else if (transformState.axis === 'z') {
-          newScale = origScale.multiplyByFloats(1, 1, amt)
-        } else {
-          newScale = origScale.scale(amt)
-        }
-      } else {
-        // —— absolute, from numeric entry ——
-        // typing “2” gives you exactly scale=2
-        if (transformState.axis === 'x') {
-          newScale = new Vector3(amt, origScale.y, origScale.z)
-        } else if (transformState.axis === 'y') {
-          newScale = new Vector3(origScale.x, amt, origScale.z)
-        } else if (transformState.axis === 'z') {
-          newScale = new Vector3(origScale.x, origScale.y, amt)
-        } else {
-          newScale = new Vector3(amt, amt, amt)
-        }
-      }
-
-      newMatrix = Matrix.Compose(newScale, origRotation, origTranslation)
-    } else if (transformState.mode === 'translate') {
-      var newTranslation
-      if (typed) {
-        // a typed distance moves along the axis, X when none is chosen, as in Blender
-        var along = { x: Vector3.Right(), y: Vector3.Up(), z: Vector3.Forward() }[transformState.axis ?? 'x']
-        newTranslation = origTranslation.add(along.scale(transformState.amount || 0))
-      } else if (transformState.axis) {
-        var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
-        var projectedCenter = Vector3.Project(
-          meshCenter,
-          Matrix.Identity(),
-          scene.getTransformMatrix(),
-          camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-        )
-        var centerScreen = new Vector2(projectedCenter.x, projectedCenter.y)
-        var candidateVector
-        if (transformState.axis === 'x') candidateVector = Vector3.Right()
-        else if (transformState.axis === 'y') candidateVector = Vector3.Up()
-        else if (transformState.axis === 'z') candidateVector = Vector3.Forward()
-        var candidateEndWorld = meshCenter.add(candidateVector)
-        var projectedCandidate = Vector3.Project(
-          candidateEndWorld,
-          Matrix.Identity(),
-          scene.getTransformMatrix(),
-          camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-        )
-        var candidateScreenDir = new Vector2(projectedCandidate.x, projectedCandidate.y)
-          .subtract(centerScreen)
-          .normalize()
-        var offset = transformState.currentScreenPos.subtract(transformState.baseScreenPos)
-        var scalar = Vector2.Dot(offset, candidateScreenDir)
-        scalar *= getFlipFactor(candidateVector, selectedMesh)
-        var factor = 0.01
-        transformState.amount = scalar * factor
-        var delta =
-          transformState.axis === 'x'
-            ? Vector3.Right().scale(transformState.amount)
-            : transformState.axis === 'y'
-              ? Vector3.Up().scale(transformState.amount)
-              : Vector3.Forward().scale(transformState.amount)
-        newTranslation = origTranslation.add(delta)
-      } else {
-        // Free translation: compute world delta from screen movement.
-        var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
-        var projectedCenter = Vector3.Project(
-          meshCenter,
-          Matrix.Identity(),
-          scene.getTransformMatrix(),
-          camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-        )
-        var depth = projectedCenter.z
-        var viewMatrix = camera.getViewMatrix()
-        var projectionMatrix = camera.getProjectionMatrix()
-        var startWorld = Vector3.Unproject(
-          new Vector3(transformState.baseScreenPos.x, transformState.baseScreenPos.y, depth),
-          engine.getRenderWidth(),
-          engine.getRenderHeight(),
-          Matrix.Identity(),
-          viewMatrix,
-          projectionMatrix,
-        )
-        var currentWorld = Vector3.Unproject(
-          new Vector3(transformState.currentScreenPos.x, transformState.currentScreenPos.y, depth),
-          engine.getRenderWidth(),
-          engine.getRenderHeight(),
-          Matrix.Identity(),
-          viewMatrix,
-          projectionMatrix,
-        )
-        transformState.mouseTranslation = currentWorld.subtract(startWorld)
-        newTranslation = origTranslation.add(transformState.mouseTranslation)
-      }
-      newMatrix = Matrix.Compose(origScale, origRotation, newTranslation)
-    }
-    var newScale = new Vector3(),
-      newRotation = new Quaternion(),
-      newTranslation = new Vector3()
-    newMatrix.decompose(newScale, newRotation, newTranslation)
-
-    const ε = 1e-5
-
-    // 1) Scale: only update if the distance is greater than ε
-    if (Vector3.Distance(selectedMesh.scaling, newScale) > ε) {
-      selectedMesh.scaling.copyFrom(newScale)
-    }
-
-    // 2) Rotation: only update if the quaternions differ by more than ε
-    if (!selectedMesh.rotationQuaternion) {
-      // if coming from Euler-angles, make sure we have a quaternion first
-      selectedMesh.rotationQuaternion = Quaternion.FromEulerVector(selectedMesh.rotation)
-    }
-    // Dot-product ≈1 means nearly identical orientation
-    const dot = Math.abs(Quaternion.Dot(selectedMesh.rotationQuaternion, newRotation))
-    if (dot < 1 - ε) {
-      selectedMesh.rotationQuaternion.copyFrom(newRotation)
-    }
-
-    // 3) Translation: only update if the distance is greater than ε
-    if (Vector3.Distance(selectedMesh.position, newTranslation) > ε) {
-      selectedMesh.position.copyFrom(newTranslation)
-    }
-
+    const t = transformState
+    if (!t.mode || !t.tool) return
+    const typed = t.inputStr !== ''
+    if (!typed && !t.current) return
+    t.shown = t.tool.set({ mode: t.mode, axis: t.axis, local: t.local, amount: typed ? t.amount : undefined, from: t.from, to: t.current })
     sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
   }
 
@@ -344,23 +171,19 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     ) {
       // Start a transform operation and clear any previous numeric input.
       transformState = TransformState()
-      selectedMesh = holder.handle()
-      if (!selectedMesh) return
-      holder.hold()
+      const nodes = roots(state, sdf_scene)
+      if (!nodes.length) return
       transformState.mode = lowerKey === 'r' ? 'rotate' : lowerKey === 's' ? 'scale' : 'translate'
-      transformState.startMatrix = selectedMesh.getWorldMatrix().clone()
-      transformState.inputStr = ''
-      transformState.amount = undefined
-      transformState.startScreenPos = null
-      transformState.baseScreenPos = null
-      transformState.initialRotationAngle = undefined
-      transformState.baseDistance = undefined
-      transformState.baseMeshScreenPos = null
-      transformState.mouseTranslation = Vector3.Zero()
-      transformState.currentScreenPos = null
+      transformState.tool = worldTransform({ scene, camera, nodes })
+      state.transforming = true
+      transformState.from = pointerAt ?? transformState.tool.pivot
       updateTransform()
     } else if (['x', 'y', 'z'].includes(lowerKey)) {
-      transformState.axis = transformState.axis === lowerKey ? null : lowerKey
+      // as Blender's: an axis, then the same key for the nodes' own axis, then none
+      const t = transformState
+      if (t.axis !== lowerKey) Object.assign(t, { axis: lowerKey, local: false })
+      else if (!t.local) t.local = true
+      else Object.assign(t, { axis: null, local: false })
       updateTransform()
     } else if (lowerKey === 'backspace') {
       if (transformState.inputStr.length > 0) {
@@ -386,17 +209,8 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
 
   // puts the selection back where the transform found it
   function cancelTransform() {
-    if (transformState.startMatrix) {
-      var origScale = new Vector3(),
-        origRotation = new Quaternion(),
-        origTranslation = new Vector3()
-      transformState.startMatrix.decompose(origScale, origRotation, origTranslation)
-      selectedMesh.scaling.copyFrom(origScale)
-      if (!selectedMesh.rotationQuaternion) {
-        selectedMesh.rotationQuaternion = Quaternion.FromEulerVector(selectedMesh.rotation)
-      }
-      selectedMesh.rotationQuaternion.copyFrom(origRotation)
-      selectedMesh.position.copyFrom(origTranslation)
+    if (transformState.tool) {
+      transformState.tool.cancel()
       sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
     }
     transformState = TransformState()
@@ -475,147 +289,14 @@ scene.onDisposeObservable.add(() => {
   // })
 
   // Handle pointer movement in screen space.
+  // the pointer in the canvas's render pixels, as the view projects points
+  let pointerAt = null
   scene.onPointerMove = function (evt) {
-    var currentScreenPos = new Vector2(
-      evt.clientX / scene.getEngine().getHardwareScalingLevel(),
-      evt.clientY / scene.getEngine().getHardwareScalingLevel(),
-    )
-    transformState.currentScreenPos = currentScreenPos
-    if (transformState.mode) {
-      // Capture the initial pointer position if not already done.
-      if (!transformState.baseScreenPos) {
-        transformState.baseScreenPos = currentScreenPos.clone()
-      }
-      // --- Rotation ---
-      if (transformState.mode === 'rotate' && transformState.inputStr === '') {
-        var rotate_init_threshold = 5 // minimum movement in pixels to start rotation
-        var offsetVec = currentScreenPos.subtract(transformState.baseScreenPos)
-        if (offsetVec.length() < rotate_init_threshold) {
-          return
-        }
-        if (transformState.initialRotationAngle === undefined) {
-          transformState.initialRotationAngle = Math.atan2(offsetVec.y, offsetVec.x)
-        }
-        var currentAngle = Math.atan2(offsetVec.y, offsetVec.x)
-        var deltaAngle = transformState.initialRotationAngle - currentAngle
-        transformState.amount = Tools.ToDegrees(deltaAngle)
-        updateTransform()
-      }
-      // --- Scaling ---
-      else if (transformState.mode === 'scale' && transformState.inputStr === '') {
-        var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
-        var projectedCenter = Vector3.Project(
-          meshCenter,
-          Matrix.Identity(),
-          scene.getTransformMatrix(),
-          camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-        )
-        var centerScreen = new Vector2(projectedCenter.x, projectedCenter.y)
-        if (transformState.axis) {
-          // Axis-constrained scaling: compute the candidate axis in screen space.
-          var candidateVector
-          if (transformState.axis === 'x') candidateVector = Vector3.Right()
-          else if (transformState.axis === 'y') candidateVector = Vector3.Up()
-          else if (transformState.axis === 'z') candidateVector = Vector3.Forward()
-          var candidateEndWorld = meshCenter.add(candidateVector)
-          var projectedCandidate = Vector3.Project(
-            candidateEndWorld,
-            Matrix.Identity(),
-            scene.getTransformMatrix(),
-            camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-          )
-          var candidateScreenDir = new Vector2(projectedCandidate.x, projectedCandidate.y)
-            .subtract(centerScreen)
-            .normalize()
-          // Capture the initial absolute distance along the candidate axis.
-          if (transformState.baseDistance === undefined) {
-            transformState.baseDistance = Math.abs(
-              Vector2.Dot(transformState.baseScreenPos.subtract(centerScreen), candidateScreenDir),
-            )
-          }
-          var currentDistance = Math.abs(
-            Vector2.Dot(currentScreenPos.subtract(centerScreen), candidateScreenDir),
-          )
-          var deltaDistance = currentDistance - transformState.baseDistance
-          var factor = 0.005
-          transformState.amount = 1 + deltaDistance * factor
-          updateTransform()
-        } else {
-          // Uniform scaling: use the radial distance from the mesh center.
-          if (transformState.baseDistance === undefined) {
-            transformState.baseDistance = currentScreenPos.subtract(centerScreen).length()
-          }
-          var currentDistance = currentScreenPos.subtract(centerScreen).length()
-          var deltaDistance = currentDistance - transformState.baseDistance
-          var factor = 0.005
-
-          transformState.amount = 1 + deltaDistance * factor
-          updateTransform()
-        }
-      }
-      // --- Translation ---
-      else if (transformState.mode === 'translate' && transformState.inputStr === '') {
-        if (transformState.axis) {
-          var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
-          var projectedCenter = Vector3.Project(
-            meshCenter,
-            Matrix.Identity(),
-            scene.getTransformMatrix(),
-            camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-          )
-          var centerScreen = new Vector2(projectedCenter.x, projectedCenter.y)
-          var candidateVector
-          if (transformState.axis === 'x') candidateVector = Vector3.Right()
-          else if (transformState.axis === 'y') candidateVector = Vector3.Up()
-          else if (transformState.axis === 'z') candidateVector = Vector3.Forward()
-          var candidateEndWorld = meshCenter.add(candidateVector)
-          var projectedCandidate = Vector3.Project(
-            candidateEndWorld,
-            Matrix.Identity(),
-            scene.getTransformMatrix(),
-            camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-          )
-          var candidateScreenDir = new Vector2(projectedCandidate.x, projectedCandidate.y)
-            .subtract(centerScreen)
-            .normalize()
-          var offset = currentScreenPos.subtract(transformState.baseScreenPos)
-          var scalar = Vector2.Dot(offset, candidateScreenDir)
-          var factor = 0.01
-          transformState.amount = scalar * factor
-          updateTransform()
-        } else {
-          // Free translation: use unproject to compute world delta.
-          var meshCenter = selectedMesh.getBoundingInfo().boundingSphere.center
-          var projectedCenter = Vector3.Project(
-            meshCenter,
-            Matrix.Identity(),
-            scene.getTransformMatrix(),
-            camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight()),
-          )
-          var depth = projectedCenter.z
-          var viewMatrix = camera.getViewMatrix()
-          var projectionMatrix = camera.getProjectionMatrix()
-          var startWorld = Vector3.Unproject(
-            new Vector3(transformState.baseScreenPos.x, transformState.baseScreenPos.y, depth),
-            engine.getRenderWidth(),
-            engine.getRenderHeight(),
-            Matrix.Identity(),
-            viewMatrix,
-            projectionMatrix,
-          )
-          var currentWorld = Vector3.Unproject(
-            new Vector3(currentScreenPos.x, currentScreenPos.y, depth),
-            engine.getRenderWidth(),
-            engine.getRenderHeight(),
-            Matrix.Identity(),
-            viewMatrix,
-            projectionMatrix,
-          )
-          transformState.mouseTranslation = currentWorld.subtract(startWorld)
-          updateTransform()
-        }
-      }
-    }
+    const r = canvasEl.getBoundingClientRect()
+    pointerAt = new Vector2(((evt.clientX - r.left) * engine.getRenderWidth()) / r.width, ((evt.clientY - r.top) * engine.getRenderHeight()) / r.height)
+    if (!transformState.mode) return
+    transformState.current = pointerAt
+    if (transformState.inputStr === '') updateTransform()
   }
 
   // ─── Blender-style numpad navigation ───

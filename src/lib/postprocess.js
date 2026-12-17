@@ -104,6 +104,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
       rendered_selection: global_settings.display.rendered_selection,
+      transforming: !!state.transforming,
       grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
       shading: global_settings.display.shading,
       wireframe: global_settings.display.wireframe,
