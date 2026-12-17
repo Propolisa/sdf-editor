@@ -371,8 +371,10 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @param {SDFScene} scene
    * @param {SDFNode|null} parent
    */
-  constructor({ material = {}, modifiers = [], children = [], hidden = {} }, scene, parent = null) {
+  constructor({ material = {}, modifiers = [], children = [], hidden = {}, view = null }, scene, parent = null) {
     super(...arguments)
+    // the root's default view, the camera an opened scene starts from: { alpha, beta, radius, target }
+    this.view = view
     // muted with its subtree, as Blender's eye (viewport) and camera (Rendered)
     this.hidden = { viewport: !!hidden.viewport, render: !!hidden.render }
     // a colour edit redraws and makes an undo step, as an argument's does
@@ -501,6 +503,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
       cfg.name = this.name
     }
     if (this.hidden?.viewport || this.hidden?.render) cfg.hidden = { ...this.hidden }
+    if (this.view) cfg.view = JSON.parse(JSON.stringify(this.view))
 
     return cfg
   }

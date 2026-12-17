@@ -6,6 +6,21 @@
         <q-tooltip>Add to {{ nameOf(addTarget()) }} (Shift A)</q-tooltip>
       </q-btn>
     </div>
+    <!-- the scene's camera: its default view, saved with the scene, set and gone to from its menu -->
+    <div class="row-item camera-row" role="button" tabindex="0" @click="viewport.defaultView?.go()" @contextmenu.prevent>
+      <span class="toggle" />
+      <Video :size="14" class="camera-icon" />
+      <span class="col name">Camera</span>
+      <span v-if="!hasView" class="text-caption text-grey-6">no default view</span>
+      <q-tooltip :delay="600">{{ hasView ? "Click to view from the default view" : "Right-click to set the default view" }}</q-tooltip>
+      <q-menu context-menu touch-position @before-show="hasView = viewport.defaultView?.has()">
+        <q-list dense dark style="min-width: 180px">
+          <q-item v-close-popup clickable @click="viewport.defaultView.set(); hasView = true"><q-item-section>Set Default View</q-item-section></q-item>
+          <q-item v-close-popup clickable :disable="!hasView" @click="viewport.defaultView.go()"><q-item-section>View from Default</q-item-section></q-item>
+          <q-item v-close-popup clickable :disable="!hasView" @click="viewport.defaultView.clear(); hasView = false"><q-item-section>Clear Default View</q-item-section></q-item>
+        </q-list>
+      </q-menu>
+    </div>
     <div
       ref="list"
       class="outliner-rows col"
@@ -121,7 +136,7 @@
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue"
 import { copyToClipboard, useQuasar } from "quasar"
 import { CATALOGUE } from "src/sdf/catalogue.js"
-import { Camera, CameraOff, Eye, EyeOff } from "lucide-vue-next"
+import { Camera, CameraOff, Eye, EyeOff, Video } from "lucide-vue-next"
 
 // a row's toggles, as Blender's Outliner: shown in the viewport, shown when Rendered
 const VISIBILITY = [
@@ -142,6 +157,10 @@ const engine = inject("engine", null)
 const exporting = ref(null)
 const validateDrop = inject("validateDrop")
 const globalSettings = inject("global_settings")
+const viewport = inject("viewport")
+// whether the scene has a default view, read when the Camera row's menu opens and on each scene
+const hasView = ref(!!sdfScene.value?.root?.view)
+watch(() => sdfScene.value, (s) => (hasView.value = !!s?.root?.view))
 const $q = useQuasar()
 
 // each row's picture of its subtree, drawn in idle time; a new scene comes on a new engine
@@ -476,6 +495,19 @@ function copy(c) {
   color: #e6e6e6;
   font-size: 12px;
   user-select: none;
+}
+.camera-row {
+  height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  cursor: pointer;
+  border-bottom: 1px solid #333;
+}
+.camera-icon {
+  color: #9bc7a4;
 }
 .outliner-head {
   height: 28px;

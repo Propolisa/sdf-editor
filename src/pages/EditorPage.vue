@@ -533,8 +533,25 @@ function setupScene(sceneData) {
   })
   // handles show on touch screens only, beside the gestures
   if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, state.selection, viewport.tool], gizmo.update, { immediate: true })
-  Object.assign(viewport, { frame, undo: () => history.undo(), redo: () => history.redo() })
-  if (loaded.value.opened && loaded.value !== framedFor) frame(0)
+  // the scene's default view: kept on its root, saved with it, where an opened scene starts
+  const toView = (v) => {
+    camera.setTarget(Vector3.FromArray(v.target))
+    Object.assign(camera, { alpha: v.alpha, beta: v.beta, radius: v.radius })
+  }
+  const defaultView = {
+    has: () => !!sdf.root.view,
+    set() {
+      sdf.root.view = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.asArray() }
+      sdf.root.onChange()
+    },
+    go: () => sdf.root.view && toView(sdf.root.view),
+    clear() {
+      sdf.root.view = null
+      sdf.root.onChange()
+    },
+  }
+  Object.assign(viewport, { frame, defaultView, undo: () => history.undo(), redo: () => history.redo() })
+  if (loaded.value.opened && loaded.value !== framedFor) sdf.root.view ? toView(sdf.root.view) : frame(0)
   else if (view) {
     camera.setTarget(view.target)
     Object.assign(camera, { alpha: view.alpha, beta: view.beta, radius: view.radius })
