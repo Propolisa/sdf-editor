@@ -2,7 +2,7 @@
 // its ancestors'), so it moves with the groups it sits in; made again when its args change, unless its op updates in
 // place. They take the tree's hiding, the SDF's selection outline and its box, circle and lasso select. Synced when the
 // tree or selection changes, not each frame.
-import { Color3, TransformNode, Vector3 } from '@babylonjs/core'
+import { Color3, LinesMesh, Matrix, MeshBuilder, TransformNode, Vector3 } from '@babylonjs/core'
 import { B_OPS } from './b-lib.js'
 import { parentWorld } from './world-transform.js'
 import { babylonMaterial } from 'src/sdf/babylon/pbr.js'
@@ -10,6 +10,8 @@ import { babylonMaterial } from 'src/sdf/babylon/pbr.js'
 // the SDF outline's oranges (src/sdf/babylon/raymarch.js): the active node's light, the other selected ones' dark
 const ACTIVE = new Color3(1.0, 0.667, 0.251)
 const SELECTED = new Color3(0.945, 0.345, 0.0)
+// a light's lines when not selected, as Blender's theme
+const LIGHT = new Color3(0, 0, 0)
 
 /** sdf: the tree; hiddenIn(): which hiding counts ('viewport' or 'render'); selected(): the selected ids; active(): the
  * active id; outline(): its width in pixels. Returns { nodeAt(mesh), paint(picture), sync(), dispose() } */
@@ -21,7 +23,18 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
     const handle = scene.getMeshByName('node_' + node.id)
     const world = handle?.computeWorldMatrix(true).multiply(parentWorld(scene, node))
     const key = world?.m.join()
-    if (world && key !== one.world) (one.root.freezeWorldMatrix(world), (one.world = key))
+    if (!world || key === one.world) return
+    one.root.freezeWorldMatrix(world)
+    one.world = key
+    // a light's line to the floor: down the world's Y to y = 0, in the root's space
+    const ground = one.root.getChildMeshes(true).find((m) => m.metadata?.ground)
+    if (ground) {
+      const origin = world.getTranslation(), local = Matrix.Invert(world)
+      const end = Vector3.TransformCoordinates(new Vector3(origin.x, Math.min(0, origin.y), origin.z), local)
+      ground.dispose()
+      const line = MeshBuilder.CreateDashedLines(one.root.name + '_ground', { points: [Vector3.Zero(), end], dashNb: 24 }, scene)
+      Object.assign(line, { parent: one.root, isPickable: false, color: ground.color, alpha: 0.5 }).metadata = { ground: true }
+    }
   }
 
   function sync() {
@@ -48,8 +61,12 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
         place(node, one)
         one.root.setEnabled(!hidden)
         for (const m of one.root.getChildMeshes()) {
-          Object.assign(m, { renderOutline: !!lit, outlineColor: lit || SELECTED, isPickable: true })
-          if (lit) outlined.push(m)
+          if (m instanceof LinesMesh) {
+            m.color = lit || LIGHT
+            continue
+          }
+          Object.assign(m, { renderOutline: !!lit && m.isVisible, outlineColor: lit || SELECTED, isPickable: true })
+          if (lit && m.isVisible) outlined.push(m)
         }
       }
       for (const c of node.children ?? []) walk(c, hidden, lit)
@@ -58,11 +75,18 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
     for (const [id, one] of made) if (!seen.has(id)) (one.root.dispose(), made.delete(id))
   }
 
-  // an outline as wide on screen as the SDF's: a pixel's size at each outlined mesh's distance, in its own units
+  // an outline as wide on screen as the SDF's, and light icons a fixed size: a pixel's size at each one's distance, in
+  // its own units
   const widen = scene.onBeforeRenderObservable.add(() => {
     const camera = scene.activeCamera
-    if (!outlined.length || !camera) return
+    if (!camera) return
     const pixel = (2 * Math.tan(camera.fov / 2)) / scene.getEngine().getRenderHeight()
+    for (const one of made.values())
+      for (const icon of one.root.getChildTransformNodes(true)) {
+        if (!icon.metadata?.screen) continue
+        const scale = one.root.getWorldMatrix().getRow(0).toVector3().length() || 1
+        icon.scaling.setAll((icon.metadata.screen * pixel * Vector3.Distance(camera.globalPosition, one.root.getAbsolutePosition())) / scale)
+      }
     for (const m of outlined) {
       const scale = m.getWorldMatrix().getRow(0).toVector3().length() || 1
       m.outlineWidth = (outline() * pixel * Vector3.Distance(camera.globalPosition, m.getBoundingInfo().boundingSphere.centerWorld)) / scale / 2
@@ -81,7 +105,7 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
       const id = one.root.metadata.sdfNode
       for (const m of one.root.getChildMeshes()) {
         const positions = m.getVerticesData('position'), indices = m.getIndices()
-        if (!positions || !indices) continue
+        if (!positions || !indices || m instanceof LinesMesh) continue
         const world = m.computeWorldMatrix(true)
         const screen = []
         for (let i = 0; i < positions.length; i += 3) {
