@@ -181,7 +181,7 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     ) {
       // Start a transform operation and clear any previous numeric input.
       transformState = TransformState()
-      const nodes = roots(state, sdf_scene)
+      const nodes = roots(state, sdf_scene, true)
       if (!nodes.length) return
       transformState.mode = lowerKey === 'r' ? 'rotate' : lowerKey === 's' ? 'scale' : 'translate'
       transformState.tool = worldTransform({ scene, camera, nodes })

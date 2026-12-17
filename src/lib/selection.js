@@ -40,10 +40,11 @@ export function deselectAll(state) {
   selectOnly(state, 0)
 }
 
-/** the selected nodes with no selected ancestor: what moving, deleting or duplicating the selection acts on */
-export function roots(state, sdf) {
+/** the selected nodes with no selected ancestor: what moving, deleting or duplicating the selection acts on; the scene's
+ * root only for a transform (withRoot), as it can be moved but never deleted or duplicated */
+export function roots(state, sdf, withRoot = false) {
   const chosen = new Set(state.selection)
-  const nodes = [...chosen].map((id) => sdf.findNodeById(id)).filter((node) => node?.parent)
+  const nodes = [...chosen].map((id) => sdf.findNodeById(id)).filter((node) => node && (withRoot || node.parent))
   return nodes.filter((node) => {
     for (let p = node.parent; p; p = p.parent) if (chosen.has(p.id)) return false
     return true
@@ -60,7 +61,7 @@ export function followActive(state, id) {
 export function createHandle(scene, state, sdf) {
   let pivot = null
   let held = []
-  const meshes = () => roots(state, sdf).map((node) => scene.getMeshByName('node_' + node.id)).filter(Boolean)
+  const meshes = () => roots(state, sdf, true).map((node) => scene.getMeshByName('node_' + node.id)).filter(Boolean)
   function handle() {
     const all = meshes()
     if (all.length < 2) return all[0] ?? null
