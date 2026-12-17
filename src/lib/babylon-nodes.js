@@ -14,8 +14,8 @@ const SELECTED = new Color3(0.945, 0.345, 0.0)
 const LIGHT = new Color3(0, 0, 0)
 
 /** sdf: the tree; hiddenIn(): which hiding counts ('viewport' or 'render'); selected(): the selected ids; active(): the
- * active id; outline(): its width in pixels. Returns { nodeAt(mesh), paint(picture), sync(), dispose() } */
-export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }) {
+ * active id; outline(): its width in pixels; wires(): whether meshes draw as wires (Wireframe), unoutlined. Returns { nodeAt(mesh), paint(picture), sync(), dispose() } */
+export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline, wires }) {
   const made = new Map()
   let outlined = []
 
@@ -65,7 +65,7 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
             m.color = lit || LIGHT
             continue
           }
-          Object.assign(m, { renderOutline: !!lit && m.isVisible, outlineColor: lit || SELECTED, isPickable: true })
+          Object.assign(m, { renderOutline: !!lit && m.isVisible && !wires(), outlineColor: lit || SELECTED, isPickable: true })
           if (lit && m.isVisible) outlined.push(m)
         }
       }
@@ -88,6 +88,8 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }
         icon.scaling.setAll((icon.metadata.screen * pixel * Vector3.Distance(camera.globalPosition, one.root.getAbsolutePosition())) / scale)
       }
     for (const m of outlined) {
+      // a mesh drawn as wires (Wireframe) draws lines, which WebGPU cannot offset in depth as the outline does
+      m.renderOutline = !wires()
       const scale = m.getWorldMatrix().getRow(0).toVector3().length() || 1
       m.outlineWidth = (outline() * pixel * Vector3.Distance(camera.globalPosition, m.getBoundingInfo().boundingSphere.centerWorld)) / scale / 2
     }

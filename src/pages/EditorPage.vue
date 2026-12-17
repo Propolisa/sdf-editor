@@ -415,14 +415,16 @@ function setupScene(sceneData) {
   const holder = createHandle(scene.value, state, sdf)
   const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: async () => bjs.paint(await raymarcher.idPicture()) })
   scene.value.onDisposeObservable.add(gestures.stop)
+  // whether Wireframe draws the scene's meshes as wires
+  const meshWires = () => global_settings.display.shading === "wireframe" && global_settings.display.wireframe.meshes !== false
   // the tree's Babylon nodes (B_LIB), outlined while selected; a click picks the nearer of them and the SDF
-  const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection, active: () => state.selected_shape_id, outline: () => global_settings.display.outline })
+  const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection, active: () => state.selected_shape_id, outline: () => global_settings.display.outline, wires: () => meshWires() })
   scene.value.onDisposeObservable.add(bjs.dispose)
   // Wireframe draws the scene's meshes as their triangles' edges, as Blender's, while it lasts: a model loaded meanwhile
   // too. Setting a material's wireframe to what it was changes nothing
   let wired = false
   const wireMeshes = scene.value.onBeforeRenderObservable.add(() => {
-    const on = global_settings.display.shading === "wireframe" && global_settings.display.wireframe.meshes !== false
+    const on = meshWires()
     if (!on && !wired) return
     for (const mesh of scene.value.meshes) {
       const material = mesh.material
