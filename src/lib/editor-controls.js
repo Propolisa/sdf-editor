@@ -347,11 +347,13 @@ scene.onDisposeObservable.add(() => {
     setMode(cameraState.backup.mode)
   }
 
-  const perspectiveNear = camera.minZ
+  // the near clip of a perspective view: Blender's 1 cm at a 2 m orbit, in step with the orbit, so a mesh near the eye
+  // is drawn as the SDF is and depth keeps its precision far out
+  const perspectiveNear = () => Math.min(Math.max(camera.radius * 0.005, 1e-4), 1)
   // as Blender's, an orthographic view clips as far before the eye as half its reach beyond
   const setMode = (mode) => {
     camera.mode = mode
-    camera.minZ = mode === Camera.ORTHOGRAPHIC_CAMERA ? -camera.maxZ / 2 : perspectiveNear
+    camera.minZ = mode === Camera.ORTHOGRAPHIC_CAMERA ? -camera.maxZ / 2 : perspectiveNear()
   }
   function toggleView(view) {
     if (cameraState.lastView === view) {
@@ -563,7 +565,10 @@ scene.onDisposeObservable.add(() => {
   }
   // a drag pans the point under the pointer, at the target's depth, along with it, as Blender's: no glide
   camera.panningInertia = 0
-  scene.onBeforeRenderObservable.add(() => (camera.panningSensibility = canvasEl.clientHeight / (2 * halfHeight())))
+  scene.onBeforeRenderObservable.add(() => {
+    camera.panningSensibility = canvasEl.clientHeight / (2 * halfHeight())
+    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) camera.minZ = perspectiveNear()
+  })
   function panBy(x, y) {
     const step = halfHeight() * PAN_STEP
     const right = camera.getDirection(Vector3.Right())
