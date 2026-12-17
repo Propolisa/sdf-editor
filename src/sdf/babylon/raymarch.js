@@ -12,6 +12,7 @@ import { compile, image, keptBounds, LIPSCHITZ_UNKNOWN, programOps } from '../pr
 import { interpreter, specialised } from '../shader.js'
 import { noCells, WIDTH as CELLS_WIDTH } from '../prune/cells.js'
 import { createPruner } from '../prune/prune.wgsl.js'
+import { asyncPipelines } from './async-pipelines.js'
 import { OPS } from '../gen/table.js'
 import { wgsl } from '../dialect/wgsl.js'
 import { glsl } from '../dialect/glsl.js'
@@ -1524,7 +1525,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // with them, 26 s apart); WebGPU's march draws them itself, the faster
   const split = !engine.isWebGPU
   const lightOf = (w) => (w.light ??= wrapper(w.sdf, undefined, false, true))
-  const usable = (w) => !!w?.effect?.isReady()
+  // (a specialised shader on WebGPU once its pipeline is compiled, off the main path: async-pipelines.js)
+  const usable = (w) => !!w?.effect?.isReady() && w.compiled !== false
   // Babylon's materials light the SDF (src/sdf/babylon/pbr.js): in Rendered, when the view asks
   const wantsPbr = () => settings().shading === 'rendered' && pbr()
   // (until its materials and the light pass are made, the SDF keeps its own shading)
@@ -1571,10 +1573,18 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       made.own = made.ownOf = null
     }
     if (made.tried !== structure && usable(made.general) && program.length <= LONG) {
-      made.own = ownShader(VARIANTS[variant], made.debug)
+      const own = (made.own = ownShader(VARIANTS[variant], made.debug))
       made.ownOf = made.tried = structure
       made.since = performance.now()
-    } else if (made.own && !usable(made.own) && performance.now() - made.since > OWN_BUDGET) {
+      // WebGPU compiles it beside the interpreter's draws and swaps it in when done
+      if (engine.isWebGPU) {
+        own.compiled = false
+        asyncPipelines(engine)(own.effect, made.general.effect).then((ok) => {
+          own.compiled = ok
+          if (ok) scene.onNeedsRedrawObservable?.notifyObservers?.(true)
+        })
+      }
+    } else if (made.own && made.own.compiled !== false && !usable(made.own) && performance.now() - made.since > OWN_BUDGET) {
       release(made.own)
       made.own = made.ownOf = null
     }
