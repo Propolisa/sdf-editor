@@ -12,6 +12,9 @@ import { worldUniforms } from 'src/sdf/world.js'
 // keeps the interpreter rather than a structure's own shader, ?share=0.33 marches that share of the view's pixels on a
 // side, moving or still
 const query = new URLSearchParams(location.search)
+
+/** the shading the SDF draws in: Solid in Wireframe while the SDF's wires are off */
+export const sdfShading = (display) => (display.shading === 'wireframe' && display.wireframe?.sdf === false ? 'solid' : display.shading)
 export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') !== '0', share: Number(query.get('share')) || null }
 
 // jittered samples each edge pixel of a still view takes
@@ -108,7 +111,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       rendered_selection: global_settings.display.rendered_selection,
       transforming: !!state.transforming,
       grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
-      shading: global_settings.display.shading,
+      // Wireframe draws the SDF solid where its wires are off
+      shading: sdfShading(global_settings.display),
       wireframe: global_settings.display.wireframe,
       world,
       samples: optimise().refine ? SAMPLES : 0,

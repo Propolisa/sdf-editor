@@ -19,7 +19,7 @@
 // Blender's shading pie on Z: held, the item the pointer points to is taken on release; tapped, it stays open for a
 // click. Esc, a right click or a click in the middle closes it.
 import { computed, inject, onBeforeUnmount, ref, watch } from "vue"
-import { Circle, CircleDashed, Sun, ScanEye } from "lucide-vue-next"
+import { Circle, CircleDashed, Sun, ScanEye, Shapes, Box } from "lucide-vue-next"
 
 const props = defineProps({ request: { type: Number, default: 0 } })
 const provided = inject("global_settings")
@@ -33,11 +33,15 @@ const TAP = 250
 const DIRECTIONS = { W: Math.PI, E: 0, S: Math.PI / 2, N: -Math.PI / 2, NW: (-3 * Math.PI) / 4, NE: -Math.PI / 4, SW: (3 * Math.PI) / 4, SE: Math.PI / 4 }
 
 const xray = () => display.value.wireframe.xray !== false
+// whether Wireframe draws the SDF or the meshes as wires
+const wires = (kind) => display.value.wireframe[kind] !== false
 const ITEMS = [
   { label: "Wireframe", at: "W", icon: CircleDashed, on: () => display.value.shading === "wireframe", run: () => (display.value.shading = "wireframe") },
   { label: "Solid", at: "E", icon: Circle, on: () => (display.value.shading ?? "solid") === "solid", run: () => (display.value.shading = "solid") },
   { label: "Rendered", at: "N", icon: Sun, on: () => display.value.shading === "rendered", run: () => (display.value.shading = "rendered") },
   { label: "Toggle X-Ray", at: "NW", icon: ScanEye, on: xray, run: () => (display.value.wireframe.xray = !xray()) },
+  { label: "SDF Wires", at: "SW", icon: Shapes, on: () => wires("sdf"), run: () => (display.value.wireframe.sdf = !wires("sdf")) },
+  { label: "Mesh Wires", at: "SE", icon: Box, on: () => wires("meshes"), run: () => (display.value.wireframe.meshes = !wires("meshes")) },
 ]
 
 const open = ref(false)

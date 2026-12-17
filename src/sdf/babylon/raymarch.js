@@ -763,8 +763,8 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   let gridCover = select(0.0, floorGrid[0].a, floorGrid[1].x < meshDepth);
   var sdf = select(select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0), vec4f(0.0), uniforms.blank > 0.5);
-  // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
-  if (wireframe) { sdf = vec4f(behind * sdf.a, sdf.a); }
+  // Wireframe fills the surface with the background, hiding what lies behind it; X-ray (wire.z) shows all through it
+  if (wireframe) { sdf = select(vec4f(behind * sdf.a, sdf.a), vec4f(0.0), uniforms.wire.z > 0.5); }
   let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
   let gridFront = !shown || m.z < 0.5 || (uniforms.gridBehind < 0.5 && floorGrid[1].x < m.w) || (wireframe && uniforms.wire.z > 0.5);
   if (!gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
@@ -781,7 +781,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   if (wireframe) {
     let q = vec2i(input.vUV * uniforms.view);
     let c = surfaceAt(q);
-    if (c.z > 0.5 && c.w < meshDepth) {
+    if (c.z > 0.5 && (c.w < meshDepth || uniforms.wire.z > 0.5)) {
       let ink = select(select(vec3f(0.85), vec3f(${SELECTED}), picked(c.z, false) > 0.5), vec3f(${ACTIVE}), picked(c.z, true) > 0.5);
       colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }
@@ -1397,8 +1397,8 @@ void main(void) {
   // the grid lies over what is behind it, and under the SDF where the SDF is nearer
   float gridCover = gridDepth < meshDepth ? floorGrid.a : 0.0;
   vec4 sdf = blank > 0.5 ? vec4(0.0) : exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
-  // Wireframe fills the surface with what lies behind it; X-ray (wire.z) shows the grid through it
-  if (wireframe) sdf = vec4(behind * sdf.a, sdf.a);
+  // Wireframe fills the surface with the background, hiding what lies behind it; X-ray (wire.z) shows all through it
+  if (wireframe) sdf = wire.z > 0.5 ? vec4(0.0) : vec4(behind * sdf.a, sdf.a);
   bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
   bool gridFront = !shown || m.z < 0.5 || (gridBehind < 0.5 && gridDepth < m.w) || (wireframe && wire.z > 0.5);
   if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
@@ -1413,7 +1413,7 @@ void main(void) {
   if (wireframe) {
     ivec2 q = ivec2(vUV * view);
     vec4 c = surfaceAt(q);
-    if (c.z > 0.5 && c.w < meshDepth) {
+    if (c.z > 0.5 && (c.w < meshDepth || wire.z > 0.5)) {
       vec3 ink = picked(c.z, true) > 0.5 ? vec3(${ACTIVE}) : picked(c.z, false) > 0.5 ? vec3(${SELECTED}) : vec3(0.85);
       colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
     }

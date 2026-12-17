@@ -19,6 +19,10 @@
         <q-toggle v-model="global_settings.display.rendered_grid" dense dark label="Grid in Rendered"><q-tooltip v-bind="TIP">Draw the grid over Rendered too, which otherwise shows the World alone</q-tooltip></q-toggle>
         <q-toggle v-model="global_settings.display.rendered_selection" dense dark label="Selection in Rendered"><q-tooltip v-bind="TIP">Outline the selected shapes in Rendered too</q-tooltip></q-toggle>
         <Panel title="Wireframe" sub>
+        <div class="wires-row"><span>Wires</span>
+          <q-btn v-for="k in ['sdf', 'meshes']" :key="k" dense flat no-caps size="sm" :label="k === 'sdf' ? 'SDF' : 'Meshes'" :class="{ on: global_settings.display.wireframe[k] !== false }" @click="global_settings.display.wireframe[k] = global_settings.display.wireframe[k] === false" />
+          <q-tooltip v-bind="TIP">Which draw as wires in Wireframe; the others stay solid. Also in the shading pie (Z)</q-tooltip>
+        </div>
         <div><NumberField v-model="global_settings.display.wireframe.contour" label="Contours" :min="0.05" :max="2" :step="0.05" /><q-tooltip v-bind="TIP">Spacing of the lines traced across the surface, in scene units</q-tooltip></div>
         <div><NumberField v-model="global_settings.display.wireframe.crease" label="Crease angle" unit="°" :min="5" :max="90" :step="1" /><q-tooltip v-bind="TIP">How sharply the surface must turn to draw a crease</q-tooltip></div>
         <q-toggle v-model="global_settings.display.wireframe.outlines" dense dark label="Shape outlines"><q-tooltip v-bind="TIP">Draw where one shape meets another on the surface</q-tooltip></q-toggle>
@@ -192,5 +196,21 @@ export default {
 }
 .stacked > span {
   color: #aab;
+}
+.wires-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wires-row > span {
+  flex: 1;
+}
+.wires-row .q-btn {
+  color: #999;
+  background: #2b2b2b;
+}
+.wires-row .q-btn.on {
+  color: #fff;
+  background: #4772b3;
 }
 </style>

@@ -93,12 +93,15 @@ export function createSurfaceMesh({ scene, points = () => 128, timed = () => fal
   const mesh = new Mesh('sdf-surface', scene)
   const material = new StandardMaterial('sdf-surface', scene)
   material.backFaceCulling = false
+  // it draws its own wires in Wireframe (src/pages/EditorPage.vue leaves it)
+  material.metadata = { ownWireframe: true }
   mesh.material = material
   // Wireframe draws the triangles' edges as lines; the faces then only fill depth, so edges behind them are hidden,
   // or are left out under X-ray
   const wires = new Mesh('sdf-surface-wires', scene)
   wires.material = new StandardMaterial('sdf-surface-wires', scene)
   wires.material.fillMode = Material.LineListDrawMode
+  wires.material.metadata = { ownWireframe: true }
   wires.material.disableLighting = true
   wires.material.emissiveColor = new Color3(0.85, 0.85, 0.9)
   wires.material.zOffset = -1

@@ -38,6 +38,7 @@ import {
   Engine,
   Scene,
   Vector3,
+  LinesMesh,
   MeshBuilder,
   Color3,
   Color4,
@@ -63,7 +64,7 @@ import { createSelectGestures } from "src/lib/select-gestures.js"
 import { babylonNodes } from "src/lib/babylon-nodes.js"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
-import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
+import { PATHS, nativeRatio, shownTree, sdfShading } from "src/lib/postprocess.js"
 import { followActive, createHandle, selectOnly } from "src/lib/selection.js"
 import { createFramePacing } from "src/lib/frame-pacing.js"
 import { setupTouch } from "src/lib/touch-controls.js"
@@ -100,8 +101,9 @@ const global_settings = reactive({
     outline: 4,
     // Solid, Wireframe or Rendered (lit by the scene's World), as Blender's viewport shading
     shading: storage.prefs.get("shading") ?? "solid",
-    // Wireframe's lattice spacing, the angle a crease must turn, X-ray, and seams between shapes
-    wireframe: { contour: 0.25, crease: 30, xray: true, outlines: true },
+    // Wireframe's lattice spacing, the angle a crease must turn, X-ray, seams between shapes, and whether the SDF and
+    // the meshes draw as wires there
+    wireframe: { contour: 0.25, crease: 30, xray: true, outlines: true, sdf: true, meshes: true },
     show_world_grid: true,
     // the grid over Rendered, which shows the World alone unless asked
     rendered_grid: false,
@@ -414,6 +416,19 @@ function setupScene(sceneData) {
   // the tree's Babylon nodes (B_LIB), outlined while selected; a click picks the nearer of them and the SDF
   const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection, active: () => state.selected_shape_id, outline: () => global_settings.display.outline })
   scene.value.onDisposeObservable.add(bjs.dispose)
+  // Wireframe draws the scene's meshes as their triangles' edges, as Blender's, while it lasts: a model loaded meanwhile
+  // too. Setting a material's wireframe to what it was changes nothing
+  let wired = false
+  const wireMeshes = scene.value.onBeforeRenderObservable.add(() => {
+    const on = global_settings.display.shading === "wireframe" && global_settings.display.wireframe.meshes !== false
+    if (!on && !wired) return
+    for (const mesh of scene.value.meshes) {
+      const material = mesh.material
+      if (material && !(mesh instanceof LinesMesh) && !material.metadata?.ownWireframe) material.wireframe = on
+    }
+    wired = on
+  })
+  scene.value.onDisposeObservable.add(() => scene.value.onBeforeRenderObservable.remove(wireMeshes))
   const stopOutlines = watch(() => [state.selection, state.selected_shape_id, global_settings.display.shading], bjs.sync)
   scene.value.onDisposeObservable.add(stopOutlines)
   const pickNearest = async (x, y) => {
@@ -432,7 +447,7 @@ function setupScene(sceneData) {
         scene: thisScene,
         points: () => global_settings.extract.points,
         timed: () => global_settings.display.stats,
-        shading: () => ({ wireframe: global_settings.display.shading === "wireframe", xray: global_settings.display.wireframe.xray !== false }),
+        shading: () => ({ wireframe: sdfShading(global_settings.display) === "wireframe", xray: global_settings.display.wireframe.xray !== false }),
       })
     }
     surface?.setEnabled(enabled)
