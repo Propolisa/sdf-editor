@@ -89,8 +89,9 @@ export class SDFBabylonAdapter {
     // 4) Update node modifiers after world-matrix changes
     // (read from the world matrix, as a mesh may be held for a while by the selection's pivot)
     mesh.registerAfterWorldMatrixUpdate(() => {
-      // the mesh following its node is no change to write back (angles never round-trip exactly, so it would loop)
-      if (this._applying) return
+      // the mesh following its node, or recomputed where its node put it, is no change to write back (angles never
+      // round-trip exactly, so it would loop, and a restored scene would differ from its snapshot)
+      if (this._applying || mesh.getWorldMatrix().equals(mesh.metadata.placed)) return
       const scaling = new Vector3(), rotation = new Quaternion(), position = new Vector3()
       mesh.getWorldMatrix().decompose(scaling, rotation, position)
       const { x: px, y: py, z: pz } = position
@@ -170,7 +171,7 @@ export class SDFBabylonAdapter {
   _follow(mesh) {
     this._applying = true
     try {
-      mesh.computeWorldMatrix(true)
+      mesh.metadata = { ...mesh.metadata, placed: mesh.computeWorldMatrix(true).clone() }
     } finally {
       this._applying = false
     }

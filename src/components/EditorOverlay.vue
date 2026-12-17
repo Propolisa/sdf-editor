@@ -261,8 +261,7 @@ export default {
       splitWidth: 70,
       splitPanelHeight: 35,
 
-      // selection & props panel
-      selected: null,
+      // props panel
       activeTab: "object",
 
       // drag/drop
@@ -313,9 +312,13 @@ export default {
       this.coverViewport()
     },
     orientation(n,o){debugger},
-    "state.selected_shape_id"(newId) {
-      this.selected = this.sdf_scene.findNodeById(newId)
-    }
+  },
+
+  computed: {
+    // the selected node as the scene holds it now: an undo replaces the tree, and a kept node would be a stale copy
+    selected() {
+      return this.sdf_scene?.findNodeById(this.state.selected_shape_id) ?? null
+    },
   },
 
   provide() {
@@ -435,7 +438,6 @@ export default {
     },
 
     doSelect(node) {
-      this.selected = node
       this.state.selected_shape_id = node.id
     },
 

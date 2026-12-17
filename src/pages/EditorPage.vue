@@ -404,9 +404,11 @@ function setupScene(sceneData) {
       else saveProject().catch(() => {})
       return
     }
-    if (typing) return
     const redo = key === "y" || (key === "z" && event.shiftKey)
     if (key !== "z" && !redo) return
+    // a property's field applies its value as typed, so its undo is the scene's, as Blender's; other text keeps its own
+    if (typing && !event.target.closest(".property-field")) return
+    if (typing) event.target.blur()
     event.preventDefault()
     if (redo) history.redo()
     else history.undo()
