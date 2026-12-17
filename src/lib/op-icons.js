@@ -11,4 +11,5 @@ export const KINDS = {
 const BASE = `${import.meta.env?.BASE_URL ?? '/'}op-icons/`
 const at = (op, scale, small) => `${BASE}${small ? 'small/' : ''}${op}${scale > 1 ? `@${scale}x` : ''}.png`
 // an op's picture as src and srcset, large or small
-export const opIcon = (op, small = false) => ({ src: at(op, 1, small), srcset: `${at(op, 2, small)} 2x, ${at(op, 3, small)} 3x` })
+export const opIcon = (op, small = false) =>
+  op?.startsWith('bjs') ? { src: `${BASE}babylon.svg` } : { src: at(op, 1, small), srcset: `${at(op, 2, small)} 2x, ${at(op, 3, small)} 3x` }

@@ -56,7 +56,9 @@ const FIRST_ONLY = new Set(['opSubtract', 'opSmoothSubtract', 'opChamferSubtract
 // combinations whose result is at least each child's (a smooth one adds its blend): bounded by the tightest child
 const INTERSECTS = new Set(['opIntersect', 'opSmoothIntersect', 'opChamferIntersect'])
 // a combination with nothing in it adds nothing; a scene of nothing is a point too far to see
-const empty = (n) => OPS[n.op]?.kind === 'combine' && (n.children ?? []).every(empty)
+// (a Babylon node, B_LIB's bjs ops, is no SDF)
+const babylon = (n) => n.op?.startsWith('bjs')
+const empty = (n) => babylon(n) || (OPS[n.op]?.kind === 'combine' && (n.children ?? []).every(empty))
 const NOTHING = { op: 'sdSphere', args: { r: 0 }, modifiers: [{ op: 'opTranslate', args: { t: [0, 0, 1e9] } }] }
 const tighter = (a, b) => (!a ? b : !b ? a : a[3] <= b[3] ? a : b)
 const NO_BOUND = [0, 0, 0, 3e38]
@@ -151,6 +153,7 @@ export function then(a, b) {
  * structure (a string that changes only with the shader a program needs), ops (the set it uses), bound (a sphere
  * holding its surface, or null), bounds (how many), nodes (shapes and combinations), lipschitz (its constant) } */
 export function compile(scene) {
+  if (babylon(scene)) scene = { op: 'opUnion', args: {}, modifiers: [], children: [] }
   const program = []
   const materials = []
   const shapes = []

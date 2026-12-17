@@ -7,7 +7,8 @@ import { Matrix, Quaternion, Vector2, Vector3 } from '@babylonjs/core'
 const AXES = { x: Vector3.Right(), y: Vector3.Up(), z: Vector3.Forward() }
 const meshOf = (scene, node) => scene.getMeshByName('node_' + node.id)
 
-function parentWorld(scene, node) {
+/** the world matrix of a node's parent: its ancestors' local matrices composed */
+export function parentWorld(scene, node) {
   let world = Matrix.Identity()
   for (let p = node.parent; p; p = p.parent) {
     const mesh = meshOf(scene, p)

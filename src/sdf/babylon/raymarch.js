@@ -2323,13 +2323,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     }
   }
   // the shape id at a point in CSS pixels of the canvas, 0 for none, undefined if it could not be read
-  async function pickAt(px, py) {
+  const pickAt = async (px, py) => (await hitAt(px, py))?.id
+  // the shape id and view depth at a point in CSS pixels, or undefined
+  async function hitAt(px, py) {
     if (!target) return undefined
     const { width, height } = size()
     const canvas = engine.getRenderingCanvas()
     const x = Math.min(width - 1, Math.max(0, Math.floor((px * width) / canvas.clientWidth)))
     const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - (py * height) / canvas.clientHeight)))
-    return (await read(target.texture, x, y, 1, 1))?.[2]
+    const texel = await read(target.texture, x, y, 1, 1)
+    return texel && { id: texel[2], depth: texel[3] }
   }
   const pointer = scene.onPointerObservable.add(() => pick())
 
@@ -2337,6 +2340,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     setTree,
     march,
     pickAt,
+    hitAt,
     /** shows or hides the SDF (the meshes alone) */
     setEnabled(on) {
       if (on === enabled) return

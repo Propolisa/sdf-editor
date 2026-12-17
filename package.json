@@ -27,6 +27,7 @@
   "dependencies": {
     "@babylonjs/core": "^8.6.1",
     "@babylonjs/gui": "^8.6.1",
+    "@babylonjs/loaders": "^8.6.1",
     "@babylonjs/materials": "^8.8.4",
     "@propolisa/project-storage": "file:../project-storage",
     "@quasar/extras": "^1.16.4",

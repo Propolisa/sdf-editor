@@ -8,12 +8,15 @@
       </q-input>
     </div>
     <div class="groups">
+      <template v-for="g in sections" :key="g.title">
+      <div v-if="g.title" class="section">{{ g.title }}</div>
       <div class="tiles">
-          <button v-for="o in shown" :key="o.value" class="tile" :class="{ first: o === firstOp }" :title="o.title" :data-add-op="o.value" @click="pick(o)" @pointerenter="preview(o)" @pointerleave="preview(null)">
+          <button v-for="o in g.ops" :key="o.value" class="tile" :class="{ first: o === firstOp }" :title="o.title" :data-add-op="o.value" @click="pick(o)" @pointerenter="preview(o)" @pointerleave="preview(null)">
             <img v-bind="opIcon(o.value)" alt="" loading="lazy" draggable="false" />
             <span>{{ o.title }}</span>
           </button>
       </div>
+      </template>
       <div v-if="!shown.length" class="none">No results</div>
     </div>
   </div>
@@ -31,6 +34,8 @@ import SD_LIB from "src/lib/sd-lib"
 import { OPS } from "src/sdf/gen/table.js"
 import { selectOnly } from "src/lib/selection.js"
 import { opIcon } from "src/lib/op-icons.js"
+import { B_OPS } from "src/lib/b-lib.js"
+import { useQuasar } from "quasar"
 import { group, groupable, groupedTree, modifiedTree } from "src/lib/group.js"
 
 const props = defineProps({ request: { type: Number, default: 0 }, grouping: { type: Number, default: 0 }, modifying: { type: Number, default: 0 } })
@@ -49,6 +54,9 @@ const tilesOf = (category, kind) =>
     // a title two ops share gives way to their names
     .map((o, _, all) => (all.filter((p) => p.title === o.title).length > 1 ? { ...o, title: titled(o.value, {}) } : o))
 const shapes = tilesOf("DISTANCE_FUNCTIONS", "shape")
+// B_LIB's: Babylon's meshes, models and lights
+const babylon = Object.entries(B_OPS).map(([value, def]) => ({ value, title: def.title, babylon: true }))
+const $q = useQuasar()
 const combinations = tilesOf("BOOLEAN_OPS", "combine")
 // the warps and modifiers, but the ones that place a node, which G, R and S own
 const PLACING = /^op(Translate|9?0?Rotate|Scale$|Transform|Affine)/
@@ -72,10 +80,15 @@ const target = () => {
 }
 const shown = computed(() => {
   const n = needle.value?.toLowerCase() ?? ""
-  return { add: shapes, group: combinations, modify: modifiers }[mode.value].filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
+  return { add: [...shapes, ...babylon], group: combinations, modify: modifiers }[mode.value].filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
 })
 const named = (nodes) => (nodes.length === 1 ? nodes[0].name || "the node" : `${nodes.length} nodes`)
 const title = computed(() => ({ add: () => `Add to ${target()?.name || "the scene"}`, group: () => `Group ${named(grouped.value)} in`, modify: () => `Add a modifier to ${named(grouped.value)}` })[mode.value]())
+// the shown tiles in sections: SDF shapes, then Babylon's
+const sections = computed(() => [
+  { title: mode.value === "add" ? "SDF" : "", ops: shown.value.filter((o) => !o.babylon) },
+  { title: "Babylon", ops: shown.value.filter((o) => o.babylon) },
+].filter((g) => g.ops.length))
 const firstOp = computed(() => (needle.value ? shown.value[0] : null))
 // at the pointer, kept within the window
 const placed = computed(() => ({
@@ -87,8 +100,16 @@ function pick(o) {
   const nodes = grouped.value, was = mode.value
   close()
   if (was === "modify") return nodes.forEach((node) => node.addModifier(o.value))
-  const made = was === "group" ? group(sdf.value, nodes, o.value) : sdf.value.addNode(target().id, o.value)
-  if (made) selectOnly(state.value, made.id)
+  const parent = target()
+  const add = (args) => {
+    const made = was === "group" ? group(sdf.value, nodes, o.value) : sdf.value.addNode(parent.id, o.value)
+    if (made && args) Object.assign(made.args, args)
+    if (made) selectOnly(state.value, made.id)
+  }
+  // a model is kept by its URL
+  if (o.value === "bjsGltf")
+    return $q.dialog({ title: "glTF model", message: "The .glb or .gltf file's URL", prompt: { model: "", type: "url" }, cancel: true, dark: true }).onOk((url) => url && add({ url }))
+  add()
 }
 function preview(o) {
   // (raw: an overlay on the scene's nodes, which Vue must not wrap)
@@ -203,6 +224,14 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.section {
+  margin: 8px 2px 4px;
+  font-size: 11px;
+  color: #999;
+}
+.section:first-child {
+  margin-top: 0;
 }
 .none {
   padding: 12px;

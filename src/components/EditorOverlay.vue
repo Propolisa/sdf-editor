@@ -135,7 +135,9 @@
                     v-for="(m, i) in selected.modifiers"
                     :key="i"
                     class="modifier-item q-mb-md q-pa-sm bg-grey-8 rounded"
+                    :style="{ borderLeft: `3px solid ${kindColour(m.op)}` }"
                   >
+                    <img class="modifier-icon" v-bind="opIcon(m.op, true)" alt="" draggable="false" />
                     <!-- Op field -->
                     <span class="text-subtitle2" :class="{ muted: m.hidden?.viewport }">{{ m.def?.title ?? m.op }}</span>
                     <button v-for="v in VISIBILITY" :key="v.kind" type="button" class="visibility" :class="{ off: m.hidden?.[v.kind] }" :aria-label="v.label" :aria-pressed="!m.hidden?.[v.kind]" @click.stop="m.setHidden(v.kind, !m.hidden?.[v.kind])">
@@ -187,6 +189,8 @@ import SidePane from "./SidePane.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
+import { KINDS, opIcon } from "src/lib/op-icons.js"
+import { OPS } from "src/sdf/gen/table.js"
 import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2, Monitor, MonitorOff, Camera, CameraOff } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage, ui } from "src/stores/scenes"
@@ -329,6 +333,9 @@ export default {
   },
 
   methods: {
+    opIcon,
+    // a modifier's kind's hue, as the Scene list and Add menu colour it
+    kindColour: (op) => KINDS[OPS[op]?.kind]?.color ?? "#888",
     pane(which) {
       return { left: this.showSettings, right: this.showSide, both: !this.showSettings && !this.showSide }[which]
     },
@@ -460,6 +467,12 @@ export default {
 .right-hidden > :deep(.q-splitter__separator),
 .right-hidden > :deep(.q-splitter__after) {
   display: none;
+}
+.modifier-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
 }
 .visibility {
   display: inline-grid;

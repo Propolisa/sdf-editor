@@ -243,6 +243,7 @@
 // }
 
 import SD_LIB from './sd-lib'
+import { B_OPS } from './b-lib.js'
 import { compileScene } from './scene-compilation'
 import { Observable } from "@babylonjs/core"
 import { worldOf } from "../sdf/world.js"
@@ -288,7 +289,7 @@ class SDFLibraryFunctionRepr {
     this.onChange = () => { this.scene?.onNeedsRedrawObservable.notifyObservers(true) }
     this.onChangeDepth = () => { this.scene?.onNeedsRedrawDepthObservable.notifyObservers(true) }
     
-    this.def = SD_LIB?.[op]
+    this.def = SD_LIB?.[op] ?? B_OPS[op]
 
     this.args = new Proxy(
       { ...args },
@@ -892,6 +893,7 @@ export class SDFScene {
         break
       }
     }
+    def ??= B_OPS[opName]
     if (!def) {
       throw new Error(`Unknown SD_LIB op "${opName}"`)
     }

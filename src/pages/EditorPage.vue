@@ -59,6 +59,7 @@ import ShadingPie from "src/components/ShadingPie.vue"
 import AddMenu from "src/components/AddMenu.vue"
 import SelectGesture from "src/components/SelectGesture.vue"
 import { createSelectGestures } from "src/lib/select-gestures.js"
+import { babylonNodes } from "src/lib/babylon-nodes.js"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
@@ -402,7 +403,19 @@ function setupScene(sceneData) {
   const holder = createHandle(scene.value, state, sdf)
   const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: () => raymarcher.idPicture() })
   scene.value.onDisposeObservable.add(gestures.stop)
-  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder, gestures)
+  // the tree's Babylon nodes (B_LIB), outlined while selected; a click picks the nearer of them and the SDF
+  const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection })
+  scene.value.onDisposeObservable.add(bjs.dispose)
+  const stopOutlines = watch(() => [state.selection, global_settings.display.shading], bjs.sync)
+  scene.value.onDisposeObservable.add(stopOutlines)
+  const pickNearest = async (x, y) => {
+    const sdfHit = await raymarcher.hitAt(x, y)
+    const hit = scene.value.pick(x, y, (m) => m.isEnabled() && !!bjs.nodeAt(m))
+    if (!hit?.hit) return sdfHit?.id
+    const depth = Vector3.Dot(hit.pickedPoint.subtract(camera.globalPosition), camera.getDirection(Vector3.Forward()))
+    return sdfHit?.id && sdfHit.depth < depth ? sdfHit.id : bjs.nodeAt(hit.pickedMesh)
+  }
+  setupEditorView(scene.value, camera, global_settings, state, sdf, pickNearest, holder, gestures)
   let surface = null
   const meshSurface = () => surface?.setTree(shownTree(sdf, null, global_settings.display.shading === "rendered" ? "render" : "viewport"))
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
