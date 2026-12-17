@@ -24,15 +24,16 @@
 // Blender's Add menu on Shift A in the viewport, at the pointer: every shape as a tile with its picture (drawn ahead of
 // time by scripts/shape-icons.mjs from the Library scene), narrowed as you type. A shape goes into the selected
 // combination, else beside the selected node. On Ctrl G the same menu offers the combinations to group the selection in,
-// the view showing the grouped scene while a tile is under the pointer.
+// the view showing the grouped scene while a tile is under the pointer. Add Modifier offers the warps and modifiers for
+// the selection, shown the same way.
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import SD_LIB from "src/lib/sd-lib"
 import { OPS } from "src/sdf/gen/table.js"
 import { selectOnly } from "src/lib/selection.js"
 import { opIcon } from "src/lib/op-icons.js"
-import { group, groupable, groupedTree } from "src/lib/group.js"
+import { group, groupable, groupedTree, modifiedTree } from "src/lib/group.js"
 
-const props = defineProps({ request: { type: Number, default: 0 }, grouping: { type: Number, default: 0 } })
+const props = defineProps({ request: { type: Number, default: 0 }, grouping: { type: Number, default: 0 }, modifying: { type: Number, default: 0 } })
 const sdf = inject("sdf_scene")
 const state = inject("state")
 // the library's title, or the op's name in words where the title is a description
@@ -49,10 +50,16 @@ const tilesOf = (category, kind) =>
     .map((o, _, all) => (all.filter((p) => p.title === o.title).length > 1 ? { ...o, title: titled(o.value, {}) } : o))
 const shapes = tilesOf("DISTANCE_FUNCTIONS", "shape")
 const combinations = tilesOf("BOOLEAN_OPS", "combine")
+// the warps and modifiers, but the ones that place a node, which G, R and S own
+const PLACING = /^op(Translate|9?0?Rotate|Scale$|Transform|Affine)/
+const modifiers = ["POSITIONING_OPS", "DISPLACEMENT_OPS", "PRIMITIVE_OPS"]
+  .flatMap((category) => [...tilesOf(category, "warp"), ...tilesOf(category, "modify")])
+  .filter((o) => !PLACING.test(o.value))
 
 const open = ref(false)
-// the nodes Ctrl G groups, or null while adding
+// the nodes Ctrl G groups or a modifier goes on, and which of the two; none while adding
 const grouped = ref(null)
+const mode = ref("add")
 const needle = ref("")
 const search = ref(null)
 const at = ref({ x: 0, y: 0 })
@@ -65,9 +72,10 @@ const target = () => {
 }
 const shown = computed(() => {
   const n = needle.value?.toLowerCase() ?? ""
-  return (grouped.value ? combinations : shapes).filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
+  return { add: shapes, group: combinations, modify: modifiers }[mode.value].filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
 })
-const title = computed(() => (grouped.value ? `Group ${grouped.value.length === 1 ? grouped.value[0].name || "the node" : `${grouped.value.length} nodes`} in` : `Add to ${target()?.name || "the scene"}`))
+const named = (nodes) => (nodes.length === 1 ? nodes[0].name || "the node" : `${nodes.length} nodes`)
+const title = computed(() => ({ add: () => `Add to ${target()?.name || "the scene"}`, group: () => `Group ${named(grouped.value)} in`, modify: () => `Add a modifier to ${named(grouped.value)}` })[mode.value]())
 const firstOp = computed(() => (needle.value ? shown.value[0] : null))
 // at the pointer, kept within the window
 const placed = computed(() => ({
@@ -76,19 +84,22 @@ const placed = computed(() => ({
 }))
 
 function pick(o) {
-  const nodes = grouped.value
+  const nodes = grouped.value, was = mode.value
   close()
-  const made = nodes ? group(sdf.value, nodes, o.value) : sdf.value.addNode(target().id, o.value)
+  if (was === "modify") return nodes.forEach((node) => node.addModifier(o.value))
+  const made = was === "group" ? group(sdf.value, nodes, o.value) : sdf.value.addNode(target().id, o.value)
   if (made) selectOnly(state.value, made.id)
 }
 function preview(o) {
   // (raw: an overlay on the scene's nodes, which Vue must not wrap)
-  state.value.preview_tree = o && grouped.value ? markRaw(groupedTree(sdf.value, grouped.value, o.value)) : null
+  const tree = { group: groupedTree, modify: modifiedTree }[mode.value]
+  state.value.preview_tree = o && tree ? markRaw(tree(sdf.value, grouped.value, o.value)) : null
 }
 function close() {
   preview(null)
   open.value = false
   grouped.value = null
+  mode.value = "add"
   needle.value = ""
 }
 function onKey(e) {
@@ -98,9 +109,10 @@ function onKey(e) {
 
 const onMove = (e) => ((pointer.x = e.clientX), (pointer.y = e.clientY))
 const onDown = (e) => open.value && !e.target.closest?.("[data-add-menu]") && close()
-function show(nodes) {
+function show(nodes, as = "add") {
   at.value = { ...pointer }
   grouped.value = nodes
+  mode.value = as
   open.value = true
   nextTick(() => search.value?.focus())
 }
@@ -109,7 +121,14 @@ watch(
   () => props.grouping,
   () => {
     const nodes = groupable(state.value, sdf.value)
-    if (nodes.length) show(nodes)
+    if (nodes.length) show(nodes, "group")
+  },
+)
+watch(
+  () => props.modifying,
+  () => {
+    const nodes = groupable(state.value, sdf.value)
+    if (nodes.length) show(nodes, "modify")
   },
 )
 window.addEventListener("pointermove", onMove, true)

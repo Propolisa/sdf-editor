@@ -129,23 +129,7 @@
               </q-tab-panel>
 
               <q-tab-panel v-if="selected && selected.modifiers" key="selected.id" name="modifiers">
-                <!-- Add-child dropdown, only for group nodes --> 
-                <q-btn-dropdown
-                  ref="dropdowns"
-                  ref-key="i"
-                  dense
-                  dropdown-icon="none"
-                  size="sm"
-                  flat
-                  style="pointer-events: auto"
-                >
-                  <template v-slot:label>
-                    <q-icon name="mdi-plus" />
-                  </template>
-
-                  <!-- pass the index along so the handler knows which to close -->
-                  <LibraryPicker @set-model="(val) => onModifierPick(val, i)" />
-                </q-btn-dropdown>
+                <q-btn dense flat no-caps size="sm" icon="mdi-plus" label="Add Modifier" style="pointer-events: auto" @click="state.modify = (state.modify ?? 0) + 1" />
                 <template v-if="selected?.modifiers?.length">
                   <div
                     v-for="(m, i) in selected.modifiers"
@@ -153,7 +137,10 @@
                     class="modifier-item q-mb-md q-pa-sm bg-grey-8 rounded"
                   >
                     <!-- Op field -->
-                    <span class="text-subtitle2">{{ m.def?.title ?? m.op }}</span>
+                    <span class="text-subtitle2" :class="{ muted: m.hidden?.viewport }">{{ m.def?.title ?? m.op }}</span>
+                    <button v-for="v in VISIBILITY" :key="v.kind" type="button" class="visibility" :class="{ off: m.hidden?.[v.kind] }" :aria-label="v.label" :aria-pressed="!m.hidden?.[v.kind]" @click.stop="m.setHidden(v.kind, !m.hidden?.[v.kind])">
+                      <component :is="m.hidden?.[v.kind] ? v.off : v.on" :size="13" /><q-tooltip>{{ v.label }}</q-tooltip>
+                    </button>
                     <q-btn
                       text-color="white"
                       size="xs"
@@ -193,7 +180,6 @@
 import SD_LIB from "src/lib/sd-lib"
 import { ref, computed, watch as vueWatch, markRaw } from "vue" // only if you still need watch in setup of other comps
 import SceneOutliner from "./SceneOutliner.vue"
-import LibraryPicker from "./LibraryPicker.vue"
 import PropertyField from "./PropertyField.vue"
 import CheatSheetOverlay from "./CheatSheetOverlay.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
@@ -201,7 +187,7 @@ import SidePane from "./SidePane.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
-import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2 } from "lucide-vue-next"
+import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2, Monitor, MonitorOff, Camera, CameraOff } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage, ui } from "src/stores/scenes"
 import ExportDialog from "./ExportDialog.vue"
@@ -226,7 +212,6 @@ export default {
     StorageStatus,
     SceneOutliner,
     PropertyField,
-    LibraryPicker,
     CheatSheetOverlay,
     GlobalSettingsPane,
     SidePane,
@@ -288,6 +273,11 @@ export default {
       // the right side (tree, preview, properties) and the header, as the settings, Blender's N and Ctrl Alt Space
       showSide: storage.prefs.get("side-pane-open", true),
       showHeader: storage.prefs.get("header-open", true),
+      // a modifier's toggles, as Blender's: shown in the viewport, shown when Rendered
+      VISIBILITY: [
+        { kind: "viewport", label: "Show in viewport", on: markRaw(Monitor), off: markRaw(MonitorOff) },
+        { kind: "render", label: "Show when Rendered", on: markRaw(Camera), off: markRaw(CameraOff) },
+      ],
       PANE_TOGGLES: [
         { pane: "left", label: "Settings (T)", icon: markRaw(PanelLeft) },
         { pane: "right", label: "Scene and properties (N)", icon: markRaw(PanelRight) },
@@ -377,13 +367,6 @@ export default {
     },
     
     // —— Modifiers & tree ops ——
-    onModifierPick(val, i) {
-      this.selected.addModifier(val.value)
-      this.$nextTick(() => {
-        const dd = this.$refs.dropdowns[i]
-        dd?.hide?.()
-      })
-    },
 
     findById(id, node = this.sdf_scene.root) {
       if (node.id === id) return node
@@ -477,6 +460,24 @@ export default {
 .right-hidden > :deep(.q-splitter__separator),
 .right-hidden > :deep(.q-splitter__after) {
   display: none;
+}
+.visibility {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ccc;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.visibility.off {
+  color: #666;
+}
+.muted {
+  opacity: 0.55;
 }
 .bare .shell-body > .q-splitter {
   top: var(--ui-gap);

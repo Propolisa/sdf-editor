@@ -37,3 +37,15 @@ export function group(sdf, nodes, op) {
   for (const node of nodes) sdf.moveNode(node.id, made.id, made.children.length)
   return made
 }
+
+/** the tree as adding the modifier op to nodes would leave it, the scene untouched */
+export function modifiedTree(sdf, nodes, op) {
+  const chosen = new Set(nodes.map((n) => n.id))
+  const visit = (n) => {
+    const children = (n.children ?? []).map(visit)
+    const extra = chosen.has(n.id) ? { modifiers: { value: [...n.modifiers, sdf._makeConfigFromLib(op)] } } : {}
+    const same = children.every((c, i) => c === n.children[i])
+    return same && !chosen.has(n.id) ? n : Object.create(n, { children: { value: children }, ...extra })
+  }
+  return visit(sdf.root)
+}

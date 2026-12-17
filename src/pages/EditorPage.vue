@@ -7,7 +7,7 @@
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
         <ShadingPie :request="state.pie ?? 0" />
-        <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" />
+        <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" :modifying="state.modify ?? 0" />
         <SelectGesture />
         <div v-if="notice" class="view-notice">{{ notice }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />

@@ -346,8 +346,20 @@ export class SDFModifier extends SDFLibraryFunctionRepr {
   /**
    * @param {{op: string, args: object}} config
    */
-  constructor({ op, args = {} }, scene, parent = null) {
+  constructor({ op, args = {}, hidden = {} }, scene, parent = null) {
     super(...arguments)
+    // muted, as Blender's modifier toggles: left out where kind (viewport, render) draws
+    this.hidden = { viewport: !!hidden.viewport, render: !!hidden.render }
+  }
+  /** mutes or unmutes this modifier where kind draws: one undo step */
+  setHidden(kind, on) {
+    if (this.hidden[kind] === on) return
+    this.hidden = { ...this.hidden, [kind]: on }
+    this.onChange()
+  }
+  /** its config: op, args, and hidden when muted */
+  config() {
+    return { op: this.op, args: JSON.parse(JSON.stringify(this.args)), ...(this.hidden.viewport || this.hidden.render ? { hidden: { ...this.hidden } } : {}) }
   }
 }
 
@@ -454,7 +466,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
     return {
       ...this.serialize(false),
       id: this.id,
-      modifiers: this.modifiers.map((m) => ({ op: m.op, args: JSON.parse(JSON.stringify(m.args)), id: m.id })),
+      modifiers: this.modifiers.map((m) => ({ ...m.config(), id: m.id })),
       children: this.children.map((c) => c.snapshot()),
     }
   }
@@ -465,10 +477,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
       op: this.op,
       args: { ...this.args },
       material: { ...this.material },
-      modifiers: this.modifiers.map((m) => ({
-        op: m.op,
-        args: { ...m.args },
-      })),
+      modifiers: this.modifiers.map((m) => m.config()),
       // only emit children if deep-cloning
       children: [],
     }

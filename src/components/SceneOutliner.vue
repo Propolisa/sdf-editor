@@ -2,11 +2,8 @@
   <div class="outliner column no-wrap fit" data-outliner>
     <div class="outliner-head row items-center no-wrap">
       <span class="col text-caption">Scene</span>
-      <q-btn ref="adder" flat dense round size="sm" icon="mdi-plus" aria-label="Add">
+      <q-btn flat dense round size="sm" icon="mdi-plus" aria-label="Add" @click="openAdd">
         <q-tooltip>Add to {{ nameOf(addTarget()) }} (Shift A)</q-tooltip>
-        <q-menu ref="addMenu" @hide="restoreFocus">
-          <LibraryPicker :title="`Add to ${nameOf(addTarget())}`" @set-model="add" />
-        </q-menu>
       </q-btn>
     </div>
     <div
@@ -92,6 +89,7 @@
     <q-menu ref="nodeMenu" context-menu touch-position :target="$refs.list" @before-show="menuNode = current()" @hide="afterMenu()">
       <q-list dense style="min-width: 220px">
         <q-item v-close-popup clickable :disable="!isCombine(menuNode)" @click="openAdd"><q-item-section>Add</q-item-section><q-item-section side>Shift A</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="state.modify = (state.modify ?? 0) + 1"><q-item-section>Add Modifier…</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="groupSelection"><q-item-section>Group…</q-item-section><q-item-section side>Ctrl G</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="duplicate(menuNode)"><q-item-section>Duplicate</q-item-section><q-item-section side>Shift D</q-item-section></q-item>
         <q-item v-close-popup clickable @click="later(() => rename(menuNode))"><q-item-section>Rename</q-item-section><q-item-section side>F2</q-item-section></q-item>
@@ -132,7 +130,6 @@ const VISIBILITY = [
 ]
 import { quickExport } from "src/lib/export-code"
 import ExportDialog from "./ExportDialog.vue"
-import LibraryPicker from "./LibraryPicker.vue"
 import { createNodeIcons } from "src/lib/node-icons.js"
 import { KINDS, opIcon } from "src/lib/op-icons.js"
 import { selectOnly, toggle as toggleChosen, selectRange } from "src/lib/selection.js"
@@ -251,7 +248,6 @@ onMounted(() => addEventListener("node-menu", viewportMenu))
 onBeforeUnmount(() => removeEventListener("node-menu", viewportMenu))
 
 const list = ref(null)
-const addMenu = ref(null)
 const restoreFocus = () => list.value?.focus()
 // as Blender's Outliner: a click selects the row alone, Ctrl+click toggles it, Shift+click adds the rows from the active
 // one to it
@@ -281,15 +277,11 @@ const addTarget = () => {
   const node = menuNode.value ?? current()
   return isCombine(node) ? node : node.parent ?? props.root
 }
-const openAdd = () => nextTick(() => addMenu.value?.show())
-function add(picked) {
-  addMenu.value?.hide()
-  if (!picked) return
-  const parent = addTarget()
-  closed.delete(parent.id)
-  const made = sdfScene.value.addNode(parent.id, picked.value)
+// the Add menu, as the viewport's Shift A: it adds into the active node's combination
+const openAdd = () => {
+  closed.delete(addTarget().id)
   menuNode.value = null
-  if (made) select(made)
+  state.value.add = (state.value.add ?? 0) + 1
 }
 function duplicate(node) {
   if (!node?.parent) return

@@ -39,10 +39,12 @@ export function shownTree(sdf, ids, hiddenIn = null) {
 /** the tree without the nodes hidden where kind (viewport, render) draws, each muted with its subtree, and without a
  * combination left empty: null when nothing is left */
 export function unhidden(node, kind) {
-  if (!node.children?.length) return node
-  const children = node.children.filter((c) => !c.hidden?.[kind]).map((c) => unhidden(c, kind)).filter(Boolean)
-  if (!children.length) return null
-  return children.length === node.children.length && children.every((c, i) => c === node.children[i]) ? node : Object.create(node, { children: { value: children } })
+  const all = node.children ?? []
+  const children = all.filter((c) => !c.hidden?.[kind]).map((c) => unhidden(c, kind)).filter(Boolean)
+  if (all.length && !children.length) return null
+  const modifiers = node.modifiers?.filter((m) => !m.hidden?.[kind])
+  const same = children.length === all.length && children.every((c, i) => c === all[i]) && modifiers?.length === node.modifiers?.length
+  return same ? node : Object.create(node, { children: { value: children }, modifiers: { value: modifiers } })
 }
 
 // the ids of the given nodes and everything under them: a selected group outlines all its shapes
