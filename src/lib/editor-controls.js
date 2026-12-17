@@ -1,4 +1,5 @@
 /// BLENDER STYLE EDITING
+import { selectKey } from './select-keys.js'
 import '@babylonjs/core/Debug/debugLayer'
 import {
   Vector2,
@@ -107,16 +108,12 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
         return
       }
 
-      if (lowerKey === 'a' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
-        if (evt.sourceEvent.shiftKey) {
-          evt.sourceEvent.preventDefault()
-          state.add = (state.add ?? 0) + 1
-          return
-        }
-        if (evt.sourceEvent.altKey) deselectAll(state)
-        else selectAll(state, sdf_scene)
+      if (lowerKey === 'a' && evt.sourceEvent.shiftKey && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
+        evt.sourceEvent.preventDefault()
+        state.add = (state.add ?? 0) + 1
         return
       }
+      if (!transformState.mode && selectKey(evt.sourceEvent, state, sdf_scene)) return
 
       // shading as Blender's: Z the pie, Shift+Z Wireframe and back, Alt+Z X-ray
       if (lowerKey === 'z' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey && !evt.sourceEvent.repeat) {

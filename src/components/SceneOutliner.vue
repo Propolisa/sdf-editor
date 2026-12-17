@@ -137,6 +137,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, 
 import { copyToClipboard, useQuasar } from "quasar"
 import { CATALOGUE } from "src/sdf/catalogue.js"
 import { Camera, CameraOff, Eye, EyeOff, Video } from "lucide-vue-next"
+import { selectKey } from "src/lib/select-keys.js"
 
 // a row's toggles, as Blender's Outliner: shown in the viewport, shown when Rendered
 const VISIBILITY = [
@@ -348,6 +349,7 @@ function onKey(event) {
     event.preventDefault()
     return groupSelection()
   }
+  if (selectKey(event, state.value, sdfScene.value)) return
   const node = current(), at = rows.value.findIndex((r) => r.node === node)
   const step = (d) => rows.value[at + d] && select(rows.value[at + d].node)
   const key = event.key

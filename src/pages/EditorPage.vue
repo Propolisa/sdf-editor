@@ -9,6 +9,7 @@
         <ShadingPie :request="state.pie ?? 0" />
         <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" :modifying="state.modify ?? 0" />
         <SelectGesture />
+        <SelectGroupedMenu :request="state.selectGrouped ?? 0" />
         <div v-if="notice" class="view-notice">{{ notice }}</div>
         <div v-if="state.transform_header" class="transform-header" data-transform-header>{{ state.transform_header }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
@@ -60,6 +61,7 @@ import StatsOverlay from "src/components/StatsOverlay.vue"
 import ShadingPie from "src/components/ShadingPie.vue"
 import AddMenu from "src/components/AddMenu.vue"
 import SelectGesture from "src/components/SelectGesture.vue"
+import SelectGroupedMenu from "src/components/SelectGroupedMenu.vue"
 import { createSelectGestures } from "src/lib/select-gestures.js"
 import { babylonNodes } from "src/lib/babylon-nodes.js"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
