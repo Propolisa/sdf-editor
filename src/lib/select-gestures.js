@@ -62,6 +62,8 @@ export function createSelectGestures({ canvas, state, picture }) {
       pointerup: swallow(handlers.up),
       wheel: swallow(handlers.wheel),
       contextmenu: swallow(),
+      // the click a drag's release makes would select again what lies under it
+      click: swallow(),
       keydown: (e) => {
         if (e.key === 'Escape') swallow(() => end(true))(e)
         else if (e.key === 'Enter') swallow(() => end(false))(e)
@@ -70,7 +72,8 @@ export function createSelectGestures({ canvas, state, picture }) {
     const options = { capture: true, passive: false }
     for (const [type, fn] of Object.entries(listeners)) window.addEventListener(type, fn, options)
     const end = (cancelled) => {
-      for (const [type, fn] of Object.entries(listeners)) window.removeEventListener(type, fn, options)
+      // the click comes after the release, in the same task
+      for (const [type, fn] of Object.entries(listeners)) type === 'click' ? setTimeout(() => window.removeEventListener(type, fn, options)) : window.removeEventListener(type, fn, options)
       gesture.value = null
       active = null
       handlers.end?.(cancelled)

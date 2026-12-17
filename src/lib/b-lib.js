@@ -46,7 +46,9 @@ const B_LIB = {
       defaults: { url: '' },
       create(scene, { url }, root) {
         if (!url) return null
-        SceneLoader.ImportMeshAsync('', url, '', scene).then(({ meshes }) =>
+        // a dropped file's data URL names no extension
+        const data = url.startsWith('data:')
+        SceneLoader.ImportMeshAsync('', data ? '' : url, data ? url : '', scene, null, data ? (url.includes('gltf+json') ? '.gltf' : '.glb') : undefined).then(({ meshes }) =>
           meshes.filter((m) => !m.parent).forEach((m) => (root.isDisposed() ? m.dispose() : (m.parent = root))),
         )
         return null

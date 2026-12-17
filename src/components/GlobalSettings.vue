@@ -66,6 +66,7 @@
         <q-toggle v-model="global_settings.display.low_latency" dense dark label="Low latency (may tear)"><q-tooltip v-bind="TIP">Show each frame without the browser compositing it first: input shows sooner, but a frame can tear. WebGL only</q-tooltip></q-toggle>
         <q-toggle v-model="global_settings.display.render_only_on_change" dense dark label="Render only on change"><q-tooltip v-bind="TIP">Draw only after an edit or a camera move, saving power while nothing changes</q-tooltip></q-toggle>
         <q-toggle v-model="global_settings.display.disable_animations" dense dark label="No animations"><q-tooltip v-bind="TIP">Turn off the interface's transitions</q-tooltip></q-toggle>
+        <div class="q-mt-sm"><Segmented :model-value="droppedModel" :options="droppedOptions" label="Dropped model" @update:model-value="setDropped" /><q-tooltip v-bind="TIP">Where a .glb or .gltf dropped on the editor goes: asked each time, added to this scene, or opened as a new scene</q-tooltip></div>
       </Panel>
     </q-scroll-area>
   </div>
@@ -77,11 +78,13 @@ import WorldPanel from "./WorldPanel.vue"
 import NumberField from "./NumberField.vue"
 import Segmented from "./Segmented.vue"
 import Panel from "./Panel.vue"
+import { storage } from "src/stores/scenes"
 export default {
   name: "GlobalSettingsPane",
   components: { WorldPanel, NumberField, Segmented, Panel },
   inject: ["global_settings"],
   // each setting's explanation opens beside it after a short hover
+  data: () => ({ droppedModel: storage.prefs.get("droppedModel", "ask") }),
   created() {
     this.TIP = { delay: 400, anchor: "center right", self: "center left", offset: [8, 0], maxWidth: "240px", class: "text-body2" }
   },
@@ -95,6 +98,11 @@ export default {
       }
     },
     fpsOptions: () => [30, 60, 90, 120].map((fps) => ({ label: String(fps), value: fps })).concat({ label: "Display", value: "display" }),
+    droppedOptions: () => [
+      { label: "Ask", value: "ask" },
+      { label: "Add", value: "add" },
+      { label: "New scene", value: "new" },
+    ],
     debugOptions: () => [
       { label: "Off", value: "none" },
       { label: "Steps", value: "steps" },
@@ -113,6 +121,10 @@ export default {
     }
   },
   methods: {
+    setDropped(how) {
+      this.droppedModel = how
+      storage.prefs.set("droppedModel", how)
+    },
     /**
      * Enable or disable CSS transitions site-wide by toggling
      * the `.notransition` class on <body>.

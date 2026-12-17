@@ -26,9 +26,21 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
   // We'll work with sphereGlass as the selected mesh.
   var selectedMesh = null
 
+  // the header Blender shows while transforming: the amount, typed text in brackets, and the constraint
+  const metres = (v) => `${v.toFixed(4)} m`
+  function headerOf({ mode, axis, local, shown, inputStr }) {
+    const along = axis ? ` along ${local ? "local" : "global"} ${axis.toUpperCase()}` : ""
+    const typed = inputStr ? `[${inputStr}|] = ` : ""
+    if (Array.isArray(shown)) return `D: ${shown.map(metres).join(" | ")} (${metres(Math.hypot(...shown))})`
+    if (mode === "translate") return `D: ${typed}${metres(shown)} (${metres(Math.abs(shown))})${along}`
+    if (mode === "rotate") return `Rot: ${typed}${shown.toFixed(2)}°${along}`
+    return axis ? `Scale: ${typed}${shown.toFixed(4)}${along}` : `Scale X: ${typed}${shown.toFixed(4)}  Y: ${shown.toFixed(4)}  Z: ${shown.toFixed(4)}`
+  }
+
   function TransformState() {
     holder?.release()
     state.transforming = false
+    state.transform_header = ""
     return {
       mode: null, // "rotate", "scale", "translate"
       axis: null, // "x", "y", "z" or null
@@ -56,8 +68,9 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     const t = transformState
     if (!t.mode || !t.tool) return
     const typed = t.inputStr !== ''
+    if (typed || t.current) t.shown = t.tool.set({ mode: t.mode, axis: t.axis, local: t.local, amount: typed ? t.amount : undefined, from: t.from, to: t.current })
+    state.transform_header = headerOf({ ...t, shown: t.shown ?? (t.mode === 'scale' ? 1 : 0) })
     if (!typed && !t.current) return
-    t.shown = t.tool.set({ mode: t.mode, axis: t.axis, local: t.local, amount: typed ? t.amount : undefined, from: t.from, to: t.current })
     sdf_scene.onNeedsRedrawObservable.notifyObservers(true)
   }
 

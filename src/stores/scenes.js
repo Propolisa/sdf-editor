@@ -4,6 +4,7 @@
 import { reactive, shallowRef } from "vue"
 import localforage from "localforage"
 import { createProjectStorage } from "@propolisa/project-storage"
+import { B_OPS } from "src/lib/b-lib.js"
 import { SCENES } from "src/lib/scenes.js"
 import { IMPORTED } from "src/lib/scenes/imported/index.js"
 import { OPS } from "src/sdf/gen/table.js"
@@ -35,7 +36,7 @@ const load = (doc, opened = true) => {
 // the scene without nodes and modifiers of kinds this editor lacks, each kind left out reported once
 function known(doc) {
   const unknown = new Map()
-  const kept = (n) => OPS[n.op] || void unknown.set(n.op, (unknown.get(n.op) ?? 0) + 1)
+  const kept = (n) => OPS[n.op] || B_OPS[n.op] || void unknown.set(n.op, (unknown.get(n.op) ?? 0) + 1)
   const prune = (n) => {
     if (n.modifiers) n.modifiers = n.modifiers.filter(kept)
     if (n.children) n.children = n.children.filter(kept).map(prune)
@@ -112,6 +113,20 @@ export async function sceneOf(file) {
   } catch {
     return null
   }
+}
+// a dropped glTF model, kept in the scene by its bytes as a data URL: added at the root of this scene, or opened as a
+// new scene holding only it, as the user chose ('add' or 'new')
+export const isModel = (file) => /\.(glb|gltf)$/i.test(file.name)
+export async function openModel(file, how) {
+  const url = await new Promise((resolve) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result)
+    reader.readAsDataURL(file)
+  })
+  const name = file.name.replace(/\.(glb|gltf)$/i, "")
+  if (how === "add" && editor?.addModel) return editor.addModel(url, name)
+  const model = { ...B_OPS.bjsGltf.getInstance(), args: { url }, name, id: 2 }
+  return newScene({ op: "opUnion", args: { k: 0 }, id: 1, name: "Scene", modifiers: [], children: [model] }, name)
 }
 export const opensAsScene = (file) => /\.json$/i.test(file.name) || file.type === "application/json"
 export async function openProject(id) {

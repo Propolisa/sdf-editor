@@ -10,6 +10,7 @@
         <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" :modifying="state.modify ?? 0" />
         <SelectGesture />
         <div v-if="notice" class="view-notice">{{ notice }}</div>
+        <div v-if="state.transform_header" class="transform-header" data-transform-header>{{ state.transform_header }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
@@ -63,7 +64,7 @@ import { babylonNodes } from "src/lib/babylon-nodes.js"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
-import { followActive, createHandle } from "src/lib/selection.js"
+import { followActive, createHandle, selectOnly } from "src/lib/selection.js"
 import { createFramePacing } from "src/lib/frame-pacing.js"
 import { setupTouch } from "src/lib/touch-controls.js"
 import { frameTree } from "src/lib/framing.js"
@@ -365,7 +366,14 @@ function setupScene(sceneData) {
   })
   const stopClipboard = nodesClipboard(state, () => reactiveScene)
   thisScene.onDisposeObservable.add(stopClipboard)
-  const detach = attachEditor({ snapshot, flush: flushEdit, thumbnail: () => nextFrameThumbnail(thisScene.getEngine()) })
+  // a model added at the root, selected
+  const addModel = (url, name) => {
+    const made = sdf.addNode(sdf.root.id, "bjsGltf")
+    Object.assign(made.args, { url })
+    made.name = name
+    selectOnly(state, made.id)
+  }
+  const detach = attachEditor({ snapshot, addModel, flush: flushEdit, thumbnail: () => nextFrameThumbnail(thisScene.getEngine()) })
   thisScene.onDisposeObservable.add(() => {
     clearTimeout(settling)
     detach()
@@ -401,12 +409,12 @@ function setupScene(sceneData) {
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, new Vector3(0, 1, 0), sdf, global_settings, state)
   const holder = createHandle(scene.value, state, sdf)
-  const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: () => raymarcher.idPicture() })
+  const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: async () => bjs.paint(await raymarcher.idPicture()) })
   scene.value.onDisposeObservable.add(gestures.stop)
   // the tree's Babylon nodes (B_LIB), outlined while selected; a click picks the nearer of them and the SDF
-  const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection })
+  const bjs = babylonNodes({ scene: scene.value, sdf, hiddenIn: () => (global_settings.display.shading === "rendered" ? "render" : "viewport"), selected: () => state.selection, active: () => state.selected_shape_id, outline: () => global_settings.display.outline })
   scene.value.onDisposeObservable.add(bjs.dispose)
-  const stopOutlines = watch(() => [state.selection, global_settings.display.shading], bjs.sync)
+  const stopOutlines = watch(() => [state.selection, state.selected_shape_id, global_settings.display.shading], bjs.sync)
   scene.value.onDisposeObservable.add(stopOutlines)
   const pickNearest = async (x, y) => {
     const sdfHit = await raymarcher.hitAt(x, y)
@@ -608,6 +616,24 @@ provide(
 )
 provide("viewport", viewport)
 </script>
+
+<style>
+.transform-header {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(30, 30, 30, 0.85);
+  color: #e6e6e6;
+  font: 13px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+</style>
 
 <style scoped>
 .viewport-canvas {

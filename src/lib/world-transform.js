@@ -67,7 +67,7 @@ export function worldTransform({ scene, camera, nodes }) {
     }
   }
 
-  /** places the nodes; returns the amount shown (distance, degrees or factor) */
+  /** places the nodes; returns the amount shown (distance, degrees or factor; a free move's world delta) */
   function set({ mode, axis, local, amount, from, to }) {
     const active = targets[0]
     if (!active) return 0
@@ -76,7 +76,7 @@ export function worldTransform({ scene, camera, nodes }) {
       if (!axis && !typed) {
         const delta = unproject(to.x, to.y, centre.z).subtract(unproject(from.x, from.y, centre.z))
         place(() => Matrix.Translation(delta.x, delta.y, delta.z))
-        return delta.length()
+        return delta.asArray()
       }
       const name = axis ?? 'x', dir = axisOf(active, name, local)
       const screen = flat(project(pivot.add(dir))).subtract(flat(centre))

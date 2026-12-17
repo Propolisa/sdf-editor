@@ -1,53 +1,97 @@
 // The tree's B_LIB nodes as Babylon objects: each under a root at its node's world matrix (its handle's local times
 // its ancestors'), so it moves with the groups it sits in; made again when its args change, unless its op updates in
-// place. They take the tree's hiding, and an outline while selected. Synced when the tree changes, not each frame.
-import { Color3, TransformNode } from '@babylonjs/core'
+// place. They take the tree's hiding, the SDF's selection outline and its box, circle and lasso select. Synced when the
+// tree or selection changes, not each frame.
+import { Color3, TransformNode, Vector3 } from '@babylonjs/core'
 import { B_OPS } from './b-lib.js'
 import { parentWorld } from './world-transform.js'
 import { babylonMaterial } from 'src/sdf/babylon/pbr.js'
 
-const SELECTED = Color3.FromHexString('#f2a65a')
+// the SDF outline's oranges (src/sdf/babylon/raymarch.js): the active node's light, the other selected ones' dark
+const ACTIVE = new Color3(1.0, 0.667, 0.251)
+const SELECTED = new Color3(0.945, 0.345, 0.0)
 
-/** sdf: the tree; hiddenIn(): which hiding counts ('viewport' or 'render'); selected(): the outlined ids. Returns
- * { nodeAt(mesh), sync(), dispose() } */
-export function babylonNodes({ scene, sdf, hiddenIn, selected }) {
+/** sdf: the tree; hiddenIn(): which hiding counts ('viewport' or 'render'); selected(): the selected ids; active(): the
+ * active id; outline(): its width in pixels. Returns { nodeAt(mesh), paint(picture), sync(), dispose() } */
+export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline }) {
   const made = new Map()
+  let outlined = []
 
   function place(node, one) {
     const handle = scene.getMeshByName('node_' + node.id)
-    const world = (handle ? handle.computeWorldMatrix(true) : null)?.multiply(parentWorld(scene, node))
+    const world = handle?.computeWorldMatrix(true).multiply(parentWorld(scene, node))
     const key = world?.m.join()
     if (world && key !== one.world) (one.root.freezeWorldMatrix(world), (one.world = key))
   }
 
   function sync() {
-    const seen = new Set(), outlined = new Set(selected())
+    const seen = new Set(), chosen = new Set(selected())
+    outlined = []
     const walk = (node, hidden, lit) => {
       hidden ||= !!node.hidden?.[hiddenIn()]
-      lit ||= outlined.has(node.id)
+      if (chosen.has(node.id)) lit = node.id === active() ? ACTIVE : lit === ACTIVE ? ACTIVE : SELECTED
       const type = B_OPS[node.op]
       if (type) {
         seen.add(node.id)
         const key = JSON.stringify([node.args, node.material])
         let one = made.get(node.id)
-        if (one && one.key !== key && type.update && !type.material) (type.update(one.object, node.args), (one.key = key))
+        if (one && one.key !== key && type.update) (type.update(one.object, node.args), (one.key = key))
         if (!one || one.key !== key) {
           one?.root.dispose()
           const root = new TransformNode('bjs_' + node.id, scene)
           root.metadata = { sdfNode: node.id }
           one = { key, root, object: type.create(scene, node.args, root), world: null }
+          made.set(node.id, one)
           // a mesh of its own takes the node's material, as an SDF shape's surface does
           if (node.material?.r !== undefined) for (const m of root.getChildMeshes()) m.material = babylonMaterial(scene, root.name, node.material)
-          made.set(node.id, one)
         }
         place(node, one)
         one.root.setEnabled(!hidden)
-        for (const m of one.root.getChildMeshes()) Object.assign(m, { renderOutline: lit, outlineColor: SELECTED, outlineWidth: 0.02, isPickable: true })
+        for (const m of one.root.getChildMeshes()) {
+          Object.assign(m, { renderOutline: !!lit, outlineColor: lit || SELECTED, isPickable: true })
+          if (lit) outlined.push(m)
+        }
       }
       for (const c of node.children ?? []) walk(c, hidden, lit)
     }
-    walk(sdf.root, false, false)
+    walk(sdf.root, false, null)
     for (const [id, one] of made) if (!seen.has(id)) (one.root.dispose(), made.delete(id))
+  }
+
+  // an outline as wide on screen as the SDF's: a pixel's size at each outlined mesh's distance, in its own units
+  const widen = scene.onBeforeRenderObservable.add(() => {
+    const camera = scene.activeCamera
+    if (!outlined.length || !camera) return
+    const pixel = (2 * Math.tan(camera.fov / 2)) / scene.getEngine().getRenderHeight()
+    for (const m of outlined) {
+      const scale = m.getWorldMatrix().getRow(0).toVector3().length() || 1
+      m.outlineWidth = (outline() * pixel * Vector3.Distance(camera.globalPosition, m.getBoundingInfo().boundingSphere.centerWorld)) / scale / 2
+    }
+  })
+
+  /** picture ({width, height, ids}, the SDF's ids by pixel) with the shown Babylon meshes' triangles painted in by
+   * their node's id, for box, circle and lasso select */
+  function paint(picture) {
+    if (!picture) return picture
+    const { width, height, ids } = picture
+    const transform = scene.getTransformMatrix(), viewport = { x: 0, y: 0, width, height }
+    const at = new Vector3()
+    for (const one of made.values()) {
+      if (!one.root.isEnabled()) continue
+      const id = one.root.metadata.sdfNode
+      for (const m of one.root.getChildMeshes()) {
+        const positions = m.getVerticesData('position'), indices = m.getIndices()
+        if (!positions || !indices) continue
+        const world = m.computeWorldMatrix(true)
+        const screen = []
+        for (let i = 0; i < positions.length; i += 3) {
+          Vector3.ProjectToRef(at.set(positions[i], positions[i + 1], positions[i + 2]), world, transform, viewport, at)
+          screen.push(at.x, at.y, at.z)
+        }
+        for (let t = 0; t < indices.length; t += 3) fill(screen, indices[t], indices[t + 1], indices[t + 2], width, height, ids, id)
+      }
+    }
+    return picture
   }
 
   const changed = sdf.onNeedsRedrawObservable.add(sync)
@@ -55,10 +99,28 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected }) {
   return {
     /** the tree node a picked mesh belongs to, or 0 */
     nodeAt: (mesh) => { for (let m = mesh; m; m = m.parent) if (m.metadata?.sdfNode) return m.metadata.sdfNode; return 0 },
+    paint,
     sync,
     dispose() {
       sdf.onNeedsRedrawObservable.remove(changed)
+      scene.onBeforeRenderObservable.remove(widen)
       for (const one of made.values()) one.root.dispose()
     },
   }
+}
+
+// a projected triangle's pixels set to id, those whose centres it covers (z outside 0..1 lies off the view's depth)
+function fill(s, a, b, c, width, height, ids, id) {
+  const [ax, ay, az, bx, by, bz, cx, cy, cz] = [a, b, c].flatMap((i) => [s[3 * i], s[3 * i + 1], s[3 * i + 2]])
+  if ([az, bz, cz].some((z) => z < 0 || z > 1)) return
+  const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+  if (!area) return
+  const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(width - 1, Math.ceil(Math.max(ax, bx, cx)))
+  const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(height - 1, Math.ceil(Math.max(ay, by, cy)))
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      const px = x + 0.5, py = y + 0.5
+      const u = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area, v = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area
+      if (u >= 0 && v >= 0 && u + v <= 1) ids[y * width + x] = id
+    }
 }
