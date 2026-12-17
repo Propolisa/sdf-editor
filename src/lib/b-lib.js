@@ -3,6 +3,7 @@
 // from a Babylon instance of its class. create() makes the object under the root src/lib/babylon-nodes.js places.
 import { Color3, DirectionalLight, EngineStore, Mesh, MeshBuilder, PointLight, SceneLoader, SpotLight, TransformNode, Vector3 } from '@babylonjs/core'
 import '@babylonjs/loaders/glTF'
+import { assetUrl } from './assets.js'
 
 // an arg's type as SD_LIB's from a Babylon value: a string, a colour or vector (vec3f), else a number
 const typeOf = (v) => (typeof v === 'string' ? 'string' : v instanceof Color3 || v instanceof Vector3 ? 'vec3f' : 'f32')
@@ -74,9 +75,11 @@ const B_LIB = {
       defaults: { url: '' },
       create(scene, { url }, root) {
         if (!url) return null
-        // a dropped file's data URL names no extension
-        const data = url.startsWith('data:')
-        SceneLoader.ImportMeshAsync('', data ? '' : url, data ? url : '', scene, null, data ? (url.includes('gltf+json') ? '.gltf' : '.glb') : undefined).then(({ meshes }) =>
+        // an asset's object URL names no extension: its name does
+        const kind = url.match(/^asset:.*(\.gltf|\.glb)$/)?.[1]
+        const at = assetUrl(url)
+        if (!at) return null
+        SceneLoader.ImportMeshAsync('', kind ? '' : at, kind ? at : '', scene, null, kind).then(({ meshes }) =>
           meshes.filter((m) => !m.parent).forEach((m) => (root.isDisposed() ? m.dispose() : (m.parent = root))),
         )
         return null

@@ -72,13 +72,15 @@
         </span>
         <input
           v-if="renaming === r.node.id"
-          :ref="focusInput"
           class="rename"
-          v-model="draft"
+          :value="draft"
+          @input="draft = $event.target.value"
           aria-label="Name"
+          @vue:mounted="({ el }) => (el.focus(), el.select())"
           @click.stop
-          @keydown.stop.enter="$event.target.blur()"
-          @keydown.stop.esc="renaming = null"
+          @keydown.stop
+          @keydown.enter="$event.target.blur()"
+          @keydown.esc="renaming = null"
           @blur="finishRename(r.node, $event)"
         />
         <span v-else class="name ellipsis">{{ nameOf(r.node) }}</span>
@@ -327,12 +329,6 @@ const afterMenu = () => {
 // the name as typed, apart from the row: a row drawn again mid-edit (its thumbnail, say) keeps it
 const draft = ref("")
 const rename = (node) => ((draft.value = node ? nameOf(node) : ""), (renaming.value = node?.id ?? null))
-const focusInput = (el) => {
-  if (el && document.activeElement !== el) {
-    el.focus()
-    el.select()
-  }
-}
 function finishRename(node, event) {
   if (renaming.value !== node.id) return
   renaming.value = null

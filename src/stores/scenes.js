@@ -5,6 +5,7 @@ import { reactive, shallowRef } from "vue"
 import localforage from "localforage"
 import { createProjectStorage } from "@propolisa/project-storage"
 import { B_OPS } from "src/lib/b-lib.js"
+import { addAsset, assetsOf, fromDataUrls, loadAssets } from "src/lib/assets.js"
 import { SCENES } from "src/lib/scenes.js"
 import { IMPORTED } from "src/lib/scenes/imported/index.js"
 import { OPS } from "src/sdf/gen/table.js"
@@ -42,12 +43,12 @@ function known(doc) {
     if (n.children) n.children = n.children.filter(kept).map(prune)
     return n
   }
-  if (kept(doc)) prune(doc)
+  if (kept(doc)) fromDataUrls(prune(doc))
   for (const [op, n] of unknown) report(`${doc.name ?? "This scene"}: ${n} ${op} left out, a kind this editor does not know`)
   return doc
 }
 
-export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: (doc) => load(doc, false), thumbnail: () => editor?.thumbnail() ?? null })
+export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, blobs: assetsOf, deserialize: (data, { blob }) => loadAssets(data, blob), received: (doc) => load(doc, false), thumbnail: () => editor?.thumbnail() ?? null })
 export const status = shallowRef(storage.getState())
 storage.subscribe((s) => (status.value = s))
 
@@ -114,15 +115,11 @@ export async function sceneOf(file) {
     return null
   }
 }
-// a dropped glTF model, kept in the scene by its bytes as a data URL: added at the root of this scene, or opened as a
-// new scene holding only it, as the user chose ('add' or 'new')
+// a dropped glTF model, its bytes kept as an asset beside the scene: added at the root of this scene, or opened as a new
+// scene holding only it, as the user chose ('add' or 'new')
 export const isModel = (file) => /\.(glb|gltf)$/i.test(file.name)
 export async function openModel(file, how) {
-  const url = await new Promise((resolve) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(reader.result)
-    reader.readAsDataURL(file)
-  })
+  const url = addAsset(new Uint8Array(await file.arrayBuffer()), /\.gltf$/i.test(file.name) ? "gltf" : "glb")
   const name = file.name.replace(/\.(glb|gltf)$/i, "")
   if (how === "add" && editor?.addModel) return editor.addModel(url, name)
   const model = { ...B_OPS.bjsGltf.getInstance(), args: { url }, name, id: 2 }
