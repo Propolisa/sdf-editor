@@ -122,7 +122,7 @@ float tent(float x) {
 }`,
 }
 const RESOLVE_UNIFORMS = ['region', 'view', 'jitter', 'eyeInverse', 'eye', 'eyeForward', 'previous', 'fresh']
-const COMPOSE_UNIFORMS = ['blank', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+const COMPOSE_UNIFORMS = ['blank', 'selectionShown', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase', 'sdfVolume']
 // the light pass also reads the march's targets and the meshes' depth
 const LIGHT_SAMPLERS = [...MARCH_SAMPLERS, 'sdfHit', 'sdfHitSurface', 'meshDepth']
@@ -536,6 +536,7 @@ uniform accumRegion: vec2f;
 uniform selected: f32;
 uniform hovered: f32;
 uniform outline: f32;
+uniform selectionShown: f32;
 uniform view: vec2f;
 uniform edges: f32;
 uniform blank: f32;
@@ -652,10 +653,30 @@ fn accumAt(uv: vec2f) -> vec4f {
   let t = fract(f);
   return mix(mix(accumTexel(b), accumTexel(b + vec2i(1, 0)), t.x), mix(accumTexel(b + vec2i(0, 1)), accumTexel(b + vec2i(1, 1)), t.x), t.y);
 }
+// the shape id at px, also when Babylon lights the SDF (blank): the outline's
+fn idAt(px: vec2i) -> f32 {
+  return textureLoad(sdfMarch, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0).z;
+}
 fn marchAt(px: vec2i) -> vec4f {
   if (uniforms.blank > 0.5) { return vec4f(0.0, 0.0, 0.0, 3e38); }
   let size = vec2i(uniforms.region);
   return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
+}
+// the surface's view depth at uv: the march's four nearest samples on m's shape blended, so a march smaller than the
+// view gives the Wireframe lattice a smooth surface rather than steps that shift as the view moves
+fn depthAt(uv: vec2f, m: vec4f) -> f32 {
+  let t = uv * uniforms.region - 0.5;
+  let base = vec2i(floor(t));
+  let f = t - floor(t);
+  var sum = 0.0;
+  var weight = 0.0;
+  for (var k = 0; k < 4; k++) {
+    let o = vec2i(k & 1, k >> 1);
+    let s = marchAt(base + o);
+    let w = select(1.0 - f.x, f.x, o.x == 1) * select(1.0 - f.y, f.y, o.y == 1);
+    if (s.z == m.z && abs(s.w - m.w) < 0.05 * abs(m.w) + 1e-3) { sum += w * s.w; weight += w; }
+  }
+  return select(m.w, sum / weight, weight > 1e-4);
 }
 // a world point in the space of the shape with this id, so the Wireframe lattice moves with it
 fn inFrame(id: f32, p: vec3f) -> vec3f {
@@ -693,7 +714,7 @@ fn selectedAt(uv: vec2f, primary: bool) -> f32 {
   let f = uv * uniforms.region - 0.5;
   let base = vec2i(floor(f));
   let t = fract(f);
-  let p = vec4f(picked(marchAt(base).z, primary), picked(marchAt(base + vec2i(1, 0)).z, primary), picked(marchAt(base + vec2i(0, 1)).z, primary), picked(marchAt(base + vec2i(1, 1)).z, primary));
+  let p = vec4f(picked(idAt(base), primary), picked(idAt(base + vec2i(1, 0)), primary), picked(idAt(base + vec2i(0, 1)), primary), picked(idAt(base + vec2i(1, 1)), primary));
   return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
 }
 // how strongly uv lies on the outline, inside the selected shapes' edge
@@ -725,7 +746,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   let floorGrid = gridAt(input.vUV);
   let ray = rayAt(input.vUV);
   // the lattice traced on the surface in Wireframe, wire.x apart
-  let lattice = inFrame(m.z, ray[0] + ray[1] * ((min(m.w, 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
+  let lattice = inFrame(m.z, ray[0] + ray[1] * ((min(select(depthAt(input.vUV, m), m.w, exact.y >= 0.0), 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
   let latticeWidth = max(fwidth(lattice), vec3f(1e-6));
   let latticeLines = vec3f(1.0) - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, vec3f(1.0));
   let contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
@@ -769,7 +790,7 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
       colour = vec4f(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
     }
   }
-  if (!wireframe) {
+  if (!wireframe && (uniforms.shading < 1.5 || uniforms.selectionShown > 0.5)) {
     colour = mix(colour, vec4f(${SELECTED}, 1.0), outlineAt(input.vUV, false));
     colour = mix(colour, vec4f(${ACTIVE}, 1.0), outlineAt(input.vUV, true));
   }
@@ -1158,6 +1179,7 @@ uniform vec2 accumRegion;
 uniform float selected;
 uniform float hovered;
 uniform float outline;
+uniform float selectionShown;
 uniform vec2 view;
 uniform float edges;
 uniform float blank;
@@ -1198,6 +1220,21 @@ vec4 premultiplied(vec4 m) {
   float a = m.z > 0.5 ? m.y : 0.0;
   return vec4(unpackColour(m.x) * a, a);
 }
+// the surface's view depth at uv: the march's four nearest samples on m's shape blended, so a march smaller than the
+// view gives the Wireframe lattice a smooth surface rather than steps that shift as the view moves
+float depthAt(vec2 uv, vec4 m) {
+  vec2 t = uv * region - 0.5;
+  ivec2 base = ivec2(floor(t));
+  vec2 f = t - floor(t);
+  float sum = 0.0, weight = 0.0;
+  for (int k = 0; k < 4; k++) {
+    ivec2 o = ivec2(k & 1, k >> 1);
+    vec4 s = marchAt(base + o);
+    float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+    if (s.z == m.z && abs(s.w - m.w) < 0.05 * abs(m.w) + 1e-3) { sum += w * s.w; weight += w; }
+  }
+  return weight > 1e-4 ? sum / weight : m.w;
+}
 // a world point in the space of the shape with this id, so the Wireframe lattice moves with it
 vec3 inFrame(float id, vec3 p) {
   int i = int(id);
@@ -1210,6 +1247,9 @@ vec3 inFrame(float id, vec3 p) {
 }
 vec4 hiddenAt(ivec2 px) {
   return uintBitsToFloat(texelFetch(sdfHidden, clamp(px, ivec2(0), ivec2(region) - 1), 0));
+}
+float idAt(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), ivec2(region) - 1), 0)).z;
 }
 vec4 marchAt(ivec2 px) {
   if (blank > 0.5) return vec4(0.0, 0.0, 0.0, 3e38);
@@ -1301,7 +1341,7 @@ float selectedAt(vec2 uv, bool primary) {
   vec2 f = uv * region - 0.5;
   ivec2 base = ivec2(floor(f));
   vec2 t = fract(f);
-  vec4 p = vec4(picked(marchAt(base).z, primary), picked(marchAt(base + ivec2(1, 0)).z, primary), picked(marchAt(base + ivec2(0, 1)).z, primary), picked(marchAt(base + ivec2(1, 1)).z, primary));
+  vec4 p = vec4(picked(idAt(base), primary), picked(idAt(base + ivec2(1, 0)), primary), picked(idAt(base + ivec2(0, 1)), primary), picked(idAt(base + ivec2(1, 1)), primary));
   return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
 }
 vec4 hiddenOutline(vec2 uv, ivec2 view) {
@@ -1340,7 +1380,7 @@ void main(void) {
   vec3 rayDir;
   rayAt(vUV, rayOrigin, rayDir);
   // the lattice traced on the surface in Wireframe, wire.x apart
-  vec3 lattice = inFrame(m.z, rayOrigin + rayDir * ((min(m.w, 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
+  vec3 lattice = inFrame(m.z, rayOrigin + rayDir * ((min(exact.y >= 0.0 ? m.w : depthAt(vUV, m), 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
   vec3 latticeWidth = max(fwidth(lattice), vec3(1e-6));
   vec3 latticeLines = 1.0 - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, 1.0);
   float contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
@@ -1382,7 +1422,7 @@ void main(void) {
       colour = vec4(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
     }
   }
-  if (!wireframe) {
+  if (!wireframe && (shading < 1.5 || selectionShown > 0.5)) {
     colour = mix(colour, vec4(${SELECTED}, 1.0), outlineAt(vUV, false));
     colour = mix(colour, vec4(${ACTIVE}, 1.0), outlineAt(vUV, true));
   }
@@ -1632,10 +1672,12 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   }
   // the cells uploaded through one buffer as tall as the texture, which only grows: an edit allocates nothing
   let padded = null
+  // (a texture as tall as the cells, in steps of two: a device build's room is far taller than a CPU's few rows, and
+  // uploading it all stalls the page)
   function setCells(data) {
     cells = data
-    const height = data.length / 4 / CELLS_WIDTH
-    if (!cellsTexture || cellsTexture.height < height) cellsTexture = cellsOf(height)
+    const height = 2 ** Math.ceil(Math.log2(data.length / 4 / CELLS_WIDTH))
+    if (cellsTexture?.height !== height) cellsTexture = cellsOf(height)
     if (padded?.length !== 4 * CELLS_WIDTH * cellsTexture.height) padded = new Uint32Array(4 * CELLS_WIDTH * cellsTexture.height)
     padded.set(data)
     padded.fill(0, data.length)
@@ -2135,6 +2177,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat2('accumRegion', ...(resolved ? [engine.getRenderWidth(true), engine.getRenderHeight(true)] : [size().width, size().height]))
     // lit by Babylon, the SDF's colour is drawn in the scene's own pass
     e.setFloat('blank', lit() ? 1 : 0)
+    e.setFloat('selectionShown', settings().rendered_selection === false ? 0 : 1)
     e.setFloat('edges', edged && ready ? 1 : 0)
     const world = camera.getWorldMatrix()
     e.setMatrix('eyeInverse', camera.getTransformationMatrix().clone().invert())
@@ -2301,6 +2344,16 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       else camera.detachPostProcess(composer)
     },
     hovered: () => hovered,
+    /** the shape id at each pixel of the march's picture, rows from the top: { width, height, ids }, or null */
+    async idPicture() {
+      if (!target) return null
+      const { width, height } = size()
+      const floats = await read(target.texture, 0, 0, width, height)
+      if (!floats) return null
+      const ids = new Uint32Array(width * height)
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) ids[(height - 1 - y) * width + x] = floats[4 * (y * width + x) + 2]
+      return { width, height, ids }
+    },
     testVariants,
     /** the march's picture, a texel for each of its pixels from the corner */
     marched: () => target?.texture ?? null,

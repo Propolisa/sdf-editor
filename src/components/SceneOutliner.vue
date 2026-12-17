@@ -62,7 +62,7 @@
           v-if="renaming === r.node.id"
           :ref="focusInput"
           class="rename"
-          :value="nameOf(r.node)"
+          v-model="draft"
           aria-label="Name"
           @click.stop
           @keydown.stop.enter="$event.target.blur()"
@@ -76,6 +76,11 @@
         <span class="col" />
         <span v-if="r.badge" class="badge">{{ r.badge }}</span>
         <span v-if="r.swatch" class="swatch" :style="{ background: r.swatch }" />
+        <template v-if="r.node.parent">
+          <button v-for="v in VISIBILITY" :key="v.kind" type="button" class="visibility" :class="{ off: r.node.hidden?.[v.kind] }" :aria-label="v.label" :aria-pressed="!r.node.hidden?.[v.kind]" @click.stop="r.node.setHidden(v.kind, !r.node.hidden?.[v.kind])">
+            <component :is="r.node.hidden?.[v.kind] ? v.off : v.on" :size="13" /><q-tooltip>{{ v.label }}</q-tooltip>
+          </button>
+        </template>
         <span v-if="coarse && r.node.parent" class="grip" aria-label="Drag to move" @pointerdown="(e) => gripDown(e, r)" @click.stop>
           <q-icon name="mdi-drag-horizontal-variant" />
         </span>
@@ -87,6 +92,7 @@
     <q-menu ref="nodeMenu" context-menu touch-position :target="$refs.list" @before-show="menuNode = current()" @hide="afterMenu()">
       <q-list dense style="min-width: 220px">
         <q-item v-close-popup clickable :disable="!isCombine(menuNode)" @click="openAdd"><q-item-section>Add</q-item-section><q-item-section side>Shift A</q-item-section></q-item>
+        <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="groupSelection"><q-item-section>Group…</q-item-section><q-item-section side>Ctrl G</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="duplicate(menuNode)"><q-item-section>Duplicate</q-item-section><q-item-section side>Shift D</q-item-section></q-item>
         <q-item v-close-popup clickable @click="later(() => rename(menuNode))"><q-item-section>Rename</q-item-section><q-item-section side>F2</q-item-section></q-item>
         <q-item v-close-popup clickable :disable="!menuNode?.parent" @click="remove(menuNode)"><q-item-section>Delete</q-item-section><q-item-section side>X</q-item-section></q-item>
@@ -117,6 +123,13 @@
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue"
 import { copyToClipboard, useQuasar } from "quasar"
 import { CATALOGUE } from "src/sdf/catalogue.js"
+import { Camera, CameraOff, Eye, EyeOff } from "lucide-vue-next"
+
+// a row's toggles, as Blender's Outliner: shown in the viewport, shown when Rendered
+const VISIBILITY = [
+  { kind: "viewport", label: "Show in viewport (H hides)", on: Eye, off: EyeOff },
+  { kind: "render", label: "Show when Rendered", on: Camera, off: CameraOff },
+]
 import { quickExport } from "src/lib/export-code"
 import ExportDialog from "./ExportDialog.vue"
 import LibraryPicker from "./LibraryPicker.vue"
@@ -299,7 +312,9 @@ const afterMenu = () => {
   pending?.()
   pending = null
 }
-const rename = (node) => (renaming.value = node?.id ?? null)
+// the name as typed, apart from the row: a row drawn again mid-edit (its thumbnail, say) keeps it
+const draft = ref("")
+const rename = (node) => ((draft.value = node ? nameOf(node) : ""), (renaming.value = node?.id ?? null))
 const focusInput = (el) => {
   if (el && document.activeElement !== el) {
     el.focus()
@@ -314,7 +329,14 @@ function finishRename(node, event) {
   restoreFocus()
 }
 
+// Ctrl G: the selection grouped in a combination picked from the Add menu's twin
+const groupSelection = () => (state.value.group = (state.value.group ?? 0) + 1)
+
 function onKey(event) {
+  if (event.key.toLowerCase() === "g" && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault()
+    return groupSelection()
+  }
   const node = current(), at = rows.value.findIndex((r) => r.node === node)
   const step = (d) => rows.value[at + d] && select(rows.value[at + d].node)
   const key = event.key
@@ -604,6 +626,24 @@ img.op {
   background: rgba(106, 169, 255, 0.14);
   color: #b9d4ff;
   font: 10px/16px ui-monospace, monospace;
+}
+.visibility {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #bbb;
+  cursor: pointer;
+}
+.visibility.off {
+  color: #666;
+}
+.row-item:has(.visibility.off) .name {
+  opacity: 0.55;
 }
 .swatch {
   flex: none;

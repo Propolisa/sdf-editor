@@ -1,6 +1,5 @@
 <template>
-  <section v-if="world" class="world" data-world>
-    <h6>World</h6>
+  <Panel v-if="world" title="World" class="world" data-world>
     <div v-if="!rendered" class="note">
       The World shows in Rendered.
       <button class="link" data-show-rendered @click="showRendered">Show in Rendered</button>
@@ -12,9 +11,7 @@
       </button>
     </div>
 
-    <div class="kinds" role="radiogroup" aria-label="Sky">
-      <button v-for="k in kinds" :key="k.value" :class="{ on: world.sky.kind === k.value }" role="radio" :aria-checked="world.sky.kind === k.value" @click="edit('sky', { kind: k.value })">{{ k.label }}</button>
-    </div>
+    <Segmented :model-value="world.sky.kind" :options="kinds" label="Sky" @update:model-value="(kind) => edit('sky', { kind })" />
     <div class="row-field">
       <span>{{ world.sky.kind === "solid" ? "Colour" : "Sky colours" }}</span>
       <div class="swatches">
@@ -24,6 +21,9 @@
       </div>
     </div>
 
+    <NumberField :model-value="world.ambient" label="Ambient" :min="0" :max="2" :step="0.01" @update:model-value="(ambient) => set({ ...world, ambient })" />
+
+    <Panel title="Sun" id="world-sun" sub>
     <div class="row-field">
       <span>Sun colour</span>
       <div class="swatches">
@@ -32,8 +32,9 @@
       </div>
     </div>
     <NumberField v-for="f in SUN" :key="f.key" :model-value="world.sun[f.key]" v-bind="f" @update:model-value="(v) => edit('sun', { [f.key]: v })" />
-    <NumberField :model-value="world.ambient" label="Ambient" :min="0" :max="2" :step="0.01" @update:model-value="(ambient) => set({ ...world, ambient })" />
+    </Panel>
 
+    <Panel title="Fog" id="world-fog" sub closed>
     <div class="row-field">
       <span>Fog colour</span>
       <div class="swatches">
@@ -41,12 +42,15 @@
       </div>
     </div>
     <NumberField :model-value="world.fog.density" label="Fog density" unit=" /m" :min="0" :max="1" :step="0.001" @update:model-value="(density) => edit('fog', { density })" />
-  </section>
+    </Panel>
+  </Panel>
 </template>
 
 <script setup>
 import { computed, inject, onBeforeUnmount, shallowRef, watch } from "vue"
 import NumberField from "./NumberField.vue"
+import Segmented from "./Segmented.vue"
+import Panel from "./Panel.vue"
 import { WORLD_PRESETS, SKY_KINDS, worldUniforms, skyColour } from "src/sdf/world.js"
 
 const sdfScene = inject("sdf_scene")
@@ -101,24 +105,6 @@ function swatch(w) {
 </script>
 
 <style scoped>
-.world {
-  margin: 0 8px 8px;
-  padding: 8px;
-  background: #303030;
-  border-radius: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-h6 {
-  margin: 0 0 2px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #8ab4ff;
-}
 .note {
   color: #aab;
   line-height: 1.6;
@@ -133,12 +119,15 @@ h6 {
 }
 .presets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 10px 6px;
+  padding: 2px;
 }
 .preset {
   display: grid;
-  gap: 3px;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 4px;
   padding: 0;
   border: none;
   background: none;
@@ -160,38 +149,13 @@ h6 {
   color: #fff;
 }
 .name {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   text-align: center;
-}
-.kinds {
-  display: flex;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.kinds button {
-  flex: 1;
-  min-width: 0;
-  height: 24px;
-  padding: 0 4px;
-  border: none;
-  background: #545454;
-  color: #e6e6e6;
-  font: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-.kinds button.on {
-  background: #4772b3;
 }
 .swatches {
   display: flex;
   align-items: center;
   gap: 6px;
-}
-@media (pointer: coarse) {
-  .kinds button {
-    height: 36px;
-  }
 }
 .row-field {
   display: grid;

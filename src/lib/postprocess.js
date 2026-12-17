@@ -24,15 +24,25 @@ export const nativeRatio = () => Math.min(devicePixelRatio, 2)
 
 // the given nodes alone (an id or ids), still placed and warped by their ancestors, or the whole tree given none:
 // what local view shows, and what X-ray outlines
-export function shownTree(sdf, ids) {
+export function shownTree(sdf, ids, hiddenIn = null) {
   const chosen = new Set([ids].flat().filter(Boolean))
-  if (!chosen.size) return sdf.root
+  const root = (hiddenIn && unhidden(sdf.root, hiddenIn)) || (hiddenIn ? Object.create(sdf.root, { children: { value: [] } }) : sdf.root)
+  if (!chosen.size) return root
   const keep = (n) => {
     if (chosen.has(n.id)) return n
     const kept = (n.children ?? []).map(keep).filter(Boolean)
     return kept.length ? Object.create(n, { op: { value: 'opUnion' }, children: { value: kept } }) : null
   }
-  return keep(sdf.root) ?? sdf.root
+  return keep(root) ?? root
+}
+
+/** the tree without the nodes hidden where kind (viewport, render) draws, each muted with its subtree, and without a
+ * combination left empty: null when nothing is left */
+export function unhidden(node, kind) {
+  if (!node.children?.length) return node
+  const children = node.children.filter((c) => !c.hidden?.[kind]).map((c) => unhidden(c, kind)).filter(Boolean)
+  if (!children.length) return null
+  return children.length === node.children.length && children.every((c, i) => c === node.children[i]) ? node : Object.create(node, { children: { value: children } })
 }
 
 // the ids of the given nodes and everything under them: a selected group outlines all its shapes
@@ -93,6 +103,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       ao_every: optimise().ao && optimise().dynamic && adaptive.moving() ? MOVING_AO : 1,
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
+      rendered_selection: global_settings.display.rendered_selection,
       grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
       shading: global_settings.display.shading,
       wireframe: global_settings.display.wireframe,
@@ -105,6 +116,8 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     }),
   })
   // X-ray in Wireframe outlines the selection where other shapes hide it, from a march of the selection alone
+  // which of a node's hides the view honours: Rendered the camera's, else the eye's
+  const hiddenIn = () => (global_settings.display.shading === 'rendered' ? 'render' : 'viewport')
   const xray = () => global_settings.display.shading === 'wireframe' && global_settings.display.wireframe?.xray !== false && state.selection?.length > 0
   // made on X-ray's first use
   let selectionOnly = null
@@ -127,7 +140,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     const key = xray() && state.selection.join()
     if (key && key !== outlined) {
       selectionOnly ??= marchSelection()
-      selectionOnly.setTree(shownTree(sdf, state.selection), { prune: optimise().prune })
+      selectionOnly.setTree(shownTree(sdf, state.selection, hiddenIn()), { prune: optimise().prune })
     }
     outlined = key
   }
@@ -138,7 +151,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   hidden = () => (outlined ? selectionOnly.marched() : null)
   const show = () => {
     marks = null
-    raymarcher.setTree(shownTree(sdf, state.local_view), { prune: optimise().prune })
+    raymarcher.setTree(state.preview_tree ?? shownTree(sdf, state.local_view, hiddenIn()), { prune: optimise().prune })
     outlined = null
   }
   show()
@@ -146,6 +159,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   raymarcher.adaptive = adaptive
   sdf.onNeedsRedrawObservable.add(show)
   watch(toRef(state, 'local_view'), show)
+  watch(() => [state.preview_tree, hiddenIn()], show)
   watch(() => optimise().prune, show)
   scene.onAfterRenderObservable.add(() => {
     state.selected_shape_id_buffer = raymarcher.hovered()

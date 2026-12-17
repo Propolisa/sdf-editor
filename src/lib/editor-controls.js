@@ -19,7 +19,7 @@ import { nextTick, toRef, watch } from 'vue'
 
 /** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise; holder: the selection's
  * handle (selection.js createHandle) */
-export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick, holder) {
+export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick, holder, gestures) {
   const engine = scene.getEngine()
   // --- Transform State Machine Integration with Realtime Preview ---
   // We'll work with sphereGlass as the selected mesh.
@@ -250,6 +250,23 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
         return
       }
 
+      // Ctrl G as Blender's: the selection grouped in a combination picked from the menu
+      if (lowerKey === 'g' && (evt.sourceEvent.ctrlKey || evt.sourceEvent.metaKey) && !transformState.mode) {
+        evt.sourceEvent.preventDefault()
+        state.group = (state.group ?? 0) + 1
+        return
+      }
+      // B a box, C a circle to select with, as Blender's
+      if ((lowerKey === 'b' || lowerKey === 'c') && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey && !evt.sourceEvent.altKey) {
+        gestures?.[lowerKey === 'b' ? 'box' : 'circle']()
+        return
+      }
+      // H hides the selection in the viewport, Shift H the rest, Alt H shows all again, selected, as Blender's
+      if (lowerKey === 'h' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
+        hideKey(evt.sourceEvent)
+        return
+      }
+
       if (lowerKey === 'a' && !transformState.mode && !evt.sourceEvent.ctrlKey && !evt.sourceEvent.metaKey) {
         if (evt.sourceEvent.shiftKey) {
           evt.sourceEvent.preventDefault()
@@ -295,11 +312,33 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
     }),
   )
 
+  function hideKey(event) {
+    if (event.altKey) {
+      const shown = []
+      sdf_scene.traverse((node) => node.hidden?.viewport && (node.setHidden('viewport', false), shown.push(node.id)))
+      if (shown.length) ((state.selection = shown), (state.selected_shape_id = shown.at(-1)))
+      return
+    }
+    const tops = roots(state, sdf_scene)
+    const hiding = event.shiftKey ? unselectedPeers(tops) : tops
+    for (const node of hiding) node.setHidden('viewport', true)
+    if (!event.shiftKey) deselectAll(state)
+  }
+  // the nodes beside the selection's, up to the root, that hold none of it: what Shift H hides
+  function unselectedPeers(tops) {
+    const chosen = new Set(tops), above = new Set()
+    for (const node of tops) for (let n = node.parent; n; n = n.parent) above.add(n)
+    const out = []
+    for (const n of above) for (const c of n.children) if (!above.has(c) && !chosen.has(c)) out.push(c)
+    return out
+  }
+
   function handleKey(key, event) {
     var lowerKey = key.toLowerCase()
     if (
       ['r', 's', 'g'].includes(lowerKey) &&
       !event?.ctrlKey &&
+      !event?.metaKey &&
       !event?.altKey &&
       !event?.shiftKey
     ) {
@@ -828,6 +867,9 @@ scene.onDisposeObservable.add(() => {
     camera.orthoTop *= factor
     camera.orthoBottom *= factor
   }
+  // a drag pans the point under the pointer, at the target's depth, along with it, as Blender's: no glide
+  camera.panningInertia = 0
+  scene.onBeforeRenderObservable.add(() => (camera.panningSensibility = canvasEl.clientHeight / (2 * halfHeight())))
   function panBy(x, y) {
     const step = halfHeight() * PAN_STEP
     const right = camera.getDirection(Vector3.Right())

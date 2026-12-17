@@ -7,7 +7,8 @@
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
         <DebugLegend v-if="legend" v-bind="legend" />
         <ShadingPie :request="state.pie ?? 0" />
-        <AddMenu :request="state.add ?? 0" />
+        <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" />
+        <SelectGesture />
         <div v-if="notice" class="view-notice">{{ notice }}</div>
         <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
@@ -56,6 +57,8 @@ import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
 import ShadingPie from "src/components/ShadingPie.vue"
 import AddMenu from "src/components/AddMenu.vue"
+import SelectGesture from "src/components/SelectGesture.vue"
+import { createSelectGestures } from "src/lib/select-gestures.js"
 import DiagnosticsOverlay from "src/components/DiagnosticsOverlay.vue"
 import { diagnose } from "src/lib/diagnostics.js"
 import { PATHS, nativeRatio, shownTree } from "src/lib/postprocess.js"
@@ -66,6 +69,7 @@ import { frameTree } from "src/lib/framing.js"
 import { createTouchGizmo } from "src/lib/touch-gizmo.js"
 import { presentOnce } from "src/lib/present.js"
 import { nextFrameThumbnail } from "src/lib/thumbnail.js"
+import { nodesClipboard } from "src/lib/nodes-clipboard.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -99,6 +103,7 @@ const global_settings = reactive({
     show_world_grid: true,
     // the grid over Rendered, which shows the World alone unless asked
     rendered_grid: false,
+    rendered_selection: true,
     disable_animations: false,
     render_only_on_change: false,
     stats: false,
@@ -217,11 +222,8 @@ function watchLoss(eng) {
   else eng.getRenderingCanvas().addEventListener("webglcontextlost", lost, { once: true })
 }
 
-// Babylon expands a scene's BRDF texture once a shader compiles, reading the scene: a scene goes once that has ended
-// (or after a while), then its engine
+// a scene goes, then its engine
 async function release(oldScene, oldEngine) {
-  const brdf = oldScene?._environmentBRDFTexture
-  for (let waited = 0; brdf && !brdf.isReady() && waited < 2000; waited += 50) await new Promise((r) => setTimeout(r, 50))
   oldScene?.dispose()
   oldEngine?.dispose()
 }
@@ -360,6 +362,8 @@ function setupScene(sceneData) {
     clearTimeout(settling)
     settling = setTimeout(flushEdit, 300)
   })
+  const stopClipboard = nodesClipboard(state, () => reactiveScene)
+  thisScene.onDisposeObservable.add(stopClipboard)
   const detach = attachEditor({ snapshot, flush: flushEdit, thumbnail: () => nextFrameThumbnail(thisScene.getEngine()) })
   thisScene.onDisposeObservable.add(() => {
     clearTimeout(settling)
@@ -396,9 +400,11 @@ function setupScene(sceneData) {
 
   const raymarcher = setupRaymarchingPp(scene.value, camera, new Vector3(0, 1, 0), sdf, global_settings, state)
   const holder = createHandle(scene.value, state, sdf)
-  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder)
+  const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: () => raymarcher.idPicture() })
+  scene.value.onDisposeObservable.add(gestures.stop)
+  setupEditorView(scene.value, camera, global_settings, state, sdf, (x, y) => raymarcher.pickAt(x, y), holder, gestures)
   let surface = null
-  const meshSurface = () => surface?.setTree(sdf.root)
+  const meshSurface = () => surface?.setTree(shownTree(sdf, null, global_settings.display.shading === "rendered" ? "render" : "viewport"))
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
     if (enabled && !surface) {
       surface = createSurfaceMesh({

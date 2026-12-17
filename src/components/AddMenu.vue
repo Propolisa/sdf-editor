@@ -2,14 +2,14 @@
   <Teleport to="body">
   <div v-if="open" class="add-menu" :style="placed" data-add-menu @pointerdown.stop @keydown.stop="onKey">
     <div class="head">
-      <span class="title">Add to {{ target()?.name || "the scene" }}</span>
+      <span class="title">{{ title }}</span>
       <q-input ref="search" v-model="needle" dense dark borderless placeholder="Search" class="search">
         <template #prepend><q-icon name="mdi-magnify" size="xs" /></template>
       </q-input>
     </div>
     <div class="groups">
       <div class="tiles">
-          <button v-for="o in shown" :key="o.value" class="tile" :class="{ first: o === firstOp }" :title="o.title" :data-add-op="o.value" @click="add(o)">
+          <button v-for="o in shown" :key="o.value" class="tile" :class="{ first: o === firstOp }" :title="o.title" :data-add-op="o.value" @click="pick(o)" @pointerenter="preview(o)" @pointerleave="preview(null)">
             <img v-bind="opIcon(o.value)" alt="" loading="lazy" draggable="false" />
             <span>{{ o.title }}</span>
           </button>
@@ -23,14 +23,16 @@
 <script setup>
 // Blender's Add menu on Shift A in the viewport, at the pointer: every shape as a tile with its picture (drawn ahead of
 // time by scripts/shape-icons.mjs from the Library scene), narrowed as you type. A shape goes into the selected
-// combination, else beside the selected node.
-import { computed, inject, nextTick, onBeforeUnmount, ref, watch } from "vue"
+// combination, else beside the selected node. On Ctrl G the same menu offers the combinations to group the selection in,
+// the view showing the grouped scene while a tile is under the pointer.
+import { computed, inject, markRaw, nextTick, onBeforeUnmount, ref, watch } from "vue"
 import SD_LIB from "src/lib/sd-lib"
 import { OPS } from "src/sdf/gen/table.js"
 import { selectOnly } from "src/lib/selection.js"
 import { opIcon } from "src/lib/op-icons.js"
+import { group, groupable, groupedTree } from "src/lib/group.js"
 
-const props = defineProps({ request: { type: Number, default: 0 } })
+const props = defineProps({ request: { type: Number, default: 0 }, grouping: { type: Number, default: 0 } })
 const sdf = inject("sdf_scene")
 const state = inject("state")
 // the library's title, or the op's name in words where the title is a description
@@ -39,13 +41,18 @@ const WIDTH = 560
 const HEIGHT = 480
 
 // the shapes the engine runs
-const shapes = Object.entries(SD_LIB.$categories.DISTANCE_FUNCTIONS)
-  .filter(([value]) => OPS[value])
-  .map(([value, def]) => ({ value, title: titled(value, def) }))
-  // a title two shapes share gives way to their names
-  .map((o, _, all) => (all.filter((p) => p.title === o.title).length > 1 ? { ...o, title: titled(o.value, {}) } : o))
+const tilesOf = (category, kind) =>
+  Object.entries(SD_LIB.$categories[category])
+    .filter(([value]) => OPS[value]?.kind === kind)
+    .map(([value, def]) => ({ value, title: titled(value, def) }))
+    // a title two ops share gives way to their names
+    .map((o, _, all) => (all.filter((p) => p.title === o.title).length > 1 ? { ...o, title: titled(o.value, {}) } : o))
+const shapes = tilesOf("DISTANCE_FUNCTIONS", "shape")
+const combinations = tilesOf("BOOLEAN_OPS", "combine")
 
 const open = ref(false)
+// the nodes Ctrl G groups, or null while adding
+const grouped = ref(null)
 const needle = ref("")
 const search = ref(null)
 const at = ref({ x: 0, y: 0 })
@@ -58,8 +65,9 @@ const target = () => {
 }
 const shown = computed(() => {
   const n = needle.value?.toLowerCase() ?? ""
-  return shapes.filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
+  return (grouped.value ? combinations : shapes).filter((o) => !n || o.title.toLowerCase().includes(n) || o.value.toLowerCase().includes(n))
 })
+const title = computed(() => (grouped.value ? `Group ${grouped.value.length === 1 ? grouped.value[0].name || "the node" : `${grouped.value.length} nodes`} in` : `Add to ${target()?.name || "the scene"}`))
 const firstOp = computed(() => (needle.value ? shown.value[0] : null))
 // at the pointer, kept within the window
 const placed = computed(() => ({
@@ -67,30 +75,41 @@ const placed = computed(() => ({
   top: `${Math.max(8, Math.min(at.value.y - 40, innerHeight - HEIGHT - 8))}px`,
 }))
 
-function add(o) {
+function pick(o) {
+  const nodes = grouped.value
   close()
-  const scene = sdf.value
-  const parent = target()
-  const made = scene.addNode(parent.id, o.value)
+  const made = nodes ? group(sdf.value, nodes, o.value) : sdf.value.addNode(target().id, o.value)
   if (made) selectOnly(state.value, made.id)
 }
+function preview(o) {
+  // (raw: an overlay on the scene's nodes, which Vue must not wrap)
+  state.value.preview_tree = o && grouped.value ? markRaw(groupedTree(sdf.value, grouped.value, o.value)) : null
+}
 function close() {
+  preview(null)
   open.value = false
+  grouped.value = null
   needle.value = ""
 }
 function onKey(e) {
   if (e.key === "Escape") close()
-  else if (e.key === "Enter" && firstOp.value) add(firstOp.value)
+  else if (e.key === "Enter" && firstOp.value) pick(firstOp.value)
 }
 
 const onMove = (e) => ((pointer.x = e.clientX), (pointer.y = e.clientY))
 const onDown = (e) => open.value && !e.target.closest?.("[data-add-menu]") && close()
+function show(nodes) {
+  at.value = { ...pointer }
+  grouped.value = nodes
+  open.value = true
+  nextTick(() => search.value?.focus())
+}
+watch(() => props.request, () => show(null))
 watch(
-  () => props.request,
+  () => props.grouping,
   () => {
-    at.value = { ...pointer }
-    open.value = true
-    nextTick(() => search.value?.focus())
+    const nodes = groupable(state.value, sdf.value)
+    if (nodes.length) show(nodes)
   },
 )
 window.addEventListener("pointermove", onMove, true)

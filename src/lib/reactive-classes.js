@@ -15,11 +15,8 @@ export class ReactiveSDFNode extends SDFNode {
   // gets wrapped in shallowReactive
   addChild(cfg) {
     const child = super.addChild(cfg)
-    child.children  = shallowReactive(child.children)
-    child.modifiers = shallowReactive(child.modifiers)
-    // also swap its prototype so calls to any SDFNode method
-    // delegate to ReactiveSDFNode
-    Object.setPrototypeOf(child, ReactiveSDFNode.prototype)
+    // with its subtree, as a pasted group brings one
+    this.scene._adoptRecursive(child)
     return child
   }
 }

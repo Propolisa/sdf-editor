@@ -17,6 +17,7 @@ import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
 import { Matrix, Vector2 } from '@babylonjs/core/Maths/math.vector'
 import { materialOf } from '../material.js'
+import { environmentBRDF } from './brdf.js'
 import { SOFT, SOFT_CALL, SOFT_SAMPLERS, softLevels } from './softShadow.js'
 
 // each target's texture as a material binds one, made once
@@ -414,6 +415,7 @@ function assign(target, fields) {
 /** a PBRMaterial as an SDF shape's material (src/sdf/material.js) says, for a Babylon mesh beside the SDF */
 export function babylonMaterial(scene, name, material) {
   const m = materialOf(material)
+  environmentBRDF(scene)
   const pbr = new PBRMaterial(name, scene)
   const { r, g, b, a, metallic, roughness, ...layers } = m
   Object.assign(pbr, { albedoColor: linear({ r, g, b }), alpha: a, metallic, roughness })
@@ -435,6 +437,7 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
     data.indices = [0, 2, 1, 0, 3, 2]
     data.applyToMesh(mesh)
     Object.assign(mesh, { alwaysSelectAsActiveMesh: true, isPickable: false, doNotSerialize: true, receiveShadows: true, metadata: { sdfSurface: true } })
+    environmentBRDF(scene)
     const material = new PBRMaterial(`sdfSurface${slot}`, scene)
     // the metallic workflow, its numbers the G-buffer's
     Object.assign(material, { metallic: 0, roughness: 0.5, backFaceCulling: false })

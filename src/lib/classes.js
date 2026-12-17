@@ -358,8 +358,10 @@ export class SDFNode extends SDFLibraryFunctionRepr {
    * @param {SDFScene} scene
    * @param {SDFNode|null} parent
    */
-  constructor({ material = {}, modifiers = [], children = [] }, scene, parent = null) {
+  constructor({ material = {}, modifiers = [], children = [], hidden = {} }, scene, parent = null) {
     super(...arguments)
+    // muted with its subtree, as Blender's eye (viewport) and camera (Rendered)
+    this.hidden = { viewport: !!hidden.viewport, render: !!hidden.render }
     // a colour edit redraws and makes an undo step, as an argument's does
     this.material = proxify(material, () => this.onChange())
     // wrap and store modifiers
@@ -389,6 +391,13 @@ export class SDFNode extends SDFLibraryFunctionRepr {
     this.modifiers.push(mod)
     this.scene.updateAdapters()
     return mod
+  }
+
+  /** mutes or unmutes this node and its subtree where kind (viewport, render) draws: one undo step */
+  setHidden(kind, on) {
+    if (this.hidden[kind] === on) return
+    this.hidden = { ...this.hidden, [kind]: on }
+    this.onChange()
   }
 
   removeModifier(index) {
@@ -473,6 +482,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
     if (this.name != null) {
       cfg.name = this.name
     }
+    if (this.hidden?.viewport || this.hidden?.render) cfg.hidden = { ...this.hidden }
 
     return cfg
   }

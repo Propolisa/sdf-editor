@@ -1,6 +1,6 @@
 <template>
-  <div class="shell absolute-full" :class="{ narrow }">
-  <header class="shell-bar">
+  <div class="shell absolute-full" :class="{ narrow, bare: !showHeader && !narrow }">
+  <header v-show="showHeader || narrow" class="shell-bar">
      <q-bar v-if="narrow" class="fit narrow-bar" data-narrow-bar>
       <q-btn flat aria-label="Menu"><Menu :size="20" />
         <q-menu>
@@ -35,6 +35,7 @@
 
       <q-space />
 
+      <q-btn v-for="t in PANE_TOGGLES" :key="t.pane" flat dense :aria-label="t.label" :class="{ on: pane(t.pane) }" @click="togglePane(t.pane)"><component :is="t.icon" :size="16" /><q-tooltip>{{ t.label }}</q-tooltip></q-btn>
       <StorageStatus />
       <div class="q-px-sm">{{ formattedTime }}</div>
 
@@ -45,7 +46,7 @@
     before-class="sdfe-do-not-overflow"
     after-class="se_column"
     class="fill"
-    :class="{ 'sheet-mode': narrow }"
+    :class="{ 'sheet-mode': narrow, 'right-hidden': !showSide && !narrow }"
     :horizontal="portrait"
     v-model="splitWidth"
   >
@@ -200,7 +201,7 @@ import SidePane from "./SidePane.vue"
 import MobileSheet from "./MobileSheet.vue"
 import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
-import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2 } from "lucide-vue-next"
+import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2 } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage, ui } from "src/stores/scenes"
 import ExportDialog from "./ExportDialog.vue"
@@ -284,6 +285,14 @@ export default {
 
       // the settings pane, kept open or closed across visits
       showSettings: storage.prefs.get("settings-pane-open", localStorage.getItem("settings-pane-open") !== "false"),
+      // the right side (tree, preview, properties) and the header, as the settings, Blender's N and Ctrl Alt Space
+      showSide: storage.prefs.get("side-pane-open", true),
+      showHeader: storage.prefs.get("header-open", true),
+      PANE_TOGGLES: [
+        { pane: "left", label: "Settings (T)", icon: markRaw(PanelLeft) },
+        { pane: "right", label: "Scene and properties (N)", icon: markRaw(PanelRight) },
+        { pane: "both", label: "Viewport only (Ctrl Space); Ctrl Alt Space hides this bar too", icon: markRaw(Maximize2) },
+      ],
       showCheatSheet: false,
       // the narrow layout's sheet: open, and which panel it shows
       sheet: { open: false, tab: "tree" }
@@ -293,6 +302,12 @@ export default {
   watch: {
     showSettings(open) {
       storage.prefs.set("settings-pane-open", open)
+    },
+    showSide(open) {
+      storage.prefs.set("side-pane-open", open)
+    },
+    showHeader(open) {
+      storage.prefs.set("header-open", open)
     },
     "sheet.open"() {
       this.coverViewport()
@@ -316,7 +331,35 @@ export default {
     }
   },
 
+  mounted() {
+    window.addEventListener("keydown", this.paneKey)
+  },
+  beforeUnmount() {
+    window.removeEventListener("keydown", this.paneKey)
+  },
+
   methods: {
+    pane(which) {
+      return { left: this.showSettings, right: this.showSide, both: !this.showSettings && !this.showSide }[which]
+    },
+    // as Blender: T the settings, N the right side, Ctrl Space the viewport alone, Ctrl Alt Space with no header too
+    togglePane(which, header = false) {
+      if (which === "left") this.showSettings = !this.showSettings
+      else if (which === "right") this.showSide = !this.showSide
+      else {
+        const show = header ? !this.showHeader : this.pane("both")
+        this.showSettings = this.showSide = show
+        if (header || show) this.showHeader = show
+      }
+    },
+    paneKey(event) {
+      if (this.narrow || event.target.closest?.("input, textarea, [contenteditable]")) return
+      const key = event.key.toLowerCase(), ctrl = event.ctrlKey || event.metaKey
+      const which = ctrl && key === " " ? "both" : !ctrl && !event.altKey && !event.shiftKey && { t: "left", n: "right" }[key]
+      if (!which) return
+      event.preventDefault()
+      this.togglePane(which, which === "both" && event.altKey)
+    },
     showSheet(tab) {
       this.sheet = { open: !(this.sheet.open && this.sheet.tab === tab), tab }
     },
@@ -426,6 +469,20 @@ export default {
 }
 .shell-bar .q-bar {
   background: transparent;
+}
+.right-hidden > :deep(.q-splitter__before) {
+  width: 100% !important;
+  height: 100% !important;
+}
+.right-hidden > :deep(.q-splitter__separator),
+.right-hidden > :deep(.q-splitter__after) {
+  display: none;
+}
+.bare .shell-body > .q-splitter {
+  top: var(--ui-gap);
+}
+.shell-bar .on {
+  color: #8ab4ff;
 }
 .shell-body {
   position: relative;
