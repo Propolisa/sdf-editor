@@ -1,2 +1,0 @@
-import{aT as s}from"./index-CbEg7SPQ.js";const r=600,n=3,t=new Map;let c=0;const l=([e,o])=>o>1?`${e} (×${o})`:e;function a(){c=0;const e=[...t];t.clear();const o=e.length-n,i=e.slice(0,n).map(l).concat(o>0?[`and ${o} more, in the console`]:[]);s.create({type:"negative",message:i.join(`
-`),multiLine:!0,classes:"notice-lines",timeout:8e3,group:!1,actions:[{icon:"close",color:"white",round:!0}]})}function f(e,o){o!==void 0&&console.error(o),t.set(e,(t.get(e)??0)+1),c||=setTimeout(a,r)}export{f as r};
