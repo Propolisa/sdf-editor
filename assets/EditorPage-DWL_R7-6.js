@@ -1,0 +1,5187 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/babylon.inspector.bundle.max-D8F4rlCY.js","assets/scenes-CU7GyNS4.js","assets/index-CbEg7SPQ.js","assets/index-B2X2sX4z.css","assets/errors-Bk3YqIoB.js","assets/flowGraphCodeExecutionBlock-DkaC_PHp.js","assets/iesTextureLoader-DIXZIcWd.js","assets/ddsTextureLoader-BYYgxfhG.js","assets/envTextureLoader-CavVvT5C.js","assets/ktxTextureLoader-BrkD4_f6.js","assets/tgaTextureLoader-Bj3Qe70I.js","assets/hdrTextureLoader-y9oV8Bm4.js","assets/basisTextureLoader-x8dEPt2X.js","assets/exrTextureLoader-DBz9ngl_.js","assets/mesh.vertexData.functions-BXkNVxNr.js","assets/flowGraphGLTFDataProvider-D4lYQ_88.js"])))=>i.map(i=>d[i]);
+import{u as Kn,d as Yn,g as G1,s as Kp,e as Yp,f as Cc,h as V1,i as U1,j as L1,b as St,Q as De,k as $u,l as j1,m as sh,a as Iu,c as W1}from"./QItem-B9lNuA_z.js";import{c as kt,g as yt,i as qt,e as ga,l as H1,f as X1,a as D,h as oe,b as $t,P as K1,s as re,u as ba,v as vo,x as gn,y as td,z as Te,A as Fn,B as At,C as Sa,D as Zo,E as Y1,F as mc,G as Qp,H as nd,T as pl,I as Q1,J as Z1,K as si,L as a0,M as hn,N as Js,O as Zp,R as Zr,S as Pn,U as Jp,V as He,W as J1,Q as Hn,X as ri,Y as em,Z as od,p as Wa,$ as eg,a0 as tg,a1 as tm,a2 as nm,a3 as ng,a4 as dl,a5 as s0,a6 as Fr,a7 as om,a8 as am,a9 as og,aa as ag,ab as r0,ac as sg,ad as rg,ae as Fe,af as sm,ag as rm,ah as Ha,ai as ig,aj as lg,ak as rh,al as cg,_ as xt,k as Se,o as N,w as q,m as Ie,n as k,am as B,t as be,an as ne,ao as Ve,ap as Je,aq as H,ar as to,as as Gs,q as J,at as un,au as vt,av as Sn,aw as Jr,ax as dg,ay as Ls,az as Bo,aA as ug,aB as vc,aC as er,aD as ea,r as Vt,aE as ut,aF as mt,aG as fg,aH as hg,aI as im,aJ as pg,aK as Nr,aL as mg,aM as vg,aN as ih,aO as Co,aP as gg,aQ as Gr,aR as ml,aS as yg}from"./index-CbEg7SPQ.js";import{V as ue,Q as Yt,O as sn,T as Ya,C as Ro,a as Ye,S as tr,P as il,M as Zt,G as Ta,b as qf,c as lt,U as _a,d as $o,e as Rc,f as lm,L as vl,g as Du,h as bg,A as Bl,i as lh,j as xg,B as _g,k as Mo,l as dn,m as Xe,o as qr,p as wg,E as i0,q as l0,r as Sg,t as Pf,u as gl,v as jn,w as c0,x as yl,y as ot,z as kg,D as we,n as Vr,F as Ct,H as d0,I as u0,J as zg,s as cm,K as Tg,N as Mg,R as Cg,W as Rg,X as Ag,Y as Og,Z as ch,_ as ad,$ as Ac,a0 as Fl,a1 as Bu,a2 as dm,a3 as dh,a4 as um,a5 as fm,a6 as hm,a7 as Eg,a8 as qg,a9 as Pg,aa as $g,ab as Ig,ac as Dg,ad as Bg,ae as Fg,af as Ng,ag as Gg,ah as Vg,ai as Ug,aj as pm,ak as gc,al as Lg,am as jg,an as $f,ao as Wg,ap as Hg,aq as Sr,ar as Xg,as as Kg,at as Yg,au as Qg}from"./scenes-CU7GyNS4.js";import{r as Zg}from"./errors-Bk3YqIoB.js";const Jg=kt({name:"QPage",props:{padding:Boolean,styleFn:Function},setup(e,{slots:t}){const{proxy:{$q:n}}=yt(),o=qt(H1,ga);if(o===ga)return console.error("QPage needs to be a deep child of QLayout"),ga;if(qt(X1,ga)===ga)return console.error("QPage needs to be child of QPageContainer"),ga;const s=D(()=>{const i=(o.header.space===!0?o.header.size:0)+(o.footer.space===!0?o.footer.size:0);if(typeof e.styleFn=="function"){const l=o.isContainer.value===!0?o.containerHeight.value:n.screen.height;return e.styleFn(i,l)}return{minHeight:o.isContainer.value===!0?o.containerHeight.value-i+"px":n.screen.height===0?i!==0?`calc(100vh - ${i}px)`:"100vh":n.screen.height-i+"px"}}),r=D(()=>`q-page${e.padding===!0?" q-layout-padding":""}`);return()=>oe("main",{class:r.value,style:s.value},$t(t.default))}});class ya{constructor(){this._attachedToElement=!1,this._virtualMeshesInfo={},this._tmpVector=new ue,this._tmpQuaternion=new Yt,this._dragType={NONE:0,DRAG:1,DRAG_WITH_CONTROLLER:2,NEAR_DRAG:3},this._moving=!1,this._dragging=this._dragType.NONE,this.draggableMeshes=null,this.zDragFactor=3,this.currentDraggingPointerIds=[],this.detachCameraControls=!0,this.onDragStartObservable=new sn,this.onDragObservable=new sn,this.onDragEndObservable=new sn,this.allowMultiPointer=!0}get currentDraggingPointerId(){return this.currentDraggingPointerIds[0]!==void 0?this.currentDraggingPointerIds[0]:-1}set currentDraggingPointerId(t){this.currentDraggingPointerIds[0]=t}get currentDraggingPointerID(){return this.currentDraggingPointerId}set currentDraggingPointerID(t){this.currentDraggingPointerId=t}get name(){return"BaseSixDofDrag"}get isMoving(){return this._moving}init(){}get _pointerCamera(){return this._scene.cameraToUseForPointers?this._scene.cameraToUseForPointers:this._scene.activeCamera}_createVirtualMeshInfo(){const t=new Ya("",ya._VirtualScene);t.rotationQuaternion=new Yt;const n=new Ya("",ya._VirtualScene);n.rotationQuaternion=new Yt;const o=new Ya("",ya._VirtualScene);return o.rotationQuaternion=new Yt,{dragging:!1,moving:!1,dragMesh:t,originMesh:n,pivotMesh:o,startingPivotPosition:new ue,startingPivotOrientation:new Yt,startingPosition:new ue,startingOrientation:new Yt,lastOriginPosition:new ue,lastDragPosition:new ue}}_resetVirtualMeshesPosition(){for(let t=0;t<this.currentDraggingPointerIds.length;t++)this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].pivotMesh.position.copyFrom(this._ownerNode.getAbsolutePivotPoint()),this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].pivotMesh.rotationQuaternion.copyFrom(this._ownerNode.rotationQuaternion),this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].startingPivotPosition.copyFrom(this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].pivotMesh.position),this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].startingPivotOrientation.copyFrom(this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].pivotMesh.rotationQuaternion),this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].startingPosition.copyFrom(this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].dragMesh.position),this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].startingOrientation.copyFrom(this._virtualMeshesInfo[this.currentDraggingPointerIds[t]].dragMesh.rotationQuaternion)}_pointerUpdate2D(t,n,o){this._pointerCamera&&this._pointerCamera.cameraRigMode==Ro.RIG_MODE_NONE&&!this._pointerCamera._isLeftCamera&&!this._pointerCamera._isRightCamera&&(t.origin.copyFrom(this._pointerCamera.globalPosition),o=0);const a=this._virtualMeshesInfo[n],s=Ye.Vector3[11];t.origin.subtractToRef(a.lastOriginPosition,s),a.lastOriginPosition.copyFrom(t.origin);const r=-ue.Dot(s,t.direction);a.originMesh.addChild(a.dragMesh),a.originMesh.addChild(a.pivotMesh),this._applyZOffset(a.dragMesh,r,o),this._applyZOffset(a.pivotMesh,r,o),a.originMesh.position.copyFrom(t.origin);const i=Ye.Vector3[10];t.origin.addToRef(t.direction,i),a.originMesh.lookAt(i),a.originMesh.removeChild(a.dragMesh),a.originMesh.removeChild(a.pivotMesh)}_pointerUpdateXR(t,n,o,a){const s=this._virtualMeshesInfo[o];if(s.originMesh.position.copyFrom(t.position),this._dragging===this._dragType.NEAR_DRAG&&n?s.originMesh.rotationQuaternion.copyFrom(n.rotationQuaternion):s.originMesh.rotationQuaternion.copyFrom(t.rotationQuaternion),s.pivotMesh.computeWorldMatrix(!0),s.dragMesh.computeWorldMatrix(!0),a!==0){const r=Ye.Vector3[10],i=Ye.Vector3[11];r.copyFrom(this._pointerCamera.getForwardRay().direction),s.originMesh.position.subtractToRef(s.lastOriginPosition,i),s.lastOriginPosition.copyFrom(s.originMesh.position);const l=i.length();i.normalize();const c=Ye.Vector3[12],d=Ye.Vector3[9];s.dragMesh.absolutePosition.subtractToRef(this._pointerCamera.globalPosition,c),s.dragMesh.absolutePosition.subtractToRef(s.originMesh.position,d);const u=d.length();c.normalize(),d.normalize();let f=Math.abs(ue.Dot(i,d))*ue.Dot(i,r)*a*l*u;const h=.01;f<0&&h-u>f&&(f=Math.min(h-u,0)),d.scaleInPlace(f),d.addToRef(s.pivotMesh.absolutePosition,this._tmpVector),s.pivotMesh.setAbsolutePosition(this._tmpVector),d.addToRef(s.dragMesh.absolutePosition,this._tmpVector),s.dragMesh.setAbsolutePosition(this._tmpVector)}}attach(t){this._ownerNode=t,this._scene=this._ownerNode.getScene(),ya._VirtualScene||(ya._VirtualScene=new tr(this._scene.getEngine(),{virtual:!0}),ya._VirtualScene.detachControl());const n=o=>this._ownerNode===o||o.isDescendantOf(this._ownerNode)&&(!this.draggableMeshes||this.draggableMeshes.indexOf(o)!==-1);this._pointerObserver=this._scene.onPointerObservable.add(o=>{const a=o.event.pointerId;this._virtualMeshesInfo[a]||(this._virtualMeshesInfo[a]=this._createVirtualMeshInfo());const s=this._virtualMeshesInfo[a],r=o.event.pointerType==="xr-near"||o.event.pointerType==="xr",i=o.event.pointerType==="xr-near";if(o.type==il.POINTERDOWN){if(!s.dragging&&o.pickInfo&&o.pickInfo.hit&&o.pickInfo.pickedMesh&&o.pickInfo.pickedPoint&&o.pickInfo.ray&&(!i||o.pickInfo.aimTransform)&&n(o.pickInfo.pickedMesh)){if((!this.allowMultiPointer||r)&&this.currentDraggingPointerIds.length>0)return;this._pointerCamera&&this._pointerCamera.cameraRigMode===Ro.RIG_MODE_NONE&&!this._pointerCamera._isLeftCamera&&!this._pointerCamera._isRightCamera&&o.pickInfo.ray.origin.copyFrom(this._pointerCamera.globalPosition),this._ownerNode.computeWorldMatrix(!0);const l=this._virtualMeshesInfo[a];r?(this._dragging=o.pickInfo.originMesh?this._dragType.NEAR_DRAG:this._dragType.DRAG_WITH_CONTROLLER,l.originMesh.position.copyFrom(o.pickInfo.aimTransform.position),this._dragging===this._dragType.NEAR_DRAG&&o.pickInfo.gripTransform?l.originMesh.rotationQuaternion.copyFrom(o.pickInfo.gripTransform.rotationQuaternion):l.originMesh.rotationQuaternion.copyFrom(o.pickInfo.aimTransform.rotationQuaternion)):(this._dragging=this._dragType.DRAG,l.originMesh.position.copyFrom(o.pickInfo.ray.origin)),l.lastOriginPosition.copyFrom(l.originMesh.position),l.dragMesh.position.copyFrom(o.pickInfo.pickedPoint),l.lastDragPosition.copyFrom(o.pickInfo.pickedPoint),l.pivotMesh.position.copyFrom(this._ownerNode.getAbsolutePivotPoint()),l.pivotMesh.rotationQuaternion.copyFrom(this._ownerNode.absoluteRotationQuaternion),l.startingPosition.copyFrom(l.dragMesh.position),l.startingPivotPosition.copyFrom(l.pivotMesh.position),l.startingOrientation.copyFrom(l.dragMesh.rotationQuaternion),l.startingPivotOrientation.copyFrom(l.pivotMesh.rotationQuaternion),i?(l.originMesh.addChild(l.dragMesh),l.originMesh.addChild(l.pivotMesh)):l.originMesh.lookAt(l.dragMesh.position),l.dragging=!0,this.currentDraggingPointerIds.indexOf(a)===-1&&this.currentDraggingPointerIds.push(a),this.detachCameraControls&&this._pointerCamera&&!this._pointerCamera.leftCamera&&(this._pointerCamera.inputs&&this._pointerCamera.inputs.attachedToElement?(this._pointerCamera.detachControl(),this._attachedToElement=!0):(!this.allowMultiPointer||this.currentDraggingPointerIds.length===0)&&(this._attachedToElement=!1)),this._targetDragStart(l.pivotMesh.position,l.pivotMesh.rotationQuaternion,a),this.onDragStartObservable.notifyObservers({position:l.pivotMesh.position})}}else if(o.type==il.POINTERUP||o.type==il.POINTERDOUBLETAP){const l=this.currentDraggingPointerIds.indexOf(a);s.dragging=!1,l!==-1&&(this.currentDraggingPointerIds.splice(l,1),this.currentDraggingPointerIds.length===0&&(this._moving=!1,this._dragging=this._dragType.NONE,this.detachCameraControls&&this._attachedToElement&&this._pointerCamera&&!this._pointerCamera.leftCamera&&(this._reattachCameraControls(),this._attachedToElement=!1)),s.originMesh.removeChild(s.dragMesh),s.originMesh.removeChild(s.pivotMesh),this._targetDragEnd(a),this.onDragEndObservable.notifyObservers({}))}else if(o.type==il.POINTERMOVE&&this.currentDraggingPointerIds.indexOf(a)!==-1&&s.dragging&&o.pickInfo&&(o.pickInfo.ray||o.pickInfo.aimTransform)){let c=this.zDragFactor;(this.currentDraggingPointerIds.length>1||o.pickInfo.originMesh)&&(c=0),this._ownerNode.computeWorldMatrix(!0),i?this._pointerUpdateXR(o.pickInfo.aimTransform,o.pickInfo.gripTransform,a,c):this._pointerUpdate2D(o.pickInfo.ray,a,c),this._tmpQuaternion.copyFrom(s.startingPivotOrientation),this._tmpQuaternion.x=-this._tmpQuaternion.x,this._tmpQuaternion.y=-this._tmpQuaternion.y,this._tmpQuaternion.z=-this._tmpQuaternion.z,s.pivotMesh.absoluteRotationQuaternion.multiplyToRef(this._tmpQuaternion,this._tmpQuaternion),s.pivotMesh.absolutePosition.subtractToRef(s.startingPivotPosition,this._tmpVector),this.onDragObservable.notifyObservers({delta:this._tmpVector,position:s.pivotMesh.position,pickInfo:o.pickInfo}),this._targetDrag(this._tmpVector,this._tmpQuaternion,a),s.lastDragPosition.copyFrom(s.dragMesh.absolutePosition),this._moving=!0}})}_applyZOffset(t,n,o){t.position.z-=t.position.z<1?n*o:n*o*t.position.z,t.position.z<0&&(t.position.z=0)}_targetDragStart(t,n,o){}_targetDrag(t,n,o){}_targetDragEnd(t){}_reattachCameraControls(){if(this._pointerCamera)if(this._pointerCamera.getClassName()==="ArcRotateCamera"){const t=this._pointerCamera;t.attachControl(t.inputs?t.inputs.noPreventDefault:!0,t._useCtrlForPanning,t._panningMouseButton)}else this._pointerCamera.attachControl(this._pointerCamera.inputs?this._pointerCamera.inputs.noPreventDefault:!0)}detach(){this._scene&&(this.detachCameraControls&&this._attachedToElement&&this._pointerCamera&&!this._pointerCamera.leftCamera&&(this._reattachCameraControls(),this._attachedToElement=!1),this._scene.onPointerObservable.remove(this._pointerObserver));for(const t in this._virtualMeshesInfo)this._virtualMeshesInfo[t].originMesh.dispose(),this._virtualMeshesInfo[t].dragMesh.dispose();this.onDragEndObservable.clear(),this.onDragObservable.clear(),this.onDragStartObservable.clear()}}class e2 extends ya{constructor(){super(...arguments),this._sceneRenderObserver=null,this._targetPosition=new ue(0,0,0),this._targetOrientation=new Yt,this._targetScaling=new ue(1,1,1),this._startingPosition=new ue(0,0,0),this._startingOrientation=new Yt,this._startingScaling=new ue(1,1,1),this.onPositionChangedObservable=new sn,this.dragDeltaRatio=.2,this.rotateDraggedObject=!0,this.rotateAroundYOnly=!1,this.rotateWithMotionController=!0,this.disableMovement=!1,this.faceCameraOnDragStart=!1}get name(){return"SixDofDrag"}attach(t){super.attach(t),t.isNearGrabbable=!0;const n=t.getChildMeshes();for(const o of n)o.isNearGrabbable=!0;this._virtualTransformNode=new Ya("virtual_sixDof",ya._VirtualScene),this._virtualTransformNode.rotationQuaternion=Yt.Identity(),this._sceneRenderObserver=t.getScene().onBeforeRenderObservable.add(()=>{if(this.currentDraggingPointerIds.length===1&&this._moving&&!this.disableMovement){const o=Ye.Vector3[0];o.copyFrom(this._targetPosition).subtractInPlace(t.absolutePosition).scaleInPlace(this.dragDeltaRatio);const a=Ye.Vector3[1];if(a.copyFrom(o),t.parent){const s=Ye.Matrix[0];t.parent.absoluteRotationQuaternion.toRotationMatrix(s),s.invert(),ue.TransformNormalToRef(o,s,a)}if(t.position.addInPlace(a),this.onPositionChangedObservable.notifyObservers({position:t.absolutePosition}),!t.parent||t.parent.scaling&&!t.parent.scaling.isNonUniformWithinEpsilon(.001)){const s=Ye.Quaternion[0];if(s.copyFrom(this._targetOrientation),t.parent){const r=Ye.Quaternion[0];r.copyFrom(t.parent.absoluteRotationQuaternion),r.invertInPlace(),r.multiplyToRef(this._targetOrientation,s)}Yt.SlerpToRef(t.rotationQuaternion,s,this.dragDeltaRatio,t.rotationQuaternion)}}})}_getPositionOffsetAround(t,n,o){const a=Ye.Matrix[0],s=Ye.Matrix[1],r=Ye.Matrix[2],i=Ye.Matrix[3],l=Ye.Matrix[4];return Zt.TranslationToRef(t.x,t.y,t.z,a),Zt.TranslationToRef(-t.x,-t.y,-t.z,s),Zt.FromQuaternionToRef(o,r),Zt.ScalingToRef(n,n,n,i),s.multiplyToRef(r,l),l.multiplyToRef(i,l),l.multiplyToRef(a,l),l.getTranslation()}_onePointerPositionUpdated(t,n){Ye.Vector3[0].setAll(0),this._dragging===this._dragType.DRAG?this.rotateDraggedObject&&(this.rotateAroundYOnly?Yt.RotationYawPitchRollToRef(n.toEulerAngles().y,0,0,Ye.Quaternion[0]):Ye.Quaternion[0].copyFrom(n),Ye.Quaternion[0].multiplyToRef(this._startingOrientation,this._targetOrientation)):(this._dragging===this._dragType.NEAR_DRAG||this._dragging===this._dragType.DRAG_WITH_CONTROLLER&&this.rotateWithMotionController)&&n.multiplyToRef(this._startingOrientation,this._targetOrientation),this._targetPosition.copyFrom(this._startingPosition).addInPlace(t)}_twoPointersPositionUpdated(){const t=this._virtualMeshesInfo[this.currentDraggingPointerIds[0]].startingPosition,n=this._virtualMeshesInfo[this.currentDraggingPointerIds[1]].startingPosition,o=Ye.Vector3[0];t.addToRef(n,o),o.scaleInPlace(.5);const a=Ye.Vector3[1];n.subtractToRef(t,a);const s=this._virtualMeshesInfo[this.currentDraggingPointerIds[0]].dragMesh.absolutePosition,r=this._virtualMeshesInfo[this.currentDraggingPointerIds[1]].dragMesh.absolutePosition,i=Ye.Vector3[2];s.addToRef(r,i),i.scaleInPlace(.5);const l=Ye.Vector3[3];r.subtractToRef(s,l);const c=l.length()/a.length(),d=i.subtract(o),u=Yt.FromEulerAngles(0,ue.GetAngleBetweenVectorsOnPlane(a.normalize(),l.normalize(),ue.UpReadOnly),0),p=this._ownerNode.parent;this._ownerNode.setParent(null);const f=this._getPositionOffsetAround(o.subtract(this._virtualTransformNode.getAbsolutePivotPoint()),c,u);this._virtualTransformNode.rotationQuaternion.multiplyToRef(u,this._ownerNode.rotationQuaternion),this._virtualTransformNode.scaling.scaleToRef(c,this._ownerNode.scaling),this._virtualTransformNode.position.addToRef(d.addInPlace(f),this._ownerNode.position),this.onPositionChangedObservable.notifyObservers({position:this._ownerNode.position}),this._ownerNode.setParent(p)}_targetDragStart(){const t=this.currentDraggingPointerIds.length;this._ownerNode.rotationQuaternion||(this._ownerNode.rotationQuaternion=Yt.RotationYawPitchRoll(this._ownerNode.rotation.y,this._ownerNode.rotation.x,this._ownerNode.rotation.z));const n=this._ownerNode.getAbsolutePivotPoint();if(t===1){if(this._targetPosition.copyFrom(this._ownerNode.absolutePosition),this._targetOrientation.copyFrom(this._ownerNode.rotationQuaternion),this._targetScaling.copyFrom(this._ownerNode.absoluteScaling),this.faceCameraOnDragStart&&this._scene.activeCamera){const o=Ye.Vector3[0];this._scene.activeCamera.position.subtractToRef(n,o),o.normalize();const a=Ye.Quaternion[0];this._scene.useRightHandedSystem?Yt.FromLookDirectionRHToRef(o,new ue(0,1,0),a):Yt.FromLookDirectionLHToRef(o,new ue(0,1,0),a),a.normalize(),Yt.RotationYawPitchRollToRef(a.toEulerAngles().y,0,0,Ye.Quaternion[0]),this._targetOrientation.copyFrom(Ye.Quaternion[0])}this._startingPosition.copyFrom(this._targetPosition),this._startingOrientation.copyFrom(this._targetOrientation),this._startingScaling.copyFrom(this._targetScaling)}else t===2&&(this._virtualTransformNode.setPivotPoint(new ue(0,0,0),0),this._virtualTransformNode.position.copyFrom(this._ownerNode.absolutePosition),this._virtualTransformNode.scaling.copyFrom(this._ownerNode.absoluteScaling),this._virtualTransformNode.rotationQuaternion.copyFrom(this._ownerNode.absoluteRotationQuaternion),this._virtualTransformNode.setPivotPoint(n,1),this._resetVirtualMeshesPosition())}_targetDrag(t,n){this.currentDraggingPointerIds.length===1?this._onePointerPositionUpdated(t,n):this.currentDraggingPointerIds.length===2&&this._twoPointersPositionUpdated()}_targetDragEnd(){if(this.currentDraggingPointerIds.length===1){this._resetVirtualMeshesPosition();const t=this.faceCameraOnDragStart;this.faceCameraOnDragStart=!1,this._targetDragStart(),this.faceCameraOnDragStart=t}}detach(){super.detach(),this._ownerNode&&this._ownerNode.getScene().onBeforeRenderObservable.remove(this._sceneRenderObserver),this._virtualTransformNode&&this._virtualTransformNode.dispose()}}class Ur extends Ta{get coloredMaterial(){return this._coloredMaterial}get hoverMaterial(){return this._hoverMaterial}get disableMaterial(){return this._disableMaterial}static _CreateArrow(t,n,o=1,a=!1){const s=new Ya("arrow",t),r=qf("cylinder",{diameterTop:0,height:.075,diameterBottom:.0375*(1+(o-1)/4),tessellation:96},t),i=qf("cylinder",{diameterTop:.005*o,height:.275,diameterBottom:.005*o,tessellation:96},t);return r.parent=s,r.material=n,r.rotation.x=Math.PI/2,r.position.z+=.3,i.parent=s,i.material=n,i.position.z+=.275/2,i.rotation.x=Math.PI/2,a&&(i.visibility=0,r.visibility=0),s}static _CreateArrowInstance(t,n){const o=new Ya("arrow",t);for(const a of n.getChildMeshes()){const s=a.createInstance(a.name);s.parent=o}return o}constructor(t,n=lt.Gray(),o=_a.DefaultUtilityLayer,a=null,s=1,r=lt.Yellow(),i=lt.Gray()){super(o),this._pointerObserver=null,this.snapDistance=0,this.onSnapObservable=new sn,this._isEnabled=!0,this._parent=null,this._dragging=!1,this._parent=a,this._coloredMaterial=new $o("",o.utilityLayerScene),this._coloredMaterial.diffuseColor=n,this._coloredMaterial.specularColor=n.subtract(new lt(.1,.1,.1)),this._hoverMaterial=new $o("",o.utilityLayerScene),this._hoverMaterial.diffuseColor=r,this._disableMaterial=new $o("",o.utilityLayerScene),this._disableMaterial.diffuseColor=i,this._disableMaterial.alpha=.4;const l=Ur._CreateArrow(o.utilityLayerScene,this._coloredMaterial,s),c=Ur._CreateArrow(o.utilityLayerScene,this._coloredMaterial,s+4,!0);this._gizmoMesh=new Rc("",o.utilityLayerScene),this._gizmoMesh.addChild(l),this._gizmoMesh.addChild(c),this._gizmoMesh.lookAt(this._rootMesh.position.add(t)),this._gizmoMesh.scaling.scaleInPlace(1/3),this._gizmoMesh.parent=this._rootMesh;let d=0;const u={snapDistance:0};this.dragBehavior=new lm({dragAxis:t}),this.dragBehavior.moveAttached=!1,this.dragBehavior.updateDragPlane=!1,this._rootMesh.addBehavior(this.dragBehavior),this.dragBehavior.onDragObservable.add(h=>{if(this.attachedNode){let v=!1;if(this.snapDistance==0)this.attachedNode.getWorldMatrix().getTranslationToRef(Ye.Vector3[2]),Ye.Vector3[2].addInPlace(h.delta),this.dragBehavior.validateDrag(Ye.Vector3[2])&&(this.attachedNode.position&&this.attachedNode.position.addInPlaceFromFloats(h.delta.x,h.delta.y,h.delta.z),this.attachedNode.getWorldMatrix().addTranslationFromFloats(h.delta.x,h.delta.y,h.delta.z),this.attachedNode.updateCache(),v=!0);else if(d+=h.dragDistance,Math.abs(d)>this.snapDistance){const m=Math.floor(Math.abs(d)/this.snapDistance);d=d%this.snapDistance,h.delta.normalizeToRef(Ye.Vector3[1]),Ye.Vector3[1].scaleInPlace(this.snapDistance*m),this.attachedNode.getWorldMatrix().getTranslationToRef(Ye.Vector3[2]),Ye.Vector3[2].addInPlace(Ye.Vector3[1]),this.dragBehavior.validateDrag(Ye.Vector3[2])&&(this.attachedNode.getWorldMatrix().addTranslationFromFloats(Ye.Vector3[1].x,Ye.Vector3[1].y,Ye.Vector3[1].z),this.attachedNode.updateCache(),u.snapDistance=this.snapDistance*m*Math.sign(d),this.onSnapObservable.notifyObservers(u),v=!0)}v&&this._matrixChanged()}}),this.dragBehavior.onDragStartObservable.add(()=>{this._dragging=!0}),this.dragBehavior.onDragEndObservable.add(()=>{this._dragging=!1});const p=o._getSharedGizmoLight();p.includedOnlyMeshes=p.includedOnlyMeshes.concat(this._rootMesh.getChildMeshes(!1));const f={gizmoMeshes:l.getChildMeshes(),colliderMeshes:c.getChildMeshes(),material:this._coloredMaterial,hoverMaterial:this._hoverMaterial,disableMaterial:this._disableMaterial,active:!1,dragBehavior:this.dragBehavior};this._parent?.addToAxisCache(c,f),this._pointerObserver=o.utilityLayerScene.onPointerObservable.add(h=>{if(!this._customMeshSet&&(this._isHovered=f.colliderMeshes.indexOf(h?.pickInfo?.pickedMesh)!=-1,!this._parent)){const v=this.dragBehavior.enabled?this._isHovered||this._dragging?this._hoverMaterial:this._coloredMaterial:this._disableMaterial;this._setGizmoMeshMaterial(f.gizmoMeshes,v)}}),this.dragBehavior.onEnabledObservable.add(h=>{this._setGizmoMeshMaterial(f.gizmoMeshes,h?f.material:f.disableMaterial)})}_attachedNodeChanged(t){this.dragBehavior&&(this.dragBehavior.enabled=!!t)}set isEnabled(t){this._isEnabled=t,t?this._parent&&(this.attachedMesh=this._parent.attachedMesh,this.attachedNode=this._parent.attachedNode):(this.attachedMesh=null,this.attachedNode=null)}get isEnabled(){return this._isEnabled}dispose(){this.onSnapObservable.clear(),this.gizmoLayer.utilityLayerScene.onPointerObservable.remove(this._pointerObserver),this.dragBehavior.detach(),this._gizmoMesh&&this._gizmoMesh.dispose();const t=[this._coloredMaterial,this._hoverMaterial,this._disableMaterial];for(const n of t)n&&n.dispose();super.dispose()}}class t2 extends Ta{get attachedMesh(){return this._meshAttached}set attachedMesh(t){this._meshAttached=t,this._nodeAttached=t,this._checkBillboardTransform();const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o.isEnabled?o.attachedMesh=t:o.attachedMesh=null}get attachedNode(){return this._nodeAttached}set attachedNode(t){this._meshAttached=null,this._nodeAttached=t,this._checkBillboardTransform();const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o.isEnabled?o.attachedNode=t:o.attachedNode=null}_checkBillboardTransform(){this._nodeAttached&&this._nodeAttached.billboardMode&&vl.Log("Rotation Gizmo will not work with transforms in billboard mode.")}set sensitivity(t){this._sensitivity=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o&&(o.sensitivity=t)}get sensitivity(){return this._sensitivity}get isHovered(){return this.xGizmo.isHovered||this.yGizmo.isHovered||this.zGizmo.isHovered}get isDragging(){return this.xGizmo.dragBehavior.dragging||this.yGizmo.dragBehavior.dragging||this.zGizmo.dragBehavior.dragging}get additionalTransformNode(){return this._additionalTransformNode}set additionalTransformNode(t){const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o.additionalTransformNode=t}constructor(t=_a.DefaultUtilityLayer,n=32,o=!1,a=1,s,r){super(t),this.onDragStartObservable=new sn,this.onDragObservable=new sn,this.onDragEndObservable=new sn,this._observables=[],this._sensitivity=1,this._gizmoAxisCache=new Map;const i=r&&r.xOptions&&r.xOptions.color?r.xOptions.color:lt.Red().scale(.5),l=r&&r.yOptions&&r.yOptions.color?r.yOptions.color:lt.Green().scale(.5),c=r&&r.zOptions&&r.zOptions.color?r.zOptions.color:lt.Blue().scale(.5);this.xGizmo=new Du(new ue(1,0,0),i,t,n,this,o,a),this.yGizmo=new Du(new ue(0,1,0),l,t,n,this,o,a),this.zGizmo=new Du(new ue(0,0,1),c,t,n,this,o,a),this.additionalTransformNode=r?.additionalTransformNode;const d=[this.xGizmo,this.yGizmo,this.zGizmo];for(const u of d)r&&r.updateScale!=null&&(u.updateScale=r.updateScale),u.dragBehavior.onDragStartObservable.add(()=>{this.onDragStartObservable.notifyObservers({})}),u.dragBehavior.onDragObservable.add(()=>{this.onDragObservable.notifyObservers({})}),u.dragBehavior.onDragEndObservable.add(()=>{this.onDragEndObservable.notifyObservers({})});this.attachedMesh=null,this.attachedNode=null,s?s.addToAxisCache(this._gizmoAxisCache):Ta.GizmoAxisPointerObserver(t,this._gizmoAxisCache)}set updateGizmoRotationToMatchAttachedMesh(t){this.xGizmo&&(this.xGizmo.updateGizmoRotationToMatchAttachedMesh=t,this.yGizmo.updateGizmoRotationToMatchAttachedMesh=t,this.zGizmo.updateGizmoRotationToMatchAttachedMesh=t)}get updateGizmoRotationToMatchAttachedMesh(){return this.xGizmo.updateGizmoRotationToMatchAttachedMesh}set updateGizmoPositionToMatchAttachedMesh(t){this.xGizmo&&(this.xGizmo.updateGizmoPositionToMatchAttachedMesh=t,this.yGizmo.updateGizmoPositionToMatchAttachedMesh=t,this.zGizmo.updateGizmoPositionToMatchAttachedMesh=t)}get updateGizmoPositionToMatchAttachedMesh(){return this.xGizmo.updateGizmoPositionToMatchAttachedMesh}set anchorPoint(t){this._anchorPoint=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o.anchorPoint=t}get anchorPoint(){return this._anchorPoint}set coordinatesMode(t){const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o.coordinatesMode=t}set updateScale(t){this.xGizmo&&(this.xGizmo.updateScale=t,this.yGizmo.updateScale=t,this.zGizmo.updateScale=t)}get updateScale(){return this.xGizmo.updateScale}set snapDistance(t){this.xGizmo&&(this.xGizmo.snapDistance=t,this.yGizmo.snapDistance=t,this.zGizmo.snapDistance=t)}get snapDistance(){return this.xGizmo.snapDistance}set scaleRatio(t){this.xGizmo&&(this.xGizmo.scaleRatio=t,this.yGizmo.scaleRatio=t,this.zGizmo.scaleRatio=t)}get scaleRatio(){return this.xGizmo.scaleRatio}get customRotationQuaternion(){return this._customRotationQuaternion}set customRotationQuaternion(t){this._customRotationQuaternion=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo];for(const o of n)o&&(o.customRotationQuaternion=t)}addToAxisCache(t,n){this._gizmoAxisCache.set(t,n)}releaseDrag(){this.xGizmo.dragBehavior.releaseDrag(),this.yGizmo.dragBehavior.releaseDrag(),this.zGizmo.dragBehavior.releaseDrag()}dispose(){this.xGizmo.dispose(),this.yGizmo.dispose(),this.zGizmo.dispose(),this.onDragStartObservable.clear(),this.onDragObservable.clear(),this.onDragEndObservable.clear();for(const t of this._observables)this.gizmoLayer.utilityLayerScene.onPointerObservable.remove(t);super.dispose()}setCustomMesh(){vl.Error("Custom meshes are not supported on this gizmo, please set the custom meshes on the gizmos contained within this one (gizmo.xGizmo, gizmo.yGizmo, gizmo.zGizmo)")}}class ul extends Ta{get coloredMaterial(){return this._coloredMaterial}get hoverMaterial(){return this._hoverMaterial}get disableMaterial(){return this._disableMaterial}static _CreatePlane(t,n){const o=new Ya("plane",t),a=bg("dragPlane",{width:.1375,height:.1375,sideOrientation:2},t);return a.material=n,a.parent=o,o}constructor(t,n=lt.Gray(),o=_a.DefaultUtilityLayer,a=null,s=lt.Yellow(),r=lt.Gray()){super(o),this._pointerObserver=null,this.snapDistance=0,this.onSnapObservable=new sn,this._isEnabled=!1,this._parent=null,this._dragging=!1,this._parent=a,this._coloredMaterial=new $o("",o.utilityLayerScene),this._coloredMaterial.diffuseColor=n,this._coloredMaterial.specularColor=n.subtract(new lt(.1,.1,.1)),this._hoverMaterial=new $o("",o.utilityLayerScene),this._hoverMaterial.diffuseColor=s,this._disableMaterial=new $o("",o.utilityLayerScene),this._disableMaterial.diffuseColor=r,this._disableMaterial.alpha=.4,this._gizmoMesh=ul._CreatePlane(o.utilityLayerScene,this._coloredMaterial),this._gizmoMesh.lookAt(this._rootMesh.position.add(t)),this._gizmoMesh.scaling.scaleInPlace(1/3),this._gizmoMesh.parent=this._rootMesh;let i=0;const l=new ue,c={snapDistance:0};this.dragBehavior=new lm({dragPlaneNormal:t}),this.dragBehavior.moveAttached=!1,this._rootMesh.addBehavior(this.dragBehavior),this.dragBehavior.onDragObservable.add(p=>{if(this.attachedNode){if(this.snapDistance==0)this.attachedNode.getWorldMatrix().getTranslationToRef(Ye.Vector3[0]),Ye.Vector3[0].addToRef(p.delta,Ye.Vector3[0]),this.dragBehavior.validateDrag(Ye.Vector3[0])&&this.attachedNode.getWorldMatrix().addTranslationFromFloats(p.delta.x,p.delta.y,p.delta.z);else if(i+=p.dragDistance,Math.abs(i)>this.snapDistance){const f=Math.floor(Math.abs(i)/this.snapDistance);i=i%this.snapDistance,p.delta.normalizeToRef(l),l.scaleInPlace(this.snapDistance*f),this.attachedNode.getWorldMatrix().getTranslationToRef(Ye.Vector3[0]),Ye.Vector3[0].addToRef(l,Ye.Vector3[0]),this.dragBehavior.validateDrag(Ye.Vector3[0])&&(this.attachedNode.getWorldMatrix().addTranslationFromFloats(l.x,l.y,l.z),c.snapDistance=this.snapDistance*f,this.onSnapObservable.notifyObservers(c))}this._matrixChanged()}}),this.dragBehavior.onDragStartObservable.add(()=>{this._dragging=!0}),this.dragBehavior.onDragEndObservable.add(()=>{this._dragging=!1});const d=o._getSharedGizmoLight();d.includedOnlyMeshes=d.includedOnlyMeshes.concat(this._rootMesh.getChildMeshes(!1));const u={gizmoMeshes:this._gizmoMesh.getChildMeshes(),colliderMeshes:this._gizmoMesh.getChildMeshes(),material:this._coloredMaterial,hoverMaterial:this._hoverMaterial,disableMaterial:this._disableMaterial,active:!1,dragBehavior:this.dragBehavior};this._parent?.addToAxisCache(this._gizmoMesh,u),this._pointerObserver=o.utilityLayerScene.onPointerObservable.add(p=>{if(!this._customMeshSet&&(this._isHovered=u.colliderMeshes.indexOf(p?.pickInfo?.pickedMesh)!=-1,!this._parent)){const f=u.dragBehavior.enabled?this._isHovered||this._dragging?this._hoverMaterial:this._coloredMaterial:this._disableMaterial;this._setGizmoMeshMaterial(u.gizmoMeshes,f)}}),this.dragBehavior.onEnabledObservable.add(p=>{this._setGizmoMeshMaterial(u.gizmoMeshes,p?this._coloredMaterial:this._disableMaterial)})}_attachedNodeChanged(t){this.dragBehavior&&(this.dragBehavior.enabled=!!t)}set isEnabled(t){this._isEnabled=t,t?this._parent&&(this.attachedNode=this._parent.attachedNode):this.attachedNode=null}get isEnabled(){return this._isEnabled}dispose(){this.onSnapObservable.clear(),this.gizmoLayer.utilityLayerScene.onPointerObservable.remove(this._pointerObserver),this.dragBehavior.detach(),super.dispose(),this._gizmoMesh&&this._gizmoMesh.dispose();const t=[this._coloredMaterial,this._hoverMaterial,this._disableMaterial];for(const n of t)n&&n.dispose()}}class n2 extends Ta{get attachedMesh(){return this._meshAttached}set attachedMesh(t){this._meshAttached=t,this._nodeAttached=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o.isEnabled?o.attachedMesh=t:o.attachedMesh=null}get attachedNode(){return this._nodeAttached}set attachedNode(t){this._meshAttached=null,this._nodeAttached=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o.isEnabled?o.attachedNode=t:o.attachedNode=null}get isHovered(){return this.xGizmo.isHovered||this.yGizmo.isHovered||this.zGizmo.isHovered||this.xPlaneGizmo.isHovered||this.yPlaneGizmo.isHovered||this.zPlaneGizmo.isHovered}get isDragging(){return this.xGizmo.dragBehavior.dragging||this.yGizmo.dragBehavior.dragging||this.zGizmo.dragBehavior.dragging||this.xPlaneGizmo.dragBehavior.dragging||this.yPlaneGizmo.dragBehavior.dragging||this.zPlaneGizmo.dragBehavior.dragging}get additionalTransformNode(){return this._additionalTransformNode}set additionalTransformNode(t){const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o.additionalTransformNode=t}constructor(t=_a.DefaultUtilityLayer,n=1,o,a){super(t),this._meshAttached=null,this._nodeAttached=null,this._observables=[],this._gizmoAxisCache=new Map,this.onDragStartObservable=new sn,this.onDragObservable=new sn,this.onDragEndObservable=new sn,this._planarGizmoEnabled=!1,this.xGizmo=new Ur(new ue(1,0,0),lt.Red().scale(.5),t,this,n),this.yGizmo=new Ur(new ue(0,1,0),lt.Green().scale(.5),t,this,n),this.zGizmo=new Ur(new ue(0,0,1),lt.Blue().scale(.5),t,this,n),this.xPlaneGizmo=new ul(new ue(1,0,0),lt.Red().scale(.5),this.gizmoLayer,this),this.yPlaneGizmo=new ul(new ue(0,1,0),lt.Green().scale(.5),this.gizmoLayer,this),this.zPlaneGizmo=new ul(new ue(0,0,1),lt.Blue().scale(.5),this.gizmoLayer,this),this.additionalTransformNode=a?.additionalTransformNode;const s=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const r of s)r.dragBehavior.onDragStartObservable.add(()=>{this.onDragStartObservable.notifyObservers({})}),r.dragBehavior.onDragObservable.add(()=>{this.onDragObservable.notifyObservers({})}),r.dragBehavior.onDragEndObservable.add(()=>{this.onDragEndObservable.notifyObservers({})});this.attachedMesh=null,o?o.addToAxisCache(this._gizmoAxisCache):Ta.GizmoAxisPointerObserver(t,this._gizmoAxisCache)}set planarGizmoEnabled(t){this._planarGizmoEnabled=t;const n=[this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.isEnabled=t,t&&(o.attachedMesh?o.attachedMesh=this.attachedMesh:o.attachedNode=this.attachedNode))}get planarGizmoEnabled(){return this._planarGizmoEnabled}get customRotationQuaternion(){return this._customRotationQuaternion}set customRotationQuaternion(t){this._customRotationQuaternion=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.customRotationQuaternion=t)}set updateGizmoRotationToMatchAttachedMesh(t){this._updateGizmoRotationToMatchAttachedMesh=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.updateGizmoRotationToMatchAttachedMesh=t)}get updateGizmoRotationToMatchAttachedMesh(){return this._updateGizmoRotationToMatchAttachedMesh}set updateGizmoPositionToMatchAttachedMesh(t){this._updateGizmoPositionToMatchAttachedMesh=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.updateGizmoPositionToMatchAttachedMesh=t)}get updateGizmoPositionToMatchAttachedMesh(){return this._updateGizmoPositionToMatchAttachedMesh}set anchorPoint(t){this._anchorPoint=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o.anchorPoint=t}get anchorPoint(){return this._anchorPoint}set coordinatesMode(t){const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o.coordinatesMode=t}set updateScale(t){this.xGizmo&&(this.xGizmo.updateScale=t,this.yGizmo.updateScale=t,this.zGizmo.updateScale=t)}get updateScale(){return this.xGizmo.updateScale}set snapDistance(t){this._snapDistance=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.snapDistance=t)}get snapDistance(){return this._snapDistance}set scaleRatio(t){this._scaleRatio=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const o of n)o&&(o.scaleRatio=t)}get scaleRatio(){return this._scaleRatio}addToAxisCache(t,n){this._gizmoAxisCache.set(t,n)}releaseDrag(){this.xGizmo.dragBehavior.releaseDrag(),this.yGizmo.dragBehavior.releaseDrag(),this.zGizmo.dragBehavior.releaseDrag(),this.xPlaneGizmo.dragBehavior.releaseDrag(),this.yPlaneGizmo.dragBehavior.releaseDrag(),this.zPlaneGizmo.dragBehavior.releaseDrag()}dispose(){const t=[this.xGizmo,this.yGizmo,this.zGizmo,this.xPlaneGizmo,this.yPlaneGizmo,this.zPlaneGizmo];for(const n of t)n&&n.dispose();for(const n of this._observables)this.gizmoLayer.utilityLayerScene.onPointerObservable.remove(n);this.onDragStartObservable.clear(),this.onDragObservable.clear(),this.onDragEndObservable.clear(),super.dispose()}setCustomMesh(){vl.Error("Custom meshes are not supported on this gizmo, please set the custom meshes on the gizmos contained within this one (gizmo.xGizmo, gizmo.yGizmo, gizmo.zGizmo,gizmo.xPlaneGizmo, gizmo.yPlaneGizmo, gizmo.zPlaneGizmo)")}}class o2 extends Ta{get coloredMaterial(){return this._coloredMaterial}get hoverMaterial(){return this._hoverMaterial}get disableMaterial(){return this._disableMaterial}get attachedMesh(){return this._meshAttached}set attachedMesh(t){this._meshAttached=t,this._nodeAttached=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o.isEnabled?o.attachedMesh=t:o.attachedMesh=null}get attachedNode(){return this._nodeAttached}set attachedNode(t){this._meshAttached=null,this._nodeAttached=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o.isEnabled?o.attachedNode=t:o.attachedNode=null}set updateScale(t){this.xGizmo&&(this.xGizmo.updateScale=t,this.yGizmo.updateScale=t,this.zGizmo.updateScale=t)}get updateScale(){return this.xGizmo.updateScale}get isHovered(){return this.xGizmo.isHovered||this.yGizmo.isHovered||this.zGizmo.isHovered||this.uniformScaleGizmo.isHovered}get isDragging(){return this.xGizmo.dragBehavior.dragging||this.yGizmo.dragBehavior.dragging||this.zGizmo.dragBehavior.dragging||this.uniformScaleGizmo.dragBehavior.dragging}get additionalTransformNode(){return this._additionalTransformNode}set additionalTransformNode(t){const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o.additionalTransformNode=t}constructor(t=_a.DefaultUtilityLayer,n=1,o,a){super(t),this._meshAttached=null,this._nodeAttached=null,this._incrementalSnap=!1,this._sensitivity=1,this._observables=[],this._gizmoAxisCache=new Map,this.onDragStartObservable=new sn,this.onDragObservable=new sn,this.onDragEndObservable=new sn,this.uniformScaleGizmo=this._createUniformScaleMesh(),this.xGizmo=new Bl(new ue(1,0,0),lt.Red().scale(.5),t,this,n),this.yGizmo=new Bl(new ue(0,1,0),lt.Green().scale(.5),t,this,n),this.zGizmo=new Bl(new ue(0,0,1),lt.Blue().scale(.5),t,this,n),this.additionalTransformNode=a?.additionalTransformNode;const s=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const r of s)r.dragBehavior.onDragStartObservable.add(()=>{this.onDragStartObservable.notifyObservers({})}),r.dragBehavior.onDragObservable.add(()=>{this.onDragObservable.notifyObservers({})}),r.dragBehavior.onDragEndObservable.add(()=>{this.onDragEndObservable.notifyObservers({})});this.attachedMesh=null,this.attachedNode=null,o?o.addToAxisCache(this._gizmoAxisCache):Ta.GizmoAxisPointerObserver(t,this._gizmoAxisCache)}_createUniformScaleMesh(){this._coloredMaterial=new $o("",this.gizmoLayer.utilityLayerScene),this._coloredMaterial.diffuseColor=lt.Gray(),this._hoverMaterial=new $o("",this.gizmoLayer.utilityLayerScene),this._hoverMaterial.diffuseColor=lt.Yellow(),this._disableMaterial=new $o("",this.gizmoLayer.utilityLayerScene),this._disableMaterial.diffuseColor=lt.Gray(),this._disableMaterial.alpha=.4;const t=new Bl(new ue(0,1,0),lt.Gray().scale(.5),this.gizmoLayer,this);t.updateGizmoRotationToMatchAttachedMesh=!1,t.uniformScaling=!0,this._uniformScalingMesh=lh("uniform",{type:1},t.gizmoLayer.utilityLayerScene),this._uniformScalingMesh.scaling.scaleInPlace(.01),this._uniformScalingMesh.visibility=0,this._octahedron=lh("",{type:1},t.gizmoLayer.utilityLayerScene),this._octahedron.scaling.scaleInPlace(.007),this._uniformScalingMesh.addChild(this._octahedron),t.setCustomMesh(this._uniformScalingMesh,!0);const n=this.gizmoLayer._getSharedGizmoLight();n.includedOnlyMeshes=n.includedOnlyMeshes.concat(this._octahedron);const o={gizmoMeshes:[this._octahedron,this._uniformScalingMesh],colliderMeshes:[this._octahedron,this._uniformScalingMesh],material:this._coloredMaterial,hoverMaterial:this._hoverMaterial,disableMaterial:this._disableMaterial,active:!1,dragBehavior:t.dragBehavior};return this.addToAxisCache(t._rootMesh,o),t}set updateGizmoRotationToMatchAttachedMesh(t){if(!t)vl.Warn("Setting updateGizmoRotationToMatchAttachedMesh = false on scaling gizmo is not supported.");else{this._updateGizmoRotationToMatchAttachedMesh=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.updateGizmoRotationToMatchAttachedMesh=t)}}get updateGizmoRotationToMatchAttachedMesh(){return this._updateGizmoRotationToMatchAttachedMesh}set anchorPoint(t){this._anchorPoint=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.anchorPoint=t)}get anchorPoint(){return this._anchorPoint}get customRotationQuaternion(){return this._customRotationQuaternion}set customRotationQuaternion(t){this._customRotationQuaternion=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.customRotationQuaternion=t)}set coordinatesMode(t){t==0&&vl.Warn("Setting coordinates Mode to world on scaling gizmo is not supported.");const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o.coordinatesMode=1}set snapDistance(t){this._snapDistance=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.snapDistance=t)}get snapDistance(){return this._snapDistance}set incrementalSnap(t){this._incrementalSnap=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.incrementalSnap=t)}get incrementalSnap(){return this._incrementalSnap}set scaleRatio(t){this._scaleRatio=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.scaleRatio=t)}get scaleRatio(){return this._scaleRatio}set sensitivity(t){this._sensitivity=t;const n=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const o of n)o&&(o.sensitivity=t)}get sensitivity(){return this._sensitivity}addToAxisCache(t,n){this._gizmoAxisCache.set(t,n)}getAxisCache(t){return this._gizmoAxisCache.get(t)}releaseDrag(){this.xGizmo.dragBehavior.releaseDrag(),this.yGizmo.dragBehavior.releaseDrag(),this.zGizmo.dragBehavior.releaseDrag(),this.uniformScaleGizmo.dragBehavior.releaseDrag()}dispose(){const t=[this.xGizmo,this.yGizmo,this.zGizmo,this.uniformScaleGizmo];for(const a of t)a&&a.dispose();for(const a of this._observables)this.gizmoLayer.utilityLayerScene.onPointerObservable.remove(a);this.onDragStartObservable.clear(),this.onDragObservable.clear(),this.onDragEndObservable.clear();const n=[this._uniformScalingMesh,this._octahedron];for(const a of n)a&&a.dispose();const o=[this._coloredMaterial,this._hoverMaterial,this._disableMaterial];for(const a of o)a&&a.dispose()}}class a2{get keepDepthUtilityLayer(){return this._defaultKeepDepthUtilityLayer}get utilityLayer(){return this._defaultUtilityLayer}get isHovered(){let t=!1;for(const n in this.gizmos){const o=this.gizmos[n];if(o&&o.isHovered){t=!0;break}}return t}get isDragging(){let t=!1;const n=[this.gizmos.positionGizmo,this.gizmos.rotationGizmo,this.gizmos.scaleGizmo,this.gizmos.boundingBoxGizmo];for(const o of n)o&&o.isDragging&&(t=!0);return t}set scaleRatio(t){this._scaleRatio=t;const n=[this.gizmos.positionGizmo,this.gizmos.rotationGizmo,this.gizmos.scaleGizmo];for(const o of n)o&&(o.scaleRatio=t)}get scaleRatio(){return this._scaleRatio}set coordinatesMode(t){this._coordinatesMode=t;const n=[this.gizmos.positionGizmo,this.gizmos.rotationGizmo,this.gizmos.scaleGizmo];for(const o of n)o&&(o.coordinatesMode=t)}get coordinatesMode(){return this._coordinatesMode}get attachedMesh(){return this._attachedMesh}get attachedNode(){return this._attachedNode}get additionalTransformNode(){return this._additionalTransformNode}constructor(t,n=1,o=_a.DefaultUtilityLayer,a=_a.DefaultKeepDepthUtilityLayer){this._scene=t,this.clearGizmoOnEmptyPointerEvent=!1,this.enableAutoPicking=!0,this.onAttachedToMeshObservable=new sn,this.onAttachedToNodeObservable=new sn,this._gizmosEnabled={positionGizmo:!1,rotationGizmo:!1,scaleGizmo:!1,boundingBoxGizmo:!1},this._pointerObservers=[],this._attachedMesh=null,this._attachedNode=null,this._boundingBoxColor=lt.FromHexString("#0984e3"),this._thickness=1,this._scaleRatio=1,this._coordinatesMode=1,this._gizmoAxisCache=new Map,this.boundingBoxDragBehavior=new e2,this.attachableMeshes=null,this.attachableNodes=null,this.usePointerToAttachGizmos=!0,this._defaultUtilityLayer=o,this._defaultKeepDepthUtilityLayer=a,this._defaultKeepDepthUtilityLayer.utilityLayerScene.autoClearDepthAndStencil=!1,this._thickness=n,this.gizmos={positionGizmo:null,rotationGizmo:null,scaleGizmo:null,boundingBoxGizmo:null};const s=this._attachToMeshPointerObserver(t),r=Ta.GizmoAxisPointerObserver(this._defaultUtilityLayer,this._gizmoAxisCache);this._pointerObservers=[s,r]}_attachToMeshPointerObserver(t){return t.onPointerObservable.add(o=>{if(this.usePointerToAttachGizmos&&o.type==il.POINTERDOWN)if(o.pickInfo&&o.pickInfo.pickedMesh){if(this.enableAutoPicking){let a=o.pickInfo.pickedMesh;if(this.attachableMeshes==null)for(;a&&a.parent!=null;)a=a.parent;else{let s=!1;for(const r of this.attachableMeshes)a&&(a==r||a.isDescendantOf(r))&&(a=r,s=!0);s||(a=null)}a instanceof xg?this._attachedMesh!=a&&this.attachToMesh(a):this.clearGizmoOnEmptyPointerEvent&&this.attachToMesh(null)}}else this.clearGizmoOnEmptyPointerEvent&&this.attachToMesh(null)})}attachToMesh(t){this._attachedMesh&&this._attachedMesh.removeBehavior(this.boundingBoxDragBehavior),this._attachedNode&&this._attachedNode.removeBehavior(this.boundingBoxDragBehavior),this._attachedMesh=t,this._attachedNode=null;for(const n in this.gizmos){const o=this.gizmos[n];o&&this._gizmosEnabled[n]&&(o.attachedMesh=t)}this.boundingBoxGizmoEnabled&&this._attachedMesh&&this._attachedMesh.addBehavior(this.boundingBoxDragBehavior),this.onAttachedToMeshObservable.notifyObservers(t)}attachToNode(t){this._attachedMesh&&this._attachedMesh.removeBehavior(this.boundingBoxDragBehavior),this._attachedNode&&this._attachedNode.removeBehavior(this.boundingBoxDragBehavior),this._attachedMesh=null,this._attachedNode=t;for(const n in this.gizmos){const o=this.gizmos[n];o&&this._gizmosEnabled[n]&&(o.attachedNode=t)}this.boundingBoxGizmoEnabled&&this._attachedNode&&this._attachedNode.addBehavior(this.boundingBoxDragBehavior),this.onAttachedToNodeObservable.notifyObservers(t)}set positionGizmoEnabled(t){t?(this.gizmos.positionGizmo||(this.gizmos.positionGizmo=new n2(this._defaultUtilityLayer,this._thickness,this)),this._attachedNode?this.gizmos.positionGizmo.attachedNode=this._attachedNode:this.gizmos.positionGizmo.attachedMesh=this._attachedMesh):this.gizmos.positionGizmo&&(this.gizmos.positionGizmo.attachedNode=null),this._gizmosEnabled.positionGizmo=t,this._setAdditionalTransformNode()}get positionGizmoEnabled(){return this._gizmosEnabled.positionGizmo}set rotationGizmoEnabled(t){t?(this.gizmos.rotationGizmo||(this.gizmos.rotationGizmo=new t2(this._defaultUtilityLayer,32,!1,this._thickness,this)),this._attachedNode?this.gizmos.rotationGizmo.attachedNode=this._attachedNode:this.gizmos.rotationGizmo.attachedMesh=this._attachedMesh):this.gizmos.rotationGizmo&&(this.gizmos.rotationGizmo.attachedNode=null),this._gizmosEnabled.rotationGizmo=t,this._setAdditionalTransformNode()}get rotationGizmoEnabled(){return this._gizmosEnabled.rotationGizmo}set scaleGizmoEnabled(t){t?(this.gizmos.scaleGizmo=this.gizmos.scaleGizmo||new o2(this._defaultUtilityLayer,this._thickness,this),this._attachedNode?this.gizmos.scaleGizmo.attachedNode=this._attachedNode:this.gizmos.scaleGizmo.attachedMesh=this._attachedMesh):this.gizmos.scaleGizmo&&(this.gizmos.scaleGizmo.attachedNode=null),this._gizmosEnabled.scaleGizmo=t,this._setAdditionalTransformNode()}get scaleGizmoEnabled(){return this._gizmosEnabled.scaleGizmo}set boundingBoxGizmoEnabled(t){t?(this.gizmos.boundingBoxGizmo=this.gizmos.boundingBoxGizmo||new _g(this._boundingBoxColor,this._defaultKeepDepthUtilityLayer),this._attachedMesh?this.gizmos.boundingBoxGizmo.attachedMesh=this._attachedMesh:this.gizmos.boundingBoxGizmo.attachedNode=this._attachedNode,this._attachedMesh?(this._attachedMesh.removeBehavior(this.boundingBoxDragBehavior),this._attachedMesh.addBehavior(this.boundingBoxDragBehavior)):this._attachedNode&&(this._attachedNode.removeBehavior(this.boundingBoxDragBehavior),this._attachedNode.addBehavior(this.boundingBoxDragBehavior))):this.gizmos.boundingBoxGizmo&&(this._attachedMesh?this._attachedMesh.removeBehavior(this.boundingBoxDragBehavior):this._attachedNode&&this._attachedNode.removeBehavior(this.boundingBoxDragBehavior),this.gizmos.boundingBoxGizmo.attachedNode=null),this._gizmosEnabled.boundingBoxGizmo=t,this._setAdditionalTransformNode()}get boundingBoxGizmoEnabled(){return this._gizmosEnabled.boundingBoxGizmo}set additionalTransformNode(t){this._additionalTransformNode=t,this._setAdditionalTransformNode()}_setAdditionalTransformNode(){for(const t in this.gizmos){const n=this.gizmos[t];n&&this._gizmosEnabled[t]&&(n.additionalTransformNode=this._additionalTransformNode)}}addToAxisCache(t){t.size>0&&t.forEach((n,o)=>{this._gizmoAxisCache.set(o,n)})}releaseDrag(){const t=[this.gizmos.positionGizmo,this.gizmos.rotationGizmo,this.gizmos.scaleGizmo,this.gizmos.boundingBoxGizmo];for(const n of t)n?.releaseDrag()}dispose(){for(const t of this._pointerObservers)this._scene.onPointerObservable.remove(t);for(const t in this.gizmos){const n=this.gizmos[t];n&&n.dispose()}this._defaultKeepDepthUtilityLayer!==_a._DefaultKeepDepthUtilityLayer&&this._defaultKeepDepthUtilityLayer?.dispose(),this._defaultUtilityLayer!==_a._DefaultUtilityLayer&&this._defaultUtilityLayer?.dispose(),this.boundingBoxDragBehavior.detach(),this.onAttachedToMeshObservable.clear()}}class s2{get gpuFrameTimeCounter(){return this.engine.getGPUFrameTimeCounter()}get captureGPUFrameTime(){return this._captureGPUFrameTime}set captureGPUFrameTime(t){t!==this._captureGPUFrameTime&&(this._captureGPUFrameTime=t,this.engine.captureGPUFrameTime(t))}get shaderCompilationTimeCounter(){return this._shaderCompilationTime}get captureShaderCompilationTime(){return this._captureShaderCompilationTime}set captureShaderCompilationTime(t){t!==this._captureShaderCompilationTime&&(this._captureShaderCompilationTime=t,t?(this._onBeforeShaderCompilationObserver=this.engine.onBeforeShaderCompilationObservable.add(()=>{this._shaderCompilationTime.fetchNewFrame(),this._shaderCompilationTime.beginMonitoring()}),this._onAfterShaderCompilationObserver=this.engine.onAfterShaderCompilationObservable.add(()=>{this._shaderCompilationTime.endMonitoring()})):(this.engine.onBeforeShaderCompilationObservable.remove(this._onBeforeShaderCompilationObserver),this._onBeforeShaderCompilationObserver=null,this.engine.onAfterShaderCompilationObservable.remove(this._onAfterShaderCompilationObserver),this._onAfterShaderCompilationObserver=null))}constructor(t){this.engine=t,this._captureGPUFrameTime=!1,this._captureShaderCompilationTime=!1,this._shaderCompilationTime=new Mo,this._onBeginFrameObserver=null,this._onEndFrameObserver=null,this._onBeforeShaderCompilationObserver=null,this._onAfterShaderCompilationObserver=null}dispose(){this.engine.onBeginFrameObservable.remove(this._onBeginFrameObserver),this._onBeginFrameObserver=null,this.engine.onEndFrameObservable.remove(this._onEndFrameObserver),this._onEndFrameObserver=null,this.engine.onBeforeShaderCompilationObservable.remove(this._onBeforeShaderCompilationObserver),this._onBeforeShaderCompilationObserver=null,this.engine.onAfterShaderCompilationObservable.remove(this._onAfterShaderCompilationObserver),this._onAfterShaderCompilationObserver=null,this.engine=null}}class r2{get activeMeshesEvaluationTimeCounter(){return this._activeMeshesEvaluationTime}get captureActiveMeshesEvaluationTime(){return this._captureActiveMeshesEvaluationTime}set captureActiveMeshesEvaluationTime(t){t!==this._captureActiveMeshesEvaluationTime&&(this._captureActiveMeshesEvaluationTime=t,t?(this._onBeforeActiveMeshesEvaluationObserver=this.scene.onBeforeActiveMeshesEvaluationObservable.add(()=>{dn.StartPerformanceCounter("Active meshes evaluation"),this._activeMeshesEvaluationTime.beginMonitoring()}),this._onAfterActiveMeshesEvaluationObserver=this.scene.onAfterActiveMeshesEvaluationObservable.add(()=>{dn.EndPerformanceCounter("Active meshes evaluation"),this._activeMeshesEvaluationTime.endMonitoring(!1)})):(this.scene.onBeforeActiveMeshesEvaluationObservable.remove(this._onBeforeActiveMeshesEvaluationObserver),this._onBeforeActiveMeshesEvaluationObserver=null,this.scene.onAfterActiveMeshesEvaluationObservable.remove(this._onAfterActiveMeshesEvaluationObserver),this._onAfterActiveMeshesEvaluationObserver=null))}get renderTargetsRenderTimeCounter(){return this._renderTargetsRenderTime}get captureRenderTargetsRenderTime(){return this._captureRenderTargetsRenderTime}set captureRenderTargetsRenderTime(t){t!==this._captureRenderTargetsRenderTime&&(this._captureRenderTargetsRenderTime=t,t?(this._onBeforeRenderTargetsRenderObserver=this.scene.onBeforeRenderTargetsRenderObservable.add(()=>{dn.StartPerformanceCounter("Render targets rendering"),this._renderTargetsRenderTime.beginMonitoring()}),this._onAfterRenderTargetsRenderObserver=this.scene.onAfterRenderTargetsRenderObservable.add(()=>{dn.EndPerformanceCounter("Render targets rendering"),this._renderTargetsRenderTime.endMonitoring(!1)})):(this.scene.onBeforeRenderTargetsRenderObservable.remove(this._onBeforeRenderTargetsRenderObserver),this._onBeforeRenderTargetsRenderObserver=null,this.scene.onAfterRenderTargetsRenderObservable.remove(this._onAfterRenderTargetsRenderObserver),this._onAfterRenderTargetsRenderObserver=null))}get particlesRenderTimeCounter(){return this._particlesRenderTime}get captureParticlesRenderTime(){return this._captureParticlesRenderTime}set captureParticlesRenderTime(t){t!==this._captureParticlesRenderTime&&(this._captureParticlesRenderTime=t,t?(this._onBeforeParticlesRenderingObserver=this.scene.onBeforeParticlesRenderingObservable.add(()=>{dn.StartPerformanceCounter("Particles"),this._particlesRenderTime.beginMonitoring()}),this._onAfterParticlesRenderingObserver=this.scene.onAfterParticlesRenderingObservable.add(()=>{dn.EndPerformanceCounter("Particles"),this._particlesRenderTime.endMonitoring(!1)})):(this.scene.onBeforeParticlesRenderingObservable.remove(this._onBeforeParticlesRenderingObserver),this._onBeforeParticlesRenderingObserver=null,this.scene.onAfterParticlesRenderingObservable.remove(this._onAfterParticlesRenderingObserver),this._onAfterParticlesRenderingObserver=null))}get spritesRenderTimeCounter(){return this._spritesRenderTime}get captureSpritesRenderTime(){return this._captureSpritesRenderTime}set captureSpritesRenderTime(t){t!==this._captureSpritesRenderTime&&(this._captureSpritesRenderTime=t,this.scene.spriteManagers&&(t?(this._onBeforeSpritesRenderingObserver=this.scene.onBeforeSpritesRenderingObservable.add(()=>{dn.StartPerformanceCounter("Sprites"),this._spritesRenderTime.beginMonitoring()}),this._onAfterSpritesRenderingObserver=this.scene.onAfterSpritesRenderingObservable.add(()=>{dn.EndPerformanceCounter("Sprites"),this._spritesRenderTime.endMonitoring(!1)})):(this.scene.onBeforeSpritesRenderingObservable.remove(this._onBeforeSpritesRenderingObserver),this._onBeforeSpritesRenderingObserver=null,this.scene.onAfterSpritesRenderingObservable.remove(this._onAfterSpritesRenderingObserver),this._onAfterSpritesRenderingObserver=null)))}get physicsTimeCounter(){return this._physicsTime}get capturePhysicsTime(){return this._capturePhysicsTime}set capturePhysicsTime(t){t!==this._capturePhysicsTime&&this.scene.onBeforePhysicsObservable&&(this._capturePhysicsTime=t,t?(this._onBeforePhysicsObserver=this.scene.onBeforePhysicsObservable.add(()=>{dn.StartPerformanceCounter("Physics"),this._physicsTime.beginMonitoring()}),this._onAfterPhysicsObserver=this.scene.onAfterPhysicsObservable.add(()=>{dn.EndPerformanceCounter("Physics"),this._physicsTime.endMonitoring()})):(this.scene.onBeforePhysicsObservable.remove(this._onBeforePhysicsObserver),this._onBeforePhysicsObserver=null,this.scene.onAfterPhysicsObservable.remove(this._onAfterPhysicsObserver),this._onAfterPhysicsObserver=null))}get animationsTimeCounter(){return this._animationsTime}get captureAnimationsTime(){return this._captureAnimationsTime}set captureAnimationsTime(t){t!==this._captureAnimationsTime&&(this._captureAnimationsTime=t,t?this._onAfterAnimationsObserver=this.scene.onAfterAnimationsObservable.add(()=>{this._animationsTime.endMonitoring()}):(this.scene.onAfterAnimationsObservable.remove(this._onAfterAnimationsObserver),this._onAfterAnimationsObserver=null))}get frameTimeCounter(){return this._frameTime}get captureFrameTime(){return this._captureFrameTime}set captureFrameTime(t){this._captureFrameTime=t}get interFrameTimeCounter(){return this._interFrameTime}get captureInterFrameTime(){return this._captureInterFrameTime}set captureInterFrameTime(t){this._captureInterFrameTime=t}get renderTimeCounter(){return this._renderTime}get captureRenderTime(){return this._captureRenderTime}set captureRenderTime(t){t!==this._captureRenderTime&&(this._captureRenderTime=t,t?(this._onBeforeDrawPhaseObserver=this.scene.onBeforeDrawPhaseObservable.add(()=>{this._renderTime.beginMonitoring(),dn.StartPerformanceCounter("Main render")}),this._onAfterDrawPhaseObserver=this.scene.onAfterDrawPhaseObservable.add(()=>{this._renderTime.endMonitoring(!1),dn.EndPerformanceCounter("Main render")})):(this.scene.onBeforeDrawPhaseObservable.remove(this._onBeforeDrawPhaseObserver),this._onBeforeDrawPhaseObserver=null,this.scene.onAfterDrawPhaseObservable.remove(this._onAfterDrawPhaseObserver),this._onAfterDrawPhaseObserver=null))}get cameraRenderTimeCounter(){return this._cameraRenderTime}get captureCameraRenderTime(){return this._captureCameraRenderTime}set captureCameraRenderTime(t){t!==this._captureCameraRenderTime&&(this._captureCameraRenderTime=t,t?(this._onBeforeCameraRenderObserver=this.scene.onBeforeCameraRenderObservable.add(n=>{this._cameraRenderTime.beginMonitoring(),dn.StartPerformanceCounter(`Rendering camera ${n.name}`)}),this._onAfterCameraRenderObserver=this.scene.onAfterCameraRenderObservable.add(n=>{this._cameraRenderTime.endMonitoring(!1),dn.EndPerformanceCounter(`Rendering camera ${n.name}`)})):(this.scene.onBeforeCameraRenderObservable.remove(this._onBeforeCameraRenderObserver),this._onBeforeCameraRenderObserver=null,this.scene.onAfterCameraRenderObservable.remove(this._onAfterCameraRenderObserver),this._onAfterCameraRenderObserver=null))}get drawCallsCounter(){return this.scene.getEngine()._drawCalls}constructor(t){this.scene=t,this._captureActiveMeshesEvaluationTime=!1,this._activeMeshesEvaluationTime=new Mo,this._captureRenderTargetsRenderTime=!1,this._renderTargetsRenderTime=new Mo,this._captureFrameTime=!1,this._frameTime=new Mo,this._captureRenderTime=!1,this._renderTime=new Mo,this._captureInterFrameTime=!1,this._interFrameTime=new Mo,this._captureParticlesRenderTime=!1,this._particlesRenderTime=new Mo,this._captureSpritesRenderTime=!1,this._spritesRenderTime=new Mo,this._capturePhysicsTime=!1,this._physicsTime=new Mo,this._captureAnimationsTime=!1,this._animationsTime=new Mo,this._captureCameraRenderTime=!1,this._cameraRenderTime=new Mo,this._onBeforeActiveMeshesEvaluationObserver=null,this._onAfterActiveMeshesEvaluationObserver=null,this._onBeforeRenderTargetsRenderObserver=null,this._onAfterRenderTargetsRenderObserver=null,this._onAfterRenderObserver=null,this._onBeforeDrawPhaseObserver=null,this._onAfterDrawPhaseObserver=null,this._onBeforeAnimationsObserver=null,this._onBeforeParticlesRenderingObserver=null,this._onAfterParticlesRenderingObserver=null,this._onBeforeSpritesRenderingObserver=null,this._onAfterSpritesRenderingObserver=null,this._onBeforePhysicsObserver=null,this._onAfterPhysicsObserver=null,this._onAfterAnimationsObserver=null,this._onBeforeCameraRenderObserver=null,this._onAfterCameraRenderObserver=null,this._onBeforeAnimationsObserver=t.onBeforeAnimationsObservable.add(()=>{this._captureActiveMeshesEvaluationTime&&this._activeMeshesEvaluationTime.fetchNewFrame(),this._captureRenderTargetsRenderTime&&this._renderTargetsRenderTime.fetchNewFrame(),this._captureFrameTime&&(dn.StartPerformanceCounter("Scene rendering"),this._frameTime.beginMonitoring()),this._captureInterFrameTime&&this._interFrameTime.endMonitoring(),this._captureParticlesRenderTime&&this._particlesRenderTime.fetchNewFrame(),this._captureSpritesRenderTime&&this._spritesRenderTime.fetchNewFrame(),this._captureAnimationsTime&&this._animationsTime.beginMonitoring(),this._captureRenderTime&&this._renderTime.fetchNewFrame(),this._captureCameraRenderTime&&this._cameraRenderTime.fetchNewFrame(),this.scene.getEngine()._drawCalls.fetchNewFrame()}),this._onAfterRenderObserver=t.onAfterRenderObservable.add(()=>{this._captureFrameTime&&(dn.EndPerformanceCounter("Scene rendering"),this._frameTime.endMonitoring()),this._captureRenderTime&&this._renderTime.endMonitoring(!1),this._captureInterFrameTime&&this._interFrameTime.beginMonitoring(),this._captureActiveMeshesEvaluationTime&&this._activeMeshesEvaluationTime.endFrame(),this._captureRenderTargetsRenderTime&&this._renderTargetsRenderTime.endFrame(),this._captureParticlesRenderTime&&this._particlesRenderTime.endFrame(),this._captureSpritesRenderTime&&this._spritesRenderTime.endFrame(),this._captureRenderTime&&this._renderTime.endFrame(),this._captureCameraRenderTime&&this._cameraRenderTime.endFrame()})}dispose(){this.scene.onAfterRenderObservable.remove(this._onAfterRenderObserver),this._onAfterRenderObserver=null,this.scene.onBeforeActiveMeshesEvaluationObservable.remove(this._onBeforeActiveMeshesEvaluationObserver),this._onBeforeActiveMeshesEvaluationObserver=null,this.scene.onAfterActiveMeshesEvaluationObservable.remove(this._onAfterActiveMeshesEvaluationObserver),this._onAfterActiveMeshesEvaluationObserver=null,this.scene.onBeforeRenderTargetsRenderObservable.remove(this._onBeforeRenderTargetsRenderObserver),this._onBeforeRenderTargetsRenderObserver=null,this.scene.onAfterRenderTargetsRenderObservable.remove(this._onAfterRenderTargetsRenderObserver),this._onAfterRenderTargetsRenderObserver=null,this.scene.onBeforeAnimationsObservable.remove(this._onBeforeAnimationsObserver),this._onBeforeAnimationsObserver=null,this.scene.onBeforeParticlesRenderingObservable.remove(this._onBeforeParticlesRenderingObserver),this._onBeforeParticlesRenderingObserver=null,this.scene.onAfterParticlesRenderingObservable.remove(this._onAfterParticlesRenderingObserver),this._onAfterParticlesRenderingObserver=null,this._onBeforeSpritesRenderingObserver&&(this.scene.onBeforeSpritesRenderingObservable.remove(this._onBeforeSpritesRenderingObserver),this._onBeforeSpritesRenderingObserver=null),this._onAfterSpritesRenderingObserver&&(this.scene.onAfterSpritesRenderingObservable.remove(this._onAfterSpritesRenderingObserver),this._onAfterSpritesRenderingObserver=null),this.scene.onBeforeDrawPhaseObservable.remove(this._onBeforeDrawPhaseObserver),this._onBeforeDrawPhaseObserver=null,this.scene.onAfterDrawPhaseObservable.remove(this._onAfterDrawPhaseObserver),this._onAfterDrawPhaseObserver=null,this._onBeforePhysicsObserver&&(this.scene.onBeforePhysicsObservable.remove(this._onBeforePhysicsObserver),this._onBeforePhysicsObserver=null),this._onAfterPhysicsObserver&&(this.scene.onAfterPhysicsObservable.remove(this._onAfterPhysicsObserver),this._onAfterPhysicsObserver=null),this.scene.onAfterAnimationsObservable.remove(this._onAfterAnimationsObserver),this._onAfterAnimationsObserver=null,this.scene.onBeforeCameraRenderObservable.remove(this._onBeforeCameraRenderObserver),this._onBeforeCameraRenderObserver=null,this.scene.onAfterCameraRenderObservable.remove(this._onAfterCameraRenderObserver),this._onAfterCameraRenderObserver=null,this.scene=null}}const i2={true:"inset",item:"item-inset","item-thumbnail":"item-thumbnail-inset"},Fu={xs:2,sm:4,md:8,lg:16,xl:24},Ma=kt({name:"QSeparator",props:{...Kn,spaced:[Boolean,String],inset:[Boolean,String],vertical:Boolean,color:String,size:String},setup(e){const t=yt(),n=Yn(e,t.proxy.$q),o=D(()=>e.vertical===!0?"vertical":"horizontal"),a=D(()=>` q-separator--${o.value}`),s=D(()=>e.inset!==!1?`${a.value}-${i2[e.inset]}`:""),r=D(()=>`q-separator${a.value}${s.value}`+(e.color!==void 0?` bg-${e.color}`:"")+(n.value===!0?" q-separator--dark":"")),i=D(()=>{const l={};if(e.size!==void 0&&(l[e.vertical===!0?"width":"height"]=e.size),e.spaced!==!1){const c=e.spaced===!0?`${Fu.md}px`:e.spaced in Fu?`${Fu[e.spaced]}px`:e.spaced,d=e.vertical===!0?["Left","Right"]:["Top","Bottom"];l[`margin${d[0]}`]=l[`margin${d[1]}`]=c}return l});return()=>oe("hr",{class:r.value,style:i.value,"aria-orientation":o.value})}});function bl(){if(window.getSelection!==void 0){const e=window.getSelection();e.empty!==void 0?e.empty():e.removeAllRanges!==void 0&&(e.removeAllRanges(),K1.is.mobile!==!0&&e.addRange(document.createRange()))}else document.selection!==void 0&&document.selection.empty()}const mm={target:{type:[Boolean,String,Element],default:!0},noParentEvent:Boolean},l2={...mm,contextMenu:Boolean};function vm({showing:e,avoidEmit:t,configureAnchorEl:n}){const{props:o,proxy:a,emit:s}=yt(),r=re(null);let i=null;function l(f){return r.value===null?!1:f===void 0||f.touches===void 0||f.touches.length<=1}const c={};n===void 0&&(Object.assign(c,{hide(f){a.hide(f)},toggle(f){a.toggle(f),f.qAnchorHandled=!0},toggleKey(f){td(f,13)===!0&&c.toggle(f)},contextClick(f){a.hide(f),ba(f),gn(()=>{a.show(f),f.qAnchorHandled=!0})},prevent:ba,mobileTouch(f){if(c.mobileCleanup(f),l(f)!==!0)return;a.hide(f),r.value.classList.add("non-selectable");const h=f.target;vo(c,"anchor",[[h,"touchmove","mobileCleanup","passive"],[h,"touchend","mobileCleanup","passive"],[h,"touchcancel","mobileCleanup","passive"],[r.value,"contextmenu","prevent","notPassive"]]),i=setTimeout(()=>{i=null,a.show(f),f.qAnchorHandled=!0},300)},mobileCleanup(f){r.value.classList.remove("non-selectable"),i!==null&&(clearTimeout(i),i=null),e.value===!0&&f!==void 0&&bl()}}),n=function(f=o.contextMenu){if(o.noParentEvent===!0||r.value===null)return;let h;f===!0?a.$q.platform.is.mobile===!0?h=[[r.value,"touchstart","mobileTouch","passive"]]:h=[[r.value,"mousedown","hide","passive"],[r.value,"contextmenu","contextClick","notPassive"]]:h=[[r.value,"click","toggle","passive"],[r.value,"keyup","toggleKey","passive"]],vo(c,"anchor",h)});function d(){Sa(c,"anchor")}function u(f){for(r.value=f;r.value.classList.contains("q-anchor--skip");)r.value=r.value.parentNode;n()}function p(){if(o.target===!1||o.target===""||a.$el.parentNode===null)r.value=null;else if(o.target===!0)u(a.$el.parentNode);else{let f=o.target;if(typeof o.target=="string")try{f=document.querySelector(o.target)}catch{f=void 0}f!=null?(r.value=f.$el||f,n()):(r.value=null,console.error(`Anchor: target "${o.target}" not found`))}}return Te(()=>o.contextMenu,f=>{r.value!==null&&(d(),n(f))}),Te(()=>o.target,()=>{r.value!==null&&d(),p()}),Te(()=>o.noParentEvent,f=>{r.value!==null&&(f===!0?d():n())}),Fn(()=>{p(),t!==!0&&o.modelValue===!0&&r.value===null&&s("update:modelValue",!1)}),At(()=>{i!==null&&clearTimeout(i),d()}),{anchorEl:r,canShow:l,anchorEvents:c}}function gm(e,t){const n=re(null);let o;function a(i,l){const c=`${l!==void 0?"add":"remove"}EventListener`,d=l!==void 0?l:o;i!==window&&i[c]("scroll",d,Zo.passive),window[c]("scroll",d,Zo.passive),o=l}function s(){n.value!==null&&(a(n.value),n.value=null)}const r=Te(()=>e.noParentEvent,()=>{n.value!==null&&(s(),t())});return At(r),{localScrollTarget:n,unconfigureScrollTarget:s,changeScrollEvent:a}}const f0={modelValue:{type:Boolean,default:null},"onUpdate:modelValue":[Function,Array]},h0=["beforeShow","show","beforeHide","hide"];function p0({showing:e,canShow:t,hideOnRouteChange:n,handleShow:o,handleHide:a,processOnMount:s}){const r=yt(),{props:i,emit:l,proxy:c}=r;let d;function u(b){e.value===!0?h(b):p(b)}function p(b){if(i.disable===!0||b?.qAnchorHandled===!0||t!==void 0&&t(b)!==!0)return;const w=i["onUpdate:modelValue"]!==void 0;w===!0&&(l("update:modelValue",!0),d=b,gn(()=>{d===b&&(d=void 0)})),(i.modelValue===null||w===!1)&&f(b)}function f(b){e.value!==!0&&(e.value=!0,l("beforeShow",b),o!==void 0?o(b):l("show",b))}function h(b){if(i.disable===!0)return;const w=i["onUpdate:modelValue"]!==void 0;w===!0&&(l("update:modelValue",!1),d=b,gn(()=>{d===b&&(d=void 0)})),(i.modelValue===null||w===!1)&&v(b)}function v(b){e.value!==!1&&(e.value=!1,l("beforeHide",b),a!==void 0?a(b):l("hide",b))}function m(b){i.disable===!0&&b===!0?i["onUpdate:modelValue"]!==void 0&&l("update:modelValue",!1):b===!0!==e.value&&(b===!0?f:v)(d)}Te(()=>i.modelValue,m),n!==void 0&&Y1(r)===!0&&Te(()=>c.$route.fullPath,()=>{n.value===!0&&e.value===!0&&h()}),Fn(()=>{m(i.modelValue)});const g={show:p,hide:h,toggle:u};return Object.assign(c,g),g}let Vs=[],xl=[];function ym(e){xl=xl.filter(t=>t!==e)}function c2(e){ym(e),xl.push(e)}function uh(e){ym(e),xl.length===0&&Vs.length!==0&&(Vs[Vs.length-1](),Vs=[])}function Ml(e){xl.length===0?e():Vs.push(e)}function d2(e){Vs=Vs.filter(t=>t!==e)}const Lr=[];function u2(e){return Lr.find(t=>t.contentEl!==null&&t.contentEl.contains(e))}function bm(e,t){do{if(e.$options.name==="QMenu"){if(e.hide(t),e.$props.separateClosePopup===!0)return mc(e)}else if(e.__qPortal===!0){const n=mc(e);return n?.$options.name==="QPopupProxy"?(e.hide(t),n):e}e=mc(e)}while(e!=null)}function f2(e,t,n){for(;n!==0&&e!==void 0&&e!==null;){if(e.__qPortal===!0){if(n--,e.$options.name==="QMenu"){e=bm(e,t);continue}e.hide(t)}e=mc(e)}}const h2=kt({name:"QPortal",setup(e,{slots:t}){return()=>t.default()}});function p2(e){for(e=e.parent;e!=null;){if(e.type.name==="QGlobalDialog")return!0;if(e.type.name==="QDialog"||e.type.name==="QMenu")return!1;e=e.parent}return!1}function m0(e,t,n,o){const a=re(!1),s=re(!1);let r=null;const i={},l=o==="dialog"&&p2(e);function c(u){if(u===!0){uh(i),s.value=!0;return}s.value=!1,a.value===!1&&(l===!1&&r===null&&(r=Q1(!1,o)),a.value=!0,Lr.push(e.proxy),c2(i))}function d(u){if(s.value=!1,u!==!0)return;uh(i),a.value=!1;const p=Lr.indexOf(e.proxy);p!==-1&&Lr.splice(p,1),r!==null&&(Z1(r),r=null)}return Qp(()=>{d(!0)}),e.proxy.__qPortal=!0,nd(e.proxy,"contentEl",()=>t.value),{showPortal:c,hidePortal:d,portalIsActive:a,portalIsAccessible:s,renderPortal:()=>l===!0?n():a.value===!0?[oe(pl,{to:r},oe(h2,n))]:void 0}}const fl={transitionShow:{type:String,default:"fade"},transitionHide:{type:String,default:"fade"},transitionDuration:{type:[String,Number],default:300}};function v0(e,t=()=>{},n=()=>{}){return{transitionProps:D(()=>{const o=`q-transition--${e.transitionShow||t()}`,a=`q-transition--${e.transitionHide||n()}`;return{appear:!0,enterFromClass:`${o}-enter-from`,enterActiveClass:`${o}-enter-active`,enterToClass:`${o}-enter-to`,leaveFromClass:`${a}-leave-from`,leaveActiveClass:`${a}-leave-active`,leaveToClass:`${a}-leave-to`}}),transitionStyle:D(()=>`--q-transition-duration: ${e.transitionDuration}ms`)}}function jr(){let e;const t=yt();function n(){e=void 0}return si(n),At(n),{removeTick:n,registerTick(o){e=o,gn(()=>{e===o&&(a0(t)===!1&&e(),e=void 0)})}}}function ei(){let e=null;const t=yt();function n(){e!==null&&(clearTimeout(e),e=null)}return si(n),At(n),{removeTimeout:n,registerTimeout(o,a){n(),a0(t)===!1&&(e=setTimeout(()=>{e=null,o()},a))}}}const js=[];let ti;function m2(e){ti=e.keyCode===27}function v2(){ti===!0&&(ti=!1)}function g2(e){ti===!0&&(ti=!1,td(e,27)===!0&&js[js.length-1](e))}function xm(e){window[e]("keydown",m2),window[e]("blur",v2),window[e]("keyup",g2),ti=!1}function _m(e){hn.is.desktop===!0&&(js.push(e),js.length===1&&xm("addEventListener"))}function Oc(e){const t=js.indexOf(e);t!==-1&&(js.splice(t,1),js.length===0&&xm("removeEventListener"))}const Ws=[];function wm(e){Ws[Ws.length-1](e)}function g0(e){hn.is.desktop===!0&&(Ws.push(e),Ws.length===1&&document.body.addEventListener("focusin",wm))}function Ec(e){const t=Ws.indexOf(e);t!==-1&&(Ws.splice(t,1),Ws.length===0&&document.body.removeEventListener("focusin",wm))}const{notPassiveCapture:qc}=Zo,Hs=[];function Pc(e){const t=e.target;if(t===void 0||t.nodeType===8||t.classList.contains("no-pointer-events")===!0)return;let n=Lr.length-1;for(;n>=0;){const o=Lr[n].$;if(o.type.name==="QTooltip"){n--;continue}if(o.type.name!=="QDialog")break;if(o.props.seamless!==!0)return;n--}for(let o=Hs.length-1;o>=0;o--){const a=Hs[o];if((a.anchorEl.value===null||a.anchorEl.value.contains(t)===!1)&&(t===document.body||a.innerRef.value!==null&&a.innerRef.value.contains(t)===!1))e.qClickOutside=!0,a.onClickOutside(e);else return}}function Sm(e){Hs.push(e),Hs.length===1&&(document.addEventListener("mousedown",Pc,qc),document.addEventListener("touchstart",Pc,qc))}function $c(e){const t=Hs.findIndex(n=>n===e);t!==-1&&(Hs.splice(t,1),Hs.length===0&&(document.removeEventListener("mousedown",Pc,qc),document.removeEventListener("touchstart",Pc,qc)))}let fh,hh;function Ic(e){const t=e.split(" ");return t.length!==2?!1:["top","center","bottom"].includes(t[0])!==!0?(console.error("Anchor/Self position must start with one of top/center/bottom"),!1):["left","middle","right","start","end"].includes(t[1])!==!0?(console.error("Anchor/Self position must end with one of left/middle/right/start/end"),!1):!0}function km(e){return e?!(e.length!==2||typeof e[0]!="number"||typeof e[1]!="number"):!0}const If={"start#ltr":"left","start#rtl":"right","end#ltr":"right","end#rtl":"left"};["left","middle","right"].forEach(e=>{If[`${e}#ltr`]=e,If[`${e}#rtl`]=e});function Dc(e,t){const n=e.split(" ");return{vertical:n[0],horizontal:If[`${n[1]}#${t===!0?"rtl":"ltr"}`]}}function y2(e,t){let{top:n,left:o,right:a,bottom:s,width:r,height:i}=e.getBoundingClientRect();return t!==void 0&&(n-=t[1],o-=t[0],s+=t[1],a+=t[0],r+=t[0],i+=t[1]),{top:n,bottom:s,height:i,left:o,right:a,width:r,middle:o+(a-o)/2,center:n+(s-n)/2}}function b2(e,t,n){let{top:o,left:a}=e.getBoundingClientRect();return o+=t.top,a+=t.left,n!==void 0&&(o+=n[1],a+=n[0]),{top:o,bottom:o+1,height:1,left:a,right:a+1,width:1,middle:a,center:o}}function x2(e,t){return{top:0,center:t/2,bottom:t,left:0,middle:e/2,right:e}}function ph(e,t,n,o){return{top:e[n.vertical]-t[o.vertical],left:e[n.horizontal]-t[o.horizontal]}}function y0(e,t=0){if(e.targetEl===null||e.anchorEl===null||t>5)return;if(e.targetEl.offsetHeight===0||e.targetEl.offsetWidth===0){setTimeout(()=>{y0(e,t+1)},10);return}const{targetEl:n,offset:o,anchorEl:a,anchorOrigin:s,selfOrigin:r,absoluteOffset:i,fit:l,cover:c,maxHeight:d,maxWidth:u}=e;if(hn.is.ios===!0&&window.visualViewport!==void 0){const T=document.body.style,{offsetLeft:A,offsetTop:P}=window.visualViewport;A!==fh&&(T.setProperty("--q-pe-left",A+"px"),fh=A),P!==hh&&(T.setProperty("--q-pe-top",P+"px"),hh=P)}const{scrollLeft:p,scrollTop:f}=n,h=i===void 0?y2(a,c===!0?[0,0]:o):b2(a,i,o);Object.assign(n.style,{top:0,left:0,minWidth:null,minHeight:null,maxWidth:u,maxHeight:d,visibility:"visible"});const{offsetWidth:v,offsetHeight:m}=n,{elWidth:g,elHeight:b}=l===!0||c===!0?{elWidth:Math.max(h.width,v),elHeight:c===!0?Math.max(h.height,m):m}:{elWidth:v,elHeight:m};let w={maxWidth:u,maxHeight:d};(l===!0||c===!0)&&(w.minWidth=h.width+"px",c===!0&&(w.minHeight=h.height+"px")),Object.assign(n.style,w);const z=x2(g,b);let y=ph(h,z,s,r);if(i===void 0||o===void 0)Nu(y,h,z,s,r);else{const{top:T,left:A}=y;Nu(y,h,z,s,r);let P=!1;if(y.top!==T){P=!0;const _=2*o[1];h.center=h.top-=_,h.bottom-=_+2}if(y.left!==A){P=!0;const _=2*o[0];h.middle=h.left-=_,h.right-=_+2}P===!0&&(y=ph(h,z,s,r),Nu(y,h,z,s,r))}w={top:y.top+"px",left:y.left+"px"},y.maxHeight!==void 0&&(w.maxHeight=y.maxHeight+"px",h.height>y.maxHeight&&(w.minHeight=w.maxHeight)),y.maxWidth!==void 0&&(w.maxWidth=y.maxWidth+"px",h.width>y.maxWidth&&(w.minWidth=w.maxWidth)),Object.assign(n.style,w),n.scrollTop!==f&&(n.scrollTop=f),n.scrollLeft!==p&&(n.scrollLeft=p)}function Nu(e,t,n,o,a){const s=n.bottom,r=n.right,i=G1(),l=window.innerHeight-i,c=document.body.clientWidth;if(e.top<0||e.top+s>l)if(a.vertical==="center")e.top=t[o.vertical]>l/2?Math.max(0,l-s):0,e.maxHeight=Math.min(s,l);else if(t[o.vertical]>l/2){const d=Math.min(l,o.vertical==="center"?t.center:o.vertical===a.vertical?t.bottom:t.top);e.maxHeight=Math.min(s,d),e.top=Math.max(0,d-s)}else e.top=Math.max(0,o.vertical==="center"?t.center:o.vertical===a.vertical?t.top:t.bottom),e.maxHeight=Math.min(s,l-e.top);if(e.left<0||e.left+r>c)if(e.maxWidth=Math.min(r,c),a.horizontal==="middle")e.left=t[o.horizontal]>c/2?Math.max(0,c-r):0;else if(t[o.horizontal]>c/2){const d=Math.min(c,o.horizontal==="middle"?t.middle:o.horizontal===a.horizontal?t.right:t.left);e.maxWidth=Math.min(r,d),e.left=Math.max(0,d-e.maxWidth)}else e.left=Math.max(0,o.horizontal==="middle"?t.middle:o.horizontal===a.horizontal?t.left:t.right),e.maxWidth=Math.min(r,c-e.left)}const Ca=kt({name:"QMenu",inheritAttrs:!1,props:{...l2,...f0,...Kn,...fl,persistent:Boolean,autoClose:Boolean,separateClosePopup:Boolean,noEscDismiss:Boolean,noRouteDismiss:Boolean,noRefocus:Boolean,noFocus:Boolean,fit:Boolean,cover:Boolean,square:Boolean,anchor:{type:String,validator:Ic},self:{type:String,validator:Ic},offset:{type:Array,validator:km},scrollTarget:Kp,touchPosition:Boolean,maxHeight:{type:String,default:null},maxWidth:{type:String,default:null}},emits:[...h0,"click","escapeKey"],setup(e,{slots:t,emit:n,attrs:o}){let a=null,s,r,i;const l=yt(),{proxy:c}=l,{$q:d}=c,u=re(null),p=re(!1),f=D(()=>e.persistent!==!0&&e.noRouteDismiss!==!0),h=Yn(e,d),{registerTick:v,removeTick:m}=jr(),{registerTimeout:g}=ei(),{transitionProps:b,transitionStyle:w}=v0(e),{localScrollTarget:z,changeScrollEvent:y,unconfigureScrollTarget:T}=gm(e,Z),{anchorEl:A,canShow:P}=vm({showing:p}),{hide:_}=p0({showing:p,canShow:P,handleShow:G,handleHide:Y,hideOnRouteChange:f,processOnMount:!0}),{showPortal:C,hidePortal:M,renderPortal:x}=m0(l,u,ye,"menu"),E={anchorEl:A,innerRef:u,onClickOutside(fe){if(e.persistent!==!0&&p.value===!0)return _(fe),(fe.type==="touchstart"||fe.target.classList.contains("q-dialog__backdrop"))&&Pn(fe),!0}},S=D(()=>Dc(e.anchor||(e.cover===!0?"center middle":"bottom start"),d.lang.rtl)),$=D(()=>e.cover===!0?S.value:Dc(e.self||"top start",d.lang.rtl)),I=D(()=>(e.square===!0?" q-menu--square":"")+(h.value===!0?" q-menu--dark q-dark":"")),K=D(()=>e.autoClose===!0?{onClick:ee}:{}),F=D(()=>p.value===!0&&e.persistent!==!0);Te(F,fe=>{fe===!0?(_m(X),Sm(E)):(Oc(X),$c(E))});function O(){Ml(()=>{let fe=u.value;fe&&fe.contains(document.activeElement)!==!0&&(fe=fe.querySelector("[autofocus][tabindex], [data-autofocus][tabindex]")||fe.querySelector("[autofocus] [tabindex], [data-autofocus] [tabindex]")||fe.querySelector("[autofocus], [data-autofocus]")||fe,fe.focus({preventScroll:!0}))})}function G(fe){if(a=e.noRefocus===!1?document.activeElement:null,g0(ie),C(),Z(),s=void 0,fe!==void 0&&(e.touchPosition||e.contextMenu)){const xe=Js(fe);if(xe.left!==void 0){const{top:$e,left:Ne}=A.value.getBoundingClientRect();s={left:xe.left-Ne,top:xe.top-$e}}}r===void 0&&(r=Te(()=>d.screen.width+"|"+d.screen.height+"|"+e.self+"|"+e.anchor+"|"+d.lang.rtl,se)),e.noFocus!==!0&&document.activeElement.blur(),v(()=>{se(),e.noFocus!==!0&&O()}),g(()=>{d.platform.is.ios===!0&&(i=e.autoClose,u.value.click()),se(),C(!0),n("show",fe)},e.transitionDuration)}function Y(fe){m(),M(),j(!0),a!==null&&(fe===void 0||fe.qClickOutside!==!0)&&(((fe?.type.indexOf("key")===0?a.closest('[tabindex]:not([tabindex^="-"])'):void 0)||a).focus(),a=null),g(()=>{M(!0),n("hide",fe)},e.transitionDuration)}function j(fe){s=void 0,r!==void 0&&(r(),r=void 0),(fe===!0||p.value===!0)&&(Ec(ie),T(),$c(E),Oc(X)),fe!==!0&&(a=null)}function Z(){(A.value!==null||e.scrollTarget!==void 0)&&(z.value=Yp(A.value,e.scrollTarget),y(z.value,se))}function ee(fe){i!==!0?(bm(c,fe),n("click",fe)):i=!1}function ie(fe){F.value===!0&&e.noFocus!==!0&&Zp(u.value,fe.target)!==!0&&O()}function X(fe){e.noEscDismiss!==!0&&(n("escapeKey"),_(fe))}function se(){y0({targetEl:u.value,offset:e.offset,anchorEl:A.value,anchorOrigin:S.value,selfOrigin:$.value,absoluteOffset:s,fit:e.fit,cover:e.cover,maxHeight:e.maxHeight,maxWidth:e.maxWidth})}function ye(){return oe(Zr,b.value,()=>p.value===!0?oe("div",{role:"menu",...o,ref:u,tabindex:-1,class:["q-menu q-position-engine scroll"+I.value,o.class],style:[o.style,w.value],...K.value},$t(t.default)):null)}return At(j),Object.assign(c,{focus:O,updatePosition:se}),x}}),_l=kt({name:"QSpace",setup(){const e=oe("div",{class:"q-space"});return()=>e}}),mh=kt({name:"QBar",props:{...Kn,dense:Boolean},setup(e,{slots:t}){const{proxy:{$q:n}}=yt(),o=Yn(e,n),a=D(()=>`q-bar row no-wrap items-center q-bar--${e.dense===!0?"dense":"standard"}  q-bar--${o.value===!0?"dark":"light"}`);return()=>oe("div",{class:a.value,role:"toolbar"},$t(t.default))}}),We=kt({name:"QTooltip",inheritAttrs:!1,props:{...mm,...f0,...fl,maxHeight:{type:String,default:null},maxWidth:{type:String,default:null},transitionShow:{...fl.transitionShow,default:"jump-down"},transitionHide:{...fl.transitionHide,default:"jump-up"},anchor:{type:String,default:"bottom middle",validator:Ic},self:{type:String,default:"top middle",validator:Ic},offset:{type:Array,default:()=>[14,14],validator:km},scrollTarget:Kp,delay:{type:Number,default:0},hideDelay:{type:Number,default:0},persistent:Boolean},emits:[...h0],setup(e,{slots:t,emit:n,attrs:o}){let a,s;const r=yt(),{proxy:{$q:i}}=r,l=re(null),c=re(!1),d=D(()=>Dc(e.anchor,i.lang.rtl)),u=D(()=>Dc(e.self,i.lang.rtl)),p=D(()=>e.persistent!==!0),{registerTick:f,removeTick:h}=jr(),{registerTimeout:v}=ei(),{transitionProps:m,transitionStyle:g}=v0(e),{localScrollTarget:b,changeScrollEvent:w,unconfigureScrollTarget:z}=gm(e,G),{anchorEl:y,canShow:T,anchorEvents:A}=vm({showing:c,configureAnchorEl:O}),{show:P,hide:_}=p0({showing:c,canShow:T,handleShow:E,handleHide:S,hideOnRouteChange:p,processOnMount:!0});Object.assign(A,{delayShow:K,delayHide:F});const{showPortal:C,hidePortal:M,renderPortal:x}=m0(r,l,j,"tooltip");if(i.platform.is.mobile===!0){const Z={anchorEl:y,innerRef:l,onClickOutside(ie){return _(ie),ie.target.classList.contains("q-dialog__backdrop")&&Pn(ie),!0}},ee=D(()=>e.modelValue===null&&e.persistent!==!0&&c.value===!0);Te(ee,ie=>{(ie===!0?Sm:$c)(Z)}),At(()=>{$c(Z)})}function E(Z){C(),f(()=>{s=new MutationObserver(()=>I()),s.observe(l.value,{attributes:!1,childList:!0,characterData:!0,subtree:!0}),I(),G()}),a===void 0&&(a=Te(()=>i.screen.width+"|"+i.screen.height+"|"+e.self+"|"+e.anchor+"|"+i.lang.rtl,I)),v(()=>{C(!0),n("show",Z)},e.transitionDuration)}function S(Z){h(),M(),$(),v(()=>{M(!0),n("hide",Z)},e.transitionDuration)}function $(){s!==void 0&&(s.disconnect(),s=void 0),a!==void 0&&(a(),a=void 0),z(),Sa(A,"tooltipTemp")}function I(){y0({targetEl:l.value,offset:e.offset,anchorEl:y.value,anchorOrigin:d.value,selfOrigin:u.value,maxHeight:e.maxHeight,maxWidth:e.maxWidth})}function K(Z){if(i.platform.is.mobile===!0){bl(),document.body.classList.add("non-selectable");const ee=y.value,ie=["touchmove","touchcancel","touchend","click"].map(X=>[ee,X,"delayHide","passiveCapture"]);vo(A,"tooltipTemp",ie)}v(()=>{P(Z)},e.delay)}function F(Z){i.platform.is.mobile===!0&&(Sa(A,"tooltipTemp"),bl(),setTimeout(()=>{document.body.classList.remove("non-selectable")},10)),v(()=>{_(Z)},e.hideDelay)}function O(){if(e.noParentEvent===!0||y.value===null)return;const Z=i.platform.is.mobile===!0?[[y.value,"touchstart","delayShow","passive"]]:[[y.value,"mouseenter","delayShow","passive"],[y.value,"mouseleave","delayHide","passive"]];vo(A,"anchor",Z)}function G(){if(y.value!==null||e.scrollTarget!==void 0){b.value=Yp(y.value,e.scrollTarget);const Z=e.noParentEvent===!0?I:_;w(b.value,Z)}}function Y(){return c.value===!0?oe("div",{...o,ref:l,class:["q-tooltip q-tooltip--style q-position-engine no-pointer-events",o.class],style:[o.style,g.value],role:"tooltip"},$t(t.default)):null}function j(){return oe(Zr,m.value,Y)}return At($),Object.assign(r.proxy,{updatePosition:I}),x}});let Gu,Nl=0;const Mn=new Array(256);for(let e=0;e<256;e++)Mn[e]=(e+256).toString(16).substring(1);const _2=(()=>{const e=typeof crypto<"u"?crypto:typeof window<"u"?window.crypto||window.msCrypto:void 0;if(e!==void 0){if(e.randomBytes!==void 0)return e.randomBytes;if(e.getRandomValues!==void 0)return t=>{const n=new Uint8Array(t);return e.getRandomValues(n),n}}return t=>{const n=[];for(let o=t;o>0;o--)n.push(Math.floor(Math.random()*256));return n}})(),vh=4096;function Df(){(Gu===void 0||Nl+16>vh)&&(Nl=0,Gu=_2(vh));const e=Array.prototype.slice.call(Gu,Nl,Nl+=16);return e[6]=e[6]&15|64,e[8]=e[8]&63|128,Mn[e[0]]+Mn[e[1]]+Mn[e[2]]+Mn[e[3]]+"-"+Mn[e[4]]+Mn[e[5]]+"-"+Mn[e[6]]+Mn[e[7]]+"-"+Mn[e[8]]+Mn[e[9]]+"-"+Mn[e[10]]+Mn[e[11]]+Mn[e[12]]+Mn[e[13]]+Mn[e[14]]+Mn[e[15]]}let w2=0;const S2=["click","keydown"],k2={icon:String,label:[Number,String],alert:[Boolean,String],alertIcon:String,name:{type:[Number,String],default:()=>`t_${w2++}`},noCaps:Boolean,tabindex:[String,Number],disable:Boolean,contentClass:String,ripple:{type:[Boolean,Object],default:!0}};function z2(e,t,n,o){const a=qt(Jp,ga);if(a===ga)return console.error("QTab/QRouteTab component needs to be child of QTabs"),ga;const{proxy:s}=yt(),r=re(null),i=re(null),l=re(null),c=D(()=>e.disable===!0||e.ripple===!1?!1:Object.assign({keyCodes:[13,32],early:!0},e.ripple===!0?{}:e.ripple)),d=D(()=>a.currentModel.value===e.name),u=D(()=>"q-tab relative-position self-stretch flex flex-center text-center"+(d.value===!0?" q-tab--active"+(a.tabProps.value.activeClass?" "+a.tabProps.value.activeClass:"")+(a.tabProps.value.activeColor?` text-${a.tabProps.value.activeColor}`:"")+(a.tabProps.value.activeBgColor?` bg-${a.tabProps.value.activeBgColor}`:""):" q-tab--inactive")+(e.icon&&e.label&&a.tabProps.value.inlineLabel===!1?" q-tab--full":"")+(e.noCaps===!0||a.tabProps.value.noCaps===!0?" q-tab--no-caps":"")+(e.disable===!0?" disabled":" q-focusable q-hoverable cursor-pointer")),p=D(()=>"q-tab__content self-stretch flex-center relative-position q-anchor--skip non-selectable "+(a.tabProps.value.inlineLabel===!0?"row no-wrap q-tab__content--inline":"column")+(e.contentClass!==void 0?` ${e.contentClass}`:"")),f=D(()=>e.disable===!0||a.hasFocus.value===!0||d.value===!1&&a.hasActiveTab.value===!0?-1:e.tabindex||0);function h(w,z){if(z!==!0&&w?.qAvoidFocus!==!0&&r.value?.focus(),e.disable!==!0){a.updateModel({name:e.name}),n("click",w);return}}function v(w){td(w,[13,32])?h(w,!0):em(w)!==!0&&w.keyCode>=35&&w.keyCode<=40&&w.altKey!==!0&&w.metaKey!==!0&&a.onKbdNavigate(w.keyCode,s.$el)===!0&&Pn(w),n("keydown",w)}function m(){const w=a.tabProps.value.narrowIndicator,z=[],y=oe("div",{ref:l,class:["q-tab__indicator",a.tabProps.value.indicatorClass]});e.icon!==void 0&&z.push(oe(Hn,{class:"q-tab__icon",name:e.icon})),e.label!==void 0&&z.push(oe("div",{class:"q-tab__label"},e.label)),e.alert!==!1&&z.push(e.alertIcon!==void 0?oe(Hn,{class:"q-tab__alert-icon",color:e.alert!==!0?e.alert:void 0,name:e.alertIcon}):oe("div",{class:"q-tab__alert"+(e.alert!==!0?` text-${e.alert}`:"")})),w===!0&&z.push(y);const T=[oe("div",{class:"q-focus-helper",tabindex:-1,ref:r}),oe("div",{class:p.value},ri(t.default,z))];return w===!1&&T.push(y),T}const g={name:D(()=>e.name),rootRef:i,tabIndicatorRef:l,routeData:o};At(()=>{a.unregisterTab(g)}),Fn(()=>{a.registerTab(g)});function b(w,z){const y={ref:i,class:u.value,tabindex:f.value,role:"tab","aria-selected":d.value===!0?"true":"false","aria-disabled":e.disable===!0?"true":void 0,onClick:h,onKeydown:v,...z};return He(oe(w,y,m()),[[J1,c.value]])}return{renderTab:b,$tabs:a}}const Xs=kt({name:"QTab",props:k2,emits:S2,setup(e,{slots:t,emit:n}){const{renderTab:o}=z2(e,t,n);return()=>o("div")}});let zm=!1;{const e=document.createElement("div");e.setAttribute("dir","rtl"),Object.assign(e.style,{width:"1px",height:"1px",overflow:"auto"});const t=document.createElement("div");Object.assign(t.style,{width:"1000px",height:"1px"}),document.body.appendChild(e),e.appendChild(t),e.scrollLeft=-1e3,zm=e.scrollLeft>=0,e.remove()}function T2(e,t,n){const o=n===!0?["left","right"]:["top","bottom"];return`absolute-${t===!0?o[0]:o[1]}${e?` text-${e}`:""}`}const M2=["left","center","right","justify"],b0=kt({name:"QTabs",props:{modelValue:[Number,String],align:{type:String,default:"center",validator:e=>M2.includes(e)},breakpoint:{type:[String,Number],default:600},vertical:Boolean,shrink:Boolean,stretch:Boolean,activeClass:String,activeColor:String,activeBgColor:String,indicatorColor:String,leftIcon:String,rightIcon:String,outsideArrows:Boolean,mobileArrows:Boolean,switchIndicator:Boolean,narrowIndicator:Boolean,inlineLabel:Boolean,noCaps:Boolean,dense:Boolean,contentClass:String,"onUpdate:modelValue":[Function,Array]},setup(e,{slots:t,emit:n}){const{proxy:o}=yt(),{$q:a}=o,{registerTick:s}=jr(),{registerTick:r}=jr(),{registerTick:i}=jr(),{registerTimeout:l,removeTimeout:c}=ei(),{registerTimeout:d,removeTimeout:u}=ei(),p=re(null),f=re(null),h=re(e.modelValue),v=re(!1),m=re(!0),g=re(!1),b=re(!1),w=[],z=re(0),y=re(!1);let T=null,A=null,P;const _=D(()=>({activeClass:e.activeClass,activeColor:e.activeColor,activeBgColor:e.activeBgColor,indicatorClass:T2(e.indicatorColor,e.switchIndicator,e.vertical),narrowIndicator:e.narrowIndicator,inlineLabel:e.inlineLabel,noCaps:e.noCaps})),C=D(()=>{const ae=z.value,ce=h.value;for(let he=0;he<ae;he++)if(w[he].name.value===ce)return!0;return!1}),M=D(()=>`q-tabs__content--align-${v.value===!0?"left":b.value===!0?"justify":e.align}`),x=D(()=>`q-tabs row no-wrap items-center q-tabs--${v.value===!0?"":"not-"}scrollable q-tabs--${e.vertical===!0?"vertical":"horizontal"} q-tabs__arrows--${e.outsideArrows===!0?"outside":"inside"} q-tabs--mobile-with${e.mobileArrows===!0?"":"out"}-arrows`+(e.dense===!0?" q-tabs--dense":"")+(e.shrink===!0?" col-shrink":"")+(e.stretch===!0?" self-stretch":"")),E=D(()=>"q-tabs__content scroll--mobile row no-wrap items-center self-stretch hide-scrollbar relative-position "+M.value+(e.contentClass!==void 0?` ${e.contentClass}`:"")),S=D(()=>e.vertical===!0?{container:"height",content:"offsetHeight",scroll:"scrollHeight"}:{container:"width",content:"offsetWidth",scroll:"scrollWidth"}),$=D(()=>e.vertical!==!0&&a.lang.rtl===!0),I=D(()=>zm===!1&&$.value===!0);Te($,j),Te(()=>e.modelValue,ae=>{K({name:ae,setCurrent:!0,skipEmit:!0})}),Te(()=>e.outsideArrows,F);function K({name:ae,setCurrent:ce,skipEmit:he}){h.value!==ae&&(he!==!0&&e["onUpdate:modelValue"]!==void 0&&n("update:modelValue",ae),(ce===!0||e["onUpdate:modelValue"]===void 0)&&(G(h.value,ae),h.value=ae))}function F(){s(()=>{p.value&&O({width:p.value.offsetWidth,height:p.value.offsetHeight})})}function O(ae){if(S.value===void 0||f.value===null)return;const ce=ae[S.value.container],he=Math.min(f.value[S.value.scroll],Array.prototype.reduce.call(f.value.children,(Ee,Re)=>Ee+(Re[S.value.content]||0),0)),Oe=ce>0&&he>ce;v.value=Oe,Oe===!0&&r(j),b.value=ce<parseInt(e.breakpoint,10)}function G(ae,ce){const he=ae!=null&&ae!==""?w.find(Ee=>Ee.name.value===ae):null,Oe=ce!=null&&ce!==""?w.find(Ee=>Ee.name.value===ce):null;if(Me===!0)Me=!1;else if(he&&Oe){const Ee=he.tabIndicatorRef.value,Re=Oe.tabIndicatorRef.value;T!==null&&(clearTimeout(T),T=null),Ee.style.transition="none",Ee.style.transform="none",Re.style.transition="none",Re.style.transform="none";const Pe=Ee.getBoundingClientRect(),st=Re.getBoundingClientRect();Re.style.transform=e.vertical===!0?`translate3d(0,${Pe.top-st.top}px,0) scale3d(1,${st.height?Pe.height/st.height:1},1)`:`translate3d(${Pe.left-st.left}px,0,0) scale3d(${st.width?Pe.width/st.width:1},1,1)`,i(()=>{T=setTimeout(()=>{T=null,Re.style.transition="transform .25s cubic-bezier(.4, 0, .2, 1)",Re.style.transform="none"},70)})}Oe&&v.value===!0&&Y(Oe.rootRef.value)}function Y(ae){const{left:ce,width:he,top:Oe,height:Ee}=f.value.getBoundingClientRect(),Re=ae.getBoundingClientRect();let Pe=e.vertical===!0?Re.top-Oe:Re.left-ce;if(Pe<0){f.value[e.vertical===!0?"scrollTop":"scrollLeft"]+=Math.floor(Pe),j();return}Pe+=e.vertical===!0?Re.height-Ee:Re.width-he,Pe>0&&(f.value[e.vertical===!0?"scrollTop":"scrollLeft"]+=Math.ceil(Pe),j())}function j(){const ae=f.value;if(ae===null)return;const ce=ae.getBoundingClientRect(),he=e.vertical===!0?ae.scrollTop:Math.abs(ae.scrollLeft);$.value===!0?(m.value=Math.ceil(he+ce.width)<ae.scrollWidth-1,g.value=he>0):(m.value=he>0,g.value=e.vertical===!0?Math.ceil(he+ce.height)<ae.scrollHeight:Math.ceil(he+ce.width)<ae.scrollWidth)}function Z(ae){A!==null&&clearInterval(A),A=setInterval(()=>{fe(ae)===!0&&X()},5)}function ee(){Z(I.value===!0?Number.MAX_SAFE_INTEGER:0)}function ie(){Z(I.value===!0?0:Number.MAX_SAFE_INTEGER)}function X(){A!==null&&(clearInterval(A),A=null)}function se(ae,ce){const he=Array.prototype.filter.call(f.value.children,st=>st===ce||st.matches&&st.matches(".q-tab.q-focusable")===!0),Oe=he.length;if(Oe===0)return;if(ae===36)return Y(he[0]),he[0].focus(),!0;if(ae===35)return Y(he[Oe-1]),he[Oe-1].focus(),!0;const Ee=ae===(e.vertical===!0?38:37),Re=ae===(e.vertical===!0?40:39),Pe=Ee===!0?-1:Re===!0?1:void 0;if(Pe!==void 0){const st=$.value===!0?-1:1,ft=he.indexOf(ce)+Pe*st;return ft>=0&&ft<Oe&&(Y(he[ft]),he[ft].focus({preventScroll:!0})),!0}}const ye=D(()=>I.value===!0?{get:ae=>Math.abs(ae.scrollLeft),set:(ae,ce)=>{ae.scrollLeft=-ce}}:e.vertical===!0?{get:ae=>ae.scrollTop,set:(ae,ce)=>{ae.scrollTop=ce}}:{get:ae=>ae.scrollLeft,set:(ae,ce)=>{ae.scrollLeft=ce}});function fe(ae){const ce=f.value,{get:he,set:Oe}=ye.value;let Ee=!1,Re=he(ce);const Pe=ae<Re?-1:1;return Re+=Pe*5,Re<0?(Ee=!0,Re=0):(Pe===-1&&Re<=ae||Pe===1&&Re>=ae)&&(Ee=!0,Re=ae),Oe(ce,Re),j(),Ee}function xe(ae,ce){for(const he in ae)if(ae[he]!==ce[he])return!1;return!0}function $e(){let ae=null,ce={matchedLen:0,queryDiff:9999,hrefLen:0};const he=w.filter(Pe=>Pe.routeData?.hasRouterLink.value===!0),{hash:Oe,query:Ee}=o.$route,Re=Object.keys(Ee).length;for(const Pe of he){const st=Pe.routeData.exact.value===!0;if(Pe.routeData[st===!0?"linkIsExactActive":"linkIsActive"].value!==!0)continue;const{hash:ft,query:Ze,matched:tt,href:de}=Pe.routeData.resolvedLink.value,Ae=Object.keys(Ze).length;if(st===!0){if(ft!==Oe||Ae!==Re||xe(Ee,Ze)===!1)continue;ae=Pe.name.value;break}if(ft!==""&&ft!==Oe||Ae!==0&&xe(Ze,Ee)===!1)continue;const qe={matchedLen:tt.length,queryDiff:Re-Ae,hrefLen:de.length-ft.length};if(qe.matchedLen>ce.matchedLen){ae=Pe.name.value,ce=qe;continue}else if(qe.matchedLen!==ce.matchedLen)continue;if(qe.queryDiff<ce.queryDiff)ae=Pe.name.value,ce=qe;else if(qe.queryDiff!==ce.queryDiff)continue;qe.hrefLen>ce.hrefLen&&(ae=Pe.name.value,ce=qe)}if(ae===null&&w.some(Pe=>Pe.routeData===void 0&&Pe.name.value===h.value)===!0){Me=!1;return}K({name:ae,setCurrent:!0})}function Ne(ae){if(c(),y.value!==!0&&p.value!==null&&ae.target&&typeof ae.target.closest=="function"){const ce=ae.target.closest(".q-tab");ce&&p.value.contains(ce)===!0&&(y.value=!0,v.value===!0&&Y(ce))}}function et(){l(()=>{y.value=!1},30)}function at(){pe.avoidRouteWatcher===!1?d($e):u()}function Ce(){if(P===void 0){const ae=Te(()=>o.$route.fullPath,at);P=()=>{ae(),P=void 0}}}function L(ae){w.push(ae),z.value++,F(),ae.routeData===void 0||o.$route===void 0?d(()=>{if(v.value===!0){const ce=h.value,he=ce!=null&&ce!==""?w.find(Oe=>Oe.name.value===ce):null;he&&Y(he.rootRef.value)}}):(Ce(),ae.routeData.hasRouterLink.value===!0&&at())}function le(ae){w.splice(w.indexOf(ae),1),z.value--,F(),P!==void 0&&ae.routeData!==void 0&&(w.every(ce=>ce.routeData===void 0)===!0&&P(),at())}const pe={currentModel:h,tabProps:_,hasFocus:y,hasActiveTab:C,registerTab:L,unregisterTab:le,verifyRouteModel:at,updateModel:K,onKbdNavigate:se,avoidRouteWatcher:!1};Wa(Jp,pe);function _e(){T!==null&&clearTimeout(T),X(),P?.()}let Ue,Me;return At(_e),si(()=>{Ue=P!==void 0,_e()}),od(()=>{Ue===!0&&(Ce(),Me=!0,at()),F()}),()=>oe("div",{ref:p,class:x.value,role:"tablist",onFocusin:Ne,onFocusout:et},[oe(Cc,{onResize:O}),oe("div",{ref:f,class:E.value,onScroll:j},$t(t.default)),oe(Hn,{class:"q-tabs__arrow q-tabs__arrow--left absolute q-tab__icon"+(m.value===!0?"":" q-tabs__arrow--faded"),name:e.leftIcon||a.iconSet.tabs[e.vertical===!0?"up":"left"],onMousedownPassive:ee,onTouchstartPassive:ee,onMouseupPassive:X,onMouseleavePassive:X,onTouchendPassive:X}),oe(Hn,{class:"q-tabs__arrow q-tabs__arrow--right absolute q-tab__icon"+(g.value===!0?"":" q-tabs__arrow--faded"),name:e.rightIcon||a.iconSet.tabs[e.vertical===!0?"down":"right"],onMousedownPassive:ie,onTouchstartPassive:ie,onMouseupPassive:X,onMouseleavePassive:X,onTouchendPassive:X})])}});function C2(e){return e??null}function gh(e,t){return e??(t===!0?`f_${Df()}`:null)}function R2({getValue:e,required:t=!0}={}){if(eg.value===!0){const n=e!==void 0?re(C2(e())):re(null);return t===!0&&n.value===null&&Fn(()=>{n.value=`f_${Df()}`}),e!==void 0&&Te(e,o=>{n.value=gh(o,t)}),n}return e!==void 0?D(()=>gh(e(),t)):re(`f_${Df()}`)}const yh=/^on[A-Z]/;function A2(){const{attrs:e,vnode:t}=yt(),n={listeners:re({}),attributes:re({})};function o(){const a={},s={};for(const r in e)r!=="class"&&r!=="style"&&yh.test(r)===!1&&(a[r]=e[r]);for(const r in t.props)yh.test(r)===!0&&(s[r]=t.props[r]);n.attributes.value=a,n.listeners.value=s}return tg(o),o(),n}function O2({validate:e,resetValidation:t,requiresQForm:n}){const o=qt(tm,!1);if(o!==!1){const{props:a,proxy:s}=yt();Object.assign(s,{validate:e,resetValidation:t}),Te(()=>a.disable,r=>{r===!0?(typeof t=="function"&&t(),o.unbindComponent(s)):o.bindComponent(s)}),Fn(()=>{a.disable!==!0&&o.bindComponent(s)}),At(()=>{a.disable!==!0&&o.unbindComponent(s)})}else n===!0&&console.error("Parent QForm not found on useFormChild()!")}const bh=/^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$/,xh=/^#[0-9a-fA-F]{4}([0-9a-fA-F]{4})?$/,_h=/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/,Gl=/^rgb\(((0|[1-9][\d]?|1[\d]{0,2}|2[\d]?|2[0-4][\d]|25[0-5]),){2}(0|[1-9][\d]?|1[\d]{0,2}|2[\d]?|2[0-4][\d]|25[0-5])\)$/,Vl=/^rgba\(((0|[1-9][\d]?|1[\d]{0,2}|2[\d]?|2[0-4][\d]|25[0-5]),){2}(0|[1-9][\d]?|1[\d]{0,2}|2[\d]?|2[0-4][\d]|25[0-5]),(0|0\.[0-9]+[1-9]|0\.[1-9]+|1)\)$/,Vu={date:e=>/^-?[\d]+\/[0-1]\d\/[0-3]\d$/.test(e),time:e=>/^([0-1]?\d|2[0-3]):[0-5]\d$/.test(e),fulltime:e=>/^([0-1]?\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(e),timeOrFulltime:e=>/^([0-1]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(e),email:e=>/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/.test(e),hexColor:e=>bh.test(e),hexaColor:e=>xh.test(e),hexOrHexaColor:e=>_h.test(e),rgbColor:e=>Gl.test(e),rgbaColor:e=>Vl.test(e),rgbOrRgbaColor:e=>Gl.test(e)||Vl.test(e),hexOrRgbColor:e=>bh.test(e)||Gl.test(e),hexaOrRgbaColor:e=>xh.test(e)||Vl.test(e),anyColor:e=>_h.test(e)||Gl.test(e)||Vl.test(e)},E2=[!0,!1,"ondemand"],q2={modelValue:{},error:{type:Boolean,default:null},errorMessage:String,noErrorIcon:Boolean,rules:Array,reactiveRules:Boolean,lazyRules:{type:[Boolean,String],default:!1,validator:e=>E2.includes(e)}};function P2(e,t){const{props:n,proxy:o}=yt(),a=re(!1),s=re(null),r=re(!1);O2({validate:v,resetValidation:h});let i=0,l;const c=D(()=>n.rules!==void 0&&n.rules!==null&&n.rules.length!==0),d=D(()=>n.disable!==!0&&c.value===!0&&t.value===!1),u=D(()=>n.error===!0||a.value===!0),p=D(()=>typeof n.errorMessage=="string"&&n.errorMessage.length!==0?n.errorMessage:s.value);Te(()=>n.modelValue,()=>{r.value=!0,d.value===!0&&n.lazyRules===!1&&m()});function f(){n.lazyRules!=="ondemand"&&d.value===!0&&r.value===!0&&m()}Te(()=>n.reactiveRules,g=>{g===!0?l===void 0&&(l=Te(()=>n.rules,f,{immediate:!0,deep:!0})):l!==void 0&&(l(),l=void 0)},{immediate:!0}),Te(()=>n.lazyRules,f),Te(e,g=>{g===!0?r.value=!0:d.value===!0&&n.lazyRules!=="ondemand"&&m()});function h(){i++,t.value=!1,r.value=!1,a.value=!1,s.value=null,m.cancel()}function v(g=n.modelValue){if(n.disable===!0||c.value===!1)return!0;const b=++i,w=t.value!==!0?()=>{r.value=!0}:()=>{},z=(T,A)=>{T===!0&&w(),a.value=T,s.value=A||null,t.value=!1},y=[];for(let T=0;T<n.rules.length;T++){const A=n.rules[T];let P;if(typeof A=="function"?P=A(g,Vu):typeof A=="string"&&Vu[A]!==void 0&&(P=Vu[A](g)),P===!1||typeof P=="string")return z(!0,P),!1;P!==!0&&P!==void 0&&y.push(P)}return y.length===0?(z(!1),!0):(t.value=!0,Promise.all(y).then(T=>{if(T===void 0||Array.isArray(T)===!1||T.length===0)return b===i&&z(!1),!0;const A=T.find(P=>P===!1||typeof P=="string");return b===i&&z(A!==void 0,A),A===void 0},T=>(b===i&&(console.error(T),z(!0)),!1)))}const m=nm(v,0);return At(()=>{l?.(),m.cancel()}),Object.assign(o,{resetValidation:h,validate:v}),nd(o,"hasError",()=>u.value),{isDirtyModel:r,hasRules:c,hasError:u,errorMessage:p,validate:v,resetValidation:h}}function Bf(e){return e!=null&&(""+e).length!==0}const $2={...Kn,...q2,label:String,stackLabel:Boolean,hint:String,hideHint:Boolean,prefix:String,suffix:String,labelColor:String,color:String,bgColor:String,filled:Boolean,outlined:Boolean,borderless:Boolean,standout:[Boolean,String],square:Boolean,loading:Boolean,labelSlot:Boolean,bottomSlots:Boolean,hideBottomSpace:Boolean,rounded:Boolean,dense:Boolean,itemAligned:Boolean,counter:Boolean,clearable:Boolean,clearIcon:String,disable:Boolean,readonly:Boolean,autofocus:Boolean,for:String},I2={...$2,maxlength:[Number,String]},D2=["update:modelValue","clear","focus","blur"];function B2({requiredForAttr:e=!0,tagProp:t,changeEvent:n=!1}={}){const{props:o,proxy:a}=yt(),s=Yn(o,a.$q),r=R2({required:e,getValue:()=>o.for});return{requiredForAttr:e,changeEvent:n,tag:t===!0?D(()=>o.tag):{value:"label"},isDark:s,editable:D(()=>o.disable!==!0&&o.readonly!==!0),innerLoading:re(!1),focused:re(!1),hasPopupOpen:!1,splitAttrs:A2(),targetUid:r,rootRef:re(null),targetRef:re(null),controlRef:re(null)}}function F2(e){const{props:t,emit:n,slots:o,attrs:a,proxy:s}=yt(),{$q:r}=s;let i=null;e.hasValue===void 0&&(e.hasValue=D(()=>Bf(t.modelValue))),e.emitValue===void 0&&(e.emitValue=F=>{n("update:modelValue",F)}),e.controlEvents===void 0&&(e.controlEvents={onFocusin:_,onFocusout:C}),Object.assign(e,{clearValue:M,onControlFocusin:_,onControlFocusout:C,focus:A}),e.computedCounter===void 0&&(e.computedCounter=D(()=>{if(t.counter!==!1){const F=typeof t.modelValue=="string"||typeof t.modelValue=="number"?(""+t.modelValue).length:Array.isArray(t.modelValue)===!0?t.modelValue.length:0,O=t.maxlength!==void 0?t.maxlength:t.maxValues;return F+(O!==void 0?" / "+O:"")}}));const{isDirtyModel:l,hasRules:c,hasError:d,errorMessage:u,resetValidation:p}=P2(e.focused,e.innerLoading),f=e.floatingLabel!==void 0?D(()=>t.stackLabel===!0||e.focused.value===!0||e.floatingLabel.value===!0):D(()=>t.stackLabel===!0||e.focused.value===!0||e.hasValue.value===!0),h=D(()=>t.bottomSlots===!0||t.hint!==void 0||c.value===!0||t.counter===!0||t.error!==null),v=D(()=>t.filled===!0?"filled":t.outlined===!0?"outlined":t.borderless===!0?"borderless":t.standout?"standout":"standard"),m=D(()=>`q-field row no-wrap items-start q-field--${v.value}`+(e.fieldClass!==void 0?` ${e.fieldClass.value}`:"")+(t.rounded===!0?" q-field--rounded":"")+(t.square===!0?" q-field--square":"")+(f.value===!0?" q-field--float":"")+(b.value===!0?" q-field--labeled":"")+(t.dense===!0?" q-field--dense":"")+(t.itemAligned===!0?" q-field--item-aligned q-item-type":"")+(e.isDark.value===!0?" q-field--dark":"")+(e.getControl===void 0?" q-field--auto-height":"")+(e.focused.value===!0?" q-field--focused":"")+(d.value===!0?" q-field--error":"")+(d.value===!0||e.focused.value===!0?" q-field--highlighted":"")+(t.hideBottomSpace!==!0&&h.value===!0?" q-field--with-bottom":"")+(t.disable===!0?" q-field--disabled":t.readonly===!0?" q-field--readonly":"")),g=D(()=>"q-field__control relative-position row no-wrap"+(t.bgColor!==void 0?` bg-${t.bgColor}`:"")+(d.value===!0?" text-negative":typeof t.standout=="string"&&t.standout.length!==0&&e.focused.value===!0?` ${t.standout}`:t.color!==void 0?` text-${t.color}`:"")),b=D(()=>t.labelSlot===!0||t.label!==void 0),w=D(()=>"q-field__label no-pointer-events absolute ellipsis"+(t.labelColor!==void 0&&d.value!==!0?` text-${t.labelColor}`:"")),z=D(()=>({id:e.targetUid.value,editable:e.editable.value,focused:e.focused.value,floatingLabel:f.value,modelValue:t.modelValue,emitValue:e.emitValue})),y=D(()=>{const F={};return e.targetUid.value&&(F.for=e.targetUid.value),t.disable===!0&&(F["aria-disabled"]="true"),F});function T(){const F=document.activeElement;let O=e.targetRef?.value;O&&(F===null||F.id!==e.targetUid.value)&&(O.hasAttribute("tabindex")===!0||(O=O.querySelector("[tabindex]")),O!==F&&O?.focus({preventScroll:!0}))}function A(){Ml(T)}function P(){d2(T);const F=document.activeElement;F!==null&&e.rootRef.value.contains(F)&&F.blur()}function _(F){i!==null&&(clearTimeout(i),i=null),e.editable.value===!0&&e.focused.value===!1&&(e.focused.value=!0,n("focus",F))}function C(F,O){i!==null&&clearTimeout(i),i=setTimeout(()=>{i=null,!(document.hasFocus()===!0&&(e.hasPopupOpen===!0||e.controlRef===void 0||e.controlRef.value===null||e.controlRef.value.contains(document.activeElement)!==!1))&&(e.focused.value===!0&&(e.focused.value=!1,n("blur",F)),O?.())})}function M(F){Pn(F),r.platform.is.mobile!==!0?(e.targetRef?.value||e.rootRef.value).focus():e.rootRef.value.contains(document.activeElement)===!0&&document.activeElement.blur(),t.type==="file"&&(e.inputRef.value.value=null),n("update:modelValue",null),e.changeEvent===!0&&n("change",null),n("clear",t.modelValue),gn(()=>{const O=l.value;p(),l.value=O})}function x(F){[13,32].includes(F.keyCode)&&M(F)}function E(){const F=[];return o.prepend!==void 0&&F.push(oe("div",{class:"q-field__prepend q-field__marginal row no-wrap items-center",key:"prepend",onClick:ba},o.prepend())),F.push(oe("div",{class:"q-field__control-container col relative-position row no-wrap q-anchor--skip"},S())),d.value===!0&&t.noErrorIcon===!1&&F.push(I("error",[oe(Hn,{name:r.iconSet.field.error,color:"negative"})])),t.loading===!0||e.innerLoading.value===!0?F.push(I("inner-loading-append",o.loading!==void 0?o.loading():[oe(ng,{color:t.color})])):t.clearable===!0&&e.hasValue.value===!0&&e.editable.value===!0&&F.push(I("inner-clearable-append",[oe(Hn,{class:"q-field__focusable-action",name:t.clearIcon||r.iconSet.field.clear,tabindex:0,role:"button","aria-hidden":"false","aria-label":r.lang.label.clear,onKeyup:x,onClick:M})])),o.append!==void 0&&F.push(oe("div",{class:"q-field__append q-field__marginal row no-wrap items-center",key:"append",onClick:ba},o.append())),e.getInnerAppend!==void 0&&F.push(I("inner-append",e.getInnerAppend())),e.getControlChild!==void 0&&F.push(e.getControlChild()),F}function S(){const F=[];return t.prefix!==void 0&&t.prefix!==null&&F.push(oe("div",{class:"q-field__prefix no-pointer-events row items-center"},t.prefix)),e.getShadowControl!==void 0&&e.hasShadow.value===!0&&F.push(e.getShadowControl()),e.getControl!==void 0?F.push(e.getControl()):o.rawControl!==void 0?F.push(o.rawControl()):o.control!==void 0&&F.push(oe("div",{ref:e.targetRef,class:"q-field__native row",tabindex:-1,...e.splitAttrs.attributes.value,"data-autofocus":t.autofocus===!0||void 0},o.control(z.value))),b.value===!0&&F.push(oe("div",{class:w.value},$t(o.label,t.label))),t.suffix!==void 0&&t.suffix!==null&&F.push(oe("div",{class:"q-field__suffix no-pointer-events row items-center"},t.suffix)),F.concat($t(o.default))}function $(){let F,O;d.value===!0?u.value!==null?(F=[oe("div",{role:"alert"},u.value)],O=`q--slot-error-${u.value}`):(F=$t(o.error),O="q--slot-error"):(t.hideHint!==!0||e.focused.value===!0)&&(t.hint!==void 0?(F=[oe("div",t.hint)],O=`q--slot-hint-${t.hint}`):(F=$t(o.hint),O="q--slot-hint"));const G=t.counter===!0||o.counter!==void 0;if(t.hideBottomSpace===!0&&G===!1&&F===void 0)return;const Y=oe("div",{key:O,class:"q-field__messages col"},F);return oe("div",{class:"q-field__bottom row items-start q-field__bottom--"+(t.hideBottomSpace!==!0?"animated":"stale"),onClick:ba},[t.hideBottomSpace===!0?Y:oe(Zr,{name:"q-transition--field-message"},()=>Y),G===!0?oe("div",{class:"q-field__counter"},o.counter!==void 0?o.counter():e.computedCounter.value):null])}function I(F,O){return O===null?null:oe("div",{key:F,class:"q-field__append q-field__marginal row no-wrap items-center q-anchor--skip"},O)}let K=!1;return si(()=>{K=!0}),od(()=>{K===!0&&t.autofocus===!0&&s.focus()}),t.autofocus===!0&&Fn(()=>{s.focus()}),At(()=>{i!==null&&clearTimeout(i)}),Object.assign(s,{focus:A,blur:P}),function(){const O=e.getControl===void 0&&o.control===void 0?{...e.splitAttrs.attributes.value,"data-autofocus":t.autofocus===!0||void 0,...y.value}:y.value;return oe(e.tag.value,{ref:e.rootRef,class:[m.value,a.class],style:a.style,...O},[o.before!==void 0?oe("div",{class:"q-field__before q-field__marginal row no-wrap items-center",onClick:ba},o.before()):null,oe("div",{class:"q-field__inner relative-position col self-stretch"},[oe("div",{ref:e.controlRef,class:g.value,tabindex:-1,...e.controlEvents},E()),h.value===!0?$():null]),o.after!==void 0?oe("div",{class:"q-field__after q-field__marginal row no-wrap items-center",onClick:ba},o.after()):null])}}const wh={date:"####/##/##",datetime:"####/##/## ##:##",time:"##:##",fulltime:"##:##:##",phone:"(###) ### - ####",card:"#### #### #### ####"},Bc={"#":{pattern:"[\\d]",negate:"[^\\d]"},S:{pattern:"[a-zA-Z]",negate:"[^a-zA-Z]"},N:{pattern:"[0-9a-zA-Z]",negate:"[^0-9a-zA-Z]"},A:{pattern:"[a-zA-Z]",negate:"[^a-zA-Z]",transform:e=>e.toLocaleUpperCase()},a:{pattern:"[a-zA-Z]",negate:"[^a-zA-Z]",transform:e=>e.toLocaleLowerCase()},X:{pattern:"[0-9a-zA-Z]",negate:"[^0-9a-zA-Z]",transform:e=>e.toLocaleUpperCase()},x:{pattern:"[0-9a-zA-Z]",negate:"[^0-9a-zA-Z]",transform:e=>e.toLocaleLowerCase()}},Tm=Object.keys(Bc);Tm.forEach(e=>{Bc[e].regex=new RegExp(Bc[e].pattern)});const N2=new RegExp("\\\\([^.*+?^${}()|([\\]])|([.*+?^${}()|[\\]])|(["+Tm.join("")+"])|(.)","g"),Sh=/[.*+?^${}()|[\]\\]/g,cn="",G2={mask:String,reverseFillMask:Boolean,fillMask:[Boolean,String],unmaskedValue:Boolean};function V2(e,t,n,o){let a,s,r,i,l,c;const d=re(null),u=re(f());function p(){return e.autogrow===!0||["textarea","text","search","url","tel","password"].includes(e.type)}Te(()=>e.type+e.autogrow,v),Te(()=>e.mask,_=>{if(_!==void 0)m(u.value,!0);else{const C=A(u.value);v(),e.modelValue!==C&&t("update:modelValue",C)}}),Te(()=>e.fillMask+e.reverseFillMask,()=>{d.value===!0&&m(u.value,!0)}),Te(()=>e.unmaskedValue,()=>{d.value===!0&&m(u.value)});function f(){if(v(),d.value===!0){const _=y(A(e.modelValue));return e.fillMask!==!1?P(_):_}return e.modelValue}function h(_){if(_<a.length)return a.slice(-_);let C="",M=a;const x=M.indexOf(cn);if(x!==-1){for(let E=_-M.length;E>0;E--)C+=cn;M=M.slice(0,x)+C+M.slice(x)}return M}function v(){if(d.value=e.mask!==void 0&&e.mask.length!==0&&p(),d.value===!1){i=void 0,a="",s="";return}const _=wh[e.mask]===void 0?e.mask:wh[e.mask],C=typeof e.fillMask=="string"&&e.fillMask.length!==0?e.fillMask.slice(0,1):"_",M=C.replace(Sh,"\\$&"),x=[],E=[],S=[];let $=e.reverseFillMask===!0,I="",K="";_.replace(N2,(Y,j,Z,ee,ie)=>{if(ee!==void 0){const X=Bc[ee];S.push(X),K=X.negate,$===!0&&(E.push("(?:"+K+"+)?("+X.pattern+"+)?(?:"+K+"+)?("+X.pattern+"+)?"),$=!1),E.push("(?:"+K+"+)?("+X.pattern+")?")}else if(Z!==void 0)I="\\"+(Z==="\\"?"":Z),S.push(Z),x.push("([^"+I+"]+)?"+I+"?");else{const X=j!==void 0?j:ie;I=X==="\\"?"\\\\\\\\":X.replace(Sh,"\\\\$&"),S.push(X),x.push("([^"+I+"]+)?"+I+"?")}});const F=new RegExp("^"+x.join("")+"("+(I===""?".":"[^"+I+"]")+"+)?"+(I===""?"":"["+I+"]*")+"$"),O=E.length-1,G=E.map((Y,j)=>j===0&&e.reverseFillMask===!0?new RegExp("^"+M+"*"+Y):j===O?new RegExp("^"+Y+"("+(K===""?".":K)+"+)?"+(e.reverseFillMask===!0?"$":M+"*")):new RegExp("^"+Y));r=S,i=Y=>{const j=F.exec(e.reverseFillMask===!0?Y:Y.slice(0,S.length+1));j!==null&&(Y=j.slice(1).join(""));const Z=[],ee=G.length;for(let ie=0,X=Y;ie<ee;ie++){const se=G[ie].exec(X);if(se===null)break;X=X.slice(se.shift().length),Z.push(...se)}return Z.length!==0?Z.join(""):Y},a=S.map(Y=>typeof Y=="string"?Y:cn).join(""),s=a.split(cn).join(C)}function m(_,C,M){const x=o.value,E=x.selectionEnd,S=x.value.length-E,$=A(_);C===!0&&v();const I=y($),K=e.fillMask!==!1?P(I):I,F=u.value!==K;x.value!==K&&(x.value=K),F===!0&&(u.value=K),document.activeElement===x&&gn(()=>{if(K===s){const G=e.reverseFillMask===!0?s.length:0;x.setSelectionRange(G,G,"forward");return}if(M==="insertFromPaste"&&e.reverseFillMask!==!0){const G=x.selectionEnd;let Y=E-1;for(let j=l;j<=Y&&j<G;j++)a[j]!==cn&&Y++;b.right(x,Y);return}if(["deleteContentBackward","deleteContentForward"].indexOf(M)!==-1){const G=e.reverseFillMask===!0?E===0?K.length>I.length?1:0:Math.max(0,K.length-(K===s?0:Math.min(I.length,S)+1))+1:E;x.setSelectionRange(G,G,"forward");return}if(e.reverseFillMask===!0)if(F===!0){const G=Math.max(0,K.length-(K===s?0:Math.min(I.length,S+1)));G===1&&E===1?x.setSelectionRange(G,G,"forward"):b.rightReverse(x,G)}else{const G=K.length-S;x.setSelectionRange(G,G,"backward")}else if(F===!0){const G=Math.max(0,a.indexOf(cn),Math.min(I.length,E)-1);b.right(x,G)}else{const G=E-1;b.right(x,G)}});const O=e.unmaskedValue===!0?A(K):K;String(e.modelValue)!==O&&(e.modelValue!==null||O!=="")&&n(O,!0)}function g(_,C,M){const x=y(A(_.value));C=Math.max(0,a.indexOf(cn),Math.min(x.length,C)),l=C,_.setSelectionRange(C,M,"forward")}const b={left(_,C){const M=a.slice(C-1).indexOf(cn)===-1;let x=Math.max(0,C-1);for(;x>=0;x--)if(a[x]===cn){C=x,M===!0&&C++;break}if(x<0&&a[C]!==void 0&&a[C]!==cn)return b.right(_,0);C>=0&&_.setSelectionRange(C,C,"backward")},right(_,C){const M=_.value.length;let x=Math.min(M,C+1);for(;x<=M;x++)if(a[x]===cn){C=x;break}else a[x-1]===cn&&(C=x);if(x>M&&a[C-1]!==void 0&&a[C-1]!==cn)return b.left(_,M);_.setSelectionRange(C,C,"forward")},leftReverse(_,C){const M=h(_.value.length);let x=Math.max(0,C-1);for(;x>=0;x--)if(M[x-1]===cn){C=x;break}else if(M[x]===cn&&(C=x,x===0))break;if(x<0&&M[C]!==void 0&&M[C]!==cn)return b.rightReverse(_,0);C>=0&&_.setSelectionRange(C,C,"backward")},rightReverse(_,C){const M=_.value.length,x=h(M),E=x.slice(0,C+1).indexOf(cn)===-1;let S=Math.min(M,C+1);for(;S<=M;S++)if(x[S-1]===cn){C=S,C>0&&E===!0&&C--;break}if(S>M&&x[C-1]!==void 0&&x[C-1]!==cn)return b.leftReverse(_,M);_.setSelectionRange(C,C,"forward")}};function w(_){t("click",_),c=void 0}function z(_){if(t("keydown",_),em(_)===!0||_.altKey===!0)return;const C=o.value,M=C.selectionStart,x=C.selectionEnd;if(_.shiftKey||(c=void 0),_.keyCode===37||_.keyCode===39){_.shiftKey&&c===void 0&&(c=C.selectionDirection==="forward"?M:x);const E=b[(_.keyCode===39?"right":"left")+(e.reverseFillMask===!0?"Reverse":"")];if(_.preventDefault(),E(C,c===M?x:M),_.shiftKey){const S=C.selectionStart;C.setSelectionRange(Math.min(c,S),Math.max(c,S),"forward")}}else _.keyCode===8&&e.reverseFillMask!==!0&&M===x?(b.left(C,M),C.setSelectionRange(C.selectionStart,x,"backward")):_.keyCode===46&&e.reverseFillMask===!0&&M===x&&(b.rightReverse(C,x),C.setSelectionRange(M,C.selectionEnd,"forward"))}function y(_){if(_==null||_==="")return"";if(e.reverseFillMask===!0)return T(_);const C=r;let M=0,x="";for(let E=0;E<C.length;E++){const S=_[M],$=C[E];if(typeof $=="string")x+=$,S===$&&M++;else if(S!==void 0&&$.regex.test(S))x+=$.transform!==void 0?$.transform(S):S,M++;else return x}return x}function T(_){const C=r,M=a.indexOf(cn);let x=_.length-1,E="";for(let S=C.length-1;S>=0&&x!==-1;S--){const $=C[S];let I=_[x];if(typeof $=="string")E=$+E,I===$&&x--;else if(I!==void 0&&$.regex.test(I))do E=($.transform!==void 0?$.transform(I):I)+E,x--,I=_[x];while(M===S&&I!==void 0&&$.regex.test(I));else return E}return E}function A(_){return typeof _!="string"||i===void 0?typeof _=="number"?i(""+_):_:i(_)}function P(_){return s.length-_.length<=0?_:e.reverseFillMask===!0&&_.length!==0?s.slice(0,-_.length)+_:_+s.slice(_.length)}return{innerValue:u,hasMask:d,moveCursorForPaste:g,updateMaskValue:m,onMaskedKeydown:z,onMaskedClick:w}}const Cl={name:String};function U2(e){return D(()=>({type:"hidden",name:e.name,value:e.modelValue}))}function sd(e={}){return(t,n,o)=>{t[n](oe("input",{class:"hidden"+(o||""),...e.value}))}}function L2(e){return D(()=>e.name||e.for)}function j2(e,t){function n(){const o=e.modelValue;try{const a="DataTransfer"in window?new DataTransfer:"ClipboardEvent"in window?new ClipboardEvent("").clipboardData:void 0;return Object(o)===o&&("length"in o?Array.from(o):[o]).forEach(s=>{a.items.add(s)}),{files:a.files}}catch{return{files:void 0}}}return D(()=>{if(e.type==="file")return n()})}const W2=/[\u3000-\u303f\u3040-\u309f\u30a0-\u30ff\uff00-\uff9f\u4e00-\u9faf\u3400-\u4dbf]/,H2=/[\u4e00-\u9fff\u3400-\u4dbf\u{20000}-\u{2a6df}\u{2a700}-\u{2b73f}\u{2b740}-\u{2b81f}\u{2b820}-\u{2ceaf}\uf900-\ufaff\u3300-\u33ff\ufe30-\ufe4f\uf900-\ufaff\u{2f800}-\u{2fa1f}]/u,X2=/[\u3131-\u314e\u314f-\u3163\uac00-\ud7a3]/,K2=/[a-z0-9_ -]$/i;function Y2(e){return function(n){if(n.type==="compositionend"||n.type==="change"){if(n.target.qComposing!==!0)return;n.target.qComposing=!1,e(n)}else n.type==="compositionupdate"&&n.target.qComposing!==!0&&typeof n.data=="string"&&(hn.is.firefox===!0?K2.test(n.data)===!1:W2.test(n.data)===!0||H2.test(n.data)===!0||X2.test(n.data)===!0)===!0&&(n.target.qComposing=!0)}}const nr=kt({name:"QInput",inheritAttrs:!1,props:{...I2,...G2,...Cl,modelValue:[String,Number,FileList],shadowText:String,type:{type:String,default:"text"},debounce:[String,Number],autogrow:Boolean,inputClass:[Array,String,Object],inputStyle:[Array,String,Object]},emits:[...D2,"paste","change","keydown","click","animationend"],setup(e,{emit:t,attrs:n}){const{proxy:o}=yt(),{$q:a}=o,s={};let r=NaN,i,l,c=null,d;const u=re(null),p=L2(e),{innerValue:f,hasMask:h,moveCursorForPaste:v,updateMaskValue:m,onMaskedKeydown:g,onMaskedClick:b}=V2(e,t,I,u),w=j2(e),z=D(()=>Bf(f.value)),y=Y2(S),T=B2({changeEvent:!0}),A=D(()=>e.type==="textarea"||e.autogrow===!0),P=D(()=>A.value===!0||["text","search","url","tel","password"].includes(e.type)),_=D(()=>{const j={...T.splitAttrs.listeners.value,onInput:S,onPaste:E,onChange:F,onBlur:O,onFocus:dl};return j.onCompositionstart=j.onCompositionupdate=j.onCompositionend=y,h.value===!0&&(j.onKeydown=g,j.onClick=b),e.autogrow===!0&&(j.onAnimationend=$),j}),C=D(()=>{const j={tabindex:0,"data-autofocus":e.autofocus===!0||void 0,rows:e.type==="textarea"?6:void 0,"aria-label":e.label,name:p.value,...T.splitAttrs.attributes.value,id:T.targetUid.value,maxlength:e.maxlength,disabled:e.disable===!0,readonly:e.readonly===!0};return A.value===!1&&(j.type=e.type),e.autogrow===!0&&(j.rows=1),j});Te(()=>e.type,()=>{u.value&&(u.value.value=e.modelValue)}),Te(()=>e.modelValue,j=>{if(h.value===!0){if(l===!0&&(l=!1,String(j)===r))return;m(j)}else f.value!==j&&(f.value=j,e.type==="number"&&s.hasOwnProperty("value")===!0&&(i===!0?i=!1:delete s.value));e.autogrow===!0&&gn(K)}),Te(()=>e.autogrow,j=>{j===!0?gn(K):u.value!==null&&n.rows>0&&(u.value.style.height="auto")}),Te(()=>e.dense,()=>{e.autogrow===!0&&gn(K)});function M(){Ml(()=>{const j=document.activeElement;u.value!==null&&u.value!==j&&(j===null||j.id!==T.targetUid.value)&&u.value.focus({preventScroll:!0})})}function x(){u.value?.select()}function E(j){if(h.value===!0&&e.reverseFillMask!==!0){const Z=j.target;v(Z,Z.selectionStart,Z.selectionEnd)}t("paste",j)}function S(j){if(!j||!j.target)return;if(e.type==="file"){t("update:modelValue",j.target.files);return}const Z=j.target.value;if(j.target.qComposing===!0){s.value=Z;return}if(h.value===!0)m(Z,!1,j.inputType);else if(I(Z),P.value===!0&&j.target===document.activeElement){const{selectionStart:ee,selectionEnd:ie}=j.target;ee!==void 0&&ie!==void 0&&gn(()=>{j.target===document.activeElement&&Z.indexOf(j.target.value)===0&&j.target.setSelectionRange(ee,ie)})}e.autogrow===!0&&K()}function $(j){t("animationend",j),K()}function I(j,Z){d=()=>{c=null,e.type!=="number"&&s.hasOwnProperty("value")===!0&&delete s.value,e.modelValue!==j&&r!==j&&(r=j,Z===!0&&(l=!0),t("update:modelValue",j),gn(()=>{r===j&&(r=NaN)})),d=void 0},e.type==="number"&&(i=!0,s.value=j),e.debounce!==void 0?(c!==null&&clearTimeout(c),s.value=j,c=setTimeout(d,e.debounce)):d()}function K(){requestAnimationFrame(()=>{const j=u.value;if(j!==null){const Z=j.parentNode.style,{scrollTop:ee}=j,{overflowY:ie,maxHeight:X}=a.platform.is.firefox===!0?{}:window.getComputedStyle(j),se=ie!==void 0&&ie!=="scroll";se===!0&&(j.style.overflowY="hidden"),Z.marginBottom=j.scrollHeight-1+"px",j.style.height="1px",j.style.height=j.scrollHeight+"px",se===!0&&(j.style.overflowY=parseInt(X,10)<j.scrollHeight?"auto":"hidden"),Z.marginBottom="",j.scrollTop=ee}})}function F(j){y(j),c!==null&&(clearTimeout(c),c=null),d?.(),t("change",j.target.value)}function O(j){j!==void 0&&dl(j),c!==null&&(clearTimeout(c),c=null),d?.(),i=!1,l=!1,delete s.value,e.type!=="file"&&setTimeout(()=>{u.value!==null&&(u.value.value=f.value!==void 0?f.value:"")})}function G(){return s.hasOwnProperty("value")===!0?s.value:f.value!==void 0?f.value:""}At(()=>{O()}),Fn(()=>{e.autogrow===!0&&K()}),Object.assign(T,{innerValue:f,fieldClass:D(()=>`q-${A.value===!0?"textarea":"input"}`+(e.autogrow===!0?" q-textarea--autogrow":"")),hasShadow:D(()=>e.type!=="file"&&typeof e.shadowText=="string"&&e.shadowText.length!==0),inputRef:u,emitValue:I,hasValue:z,floatingLabel:D(()=>z.value===!0&&(e.type!=="number"||isNaN(f.value)===!1)||Bf(e.displayValue)),getControl:()=>oe(A.value===!0?"textarea":"input",{ref:u,class:["q-field__native q-placeholder",e.inputClass],style:e.inputStyle,...C.value,..._.value,...e.type!=="file"?{value:G()}:w.value}),getShadowControl:()=>oe("div",{class:"q-field__native q-field__shadow absolute-bottom no-pointer-events"+(A.value===!0?"":" text-no-wrap")},[oe("span",{class:"invisible"},G()),oe("span",e.shadowText)])});const Y=F2(T);return Object.assign(o,{focus:M,select:x,getNativeElement:()=>u.value}),nd(o,"nativeEl",()=>u.value),Y}}),Q2=kt({name:"QForm",props:{autofocus:Boolean,noErrorFocus:Boolean,noResetFocus:Boolean,greedy:Boolean,onSubmit:Function},emits:["reset","validationSuccess","validationError"],setup(e,{slots:t,emit:n}){const o=yt(),a=re(null);let s=0;const r=[];function i(f){const h=typeof f=="boolean"?f:e.noErrorFocus!==!0,v=++s,m=(w,z)=>{n(`validation${w===!0?"Success":"Error"}`,z)},g=w=>{const z=w.validate();return typeof z.then=="function"?z.then(y=>({valid:y,comp:w}),y=>({valid:!1,comp:w,err:y})):Promise.resolve({valid:z,comp:w})};return(e.greedy===!0?Promise.all(r.map(g)).then(w=>w.filter(z=>z.valid!==!0)):r.reduce((w,z)=>w.then(()=>g(z).then(y=>{if(y.valid===!1)return Promise.reject(y)})),Promise.resolve()).catch(w=>[w])).then(w=>{if(w===void 0||w.length===0)return v===s&&m(!0),!0;if(v===s){const{comp:z,err:y}=w[0];if(y!==void 0&&console.error(y),m(!1,z),h===!0){const T=w.find(({comp:A})=>typeof A.focus=="function"&&a0(A.$)===!1);T!==void 0&&T.comp.focus()}}return!1})}function l(){s++,r.forEach(f=>{typeof f.resetValidation=="function"&&f.resetValidation()})}function c(f){f!==void 0&&Pn(f);const h=s+1;i().then(v=>{h===s&&v===!0&&(e.onSubmit!==void 0?n("submit",f):f?.target!==void 0&&typeof f.target.submit=="function"&&f.target.submit())})}function d(f){f!==void 0&&Pn(f),n("reset"),gn(()=>{l(),e.autofocus===!0&&e.noResetFocus!==!0&&u()})}function u(){Ml(()=>{if(a.value===null)return;(a.value.querySelector("[autofocus][tabindex], [data-autofocus][tabindex]")||a.value.querySelector("[autofocus] [tabindex], [data-autofocus] [tabindex]")||a.value.querySelector("[autofocus], [data-autofocus]")||Array.prototype.find.call(a.value.querySelectorAll("[tabindex]"),h=>h.tabIndex!==-1))?.focus({preventScroll:!0})})}Wa(tm,{bindComponent(f){r.push(f)},unbindComponent(f){const h=r.indexOf(f);h!==-1&&r.splice(h,1)}});let p=!1;return si(()=>{p=!0}),od(()=>{p===!0&&e.autofocus===!0&&u()}),Fn(()=>{e.autofocus===!0&&u()}),Object.assign(o.proxy,{validate:i,resetValidation:l,submit:c,reset:d,focus:u,getValidationComponents:()=>r}),()=>oe("form",{class:"q-form",ref:a,onSubmit:c,onReset:d},$t(t.default))}}),x0={left:!0,right:!0,up:!0,down:!0,horizontal:!0,vertical:!0},Z2=Object.keys(x0);x0.all=!0;function Fc(e){const t={};for(const n of Z2)e[n]===!0&&(t[n]=!0);return Object.keys(t).length===0?x0:(t.horizontal===!0?t.left=t.right=!0:t.left===!0&&t.right===!0&&(t.horizontal=!0),t.vertical===!0?t.up=t.down=!0:t.up===!0&&t.down===!0&&(t.vertical=!0),t.horizontal===!0&&t.vertical===!0&&(t.all=!0),t)}const J2=["INPUT","TEXTAREA"];function Nc(e,t){return t.event===void 0&&e.target!==void 0&&e.target.draggable!==!0&&typeof t.handler=="function"&&J2.includes(e.target.nodeName.toUpperCase())===!1&&(e.qClonedBy===void 0||e.qClonedBy.indexOf(t.uid)===-1)}function ey(e){const t=[.06,6,50];return typeof e=="string"&&e.length&&e.split(":").forEach((n,o)=>{const a=parseFloat(n);a&&(t[o]=a)}),t}const ty=s0({name:"touch-swipe",beforeMount(e,{value:t,arg:n,modifiers:o}){if(o.mouse!==!0&&hn.has.touch!==!0)return;const a=o.mouseCapture===!0?"Capture":"",s={handler:t,sensitivity:ey(n),direction:Fc(o),noop:om,mouseStart(r){Nc(r,s)&&am(r)&&(vo(s,"temp",[[document,"mousemove","move",`notPassive${a}`],[document,"mouseup","end","notPassiveCapture"]]),s.start(r,!0))},touchStart(r){if(Nc(r,s)){const i=r.target;vo(s,"temp",[[i,"touchmove","move","notPassiveCapture"],[i,"touchcancel","end","notPassiveCapture"],[i,"touchend","end","notPassiveCapture"]]),s.start(r)}},start(r,i){hn.is.firefox===!0&&Fr(e,!0);const l=Js(r);s.event={x:l.left,y:l.top,time:Date.now(),mouse:i===!0,dir:!1}},move(r){if(s.event===void 0)return;if(s.event.dir!==!1){Pn(r);return}const i=Date.now()-s.event.time;if(i===0)return;const l=Js(r),c=l.left-s.event.x,d=Math.abs(c),u=l.top-s.event.y,p=Math.abs(u);if(s.event.mouse!==!0){if(d<s.sensitivity[1]&&p<s.sensitivity[1]){s.end(r);return}}else if(window.getSelection().toString()!==""){s.end(r);return}else if(d<s.sensitivity[2]&&p<s.sensitivity[2])return;const f=d/i,h=p/i;s.direction.vertical===!0&&d<p&&d<100&&h>s.sensitivity[0]&&(s.event.dir=u<0?"up":"down"),s.direction.horizontal===!0&&d>p&&p<100&&f>s.sensitivity[0]&&(s.event.dir=c<0?"left":"right"),s.direction.up===!0&&d<p&&u<0&&d<100&&h>s.sensitivity[0]&&(s.event.dir="up"),s.direction.down===!0&&d<p&&u>0&&d<100&&h>s.sensitivity[0]&&(s.event.dir="down"),s.direction.left===!0&&d>p&&c<0&&p<100&&f>s.sensitivity[0]&&(s.event.dir="left"),s.direction.right===!0&&d>p&&c>0&&p<100&&f>s.sensitivity[0]&&(s.event.dir="right"),s.event.dir!==!1?(Pn(r),s.event.mouse===!0&&(document.body.classList.add("no-pointer-events--children"),document.body.classList.add("non-selectable"),bl(),s.styleCleanup=v=>{s.styleCleanup=void 0,document.body.classList.remove("non-selectable");const m=()=>{document.body.classList.remove("no-pointer-events--children")};v===!0?setTimeout(m,50):m()}),s.handler({evt:r,touch:s.event.mouse!==!0,mouse:s.event.mouse,direction:s.event.dir,duration:i,distance:{x:d,y:p}})):s.end(r)},end(r){s.event!==void 0&&(Sa(s,"temp"),hn.is.firefox===!0&&Fr(e,!1),s.styleCleanup?.(!0),r!==void 0&&s.event.dir!==!1&&Pn(r),s.event=void 0)}};if(e.__qtouchswipe=s,o.mouse===!0){const r=o.mouseCapture===!0||o.mousecapture===!0?"Capture":"";vo(s,"main",[[e,"mousedown","mouseStart",`passive${r}`]])}hn.has.touch===!0&&vo(s,"main",[[e,"touchstart","touchStart",`passive${o.capture===!0?"Capture":""}`],[e,"touchmove","noop","notPassiveCapture"]])},updated(e,t){const n=e.__qtouchswipe;n!==void 0&&(t.oldValue!==t.value&&(typeof t.value!="function"&&n.end(),n.handler=t.value),n.direction=Fc(t.modifiers))},beforeUnmount(e){const t=e.__qtouchswipe;t!==void 0&&(Sa(t,"main"),Sa(t,"temp"),hn.is.firefox===!0&&Fr(e,!1),t.styleCleanup?.(),delete e.__qtouchswipe)}});function ny(){let e=Object.create(null);return{getCache:(t,n)=>e[t]===void 0?e[t]=typeof n=="function"?n():n:e[t],setCache(t,n){e[t]=n},hasCache(t){return Object.hasOwnProperty.call(e,t)},clearCache(t){t!==void 0?delete e[t]:e=Object.create(null)}}}const oy={name:{required:!0},disable:Boolean},kh={setup(e,{slots:t}){return()=>oe("div",{class:"q-panel scroll",role:"tabpanel"},$t(t.default))}},ay={modelValue:{required:!0},animated:Boolean,infinite:Boolean,swipeable:Boolean,vertical:Boolean,transitionPrev:String,transitionNext:String,transitionDuration:{type:[String,Number],default:300},keepAlive:Boolean,keepAliveInclude:[String,Array,RegExp],keepAliveExclude:[String,Array,RegExp],keepAliveMax:Number},sy=["update:modelValue","beforeTransition","transition"];function ry(){const{props:e,emit:t,proxy:n}=yt(),{getCache:o}=ny(),{registerTimeout:a}=ei();let s,r;const i=re(null),l={value:null};function c(S){const $=e.vertical===!0?"up":"left";P((n.$q.lang.rtl===!0?-1:1)*(S.direction===$?1:-1))}const d=D(()=>[[ty,c,void 0,{horizontal:e.vertical!==!0,vertical:e.vertical,mouse:!0}]]),u=D(()=>e.transitionPrev||`slide-${e.vertical===!0?"down":"right"}`),p=D(()=>e.transitionNext||`slide-${e.vertical===!0?"up":"left"}`),f=D(()=>`--q-transition-duration: ${e.transitionDuration}ms`),h=D(()=>typeof e.modelValue=="string"||typeof e.modelValue=="number"?e.modelValue:String(e.modelValue)),v=D(()=>({include:e.keepAliveInclude,exclude:e.keepAliveExclude,max:e.keepAliveMax})),m=D(()=>e.keepAliveInclude!==void 0||e.keepAliveExclude!==void 0);Te(()=>e.modelValue,(S,$)=>{const I=z(S)===!0?y(S):-1;r!==!0&&A(I===-1?0:I<y($)?-1:1),l.value!==I&&(l.value=I,t("beforeTransition",S,$),a(()=>{t("transition",S,$)},e.transitionDuration))});function g(){P(1)}function b(){P(-1)}function w(S){t("update:modelValue",S)}function z(S){return S!=null&&S!==""}function y(S){return s.findIndex($=>$.props.name===S&&$.props.disable!==""&&$.props.disable!==!0)}function T(){return s.filter(S=>S.props.disable!==""&&S.props.disable!==!0)}function A(S){const $=S!==0&&e.animated===!0&&l.value!==-1?"q-transition--"+(S===-1?u.value:p.value):null;i.value!==$&&(i.value=$)}function P(S,$=l.value){let I=$+S;for(;I!==-1&&I<s.length;){const K=s[I];if(K!==void 0&&K.props.disable!==""&&K.props.disable!==!0){A(S),r=!0,t("update:modelValue",K.props.name),setTimeout(()=>{r=!1});return}I+=S}e.infinite===!0&&s.length!==0&&$!==-1&&$!==s.length&&P(S,S===-1?s.length:-1)}function _(){const S=y(e.modelValue);return l.value!==S&&(l.value=S),!0}function C(){const S=z(e.modelValue)===!0&&_()&&s[l.value];return e.keepAlive===!0?[oe(ag,v.value,[oe(m.value===!0?o(h.value,()=>({...kh,name:h.value})):kh,{key:h.value,style:f.value},()=>S)])]:[oe("div",{class:"q-panel scroll",style:f.value,key:h.value,role:"tabpanel"},[S])]}function M(){if(s.length!==0)return e.animated===!0?[oe(Zr,{name:i.value},C)]:C()}function x(S){return s=og($t(S.default,[])).filter($=>$.props!==null&&$.props.slot===void 0&&z($.props.name)===!0),s.length}function E(){return s}return Object.assign(n,{next:g,previous:b,goTo:w}),{panelIndex:l,panelDirectives:d,updatePanelsList:x,updatePanelIndex:_,getPanelContent:M,getEnabledPanels:T,getPanels:E,isValidPanelName:z,keepAliveProps:v,needsUniqueKeepAliveWrapper:m,goToPanelByOffset:P,goToPanel:w,nextPanel:g,previousPanel:b}}const Wr=kt({name:"QTabPanel",props:oy,setup(e,{slots:t}){return()=>oe("div",{class:"q-tab-panel",role:"tabpanel"},$t(t.default))}}),Mm=kt({name:"QTabPanels",props:{...ay,...Kn},emits:sy,setup(e,{slots:t}){const n=yt(),o=Yn(e,n.proxy.$q),{updatePanelsList:a,getPanelContent:s,panelDirectives:r}=ry(),i=D(()=>"q-tab-panels q-panel-parent"+(o.value===!0?" q-tab-panels--dark q-dark":""));return()=>(a(t),r0("div",{class:i.value},s(),"pan",e.swipeable,()=>r.value))}});function Uu(e,t,n){const o=Js(e);let a,s=o.left-t.event.x,r=o.top-t.event.y,i=Math.abs(s),l=Math.abs(r);const c=t.direction;c.horizontal===!0&&c.vertical!==!0?a=s<0?"left":"right":c.horizontal!==!0&&c.vertical===!0?a=r<0?"up":"down":c.up===!0&&r<0?(a="up",i>l&&(c.left===!0&&s<0?a="left":c.right===!0&&s>0&&(a="right"))):c.down===!0&&r>0?(a="down",i>l&&(c.left===!0&&s<0?a="left":c.right===!0&&s>0&&(a="right"))):c.left===!0&&s<0?(a="left",i<l&&(c.up===!0&&r<0?a="up":c.down===!0&&r>0&&(a="down"))):c.right===!0&&s>0&&(a="right",i<l&&(c.up===!0&&r<0?a="up":c.down===!0&&r>0&&(a="down")));let d=!1;if(a===void 0&&n===!1){if(t.event.isFirst===!0||t.event.lastDir===void 0)return{};a=t.event.lastDir,d=!0,a==="left"||a==="right"?(o.left-=s,i=0,s=0):(o.top-=r,l=0,r=0)}return{synthetic:d,payload:{evt:e,touch:t.event.mouse!==!0,mouse:t.event.mouse===!0,position:o,direction:a,isFirst:t.event.isFirst,isFinal:n===!0,duration:Date.now()-t.event.time,distance:{x:i,y:l},offset:{x:s,y:r},delta:{x:o.left-t.event.lastX,y:o.top-t.event.lastY}}}}let iy=0;const Gc=s0({name:"touch-pan",beforeMount(e,{value:t,modifiers:n}){if(n.mouse!==!0&&hn.has.touch!==!0)return;function o(s,r){n.mouse===!0&&r===!0?Pn(s):(n.stop===!0&&dl(s),n.prevent===!0&&ba(s))}const a={uid:"qvtp_"+iy++,handler:t,modifiers:n,direction:Fc(n),noop:om,mouseStart(s){Nc(s,a)&&am(s)&&(vo(a,"temp",[[document,"mousemove","move","notPassiveCapture"],[document,"mouseup","end","passiveCapture"]]),a.start(s,!0))},touchStart(s){if(Nc(s,a)){const r=s.target;vo(a,"temp",[[r,"touchmove","move","notPassiveCapture"],[r,"touchcancel","end","passiveCapture"],[r,"touchend","end","passiveCapture"]]),a.start(s)}},start(s,r){if(hn.is.firefox===!0&&Fr(e,!0),a.lastEvt=s,r===!0||n.stop===!0){if(a.direction.all!==!0&&(r!==!0||a.modifiers.mouseAllDir!==!0&&a.modifiers.mousealldir!==!0)){const c=s.type.indexOf("mouse")!==-1?new MouseEvent(s.type,s):new TouchEvent(s.type,s);s.defaultPrevented===!0&&ba(c),s.cancelBubble===!0&&dl(c),Object.assign(c,{qKeyEvent:s.qKeyEvent,qClickOutside:s.qClickOutside,qAnchorHandled:s.qAnchorHandled,qClonedBy:s.qClonedBy===void 0?[a.uid]:s.qClonedBy.concat(a.uid)}),a.initialEvent={target:s.target,event:c}}dl(s)}const{left:i,top:l}=Js(s);a.event={x:i,y:l,time:Date.now(),mouse:r===!0,detected:!1,isFirst:!0,isFinal:!1,lastX:i,lastY:l}},move(s){if(a.event===void 0)return;const r=Js(s),i=r.left-a.event.x,l=r.top-a.event.y;if(i===0&&l===0)return;a.lastEvt=s;const c=a.event.mouse===!0,d=()=>{o(s,c);let f;n.preserveCursor!==!0&&n.preservecursor!==!0&&(f=document.documentElement.style.cursor||"",document.documentElement.style.cursor="grabbing"),c===!0&&document.body.classList.add("no-pointer-events--children"),document.body.classList.add("non-selectable"),bl(),a.styleCleanup=h=>{if(a.styleCleanup=void 0,f!==void 0&&(document.documentElement.style.cursor=f),document.body.classList.remove("non-selectable"),c===!0){const v=()=>{document.body.classList.remove("no-pointer-events--children")};h!==void 0?setTimeout(()=>{v(),h()},50):v()}else h!==void 0&&h()}};if(a.event.detected===!0){a.event.isFirst!==!0&&o(s,a.event.mouse);const{payload:f,synthetic:h}=Uu(s,a,!1);f!==void 0&&(a.handler(f)===!1?a.end(s):(a.styleCleanup===void 0&&a.event.isFirst===!0&&d(),a.event.lastX=f.position.left,a.event.lastY=f.position.top,a.event.lastDir=h===!0?void 0:f.direction,a.event.isFirst=!1));return}if(a.direction.all===!0||c===!0&&(a.modifiers.mouseAllDir===!0||a.modifiers.mousealldir===!0)){d(),a.event.detected=!0,a.move(s);return}const u=Math.abs(i),p=Math.abs(l);u!==p&&(a.direction.horizontal===!0&&u>p||a.direction.vertical===!0&&u<p||a.direction.up===!0&&u<p&&l<0||a.direction.down===!0&&u<p&&l>0||a.direction.left===!0&&u>p&&i<0||a.direction.right===!0&&u>p&&i>0?(a.event.detected=!0,a.move(s)):a.end(s,!0))},end(s,r){if(a.event!==void 0){if(Sa(a,"temp"),hn.is.firefox===!0&&Fr(e,!1),r===!0)a.styleCleanup?.(),a.event.detected!==!0&&a.initialEvent!==void 0&&a.initialEvent.target.dispatchEvent(a.initialEvent.event);else if(a.event.detected===!0){a.event.isFirst===!0&&a.handler(Uu(s===void 0?a.lastEvt:s,a).payload);const{payload:i}=Uu(s===void 0?a.lastEvt:s,a,!0),l=()=>{a.handler(i)};a.styleCleanup!==void 0?a.styleCleanup(l):l()}a.event=void 0,a.initialEvent=void 0,a.lastEvt=void 0}}};if(e.__qtouchpan=a,n.mouse===!0){const s=n.mouseCapture===!0||n.mousecapture===!0?"Capture":"";vo(a,"main",[[e,"mousedown","mouseStart",`passive${s}`]])}hn.has.touch===!0&&vo(a,"main",[[e,"touchstart","touchStart",`passive${n.capture===!0?"Capture":""}`],[e,"touchmove","noop","notPassiveCapture"]])},updated(e,t){const n=e.__qtouchpan;n!==void 0&&(t.oldValue!==t.value&&(typeof value!="function"&&n.end(),n.handler=t.value),n.direction=Fc(t.modifiers))},beforeUnmount(e){const t=e.__qtouchpan;t!==void 0&&(t.event!==void 0&&t.end(),Sa(t,"main"),Sa(t,"temp"),hn.is.firefox===!0&&Fr(e,!1),t.styleCleanup?.(),delete e.__qtouchpan)}}),zh=kt({name:"QSplitter",props:{...Kn,modelValue:{type:Number,required:!0},reverse:Boolean,unit:{type:String,default:"%",validator:e=>["%","px"].includes(e)},limits:{type:Array,validator:e=>e.length!==2||typeof e[0]!="number"||typeof e[1]!="number"?!1:e[0]>=0&&e[0]<=e[1]},emitImmediately:Boolean,horizontal:Boolean,disable:Boolean,beforeClass:[Array,String,Object],afterClass:[Array,String,Object],separatorClass:[Array,String,Object],separatorStyle:[Array,String,Object]},emits:["update:modelValue"],setup(e,{slots:t,emit:n}){const{proxy:{$q:o}}=yt(),a=Yn(e,o),s=re(null),r={before:re(null),after:re(null)},i=D(()=>`q-splitter no-wrap ${e.horizontal===!0?"q-splitter--horizontal column":"q-splitter--vertical row"} q-splitter--${e.disable===!0?"disabled":"workable"}`+(a.value===!0?" q-splitter--dark":"")),l=D(()=>e.horizontal===!0?"height":"width"),c=D(()=>e.reverse!==!0?"before":"after"),d=D(()=>e.limits!==void 0?e.limits:e.unit==="%"?[10,90]:[50,1/0]);function u(y){return(e.unit==="%"?y:Math.round(y))+e.unit}const p=D(()=>({[c.value]:{[l.value]:u(e.modelValue)}}));let f,h,v,m,g;function b(y){if(y.isFirst===!0){const A=s.value.getBoundingClientRect()[l.value];f=e.horizontal===!0?"up":"left",h=e.unit==="%"?100:A,v=Math.min(h,d.value[1],Math.max(d.value[0],e.modelValue)),m=(e.reverse!==!0?1:-1)*(e.horizontal===!0?1:o.lang.rtl===!0?-1:1)*(e.unit==="%"?A===0?0:100/A:1),s.value.classList.add("q-splitter--active");return}if(y.isFinal===!0){g!==e.modelValue&&n("update:modelValue",g),s.value.classList.remove("q-splitter--active");return}const T=v+m*(y.direction===f?-1:1)*y.distance[e.horizontal===!0?"y":"x"];g=Math.min(h,d.value[1],Math.max(d.value[0],T)),r[c.value].value.style[l.value]=u(g),e.emitImmediately===!0&&e.modelValue!==g&&n("update:modelValue",g)}const w=D(()=>[[Gc,b,void 0,{[e.horizontal===!0?"vertical":"horizontal"]:!0,prevent:!0,stop:!0,mouse:!0,mouseAllDir:!0}]]);function z(y,T){y<T[0]?n("update:modelValue",T[0]):y>T[1]&&n("update:modelValue",T[1])}return Te(()=>e.modelValue,y=>{z(y,d.value)}),Te(()=>e.limits,()=>{gn(()=>{z(e.modelValue,d.value)})}),()=>{const y=[oe("div",{ref:r.before,class:["q-splitter__panel q-splitter__before"+(e.reverse===!0?" col":""),e.beforeClass],style:p.value.before},$t(t.before)),oe("div",{class:["q-splitter__separator",e.separatorClass],style:e.separatorStyle,"aria-disabled":e.disable===!0?"true":void 0},[r0("div",{class:"q-splitter__separator-area absolute-full"},$t(t.separator),"sep",e.disable!==!0,()=>w.value)]),oe("div",{ref:r.after,class:["q-splitter__panel q-splitter__after"+(e.reverse===!0?"":" col"),e.afterClass],style:p.value.after},$t(t.after))];return oe("div",{class:i.value,ref:s},ri(t.default,y))}}});function Th(e){if(e===!1)return 0;if(e===!0||e===void 0)return 1;const t=parseInt(e,10);return isNaN(t)?0:t}const ct=s0({name:"close-popup",beforeMount(e,{value:t}){const n={depth:Th(t),handler(o){n.depth!==0&&setTimeout(()=>{const a=u2(e);a!==void 0&&f2(a,o,n.depth)})},handlerKey(o){td(o,13)===!0&&n.handler(o)}};e.__qclosepopup=n,e.addEventListener("click",n.handler),e.addEventListener("keyup",n.handlerKey)},updated(e,{value:t,oldValue:n}){t!==n&&(e.__qclosepopup.depth=Th(t))},beforeUnmount(e){const t=e.__qclosepopup;e.removeEventListener("click",t.handler),e.removeEventListener("keyup",t.handlerKey),delete e.__qclosepopup}}),ly={sdSphere:{args:{p:"vec3",r:"float"},returns:"float",body:"return length(p) - r;"},sdEllipsoid:{args:{p:"vec3",r:"vec3"},returns:"float",body:`float k0 = length(p / r);
+  float k1 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / k1;`},sdBox:{args:{p:"vec3",b:"vec3"},returns:"float",body:`vec3 q = abs(p) - b;
+  return length(max(q, vec3(0.0))) + min(max(q.x, max(q.y, q.z)), 0.0);`},sdRoundBox:{args:{p:"vec3",b:"vec3",r:"float"},returns:"float",body:`vec3 q = abs(p) - b;
+  return length(max(q, vec3(0.0))) + min(max(q.x, max(q.y, q.z)), 0.0) - r;`},sdBoxFrame:{args:{p:"vec3",b:"vec3",e:"float"},returns:"float",body:`vec3 q = abs(p) - b;
+  vec3 w = abs(q + vec3(e)) - vec3(e);
+  float d1 = length(max(vec3(q.x, w.y, w.z), vec3(0.0)))
+             + min(max(q.x, max(w.y, w.z)), 0.0);
+  float d2 = length(max(vec3(w.x, q.y, w.z), vec3(0.0)))
+             + min(max(w.x, max(q.y, w.z)), 0.0);
+  float d3 = length(max(vec3(w.x, w.y, q.z), vec3(0.0)))
+             + min(max(w.x, max(w.y, q.z)), 0.0);
+  return min(min(d1, d2), d3);`},sdGyroid:{args:{p:"vec3",h:"float"},returns:"float",body:"return abs(dot(sin(p), cos(p.zxy))) - h;"},sdTorus:{args:{p:"vec3",R:"float",r:"float"},returns:"float",body:`vec2 q = vec2(length(p.xz) - R, p.y);
+  return length(q) - r;`},sdCappedTorus:{args:{p:"vec3",R:"float",r:"float",sincos:"vec2"},returns:"float",body:`vec3 q = vec3(abs(p.x), p.y, p.z);
+  float k = (sincos.y * q.x > sincos.x * q.y)
+            ? dot(q.xy, sincos)
+            : length(q.xy);
+  return sqrt(dot(q, q) + R * R - 2.0 * R * k) - r;`},sdLink:{args:{p:"vec3",R:"float",r:"float",le:"float"},returns:"float",body:`vec3 q = vec3(p.x, max(abs(p.y) - le, 0.0), p.z);
+  return length(vec2(length(q.xy) - R, q.z)) - r;`},sdCapsule:{args:{p:"vec3",a:"vec3",b:"vec3",r:"float"},returns:"float",body:`vec3 pa = p - a;
+  vec3 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;`},sdVerticalCapsule:{args:{p:"vec3",h:"float",r:"float"},returns:"float",body:`vec3 q = vec3(p.x, p.y - clamp(p.y, 0.0, h), p.z);
+  return length(q) - r;`},sdCylinder:{args:{p:"vec3",a:"vec3",b:"vec3",r:"float"},returns:"float",body:`vec3 ba = b - a;
+  vec3 pa = p - a;
+  float baba = dot(ba, ba);
+  float paba = dot(pa, ba);
+  float x = length(pa * baba - ba * paba) - r * baba;
+  float y = abs(paba - baba * 0.5) - baba * 0.5;
+  float x2 = x * x;
+  float y2 = y * y * baba;
+  float d = x2 * step(0.0, x) + y2 * step(0.0, y);
+  float d2 = (max(x, y) < 0.0) ? -min(x2, y2) : d;
+  return sign(d2) * sqrt(abs(d2)) / baba;`},sdVerticalCylinder:{args:{p:"vec3",h:"float",r:"float"},returns:"float",body:`vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2(0.0)));`},sdRoundedCylinder:{args:{p:"vec3",h:"float",r:"float",re:"float"},returns:"float",body:`vec2 d = vec2(length(p.xz) - 2.0 * r + re, abs(p.y) - h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2(0.0))) - re;`},sdInfiniteCylinder:{args:{p:"vec3",c:"vec3"},returns:"float",body:"return length(p.xz - c.xy) - c.z;"},sdCone:{args:{p:"vec3",h:"float",sincos:"vec2"},returns:"float",body:`vec2 q = h * vec2(sincos.x / sincos.y, -1.0);
+  vec2 w = vec2(length(p.xz), p.y);
+  vec2 a = w - q * clamp(dot(w, q) / dot(q, q), 0.0, 1.0);
+  vec2 b = w - q * vec2(clamp(w.x / q.x, 0.0, 1.0), 1.0);
+  float k = sign(q.y);
+  float d = min(dot(a, a), dot(b, b));
+  float s = max(k * (w.x * q.y - w.y * q.x), k * (w.y - q.y));
+  return sqrt(d) * sign(s);`},sdConeBound:{args:{p:"vec3",h:"float",sincos:"vec2"},returns:"float",body:"return max(dot(sincos.yx, vec2(length(p.xz), p.y)), -h - p.y);"},sdInfiniteCone:{args:{p:"vec3",sincos:"vec2"},returns:"float",body:`vec2 q = vec2(length(p.xz), -p.y);
+  float d = length(q - sincos * max(dot(q, sincos), 0.0));
+  return d * ((q.x * sincos.y - q.y * sincos.x > 0.0) ? 1.0 : -1.0);`},sdCappedVerticalCone:{args:{p:"vec3",h:"float",r1:"float",r2:"float"},returns:"float",body:`vec2 q = vec2(length(p.xz), p.y);
+  vec2 k1 = vec2(r2, h);
+  vec2 k2 = vec2(r2 - r1, 2.0 * h);
+  vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0 ? r2 : r1)), abs(q.y) - h);
+  vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0) ? -1.0 : 1.0;
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));`},sdCappedCone:{args:{p:"vec3",a:"vec3",b:"vec3",ra:"float",rb:"float"},returns:"float",body:`float rba = rb - ra;
+  vec3 ba = b - a;
+  float baba = dot(ba, ba);
+  float papa = dot(p - a, p - a);
+  float paba = dot(p - a, ba) / baba;
+  float x = sqrt(papa - paba * paba * baba);
+  float cax = max(0.0, x - (paba < 0.5 ? ra : rb));
+  float cay = abs(paba - 0.5) - 0.5;
+  float k = rba * rba + baba;
+  float f = clamp((rba * (x - ra) + paba * baba) / k, 0.0, 1.0);
+  float cbx = x - ra - f * rba;
+  float cby = paba - f;
+  float s = (cbx < 0.0 && cay < 0.0) ? -1.0 : 1.0;
+  return s * sqrt(min(cax * cax + cay * cay * baba, cbx * cbx + cby * cby * baba));`},sdRoundVerticalCone:{args:{p:"vec3",h:"float",r1:"float",r2:"float"},returns:"float",body:`vec2 q = vec2(length(p.xz), p.y);
+  float b = (r1 - r2) / h;
+  float a = sqrt(1.0 - b * b);
+  float k = dot(q, vec2(-b, a));
+  if (k < 0.0) return length(q) - r1;
+  if (k > a * h) return length(q - vec2(0.0, h)) - r2;
+  return dot(q, vec2(a, b)) - r1;`},sdRoundCone:{args:{p:"vec3",a:"vec3",b:"vec3",r1:"float",r2:"float"},returns:"float",body:`vec3 ba = b - a;
+  float l2 = dot(ba, ba);
+  float rr = r1 - r2;
+  float a2 = l2 - rr * rr;
+  float il2 = 1.0 / l2;
+  vec3 pa = p - a;
+  float y = dot(pa, ba);
+  float z = y - l2;
+  vec3 w = pa * l2 - ba * y;
+  float x2 = dot(w, w);
+  float y2 = y * y * l2;
+  float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k)
+      return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k)
+      return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;`},sdSolidAngle:{args:{p:"vec3",sincos:"vec2",r:"float"},returns:"float",body:`vec2 q = vec2(length(p.xz), p.y);
+  float l = length(q) - r;
+  float m = length(q - sincos * clamp(dot(q, sincos), 0.0, r));
+  return max(l, m * sign(sincos.y * q.x - sincos.x * q.y));`},sdPlane:{args:{p:"vec3",n:"vec3",h:"float"},returns:"float",body:"return dot(p, n) + h;"},sdOctahedron:{args:{p:"vec3",s:"float"},returns:"float",body:`vec3 q = abs(p);
+  float m = q.x + q.y + q.z - s;
+  if (3.0 * q.x < m) {
+    q = vec3(q.x, q.y, q.z);
+  } else if (3.0 * q.y < m) {
+    q = q.yzx;
+  } else if (3.0 * q.z < m) {
+    q = q.zxy;
+  } else {
+    return m * 0.57735027;
+  }
+  float k = clamp(0.5 * (q.z - q.y + s), 0.0, s);
+  return length(vec3(q.x, q.y - s + k, q.z - k));`},sdOctahedronBound:{args:{p:"vec3",s:"float"},returns:"float",body:`vec3 q = abs(p);
+  return (q.x + q.y + q.z - s) * 0.57735027;`},sdPyramid:{args:{p:"vec3",h:"float"},returns:"float",body:`float m2 = h * h + 0.25;
+  vec2 xz = abs(p.xz);
+  if (xz.y > xz.x) xz = xz.yx;
+  xz -= 0.5;
+  vec3 q = vec3(xz.y,
+                h * p.y - 0.5 * xz.x,
+                h * xz.x + 0.5 * p.y);
+  float s = max(-q.x, 0.0);
+  float t = clamp((q.y - 0.5 * xz.y) / (m2 + 0.25), 0.0, 1.0);
+  float a = m2 * (q.x + s) * (q.x + s) + q.y * q.y;
+  float b = m2 * (q.x + 0.5 * t) * (q.x + 0.5 * t)
+            + (q.y - m2 * t) * (q.y - m2 * t);
+  float d2 = min(a, b) * step(min(q.y, -q.x * m2 - q.y * 0.5), 0.0);
+  return sqrt((d2 + q.z * q.z) / m2) * sign(max(q.z, -p.y));`},sdHexPrism:{args:{p:"vec3",h:"vec2"},returns:"float",body:`vec3 k = vec3(-0.8660254, 0.5, 0.57735);
+  vec3 a = abs(p);
+  vec2 v = a.xy - 2.0 * min(dot(k.xy, a.xy), 0.0) * k.xy;
+  float d1 = length(v - vec2(
+                 clamp(v.x, -k.z * h.x, k.z * h.x),
+                 h.x)) * sign(v.y - h.x);
+  float d2 = a.z - h.y;
+  return min(max(d1, d2), 0.0) + length(max(vec2(d1, d2), vec2(0.0)));`},sdTriPrism:{args:{p:"vec3",h:"vec2"},returns:"float",body:`vec3 q = abs(p);
+  return max(q.z - h.y,
+             max(q.x * 0.866025 + p.y * 0.5,
+                 -p.y) - 0.5 * h.x);`},sdBezier:{args:{p:"vec3",A:"vec3",B:"vec3",C:"vec3"},returns:"float",body:`vec3 a = B - A;
+  vec3 b = A - 2.0 * B + C;
+  vec3 c = 2.0 * a;
+  vec3 d = A - p;
+  float kk = 1.0 / dot(b, b);
+  float kx = kk * dot(a, b);
+  float ky = kk * (2.0 * dot(a, a) + dot(d, b)) / 3.0;
+  float kz = kk * dot(d, a);
+  float p1 = ky - kx * kx;
+  float p3 = p1 * p1 * p1;
+  float qv = kx * (2.0 * kx * kx - 3.0 * ky) + kz;
+  float h = qv * qv + 4.0 * p3;
+  vec2 res;
+  if (h >= 0.0) {
+    h = sqrt(h);
+    vec2 x = (vec2(h, -h) - qv) / 2.0;
+    vec2 uv = sign(x) * pow(abs(x), vec2(1.0/3.0));
+    float t = clamp(uv.x + uv.y - kx, 0.0, 1.0);
+    vec3 f = d + (c + b * t) * t;
+    res = vec2(dot(f, f), t);
+  } else {
+    float z = sqrt(-p1);
+    float v = acos(qv / (p1 * z * 2.0)) / 3.0;
+    float m = cos(v);
+    float n = sin(v) * 1.732050808;
+    vec2 ts = clamp(vec2(2.0*m, -n - m) * z - kx,
+                    vec2(0.0), vec2(1.0));
+    vec3 f0 = d + (c + b * ts.x) * ts.x;
+    float d0 = dot(f0, f0);
+    res = vec2(d0, ts.x);
+    vec3 f1 = d + (c + b * ts.y) * ts.y;
+    float d1 = dot(f1, f1);
+    if (d1 < res.x) res = vec2(d1, ts.y);
+  }
+  return res.x;`},udTriangle:{args:{p:"vec3",a:"vec3",b:"vec3",c:"vec3"},returns:"float",body:`vec3 ba = b - a; vec3 pa = p - a;
+  vec3 cb = c - b; vec3 pb = p - b;
+  vec3 ac = a - c; vec3 pc = p - c;
+  vec3 nor = cross(ba, ac);
+  vec3 d1 = ba * clamp(dot(ba, pa) / dot(ba, ba), 0.0, 1.0) - pa;
+  vec3 d2 = cb * clamp(dot(cb, pb) / dot(cb, cb), 0.0, 1.0) - pb;
+  vec3 d3 = ac * clamp(dot(ac, pc) / dot(ac, ac), 0.0, 1.0) - pc;
+  float k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));
+  float k1 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);
+  float t = sign(dot(cross(ba, nor), pa))
+          + sign(dot(cross(cb, nor), pb))
+          + sign(dot(cross(ac, nor), pc));
+  return sqrt((t < 2.0) ? k0 : k1);`},sdBunny:{args:{p:"vec3"},returns:"float",body:`//sdf is undefined outside the unit sphere, uncomment to witness the abominations
+    if (length(p) > 1.) {
+        return length(p)-.8;
+    }
+    //neural networks can be really compact... when they want to be
+    vec4 f00=sin(p.y*vec4(-3.02,1.95,-3.42,-.60)+p.z*vec4(3.08,.85,-2.25,-.24)-p.x*vec4(-.29,1.16,-3.74,2.89)+vec4(-.71,4.50,-3.24,-3.50));
+    vec4 f01=sin(p.y*vec4(-.40,-3.61,3.23,-.14)+p.z*vec4(-.36,3.64,-3.91,2.66)-p.x*vec4(2.90,-.54,-2.75,2.71)+vec4(7.02,-5.41,-1.12,-7.41));
+    vec4 f02=sin(p.y*vec4(-1.77,-1.28,-4.29,-3.20)+p.z*vec4(-3.49,-2.81,-.64,2.79)-p.x*vec4(3.15,2.14,-3.85,1.83)+vec4(-2.07,4.49,5.33,-2.17));
+    vec4 f03=sin(p.y*vec4(-.49,.68,3.05,.42)+p.z*vec4(-2.87,.78,3.78,-3.41)-p.x*vec4(-2.65,.33,.07,-.64)+vec4(-3.24,-5.90,1.14,-4.71));
+    vec4 f10=sin(mat4(-.34,.06,-.59,-.76,.10,-.19,-.12,.44,.64,-.02,-.26,.15,-.16,.21,.91,.15)*f00+
+        mat4(.01,.54,-.77,.11,.06,-.14,.43,.51,-.18,.08,.39,.20,.33,-.49,-.10,.19)*f01+
+        mat4(.27,.22,.43,.53,.18,-.17,.23,-.64,-.14,.02,-.10,.16,-.13,-.06,-.04,-.36)*f02+
+        mat4(-.13,.29,-.29,.08,1.13,.02,-.83,.32,-.32,.04,-.31,-.16,.14,-.03,-.20,.39)*f03+
+        vec4(.73,-4.28,-1.56,-1.80))/1.0+f00;
+    vec4 f11=sin(mat4(-1.11,.55,-.12,-1.00,.16,.15,-.30,.31,-.01,.01,.31,-.42,-.29,.38,-.04,.71)*f00+
+        mat4(.96,-.02,.86,.52,-.14,.60,.44,.43,.02,-.15,-.49,-.05,-.06,-.25,-.03,-.22)*f01+
+        mat4(.52,.44,-.05,-.11,-.56,-.10,-.61,-.40,-.04,.55,.32,-.07,-.02,.28,.26,-.49)*f02+
+        mat4(.02,-.32,.06,-.17,-.59,.00,-.24,.60,-.06,.13,-.21,-.27,-.12,-.14,.58,-.55)*f03+
+        vec4(-2.24,-3.48,-.80,1.41))/1.0+f01;
+    vec4 f12=sin(mat4(.44,-.06,-.79,-.46,.05,-.60,.30,.36,.35,.12,.02,.12,.40,-.26,.63,-.21)*f00+
+        mat4(-.48,.43,-.73,-.40,.11,-.01,.71,.05,-.25,.25,-.28,-.20,.32,-.02,-.84,.16)*f01+
+        mat4(.39,-.07,.90,.36,-.38,-.27,-1.86,-.39,.48,-.20,-.05,.10,-.00,-.21,.29,.63)*f02+
+        mat4(.46,-.32,.06,.09,.72,-.47,.81,.78,.90,.02,-.21,.08,-.16,.22,.32,-.13)*f03+
+        vec4(3.38,1.20,.84,1.41))/1.0+f02;
+    vec4 f13=sin(mat4(-.41,-.24,-.71,-.25,-.24,-.75,-.09,.02,-.27,-.42,.02,.03,-.01,.51,-.12,-1.24)*f00+
+        mat4(.64,.31,-1.36,.61,-.34,.11,.14,.79,.22,-.16,-.29,-.70,.02,-.37,.49,.39)*f01+
+        mat4(.79,.47,.54,-.47,-1.13,-.35,-1.03,-.22,-.67,-.26,.10,.21,-.07,-.73,-.11,.72)*f02+
+        mat4(.43,-.23,.13,.09,1.38,-.63,1.57,-.20,.39,-.14,.42,.13,-.57,-.08,-.21,.21)*f03+
+        vec4(-.34,-3.28,.43,-.52))/1.0+f03;
+    f00=sin(mat4(-.72,.23,-.89,.52,.38,.19,-.16,-.88,.26,-.37,.09,.63,.29,-.72,.30,-.95)*f10+
+        mat4(-.22,-.51,-.42,-.73,-.32,.00,-1.03,1.17,-.20,-.03,-.13,-.16,-.41,.09,.36,-.84)*f11+
+        mat4(-.21,.01,.33,.47,.05,.20,-.44,-1.04,.13,.12,-.13,.31,.01,-.34,.41,-.34)*f12+
+        mat4(-.13,-.06,-.39,-.22,.48,.25,.24,-.97,-.34,.14,.42,-.00,-.44,.05,.09,-.95)*f13+
+        vec4(.48,.87,-.87,-2.06))/1.4+f10;
+    f01=sin(mat4(-.27,.29,-.21,.15,.34,-.23,.85,-.09,-1.15,-.24,-.05,-.25,-.12,-.73,-.17,-.37)*f10+
+        mat4(-1.11,.35,-.93,-.06,-.79,-.03,-.46,-.37,.60,-.37,-.14,.45,-.03,-.21,.02,.59)*f11+
+        mat4(-.92,-.17,-.58,-.18,.58,.60,.83,-1.04,-.80,-.16,.23,-.11,.08,.16,.76,.61)*f12+
+        mat4(.29,.45,.30,.39,-.91,.66,-.35,-.35,.21,.16,-.54,-.63,1.10,-.38,.20,.15)*f13+
+        vec4(-1.72,-.14,1.92,2.08))/1.4+f11;
+    f02=sin(mat4(1.00,.66,1.30,-.51,.88,.25,-.67,.03,-.68,-.08,-.12,-.14,.46,1.15,.38,-.10)*f10+
+        mat4(.51,-.57,.41,-.09,.68,-.50,-.04,-1.01,.20,.44,-.60,.46,-.09,-.37,-1.30,.04)*f11+
+        mat4(.14,.29,-.45,-.06,-.65,.33,-.37,-.95,.71,-.07,1.00,-.60,-1.68,-.20,-.00,-.70)*f12+
+        mat4(-.31,.69,.56,.13,.95,.36,.56,.59,-.63,.52,-.30,.17,1.23,.72,.95,.75)*f13+
+        vec4(-.90,-3.26,-.44,-3.11))/1.4+f12;
+    f03=sin(mat4(.51,-.98,-.28,.16,-.22,-.17,-1.03,.22,.70,-.15,.12,.43,.78,.67,-.85,-.25)*f10+
+        mat4(.81,.60,-.89,.61,-1.03,-.33,.60,-.11,-.06,.01,-.02,-.44,.73,.69,1.02,.62)*f11+
+        mat4(-.10,.52,.80,-.65,.40,-.75,.47,1.56,.03,.05,.08,.31,-.03,.22,-1.63,.07)*f12+
+        mat4(-.18,-.07,-1.22,.48,-.01,.56,.07,.15,.24,.25,-.09,-.54,.23,-.08,.20,.36)*f13+
+        vec4(-1.11,-4.28,1.02,-.23))/1.4+f13;
+    return dot(f00,vec4(.09,.12,-.07,-.03))+dot(f01,vec4(-.04,.07,-.08,.05))+
+        dot(f02,vec4(-.01,.06,-.02,.07))+dot(f03,vec4(-.05,.07,.03,.04))-0.16;`},opUnion:{args:{d1:"float",d2:"float"},returns:"float",body:"return min(d1, d2);"},opSubtract:{args:{d1:"float",d2:"float"},returns:"float",body:"return max(d1, -d2);"},opIntersect:{args:{d1:"float",d2:"float"},returns:"float",body:"return max(d1, d2);"},opChamferUnion:{args:{d1:"float",d2:"float",r:"float"},returns:"float",body:"return min(min(d1, d2), (d1 - r + d2) * 0.5);"},opChamferSubtract:{args:{d1:"float",d2:"float",r:"float"},returns:"float",body:"return max(max(d1, -d2), (d1 + r - d2) * 0.5);"},opChamferIntersect:{args:{d1:"float",d2:"float",r:"float"},returns:"float",body:"return max(max(d1, d2), (d1 + r + d2) * 0.5);"},opSmoothUnion:{args:{d1:"float",d2:"float",k:"float"},returns:"float",body:`float h = clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return mix(d2, d1, h) - k * h * (1.0 - h);`},opSmoothSubtract:{args:{d1:"float",d2:"float",k:"float"},returns:"float",body:`float h = clamp(0.5 - 0.5 * (d1 + d2) / k, 0.0, 1.0);
+  return mix(d1, -d2, h) + k * h * (1.0 - h);`},opSmoothIntersect:{args:{d1:"float",d2:"float",k:"float"},returns:"float",body:`float h = clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return mix(d2, d1, h) + k * h * (1.0 - h);`},opDisplace:{args:{d1:"float",d2:"float"},returns:"float",body:"return d1 + d2;"},opTwist:{args:{p:"vec3",k:"float"},returns:"vec3",body:`float s = sin(k * p.y);
+  float c = cos(k * p.y);
+  mat2 m = mat2(c, s, -s, c);
+  return vec3(m * p.xz, p.y);`},opCheapBend:{args:{p:"vec3",k:"float"},returns:"vec3",body:`float s = sin(k * p.x);
+  float c = cos(k * p.x);
+  mat2 m = mat2(c, s, -s, c);
+  return vec3(m * p.xy, p.z);`},opTranslate:{args:{p:"vec3",t:"vec3"},returns:"vec3",body:"return p - t;"},op90RotateX:{args:{p:"vec3"},returns:"vec3",body:"return vec3(p.x, p.z, -p.y);"},op90RotateY:{args:{p:"vec3"},returns:"vec3",body:"return vec3(-p.z, p.y, p.x);"},op90RotateZ:{args:{p:"vec3"},returns:"vec3",body:"return vec3(p.y, -p.x, p.z);"},opRotateX:{args:{p:"vec3",a:"float"},returns:"vec3",body:`float s = sin(a), c = cos(a);
+  return vec3(p.x, c*p.y + s*p.z, -s*p.y + c*p.z);`},opRotateY:{args:{p:"vec3",a:"float"},returns:"vec3",body:`float s = sin(a), c = cos(a);
+  return vec3(c*p.x - s*p.z, p.y, s*p.x + c*p.z);`},opRotateZ:{args:{p:"vec3",a:"float"},returns:"vec3",body:`float s = sin(a), c = cos(a);
+  return vec3(c*p.x + s*p.y, -s*p.x + c*p.y, p.z);`},opRotateE:{args:{p:"vec3",e:"vec3",a:"float"},returns:"vec3",body:`float c = cos(a);
+  return dot(e, p)*(1.0-c)*e - cross(e,p)*sin(a) + c*p;`},opScale:{args:{p:"vec3",s:"float"},returns:"vec3",body:"return p / s;"},opTransform:{args:{p:"vec3",transform:"mat4"},returns:"vec3",body:`vec4 q = transform * vec4(p, 1.0);
+  return q.xyz;`},opSymmetryX:{args:{p:"vec3"},returns:"vec3",body:"return vec3(abs(p.x), p.y, p.z);"},opSymmetryY:{args:{p:"vec3"},returns:"vec3",body:"return vec3(p.x, abs(p.y), p.z);"},opSymmetryZ:{args:{p:"vec3"},returns:"vec3",body:"return vec3(p.x, p.y, abs(p.z));"},opInfArray:{args:{p:"vec3",c:"vec3"},returns:"vec3",body:"return p - c * round(p / c);"},opLimArray:{args:{p:"vec3",c:"float",lim:"vec3"},returns:"vec3",body:"return p - c * clamp(round(p / c), -lim, lim);"},opElongate:{args:{p:"vec3",h:"vec3"},returns:"vec3",body:"return p - clamp(p, -h, h);"},opElongateCorrect:{args:{p:"vec3",h:"vec3"},returns:"vec4",body:`vec3 q = abs(p) - h;
+  vec3 sgn = 2.0 * step(vec3(0.0), p) - vec3(1.0);
+  float w = min(max(q.x, max(q.y, q.z)), 0.0);
+  return vec4(sgn * max(q, vec3(0.0)), w);`},opRound:{args:{d:"float",r:"float"},returns:"float",body:"return d - r;"},opOnion:{args:{d:"float",thickness:"float"},returns:"float",body:"return abs(d) - thickness;"},opExtrusion:{args:{d:"float",z:"float",h:"float"},returns:"float",body:`vec2 w = vec2(d, abs(z) - h);
+  return min(max(w.x, w.y), 0.0) + length(max(w, vec2(0.0)));`},opRevolution:{args:{p:"vec3",o:"float"},returns:"vec2",body:"return vec2(length(p.xz) - o, p.y);"},length4:{args:{p:"vec3"},returns:"float",body:`vec3 q = p * p;
+  q = q * q;
+  return sqrt(sqrt(q.x + q.y + q.z));`},length6:{args:{p:"vec3"},returns:"float",body:`vec3 q = p * p * p;
+  q = q * q;
+  return pow(q.x + q.y + q.z, 1.0/6.0);`},length8:{args:{p:"vec3"},returns:"float",body:`vec3 q = p * p;
+  q = q * q;
+  q = q * q;
+  return pow(q.x + q.y + q.z, 1.0/8.0);`}};let Io={DISTANCE_FUNCTIONS:{sdSphere:{title:"Sphere",fn_name:"sdSphere",extra_info:"exact",args:{p:"vec3f",r:"f32"},returns:"f32",body:"return length(p) - r;",thumb:""},sdEllipsoid:{title:"Ellipsoid",fn_name:"sdEllipsoid",extra_info:"bound (not exact)",args:{p:"vec3f",r:"vec3f"},returns:"f32",body:`let k0 = length(p / r);
+  let k1 = length(p / (r * r));
+  return k0 * (k0 - 1.) / k1;`,thumb:""},sdBox:{title:"Box",fn_name:"sdBox",extra_info:"exact",args:{p:"vec3f",b:"vec3f"},returns:"f32",body:`let q = abs(p) - b;
+  return length(max(q, vec3f(0.))) + min(max(q.x, max(q.y, q.z)), 0.);`,thumb:""},sdRoundBox:{title:"Round Box",fn_name:"sdRoundBox",extra_info:"exact",args:{p:"vec3f",b:"vec3f",r:"f32"},returns:"f32",body:`let q = abs(p) - b;
+  return length(max(q, vec3f(0.))) + min(max(q.x,max(q.y, q.z)), 0.) - r;`,thumb:""},sdBoxFrame:{title:"Box Frame",fn_name:"sdBoxFrame",extra_info:"exact",args:{p:"vec3f",b:"vec3f",e:"f32"},returns:"f32",body:`let q = abs(p) - b;
+  let w = abs(q + e) - e;
+  return min(min(
+      length(max(vec3f(q.x, w.y, w.z), vec3f(0.))) + min(max(q.x, max(w.y, w.z)), 0.),
+      length(max(vec3f(w.x, q.y, w.z), vec3f(0.))) + min(max(w.x, max(q.y, w.z)), 0.)),
+      length(max(vec3f(w.x, w.y, q.z), vec3f(0.))) + min(max(w.x, max(w.y, q.z)), 0.));`,thumb:""},sdGyroid:{title:"Gyroid",fn_name:"sdGyroid",extra_info:"bound",args:{p:"vec3f",h:"f32"},returns:"f32",body:"return abs(dot(sin(p), cos(p.zxy))) - h;",thumb:""},sdTorus:{title:"Torus",fn_name:"sdTorus",extra_info:"exact",args:{p:"vec3f",R:"f32",r:"f32"},returns:"f32",body:`let q = vec2f(length(p.xz) - R, p.y);
+  return length(q) - r;`,thumb:""},sdCappedTorus:{title:"Capped Torus",fn_name:"sdCappedTorus",extra_info:"exact",args:{p:"vec3f",R:"f32",r:"f32",sincos:"vec2f"},returns:"f32",body:`let q = vec3f(abs(p.x), p.y, p.z);
+  let k = select(length(q.xy), dot(q.xy, sincos), sincos.y * q.x > sincos.x * q.y);
+  return sqrt(dot(q, q) + R * R - 2. * R * k) - r;`,thumb:""},sdLink:{title:"Link",fn_name:"sdLink",extra_info:"exact",args:{p:"vec3f",R:"f32",r:"f32",le:"f32"},returns:"f32",body:`let q = vec3f(p.x, max(abs(p.y) - le, 0.), p.z);
+  return length(vec2f(length(q.xy) - R, q.z)) - r;`,thumb:""},sdCapsule:{title:"Capsule / Line",fn_name:"sdCapsule",extra_info:"exact",args:{p:"vec3f",a:"vec3f",b:"vec3f",r:"f32"},returns:"f32",body:`let pa = p - a;
+  let ba = b - a;
+  let h = clamp(dot(pa, ba) / dot(ba, ba), 0., 1.);
+  return length(pa - ba * h) - r;`,thumb:""},sdVerticalCapsule:{title:"Vertical Capsule / Line",fn_name:"sdVerticalCapsule",extra_info:"exact",args:{p:"vec3f",h:"f32",r:"f32"},returns:"f32",body:`let q = vec3f(p.x, p.y - clamp(p.y, 0., h), p.z);
+  return length(q) - r;`,thumb:""},sdCylinder:{title:"Cylinder",fn_name:"sdCylinder",extra_info:"exact",args:{p:"vec3f",a:"vec3f",b:"vec3f",r:"f32"},returns:"f32",body:`let ba = b - a;
+  let pa = p - a;
+  let baba = dot(ba, ba);
+  let paba = dot(pa, ba);
+  let x = length(pa * baba - ba * paba) - r * baba;
+  let y = abs(paba - baba * 0.5) - baba * 0.5;
+  let x2 = x * x;
+  let y2 = y * y * baba;
+  let d = x2 * step(0., x) + y2 * step(0., y);
+  let d2 = select(d, -min(x2, y2), max(x, y) < 0.);
+  return sign(d2) * sqrt(abs(d2)) / baba;`,thumb:""},sdVerticalCylinder:{title:"Vertical Cylinder",fn_name:"sdVerticalCylinder",extra_info:"exact",args:{p:"vec3f",h:"f32",r:"f32"},returns:"f32",body:`let d = abs(vec2f(length(p.xz), p.y)) - vec2f(r, h);
+  return min(max(d.x, d.y), 0.) + length(max(d, vec2f(0.)));`,thumb:""},sdRoundedCylinder:{title:"Rounded Cylinder",fn_name:"sdRoundedCylinder",extra_info:"exact",args:{p:"vec3f",h:"f32",r:"f32",re:"f32"},returns:"f32",body:`let d = vec2f(length(p.xz) - 2. * r + re, abs(p.y) - h);
+  return min(max(d.x, d.y), 0.) + length(max(d, vec2f(0.))) - re;`,thumb:""},sdInfiniteCylinder:{title:"Infinite Cylinder",fn_name:"sdInfiniteCylinder",extra_info:"exact",args:{p:"vec3f",c:"vec3f"},returns:"f32",body:"return length(p.xz - c.xy) - c.z;",thumb:""},sdCone:{title:"Cone",fn_name:"sdCone",extra_info:"exact",args:{p:"vec3f",h:"f32",sincos:"vec2f"},returns:"f32",body:`// Alternatively pass q instead of (sin(alpha), cos(alpha))
+  let q = h * vec2f(sincos.x / sincos.y, -1.);
+  let w = vec2f(length(p.xz), p.y);
+  let a = w - q * clamp(dot(w,q) / dot(q,q), 0., 1.);
+  let b = w - q * vec2f(clamp(w.x / q.x, 0., 1.), 1.);
+  let k = sign(q.y);
+  let d = min(dot(a, a), dot(b, b));
+  let s = max(k * (w.x * q.y - w.y * q.x), k * (w.y - q.y));
+  return sqrt(d) * sign(s);`,thumb:""},sdConeBound:{title:"Cone",fn_name:"sdConeBound",extra_info:"bound (not exact)",args:{p:"vec3f",h:"f32",sincos:"vec2f"},returns:"f32",body:"return max(dot(sincos.yx, vec2f(length(p.xz), p.y)), -h - p.y);",thumb:""},sdInfiniteCone:{title:"Infinite Cone",fn_name:"sdInfiniteCone",extra_info:"exact",args:{p:"vec3f",sincos:"vec2f"},returns:"f32",body:`let q = vec2f(length(p.xz), -p.y);
+  let d = length(q - sincos * max(dot(q, sincos), 0.));
+  return d * select(-1., 1., q.x * sincos.y - q.y * sincos.x > 0.0);`,thumb:""},sdCappedVerticalCone:{title:"Capped Vertical Cone",fn_name:"sdCappedVerticalCone",extra_info:"exact",args:{p:"vec3f",h:"f32",r1:"f32",r2:"f32"},returns:"f32",body:`let q = vec2f(length(p.xz), p.y);
+  let k1 = vec2f(r2, h);
+  let k2 = vec2f(r2 - r1, 2. * h);
+  let ca = vec2f(q.x - min(q.x, select(r2, r1, q.y < 0.)), abs(q.y) - h);
+  let cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0., 1.);
+  let s = select(1., -1., cb.x < 0. && ca.y < 0.);
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));`,thumb:""},sdCappedCone:{title:"Capped Cone",fn_name:"sdCappedCone",extra_info:"exact",args:{p:"vec3f",a:"vec3f",b:"vec3f",ra:"f32",rb:"f32"},returns:"f32",body:`let rba = rb - ra;
+  let baba = dot(b - a, b - a);
+  let papa = dot(p - a, p - a);
+  let paba = dot(p - a, b - a) / baba;
+  let x = sqrt(papa - paba * paba * baba);
+  let cax = max(0.0, x - select(rb, ra, paba < 0.5));
+  let cay = abs(paba - 0.5) - 0.5;
+  let k = rba * rba + baba;
+  let f = clamp((rba * (x - ra) + paba * baba) / k, 0.0, 1.0);
+  let cbx = x - ra - f * rba;
+  let cby = paba - f;
+  let s = select(1., -1., cbx < 0.0 && cay < 0.0);
+  return s * sqrt(min(cax * cax + cay * cay * baba, cbx * cbx + cby * cby * baba));`,thumb:""},sdRoundVerticalCone:{title:"Round Vertical cone",fn_name:"sdRoundVerticalCone",extra_info:"exact",args:{p:"vec3f",h:"f32",r1:"f32",r2:"f32"},returns:"f32",body:`let q = vec2f(length(p.xz), p.y);
+  let b = (r1 - r2) / h;
+  let a = sqrt(1. - b * b);
+  let k = dot(q, vec2f(-b, a));
+  if (k < 0.) { return length(q) - r1; }
+  if (k > a * h) { return length(q - vec2f(0., h)) - r2; }
+  return dot(q, vec2f(a, b)) - r1;`,thumb:""},sdRoundCone:{title:"Round cone",fn_name:"sdRoundCone",extra_info:"exact",args:{p:"vec3f",a:"vec3f",b:"vec3f",r1:"f32",r2:"f32"},returns:"f32",body:`let ba = b - a;
+  let l2 = dot(ba, ba);
+  let rr = r1 - r2;
+  let a2 = l2 - rr * rr;
+  let pa = p - a;
+  if (a2 <= 0.) { return min(length(pa) - r1, length(p - b) - r2); }
+  let il2 = 1. / l2;
+
+  let y = dot(pa, ba);
+  let z = y - l2;
+  let w = pa * l2 - ba * y;
+  let x2 = dot(w, w);
+  let y2 = y * y * l2;
+  let z2 = z * z * l2;
+
+  let k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) { return sqrt(x2 + z2) * il2 - r2; }
+  if (sign(y) * a2 * y2 < k) { return sqrt(x2 + y2) * il2 - r1; }
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;`,thumb:""},sdSolidAngle:{title:"Solid Angle",fn_name:"sdSolidAngle",extra_info:"exact",args:{p:"vec3f",sincos:"vec2f",r:"f32"},returns:"f32",body:`let q = vec2f(length(p.xz), p.y);
+  let l = length(q) - r;
+  let m = length(q - sincos * clamp(dot(q, sincos), 0., r));
+  return max(l, m * sign(sincos.y * q.x - sincos.x * q.y));`,thumb:""},sdPlane:{title:"Plane",fn_name:"sdPlane",extra_info:"exact",args:{p:"vec3f",n:"vec3f",h:"f32"},returns:"f32",body:`// n must be normalized
+  return dot(p, n) + h;`,thumb:""},sdOctahedron:{title:"Octahedron",fn_name:"sdOctahedron",extra_info:"exact",args:{p:"vec3f",s:"f32"},returns:"f32",body:`var q: vec3f = abs(p);
+  let m = q.x + q.y + q.z - s;
+  if (3. * q.x < m) {q = q.xyz;}
+  else {if (3. * q.y < m) {q = q.yzx;}
+        else {if (3. * q.z < m) {q = q.zxy;}
+              else {return m * 0.57735027;}}}
+  let k = clamp(0.5 * (q.z - q.y + s), 0., s);
+  return length(vec3f(q.x, q.y - s + k, q.z - k));`,thumb:""},sdOctahedronBound:{title:"Octahedron",fn_name:"sdOctahedronBound",extra_info:"bound (not exact)",args:{p:"vec3f",s:"f32"},returns:"f32",body:`let q = abs(p);
+  return (q.x + q.y + q.z - s) * 0.57735027;`,thumb:""},sdPyramid:{title:"Pyramid",fn_name:"sdPyramid",extra_info:"exact",args:{p:"vec3f",h:"f32"},returns:"f32",body:`let m2 = h * h + 0.25;
+  var xz: vec2f = abs(p.xz);
+  xz = select(xz, xz.yx, xz[1] > xz[0]);
+  xz = xz - vec2f(0.5);
+
+  let q = vec3f(xz[1], h * p.y - 0.5 * xz[0], h * xz[0] + 0.5 * p.y);
+  let s = max(-q.x, 0.);
+  let t = clamp((q.y - 0.5 * xz[1]) / (m2 + 0.25), 0., 1.);
+
+  let a = m2 * (q.x + s) * (q.x + s) + q.y * q.y;
+  let b = m2 * (q.x + 0.5 * t) * (q.x + 0.5 * t) + (q.y - m2 * t) * (q.y - m2 * t);
+
+  let d2 = min(a, b) * step(min(q.y, -q.x * m2 - q.y * 0.5), 0.);
+  return sqrt((d2 + q.z * q.z) / m2) * sign(max(q.z, -p.y));`,thumb:""},sdHexPrism:{title:"Hexagonal Prism",fn_name:"sdHexPrism",extra_info:"exact",args:{p:"vec3f",h:"vec2f"},returns:"f32",body:`let k = vec3f(-0.8660254, 0.5, 0.57735);
+  let a = abs(p);
+  let v = a.xy - 2. * min(dot(k.xy, a.xy), 0.) * k.xy;
+  let d1 = length(v - vec2f(clamp(v.x, -k.z * h.x, k.z * h.x), h.x)) * sign(v.y - h.x);
+  let d2 = a.z - h.y;
+  return min(max(d1, d2), 0.) + length(max(vec2f(d1, d2), vec2f(0.)));`,thumb:""},sdTriPrism:{title:"Triangular Prism",fn_name:"sdTriPrism",extra_info:"bound",args:{p:"vec3f",h:"vec2f"},returns:"f32",body:`let q = abs(p);
+  return max(q.z - h.y, max(q.x * 0.866025 + p.y * 0.5, -p.y) - h.x * 0.5);`,thumb:""},sdBezier:{title:"Quadratic Bezier",fn_name:"sdBezier",extra_info:"exact",args:{p:"vec3f",A:"vec3f",B:"vec3f",C:"vec3f"},returns:"vec2f",body:`let a = B - A;
+  let b = A - 2. * B + C;
+  let c = a * 2.;
+  let d = A - p;
+  let kk = 1. / dot(b, b);
+  let kx = kk * dot(a, b);
+  let ky = kk * (2. * dot(a, a) + dot(d, b)) / 3.;
+  let kz = kk * dot(d, a);
+
+  let p1 = ky - kx * kx;
+  let p3 = p1 * p1 * p1;
+  let q = kx * (2.0 * kx * kx - 3.0 * ky) + kz;
+  var h: f32 = q * q + 4. * p3;
+
+  var res: vec2f;
+  if (h >= 0.) {
+    h = sqrt(h);
+    let x = (vec2f(h, -h) - q) / 2.;
+    let uv = sign(x) * pow(abs(x), vec2f(1. / 3.));
+    let t = clamp(uv.x + uv.y - kx, 0., 1.);
+    let f = d + (c + b * t) * t;
+    res = vec2f(dot(f, f), t);
+  } else {
+    let z = sqrt(-p1);
+    let v = acos(q / (p1 * z * 2.)) / 3.;
+    let m = cos(v);
+    let n = sin(v) * 1.732050808;
+    let t = clamp(vec2f(m + m, -n - m) * z - kx, vec2f(0.0), vec2f(1.0));
+    let f = d + (c + b * t.x) * t.x;
+    var dis: f32 = dot(f, f);
+    res = vec2f(dis, t.x);
+
+    let g = d + (c + b * t.y) * t.y;
+    dis = dot(g, g);
+    res = select(res, vec2f(dis, t.y), dis < res.x);
+  }
+  res.x = sqrt(res.x);
+  return res;`,thumb:""},udTriangle:{title:"Triangle",fn_name:"udTriangle",extra_info:"exact",args:{p:"vec3f",a:"vec3f",b:"vec3f",c:"vec3f"},returns:"f32",body:`let ba = b - a; let pa = p - a;
+  let cb = c - b; let pb = p - b;
+  let ac = a - c; let pc = p - c;
+  let nor = cross(ba, ac);
+   let d1 = ba * clamp(dot(ba, pa) / dot(ba, ba), 0., 1.) - pa;
+  let d2 = cb * clamp(dot(cb, pb) / dot(cb, cb), 0., 1.) - pb;
+  let d3 = ac * clamp(dot(ac, pc) / dot(ac, ac), 0., 1.) - pc;
+   let k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));
+  let k1 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);
+  let t = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) +
+      sign(dot(cross(ac, nor), pc));
+  return sqrt(select(k1, k0, t < 2.));`,thumb:""},sdBunny:{title:"Bunny",fn_name:"sdBunny",extra_info:"bound",args:{p:"vec3f"},returns:"f32",body:`if (dot(p, p) > 1.) { return length(p) - .8; }
+  let q = vec4f(p, 1.);
+  let f00=sin(mat4x4f(-3.02,1.95,-3.42,-.6,3.08,.85,-2.25,-.24,-.29,1.16,-3.74,2.89,-.71,4.5,-3.24,-3.5)*q);
+  let f01=sin(mat4x4f(-.4,-3.61,3.23,-.14,-.36,3.64,-3.91,2.66,2.9,-.54,-2.75,2.71,7.02,-5.41,-1.12,-7.41)*q);
+  let f02=sin(mat4x4f(-1.77,-1.28,-4.29,-3.2,-3.49,-2.81,-.64,2.79,3.15,2.14,-3.85,1.83,-2.07,4.49,5.33,-2.17)*q);
+  let f03=sin(mat4x4f(-.49,.68,3.05,.42,-2.87,.78,3.78,-3.41,-2.65,.33,.07,-.64,-3.24,-5.9,1.14,-4.71)*q);
+  let f10=sin(mat4x4f(-.34,.06,-.59,-.76,.1,-.19,-.12,.44,.64,-.02,-.26,.15,-.16,.21,.91,.15)*f00+
+      mat4x4f(.01,.54,-.77,.11,.06,-.14,.43,.51,-.18,.08,.39,.2,.33,-.49,-.1,.19)*f01+
+      mat4x4f(.27,.22,.43,.53,.18,-.17,.23,-.64,-.14,.02,-.1,.16,-.13,-.06,-.04,-.36)*f02+
+      mat4x4f(-.13,.29,-.29,.08,1.13,.02,-.83,.32,-.32,.04,-.31,-.16,.14,-.03,-.2,.39)*f03+
+      vec4f(.73,-4.28,-1.56,-1.8))+f00;
+  let f11=sin(mat4x4f(-1.11,.55,-.12,-1.00,.16,.15,-.3,.31,-.01,.01,.31,-.42,-.29,.38,-.04,.71)*f00+
+      mat4x4f(.96,-.02,.86,.52,-.14,.6,.44,.43,.02,-.15,-.49,-.05,-.06,-.25,-.03,-.22)*f01+
+      mat4x4f(.52,.44,-.05,-.11,-.56,-.1,-.61,-.4,-.04,.55,.32,-.07,-.02,.28,.26,-.49)*f02+
+      mat4x4f(.02,-.32,.06,-.17,-.59,.00,-.24,.6,-.06,.13,-.21,-.27,-.12,-.14,.58,-.55)*f03+
+      vec4f(-2.24,-3.48,-.8,1.41))+f01;
+  let f12=sin(mat4x4f(.44,-.06,-.79,-.46,.05,-.6,.3,.36,.35,.12,.02,.12,.4,-.26,.63,-.21)*f00+
+      mat4x4f(-.48,.43,-.73,-.4,.11,-.01,.71,.05,-.25,.25,-.28,-.2,.32,-.02,-.84,.16)*f01+
+      mat4x4f(.39,-.07,.9,.36,-.38,-.27,-1.86,-.39,.48,-.2,-.05,.1,-.00,-.21,.29,.63)*f02+
+      mat4x4f(.46,-.32,.06,.09,.72,-.47,.81,.78,.9,.02,-.21,.08,-.16,.22,.32,-.13)*f03+
+      vec4f(3.38,1.2,.84,1.41))+f02;
+  let f13=sin(mat4x4f(-.41,-.24,-.71,-.25,-.24,-.75,-.09,.02,-.27,-.42,.02,.03,-.01,.51,-.12,-1.24)*f00+
+      mat4x4f(.64,.31,-1.36,.61,-.34,.11,.14,.79,.22,-.16,-.29,-.70,.02,-.37,.49,.39)*f01+
+      mat4x4f(.79,.47,.54,-.47,-1.13,-.35,-1.03,-.22,-.67,-.26,.1,.21,-.07,-.73,-.11,.72)*f02+
+      mat4x4f(.43,-.23,.13,.09,1.38,-.63,1.57,-.2,.39,-.14,.42,.13,-.57,-.08,-.21,.21)*f03+
+      vec4f(-.34,-3.28,.43,-.52))+f03;
+  let f20=sin(mat4x4f(-.72,.23,-.89,.52,.38,.19,-.16,-.88,.26,-.37,.09,.63,.29,-.72,.3,-.95)*f10+
+      mat4x4f(-.22,-.51,-.42,-.73,-.32,.00,-1.03,1.17,-.2,-.03,-.13,-.16,-.41,.09,.36,-.84)*f11+
+      mat4x4f(-.21,.01,.33,.47,.05,.2,-.44,-1.04,.13,.12,-.13,.31,.01,-.34,.41,-.34)*f12+
+      mat4x4f(-.13,-.06,-.39,-.22,.48,.25,.24,-.97,-.34,.14,.42,-.00,-.44,.05,.09,-.95)*f13+
+      vec4f(.48,.87,-.87,-2.06))/1.4+f10;
+  let f21=sin(mat4x4f(-.27,.29,-.21,.15,.34,-.23,.85,-.09,-1.15,-.24,-.05,-.25,-.12,-.73,-.17,-.37)*f10+
+      mat4x4f(-1.11,.35,-.93,-.06,-.79,-.03,-.46,-.37,.6,-.37,-.14,.45,-.03,-.21,.02,.59)*f11+
+      mat4x4f(-.92,-.17,-.58,-.18,.58,.6,.83,-1.04,-.8,-.16,.23,-.11,.08,.16,.76,.61)*f12+
+      mat4x4f(.29,.45,.3,.39,-.91,.66,-.35,-.35,.21,.16,-.54,-.63,1.1,-.38,.2,.15)*f13+
+      vec4f(-1.72,-.14,1.92,2.08))/1.4+f11;
+  let f22=sin(mat4x4f(1.00,.66,1.3,-.51,.88,.25,-.67,.03,-.68,-.08,-.12,-.14,.46,1.15,.38,-.1)*f10+
+      mat4x4f(.51,-.57,.41,-.09,.68,-.5,-.04,-1.01,.2,.44,-.6,.46,-.09,-.37,-1.3,.04)*f11+
+      mat4x4f(.14,.29,-.45,-.06,-.65,.33,-.37,-.95,.71,-.07,1.00,-.6,-1.68,-.2,-.00,-.7)*f12+
+      mat4x4f(-.31,.69,.56,.13,.95,.36,.56,.59,-.63,.52,-.3,.17,1.23,.72,.95,.75)*f13+
+      vec4f(-.9,-3.26,-.44,-3.11))/1.4+f12;
+  let f23=sin(mat4x4f(.51,-.98,-.28,.16,-.22,-.17,-1.03,.22,.7,-.15,.12,.43,.78,.67,-.85,-.25)*f10+
+      mat4x4f(.81,.6,-.89,.61,-1.03,-.33,.6,-.11,-.06,.01,-.02,-.44,.73,.69,1.02,.62)*f11+
+      mat4x4f(-.1,.52,.8,-.65,.4,-.75,.47,1.56,.03,.05,.08,.31,-.03,.22,-1.63,.07)*f12+
+      mat4x4f(-.18,-.07,-1.22,.48,-.01,.56,.07,.15,.24,.25,-.09,-.54,.23,-.08,.2,.36)*f13+
+      vec4f(-1.11,-4.28,1.02,-.23))/1.4+f13;
+  return dot(f20,vec4f(.09,.12,-.07,-.03))+dot(f21,vec4f(-.04,.07,-.08,.05))+
+      dot(f22,vec4f(-.01,.06,-.02,.07))+dot(f23,vec4f(-.05,.07,.03,.04))- 0.16;`,thumb:""}},BOOLEAN_OPS:{opUnion:{title:"Union",fn_name:"opUnion",extra_info:"exact (outside)",args:{d1:"f32",d2:"f32"},returns:"f32",body:"return min(d1, d2);",thumb:""},opSubtract:{title:"Subtraction",fn_name:"opSubtract",extra_info:"bound",args:{d1:"f32",d2:"f32"},returns:"f32",body:"return max(d1, -d2);",thumb:""},opIntersect:{title:"Intersection",fn_name:"opIntersect",extra_info:"bound",args:{d1:"f32",d2:"f32"},returns:"f32",body:"return max(d1, d2);",thumb:""},opChamferUnion:{title:"Chamfer Union",fn_name:"opChamferUnion",extra_info:"bound",args:{d1:"f32",d2:"f32",r:"f32"},returns:"f32",body:"return min(min(d1, d2), (d1 - r + d2) * 0.5);",thumb:""},opChamferSubtract:{title:"Chamfer Subtraction",fn_name:"opChamferSubtract",extra_info:"bound",args:{d1:"f32",d2:"f32",r:"f32"},returns:"f32",body:"return max(max(d1, -d2), (d1 + r - d2) * 0.5);",thumb:""},opChamferIntersect:{title:"Chamfer Intersection",fn_name:"opChamferIntersect",extra_info:"bound",args:{d1:"f32",d2:"f32",r:"f32"},returns:"f32",body:"return max(max(d1, d2), (d1 + r + d2) * 0.5);",thumb:""},opSmoothUnion:{title:"Blend Union",fn_name:"opSmoothUnion",extra_info:"bound",args:{d1:"f32",d2:"f32",k:"f32"},returns:"f32",body:`let h = clamp(0.5 + 0.5 * (d2 - d1) / k, 0., 1.);
+  return mix(d2, d1, h) - k * h * (1. - h);`,thumb:""},opSmoothSubtract:{title:"Blend Subtraction",fn_name:"opSmoothSubtract",extra_info:"bound",args:{d1:"f32",d2:"f32",k:"f32"},returns:"f32",body:`let h = clamp(0.5 - 0.5 * (d1 + d2) / k, 0., 1.);
+  return mix(d1, -d2, h) + k * h * (1. - h);`,thumb:""},opSmoothIntersect:{title:"Blend Intersection",fn_name:"opSmoothIntersect",extra_info:"bound",args:{d1:"f32",d2:"f32",k:"f32"},returns:"f32",body:`let h = clamp(0.5 - 0.5 * (d2 - d1) / k, 0., 1.);
+  return mix(d2, d1, h) + k * h * (1. - h);`,thumb:""}},DISPLACEMENT_OPS:{opDisplace:{title:"Displacement",fn_name:"opDisplace",extra_info:"bound (not exact)",args:{d1:"f32",d2:"f32"},returns:"f32",body:"return d1 + d2;",thumb:""},opTwist:{title:"Twist",fn_name:"opTwist",extra_info:"bound",args:{p:"vec3f",k:"f32"},returns:"vec3f",body:`let s = sin(k * p.y);
+  let c = cos(k * p.y);
+  let m = mat2x2<f32>(vec2f(c, s), vec2f(-s, c));
+  return vec3f(m * p.xz, p.y);`,thumb:""},opCheapBend:{title:"Bend",fn_name:"opCheapBend",extra_info:"bound",args:{p:"vec3f",k:"f32"},returns:"vec3f",body:`let s = sin(k * p.x);
+  let c = cos(k * p.x);
+  let m = mat2x2<f32>(vec2f(c, s), vec2f(-s, c));
+  return vec3f(m * p.xy, p.z);`,thumb:""}},POSITIONING_OPS:{opTranslate:{title:"Translate",fn_name:"opTranslate",extra_info:"exact",args:{p:"vec3f",t:"vec3f"},returns:"vec3f",body:"return p - t;",thumb:""},op90RotateX:{title:"90 degree rotation: op90RotateX",fn_name:"op90RotateX",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(p.x, p.z, -p.y);",thumb:""},op90RotateY:{title:"90 degree rotation: op90RotateY",fn_name:"op90RotateY",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(-p.z, p.y, p.x);",thumb:""},op90RotateZ:{title:"90 degree rotation: op90RotateZ",fn_name:"op90RotateZ",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(p.y, -p.x, p.z);",thumb:""},opRotateX:{title:"Rotation around axis: opRotateX",fn_name:"opRotateX",extra_info:"exact",args:{p:"vec3f",a:"f32"},returns:"vec3f",body:`let s = sin(a); let c = cos(a);
+  return vec3f(p.x, c * p.y + s * p.z, -s * p.y + c * p.z);`,thumb:""},opRotateY:{title:"Rotation around axis: opRotateY",fn_name:"opRotateY",extra_info:"exact",args:{p:"vec3f",a:"f32"},returns:"vec3f",body:`let s = sin(a); let c = cos(a);
+  return vec3f(c * p.x - s * p.z, p.y, s * p.x + c * p.z);`,thumb:""},opRotateZ:{title:"Rotation around axis: opRotateZ",fn_name:"opRotateZ",extra_info:"exact",args:{p:"vec3f",a:"f32"},returns:"vec3f",body:`let s = sin(a); let c = cos(a);
+  return vec3f(c * p.x + s * p.y, -s * p.x + c * p.y, p.z);`,thumb:""},opRotateE:{title:"Rotation around free axis",fn_name:"opRotateE",extra_info:"exact",args:{p:"vec3f",e:"vec3f",a:"f32"},returns:"vec3f",body:`let c = cos(a);
+  return dot(e, p) * (1. - c) * e - cross(e, p) * sin(a) + c * p;`,thumb:""},opScale:{title:"Scale",fn_name:"opScale",extra_info:"exact",args:{p:"vec3f",s:"f32"},returns:"vec3f",body:"return p / s;",thumb:""},opTransform:{title:"Free transformation",fn_name:"opTransform",extra_info:"exact",args:{p:"vec3f",transform:"mat4x4<f32>"},returns:"vec3f",body:"let q = inverse(transform) * vec4f(p, 1.);",thumb:""},opSymmetryX:{title:"Symmetry: opSymmetryX",fn_name:"opSymmetryX",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(abs(p.x), p.y, p.z);",thumb:""},opSymmetryY:{title:"Symmetry: opSymmetryY",fn_name:"opSymmetryY",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(p.x, abs(p.y), p.z);",thumb:""},opSymmetryZ:{title:"Symmetry: opSymmetryZ",fn_name:"opSymmetryZ",extra_info:"exact",args:{p:"vec3f"},returns:"vec3f",body:"return vec3f(p.x, p.y, abs(p.z));",thumb:""},opInfArray:{title:"Infinite Repetition",fn_name:"opInfArray",extra_info:"exact",args:{p:"vec3f",c:"vec3f"},returns:"vec3f",body:"return p - c * round(p / c);",thumb:""},opLimArray:{title:"Finite Repetition",fn_name:"opLimArray",extra_info:"exact",args:{p:"vec3f",c:"f32",lim:"vec3f"},returns:"vec3f",body:"return p - c * clamp(round(p / c), -lim, lim);",thumb:""}},PRIMITIVE_OPS:{opElongate:{title:"Elongation: opElongate",fn_name:"opElongate",extra_info:"exact",args:{p:"vec3f",h:"vec3f"},returns:"vec3f",body:"return p - clamp(p, -h, h);",thumb:""},opElongateCorrect:{title:"Elongation: opElongateCorrect",fn_name:"opElongateCorrect",extra_info:"exact",args:{p:"vec3f",h:"vec3f"},returns:"vec4f",body:`let q = abs(p) - h;
+  let sgn = 2. * step(vec3f(0.), p) - vec3f(1.);
+  return vec4f(sgn * max(q, vec3f(0.)), min(max(q.x, max(q.y, q.z)), 0.));`,thumb:""},opRound:{title:"Rounding",fn_name:"opRound",extra_info:"exact",args:{p:"vec3f",r:"f32"},returns:"f32",body:"return sdfPrimitive3d(p) - r;",thumb:""},opOnion:{title:"Onion",fn_name:"opOnion",extra_info:"exact",args:{d:"f32",thickness:"f32"},returns:"f32",body:"return abs(d) - thickness;",thumb:""},opExtrusion:{title:"Extrusion from 2D SDF",fn_name:"opExtrusion",extra_info:"exact",args:{d:"f32",z:"f32",h:"f32"},returns:"f32",body:`let w = vec2f(d, abs(z) - h);
+  return min(max(w.x, w.y), 0.) + length(max(w, vec2f(0.)));`,thumb:""},opRevolution:{title:"Revolution from 2D SDF",fn_name:"opRevolution",extra_info:"exact",args:{p:"vec3f",o:"f32"},returns:"vec2f",body:"return vec2f(length(p.xz) - o, p.y);",thumb:""},length4:{title:"Change metric: length4",fn_name:"length4",extra_info:"bound",args:{p:"vec3f"},returns:"f32",body:`var q: vec3f = p * p;
+  q = q * q;
+  return sqrt(sqrt(q.x + q.y + q.z));`,thumb:""},length6:{title:"Change metric: length6",fn_name:"length6",extra_info:"bound",args:{p:"vec3f"},returns:"f32",body:`var q: vec3f = p * p * p;
+  q = q * q;
+  return pow(q.x + q.y + q.z, 1. / 6.);`,thumb:""},length8:{title:"Change metric: length8",fn_name:"length8",extra_info:"bound",args:{p:"vec3f"},returns:"f32",body:`var q: vec3f = p * p;
+  q = q * q; q = q * q;
+  return pow(q.x + q.y + q.z, 1. / 8.);`,thumb:""}}};Io.POSITIONING_OPS.opTransform.body=`let q = transform * vec4f(p, 1.);
+  return q.xyz;`;Io.PRIMITIVE_OPS.opRound={title:"Rounding",fn_name:"opRound",extra_info:"exact",args:{d:"f32",r:"f32"},returns:"f32",body:"return d - r;",thumb:""};Io.DISTANCE_FUNCTIONS.sdBezier.returns="f32";Io.DISTANCE_FUNCTIONS.sdBezier.body=Io.DISTANCE_FUNCTIONS.sdBezier.body.replace("return res","return res.x");const Hr={DISTANCE_FUNCTIONS:new Set(["p"]),BOOLEAN_OPS:new Set(["d1","d2"]),DISPLACEMENT_OPS:new Set(["p","d1","d2"]),POSITIONING_OPS:new Set(["p"]),PRIMITIVE_OPS:new Set(["p","d"])};let cy={DISTANCE_FUNCTIONS:{sdSphere:{p:[0,0,0],r:1},sdEllipsoid:{p:[0,0,0],r:[1,1,1]},sdBox:{p:[0,0,0],b:[1,1,1]},sdRoundBox:{p:[0,0,0],b:[1,1,1],r:.1},sdBoxFrame:{p:[0,0,0],b:[1,1,1],e:.1},sdGyroid:{p:[0,0,0],h:1e-4},sdTorus:{p:[0,0,0],R:2,r:.5},sdCappedTorus:{p:[0,0,0],R:2,r:.5,sincos:[0,1]},sdLink:{p:[0,0,0],R:2,r:.5,le:1},sdCapsule:{p:[0,0,0],a:[0,0,0],b:[0,1,0],r:1},sdVerticalCapsule:{p:[0,0,0],h:2,r:1},sdCylinder:{p:[0,0,0],a:[0,0,0],b:[0,1,0],r:1},sdVerticalCylinder:{p:[0,0,0],h:2,r:1},sdRoundedCylinder:{p:[0,0,0],h:2,r:1,re:.1},sdInfiniteCylinder:{p:[0,0,0],c:[1,0,0]},sdCone:{p:[0,0,0],h:2,sincos:[0,1]},sdConeBound:{p:[0,0,0],h:2,sincos:[0,1]},sdInfiniteCone:{p:[0,0,0],sincos:[0,1]},sdCappedVerticalCone:{p:[0,0,0],h:2,r1:1,r2:.5},sdCappedCone:{p:[0,0,0],a:[0,0,0],b:[0,1,0],ra:1,rb:.5},sdRoundVerticalCone:{p:[0,0,0],h:2,r1:1,r2:.5},sdRoundCone:{p:[0,0,0],a:[0,0,0],b:[0,1,0],r1:1,r2:.5},sdSolidAngle:{p:[0,0,0],sincos:[0,1],r:1},sdPlane:{p:[0,0,0],n:[0,1,0],h:0},sdOctahedron:{p:[0,0,0],s:1},sdOctahedronBound:{p:[0,0,0],s:1},sdPyramid:{p:[0,0,0],h:1},sdHexPrism:{p:[0,0,0],h:[1,1]},sdTriPrism:{p:[0,0,0],h:[1,1]},sdBezier:{p:[0,0,0],A:[0,0,0],B:[0,1,0],C:[0,0,1]},udTriangle:{p:[0,0,0],a:[0,0,0],b:[1,0,0],c:[0,1,0]},sdBunny:{p:[0,0,0]}},BOOLEAN_OPS:{opUnion:{d1:1,d2:1},opSubtract:{d1:1,d2:1},opIntersect:{d1:1,d2:1},opChamferUnion:{d1:1,d2:1,r:.1},opChamferSubtract:{d1:1,d2:1,r:.1},opChamferIntersect:{d1:1,d2:1,r:.1},opSmoothUnion:{d1:1,d2:1,k:.1},opSmoothSubtract:{d1:1,d2:1,k:.1},opSmoothIntersect:{d1:1,d2:1,k:.1}},DISPLACEMENT_OPS:{opDisplace:{d1:1,d2:1},opTwist:{p:[0,0,0],k:1},opCheapBend:{p:[0,0,0],k:1}},POSITIONING_OPS:{opTranslate:{p:[0,0,0],t:[1,1,1]},op90RotateX:{p:[0,0,0]},op90RotateY:{p:[0,0,0]},op90RotateZ:{p:[0,0,0]},opRotateX:{p:[0,0,0],a:1},opRotateY:{p:[0,0,0],a:1},opRotateZ:{p:[0,0,0],a:1},opRotateE:{p:[0,0,0],e:[1,0,0],a:1},opScale:{p:[0,0,0],s:1},opTransform:{p:[0,0,0],transform:[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]]},opSymmetryX:{p:[0,0,0]},opSymmetryY:{p:[0,0,0]},opSymmetryZ:{p:[0,0,0]},opInfArray:{p:[0,0,0],c:[1,1,1]},opLimArray:{p:[0,0,0],c:1,lim:[10,10,10]}},PRIMITIVE_OPS:{opElongate:{p:[0,0,0],h:[1,1,1]},opElongateCorrect:{p:[0,0,0],h:[1,1,1]},opRound:{p:[0,0,0],r:1},opOnion:{d:1,thickness:.1},opExtrusion:{d:1,z:0,h:1},opRevolution:{p:[0,0,0],o:1},length4:{p:[0,0,0]},length6:{p:[0,0,0]},length8:{p:[0,0,0]}}};const Mh={p:{human_name:"Point",description:"The 3D point at which to evaluate the operation.",contextual:!0},d:{human_name:"Distance",description:"The signed distance input to the primitive operation.",contextual:!0},d1:{human_name:"First Distance",description:"The first signed distance input for the boolean/displacement operation.",contextual:!0},d2:{human_name:"Second Distance",description:"The second signed distance input for the boolean/displacement operation.",contextual:!0}},dy={DISTANCE_FUNCTIONS:{sdSphere:{r:{human_name:"Radius",description:"Radius of the sphere.",contextual:!1}},sdEllipsoid:{r:{human_name:"Radii",description:"Ellipsoid radii along X, Y and Z axes.",contextual:!1}},sdBox:{b:{human_name:"Half-size",description:"Half-sizes of the box on each axis.",contextual:!1}},sdRoundBox:{b:{human_name:"Half-size",description:"Half-sizes of the box on each axis.",contextual:!1},r:{human_name:"Corner Radius",description:"Radius used to round the box edges.",contextual:!1}},sdBoxFrame:{b:{human_name:"Half-size",description:"Half-sizes of the box on each axis.",contextual:!1},e:{human_name:"Edge Thickness",description:"Thickness of the frame edges.",contextual:!1}},sdGyroid:{h:{human_name:"Threshold",description:"Threshold parameter controlling the gyroid.",contextual:!1}},sdTorus:{R:{human_name:"Major Radius",description:"Distance from the centre of the tube to torus centre.",contextual:!1},r:{human_name:"Minor Radius",description:"Radius of the tube itself.",contextual:!1}},sdCappedTorus:{R:{human_name:"Major Radius",description:"Distance from the centre of the tube to torus centre.",contextual:!1},r:{human_name:"Minor Radius",description:"Radius of the tube itself.",contextual:!1},sincos:{human_name:"Sine/Cosine",description:"Precomputed sine and cosine for cap orientation.",contextual:!1}},sdLink:{R:{human_name:"Link Radius",description:"Main radius of the link shape.",contextual:!1},r:{human_name:"Tube Radius",description:"Radius of the linking tube.",contextual:!1},le:{human_name:"Extension",description:"Length extension beyond the ring.",contextual:!1}},sdCapsule:{a:{human_name:"Endpoint A",description:"First endpoint of the capsule.",contextual:!1},b:{human_name:"Endpoint B",description:"Second endpoint of the capsule.",contextual:!1},r:{human_name:"Radius",description:"Radius around the line segment.",contextual:!1}},sdVerticalCapsule:{h:{human_name:"Height",description:"Height of the vertical capsule.",contextual:!1},r:{human_name:"Radius",description:"Radius of the vertical capsule.",contextual:!1}},sdCylinder:{a:{human_name:"Base Point",description:"One end of the cylinder's axis.",contextual:!1},b:{human_name:"Top Point",description:"Other end of the cylinder's axis.",contextual:!1},r:{human_name:"Radius",description:"Radius of the cylinder.",contextual:!1}},sdVerticalCylinder:{h:{human_name:"Half-height",description:"Half the height of the vertical cylinder.",contextual:!1},r:{human_name:"Radius",description:"Radius of the vertical cylinder.",contextual:!1}},sdRoundedCylinder:{h:{human_name:"Half-height",description:"Half the height of the cylinder.",contextual:!1},r:{human_name:"Radius",description:"Radius of the cylinder.",contextual:!1},re:{human_name:"Edge Radius",description:"Radius for the rounded edges.",contextual:!1}},sdInfiniteCylinder:{c:{human_name:"Axis Center",description:"XY center and Z-radius for infinite cylinder.",contextual:!1}},sdCone:{h:{human_name:"Height",description:"Height of the cone from apex to base.",contextual:!1},sincos:{human_name:"Sine/Cosine",description:"Sine and cosine of the cone angle.",contextual:!1}},sdConeBound:{h:{human_name:"Height",description:"Height of the cone from apex to base.",contextual:!1},sincos:{human_name:"Sine/Cosine",description:"Sine and cosine of the cone bound angle.",contextual:!1}},sdInfiniteCone:{sincos:{human_name:"Sine/Cosine",description:"Sine and cosine for the infinite cone angle.",contextual:!1}},sdCappedVerticalCone:{h:{human_name:"Height",description:"Height of the vertical cone.",contextual:!1},r1:{human_name:"Base Radius",description:"Radius at the base of the cone.",contextual:!1},r2:{human_name:"Top Radius",description:"Radius at the tip of the cone.",contextual:!1}},sdCappedCone:{a:{human_name:"Point A",description:"First apex point of the capped cone.",contextual:!1},b:{human_name:"Point B",description:"Second apex point of the capped cone.",contextual:!1},ra:{human_name:"Radius A",description:"Radius at point A.",contextual:!1},rb:{human_name:"Radius B",description:"Radius at point B.",contextual:!1}},sdRoundVerticalCone:{h:{human_name:"Height",description:"Height of the vertical cone.",contextual:!1},r1:{human_name:"Base Radius",description:"Radius at the base.",contextual:!1},r2:{human_name:"Tip Radius",description:"Radius at the tip.",contextual:!1}},sdRoundCone:{a:{human_name:"Point A",description:"First control point of the round cone.",contextual:!1},b:{human_name:"Point B",description:"Second control point of the round cone.",contextual:!1},r1:{human_name:"Radius A",description:"Radius at point A.",contextual:!1},r2:{human_name:"Radius B",description:"Radius at point B.",contextual:!1}},sdSolidAngle:{sincos:{human_name:"Sine/Cosine",description:"Sine and cosine defining the solid angle.",contextual:!1},r:{human_name:"Radius",description:"Threshold radius for the solid angle.",contextual:!1}},sdPlane:{n:{human_name:"Normal",description:"Unit normal vector of the plane.",contextual:!1},h:{human_name:"Offset",description:"Signed distance from origin along the normal.",contextual:!1}},sdOctahedron:{s:{human_name:"Size",description:"Scale of the octahedron.",contextual:!1}},sdOctahedronBound:{s:{human_name:"Size",description:"Scale of the octahedron bound.",contextual:!1}},sdPyramid:{h:{human_name:"Height",description:"Height of the pyramid.",contextual:!1}},sdHexPrism:{h:{human_name:"Heights",description:"XY half-heights for the hexagonal prism.",contextual:!1}},sdTriPrism:{h:{human_name:"Heights",description:"Half-height & half-thickness for triangular prism.",contextual:!1}},sdBezier:{A:{human_name:"Control A",description:"First control point of the quadratic Bézier.",contextual:!1},B:{human_name:"Control B",description:"Second control point of the quadratic Bézier.",contextual:!1},C:{human_name:"Control C",description:"End point of the quadratic Bézier.",contextual:!1}},udTriangle:{a:{human_name:"Vertex A",description:"First vertex of the triangle.",contextual:!1},b:{human_name:"Vertex B",description:"Second vertex of the triangle.",contextual:!1},c:{human_name:"Vertex C",description:"Third vertex of the triangle.",contextual:!1}}},BOOLEAN_OPS:{opChamferUnion:{r:{human_name:"Radius",description:"Chamfer radius for union.",contextual:!1}},opChamferSubtract:{r:{human_name:"Radius",description:"Chamfer radius for subtraction.",contextual:!1}},opChamferIntersect:{r:{human_name:"Radius",description:"Chamfer radius for intersection.",contextual:!1}},opSmoothUnion:{k:{human_name:"Blend Factor",description:"Smoothness factor for union.",contextual:!1}},opSmoothSubtract:{k:{human_name:"Blend Factor",description:"Smoothness factor for subtraction.",contextual:!1}},opSmoothIntersect:{k:{human_name:"Blend Factor",description:"Smoothness factor for intersection.",contextual:!1}}},DISPLACEMENT_OPS:{opTwist:{k:{human_name:"Twist Strength",description:"Twist applied per unit Y.",contextual:!1}},opCheapBend:{k:{human_name:"Bend Strength",description:"Bend applied per unit X.",contextual:!1}}},POSITIONING_OPS:{opTranslate:{t:{human_name:"Translation",description:"Vector by which to translate.",contextual:!1}},opRotateX:{a:{human_name:"Angle",description:"Rotation angle around X-axis (rad).",contextual:!1}},opRotateY:{a:{human_name:"Angle",description:"Rotation angle around Y-axis (rad).",contextual:!1}},opRotateZ:{a:{human_name:"Angle",description:"Rotation angle around Z-axis (rad).",contextual:!1}},opRotateE:{e:{human_name:"Axis",description:"Unit vector defining rotation axis.",contextual:!1},a:{human_name:"Angle",description:"Rotation angle about axis (rad).",contextual:!1}},opScale:{s:{human_name:"Scale Factor",description:"Uniform scale to apply.",contextual:!1}},opTransform:{transform:{human_name:"Matrix",description:"4×4 transform matrix to apply.",contextual:!1}},opInfArray:{c:{human_name:"Spacing",description:"Vector spacing for infinite repetition.",contextual:!1}},opLimArray:{c:{human_name:"Spacing",description:"Step distance for repetition.",contextual:!1},lim:{human_name:"Limits",description:"Max repeats along each axis.",contextual:!1}}},PRIMITIVE_OPS:{opElongate:{h:{human_name:"Limits",description:"Extent vector for elongation.",contextual:!1}},opElongateCorrect:{h:{human_name:"Limits",description:"Extent vector for elongation.",contextual:!1}},opRound:{r:{human_name:"Radius",description:"Amount to round the primitive.",contextual:!1}},opOnion:{thickness:{human_name:"Thickness",description:"Onion shell thickness.",contextual:!1}},opExtrusion:{z:{human_name:"Z-offset",description:"Starting Z value for extrusion.",contextual:!1},h:{human_name:"Half-height",description:"Half-height of the extrusion.",contextual:!1}},opRevolution:{o:{human_name:"Radius",description:"Radius of revolution around Y-axis.",contextual:!1}}}};Object.keys(Io).forEach(e=>{Object.keys(Io[e]).forEach(t=>{const n=Io[e][t];n.meta=n.meta||{},n.getInstance=function(){const o={};for(const[r,i]of Object.entries(n.args))Hr[e]?.has(r)||n.defaults&&r in n.defaults&&(o[r]=JSON.parse(JSON.stringify(n.defaults[r])));return{op:t,args:o,material:e==="DISTANCE_FUNCTIONS"?{r:5,g:1,b:0,a:1}:void 0,modifiers:e==="DISTANCE_FUNCTIONS"?[{op:"opTranslate",args:{t:[0,-.5,0]}},{op:"opRotateY",args:{a:0}},{op:"opRotateX",args:{a:0}},{op:"opRotateZ",args:{a:0}},{op:"opScale",args:{s:1}}]:void 0,children:e==="BOOLEAN_OPS"?[]:void 0}},Object.keys(n.args).forEach(o=>{if(!Hr[e]?.has(o)){const a=cy[e]?.[t]?.[o];a!==void 0?(n.defaults=n.defaults||{},o in n.defaults||(n.defaults[o]=a)):console.warn(`No default for ${e}.${t}.${o}`)}if(Hr[e]?.has(o))Mh[o]&&(n.meta[o]=Mh[o]);else{const a=dy[e]?.[t]?.[o];a&&(n.meta[o]=a)}})})});class uy{constructor(){Object.assign(this,Io),Object.entries(Io).forEach(([o,a])=>{Object.values(a).forEach(s=>{const r=ly[s.fn_name];s.GLSL={args:r.args,returns:r.returns||s.returns,body:r.body},s.category=o,this[s.fn_name]=s})});const t={},n={};for(const o of Object.keys(Io)){t[o]=this[o];for(const a of Object.keys(this[o]))n[a]=this[a]}Object.defineProperty(this,"_categories",{value:t,writable:!1,enumerable:!1,configurable:!1}),Object.defineProperty(this,"_functions",{value:n,writable:!1,enumerable:!1,configurable:!1})}get $categories(){return this._categories}get $functions(){return this._functions}}let eo=new uy;const fy=["ul","ol"],ni=kt({name:"QList",props:{...Kn,bordered:Boolean,dense:Boolean,separator:Boolean,padding:Boolean,tag:{type:String,default:"div"}},setup(e,{slots:t}){const n=yt(),o=Yn(e,n.proxy.$q),a=D(()=>fy.includes(e.tag)?null:"list"),s=D(()=>"q-list"+(e.bordered===!0?" q-list--bordered":"")+(e.dense===!0?" q-list--dense":"")+(e.separator===!0?" q-list--separator":"")+(o.value===!0?" q-list--dark":"")+(e.padding===!0?" q-list--padding":""));return()=>oe(e.tag,{class:s.value,role:a.value},$t(t.default))}});function hy(e){const t=document.createElement("textarea");t.value=e,t.contentEditable="true",t.style.position="fixed";const n=()=>{};g0(n),document.body.appendChild(t),t.focus(),t.select();const o=document.execCommand("copy");return t.remove(),Ec(n),o}function _0(e){return navigator.clipboard!==void 0?navigator.clipboard.writeText(e):new Promise((t,n)=>{const o=hy(e);o?t(!0):n(o)})}function w0(){return qt(sg)}/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const py=e=>{for(const t in e)if(t.startsWith("aria-")||t==="role"||t==="title")return!0;return!1};/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ch=e=>e==="";/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const my=(...e)=>e.filter((t,n,o)=>!!t&&t.trim()!==""&&o.indexOf(t)===n).join(" ").trim();/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Rh=e=>e.replace(/([a-z0-9])([A-Z])/g,"$1-$2").toLowerCase();/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const vy=e=>e.replace(/^([A-Z])|[\s-_]+(\w)/g,(t,n,o)=>o?o.toUpperCase():n.toLowerCase());/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const gy=e=>{const t=vy(e);return t.charAt(0).toUpperCase()+t.slice(1)};/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */var Zi={xmlns:"http://www.w3.org/2000/svg",width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"};/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const yy=({name:e,iconNode:t,absoluteStrokeWidth:n,"absolute-stroke-width":o,strokeWidth:a,"stroke-width":s,size:r=Zi.width,color:i=Zi.stroke,...l},{slots:c})=>oe("svg",{...Zi,...l,width:r,height:r,stroke:i,"stroke-width":Ch(n)||Ch(o)||n===!0||o===!0?Number(a||s||Zi["stroke-width"])*24/Number(r):a||s||Zi["stroke-width"],class:my("lucide",l.class,...e?[`lucide-${Rh(gy(e))}-icon`,`lucide-${Rh(e)}`]:["lucide-icon"]),...!c.default&&!py(l)&&{"aria-hidden":"true"}},[...t.map(d=>oe(...d)),...c.default?[c.default()]:[]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Le=(e,t)=>(n,{slots:o,attrs:a})=>oe(yy,{...a,...n,iconNode:t,name:e},o);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const by=Le("box",[["path",{d:"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z",key:"hh9hay"}],["path",{d:"m3.3 7 8.7 5 8.7-5",key:"g66t2b"}],["path",{d:"M12 22V12",key:"d0xqtd"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Cm=Le("camera-off",[["path",{d:"M14.564 14.558a3 3 0 1 1-4.122-4.121",key:"1rnrzw"}],["path",{d:"m2 2 20 20",key:"1ooewy"}],["path",{d:"M20 20H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 .819-.175",key:"1x3arw"}],["path",{d:"M9.695 4.024A2 2 0 0 1 10.004 4h3.993a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v7.344",key:"1i84u0"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Rm=Le("camera",[["path",{d:"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z",key:"18u6gg"}],["circle",{cx:"12",cy:"13",r:"3",key:"1vg3eu"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const xy=Le("chevron-down",[["path",{d:"m6 9 6 6 6-6",key:"qrunsl"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ff=Le("chevron-right",[["path",{d:"m9 18 6-6-6-6",key:"mthhwq"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const _y=Le("circle-check",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["path",{d:"m9 12 2 2 4-4",key:"dzmm74"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const S0=Le("circle-dashed",[["path",{d:"M10.1 2.182a10 10 0 0 1 3.8 0",key:"5ilxe3"}],["path",{d:"M13.9 21.818a10 10 0 0 1-3.8 0",key:"11zvb9"}],["path",{d:"M17.609 3.721a10 10 0 0 1 2.69 2.7",key:"1iw5b2"}],["path",{d:"M2.182 13.9a10 10 0 0 1 0-3.8",key:"c0bmvh"}],["path",{d:"M20.279 17.609a10 10 0 0 1-2.7 2.69",key:"1ruxm7"}],["path",{d:"M21.818 10.1a10 10 0 0 1 0 3.8",key:"qkgqxc"}],["path",{d:"M3.721 6.391a10 10 0 0 1 2.7-2.69",key:"1mcia2"}],["path",{d:"M6.391 20.279a10 10 0 0 1-2.69-2.7",key:"1fvljs"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const wy=Le("circle-question-mark",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["path",{d:"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3",key:"1u773s"}],["path",{d:"M12 17h.01",key:"p32p05"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const k0=Le("circle",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Sy=Le("code",[["path",{d:"m16 18 6-6-6-6",key:"eg8j8"}],["path",{d:"m8 6-6 6 6 6",key:"ppft3o"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const ky=Le("copy",[["rect",{width:"14",height:"14",x:"8",y:"8",rx:"2",ry:"2",key:"17jyea"}],["path",{d:"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2",key:"zix9uf"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const zy=Le("database",[["ellipse",{cx:"12",cy:"5",rx:"9",ry:"3",key:"msslwz"}],["path",{d:"M3 5V19A9 3 0 0 0 21 19V5",key:"1wlel7"}],["path",{d:"M3 12A9 3 0 0 0 21 12",key:"mv7ke4"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ty=Le("eye-off",[["path",{d:"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",key:"ct8e1f"}],["path",{d:"M14.084 14.158a3 3 0 0 1-4.242-4.242",key:"151rxh"}],["path",{d:"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",key:"13bj9a"}],["path",{d:"m2 2 20 20",key:"1ooewy"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const My=Le("eye",[["path",{d:"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",key:"1nclc0"}],["circle",{cx:"12",cy:"12",r:"3",key:"1v7zrd"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Cy=Le("file-plus",[["path",{d:"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",key:"1oefj6"}],["path",{d:"M14 2v5a1 1 0 0 0 1 1h5",key:"wfsgrz"}],["path",{d:"M9 15h6",key:"cctwl0"}],["path",{d:"M12 18v-6",key:"17g6i2"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ry=Le("file-up",[["path",{d:"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",key:"1oefj6"}],["path",{d:"M14 2v5a1 1 0 0 0 1 1h5",key:"wfsgrz"}],["path",{d:"M12 12v6",key:"3ahymv"}],["path",{d:"m15 15-3-3-3 3",key:"15xj92"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ay=Le("file-x",[["path",{d:"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z",key:"1oefj6"}],["path",{d:"M14 2v5a1 1 0 0 0 1 1h5",key:"wfsgrz"}],["path",{d:"m14.5 12.5-5 5",key:"b62r18"}],["path",{d:"m9.5 12.5 5 5",key:"1rk7el"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Oy=Le("files",[["path",{d:"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8",key:"14sh0y"}],["path",{d:"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z",key:"1970lx"}],["path",{d:"M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1",key:"l4dndm"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ey=Le("focus",[["circle",{cx:"12",cy:"12",r:"3",key:"1v7zrd"}],["path",{d:"M3 7V5a2 2 0 0 1 2-2h2",key:"aa7l1z"}],["path",{d:"M17 3h2a2 2 0 0 1 2 2v2",key:"4qcy5o"}],["path",{d:"M21 17v2a2 2 0 0 1-2 2h-2",key:"6vwrx8"}],["path",{d:"M7 21H5a2 2 0 0 1-2-2v-2",key:"ioqczr"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const qy=Le("folder-lock",[["rect",{width:"8",height:"5",x:"14",y:"17",rx:"1",key:"19aais"}],["path",{d:"M10 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v2.5",key:"1w6v7t"}],["path",{d:"M20 17v-2a2 2 0 1 0-4 0v2",key:"pwaxnr"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Py=Le("folder-open",[["path",{d:"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",key:"usdka0"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const z0=Le("folder-sync",[["path",{d:"M9 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v.5",key:"1dkoa9"}],["path",{d:"M12 10v4h4",key:"1czhmt"}],["path",{d:"m12 14 1.535-1.605a5 5 0 0 1 8 1.5",key:"lvuxfi"}],["path",{d:"M22 22v-4h-4",key:"1ewp4q"}],["path",{d:"m22 18-1.535 1.605a5 5 0 0 1-8-1.5",key:"14ync0"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const $y=Le("folder-x",[["path",{d:"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",key:"1kt360"}],["path",{d:"m9.5 10.5 5 5",key:"ra9qjz"}],["path",{d:"m14.5 10.5-5 5",key:"l2rkpq"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Am=Le("globe",[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["path",{d:"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20",key:"13o1zl"}],["path",{d:"M2 12h20",key:"9i4pu4"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Iy=Le("grip-vertical",[["circle",{cx:"9",cy:"12",r:"1",key:"1vctgf"}],["circle",{cx:"9",cy:"5",r:"1",key:"hp0tcf"}],["circle",{cx:"9",cy:"19",r:"1",key:"fkjjf6"}],["circle",{cx:"15",cy:"12",r:"1",key:"1tmaij"}],["circle",{cx:"15",cy:"5",r:"1",key:"19l28e"}],["circle",{cx:"15",cy:"19",r:"1",key:"f4zoj3"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Dy=Le("history",[["path",{d:"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",key:"1357e3"}],["path",{d:"M3 3v5h5",key:"1xhq8a"}],["path",{d:"M12 7v5l4 2",key:"1fdv2h"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ah=Le("layout-grid",[["rect",{width:"7",height:"7",x:"3",y:"3",rx:"1",key:"1g98yp"}],["rect",{width:"7",height:"7",x:"14",y:"3",rx:"1",key:"6d4xhi"}],["rect",{width:"7",height:"7",x:"14",y:"14",rx:"1",key:"nxv5o0"}],["rect",{width:"7",height:"7",x:"3",y:"14",rx:"1",key:"1bb6yr"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Om=Le("list-tree",[["path",{d:"M8 5h13",key:"1pao27"}],["path",{d:"M13 12h8",key:"h98zly"}],["path",{d:"M13 19h8",key:"c3s6r1"}],["path",{d:"M3 10a2 2 0 0 0 2 2h3",key:"1npucw"}],["path",{d:"M3 5v12a2 2 0 0 0 2 2h3",key:"x1gjn2"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const By=Le("maximize-2",[["path",{d:"M15 3h6v6",key:"1q9fwt"}],["path",{d:"m21 3-7 7",key:"1l2asr"}],["path",{d:"m3 21 7-7",key:"tjx5ai"}],["path",{d:"M9 21H3v-6",key:"wtvkvv"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Fy=Le("menu",[["path",{d:"M4 5h16",key:"1tepv9"}],["path",{d:"M4 12h16",key:"1lakjw"}],["path",{d:"M4 19h16",key:"1djgab"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ny=Le("memory-stick",[["path",{d:"M12 12v-2",key:"fwoke6"}],["path",{d:"M12 18v-2",key:"qj6yno"}],["path",{d:"M16 12v-2",key:"heuere"}],["path",{d:"M16 18v-2",key:"s1ct0w"}],["path",{d:"M2 11h1.5",key:"15p63e"}],["path",{d:"M20 18v-2",key:"12ehxp"}],["path",{d:"M20.5 11H22",key:"khsy7a"}],["path",{d:"M4 18v-2",key:"1c3oqr"}],["path",{d:"M8 12v-2",key:"1mwtfd"}],["path",{d:"M8 18v-2",key:"qcmpov"}],["rect",{x:"2",y:"6",width:"20",height:"10",rx:"2",key:"1qcswk"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Gy=Le("monitor-off",[["path",{d:"M12 17v4",key:"1riwvh"}],["path",{d:"M17 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 1.184-1.826",key:"cv7jms"}],["path",{d:"m2 2 20 20",key:"1ooewy"}],["path",{d:"M8 21h8",key:"1ev6f3"}],["path",{d:"M8.656 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-.293 1.042",key:"z8ni2w"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Vy=Le("monitor",[["rect",{width:"20",height:"14",x:"2",y:"3",rx:"2",key:"48i651"}],["line",{x1:"8",x2:"16",y1:"21",y2:"21",key:"1svkeh"}],["line",{x1:"12",x2:"12",y1:"17",y2:"21",key:"vw1qmm"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Uy=Le("move",[["path",{d:"M12 2v20",key:"t6zp3m"}],["path",{d:"m15 19-3 3-3-3",key:"11eu04"}],["path",{d:"m19 9 3 3-3 3",key:"1mg7y2"}],["path",{d:"M2 12h20",key:"9i4pu4"}],["path",{d:"m5 9-3 3 3 3",key:"j64kie"}],["path",{d:"m9 5 3-3 3 3",key:"l8vdw6"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ly=Le("panel-left",[["rect",{width:"18",height:"18",x:"3",y:"3",rx:"2",key:"afitv7"}],["path",{d:"M9 3v18",key:"fh3hqa"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const jy=Le("panel-right",[["rect",{width:"18",height:"18",x:"3",y:"3",rx:"2",key:"afitv7"}],["path",{d:"M15 3v18",key:"14nvp0"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Wy=Le("pencil",[["path",{d:"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",key:"1a8usu"}],["path",{d:"m15 5 4 4",key:"1mk7zo"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Em=Le("redo-2",[["path",{d:"m15 14 5-5-5-5",key:"12vg1m"}],["path",{d:"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13",key:"6uklza"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Oh=Le("refresh-cw",[["path",{d:"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",key:"v9h5vc"}],["path",{d:"M21 3v5h-5",key:"1q7to0"}],["path",{d:"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",key:"3uifl3"}],["path",{d:"M8 16H3v5",key:"1cv678"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Hy=Le("rotate-3d",[["path",{d:"M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2",key:"10n0gc"}],["path",{d:"m15.194 13.707 3.814 1.86-1.86 3.814",key:"16shm9"}],["path",{d:"M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4",key:"1lxi77"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Xy=Le("rotate-ccw",[["path",{d:"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",key:"1357e3"}],["path",{d:"M3 3v5h5",key:"1xhq8a"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Ky=Le("save-all",[["path",{d:"M10 2v3a1 1 0 0 0 1 1h5",key:"1xspal"}],["path",{d:"M18 18v-6a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6",key:"1ra60u"}],["path",{d:"M18 22H4a2 2 0 0 1-2-2V6",key:"pblm9e"}],["path",{d:"M8 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9.172a2 2 0 0 1 1.414.586l2.828 2.828A2 2 0 0 1 22 6.828V16a2 2 0 0 1-2.01 2z",key:"1yve0x"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Yy=Le("save",[["path",{d:"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z",key:"1c8476"}],["path",{d:"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7",key:"1ydtos"}],["path",{d:"M7 3v4a1 1 0 0 0 1 1h7",key:"t51u73"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Qy=Le("scaling",[["path",{d:"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7",key:"1m0v6g"}],["path",{d:"M14 15H9v-5",key:"pi4jk9"}],["path",{d:"M16 3h5v5",key:"1806ms"}],["path",{d:"M21 3 9 15",key:"15kdhq"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Zy=Le("scan-eye",[["path",{d:"M3 7V5a2 2 0 0 1 2-2h2",key:"aa7l1z"}],["path",{d:"M17 3h2a2 2 0 0 1 2 2v2",key:"4qcy5o"}],["path",{d:"M21 17v2a2 2 0 0 1-2 2h-2",key:"6vwrx8"}],["path",{d:"M7 21H5a2 2 0 0 1-2-2v-2",key:"ioqczr"}],["circle",{cx:"12",cy:"12",r:"1",key:"41hilf"}],["path",{d:"M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0",key:"11ak4c"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const qm=Le("settings",[["path",{d:"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915",key:"1i5ecw"}],["circle",{cx:"12",cy:"12",r:"3",key:"1v7zrd"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Pm=Le("shapes",[["path",{d:"M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z",key:"1bo67w"}],["rect",{x:"3",y:"14",width:"7",height:"7",rx:"1",key:"1bkyp8"}],["circle",{cx:"17.5",cy:"17.5",r:"3.5",key:"w3z12y"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const $m=Le("sliders-horizontal",[["path",{d:"M10 5H3",key:"1qgfaw"}],["path",{d:"M12 19H3",key:"yhmn1j"}],["path",{d:"M14 3v4",key:"1sua03"}],["path",{d:"M16 17v4",key:"1q0r14"}],["path",{d:"M21 12h-9",key:"1o4lsq"}],["path",{d:"M21 19h-5",key:"1rlt1p"}],["path",{d:"M21 5h-7",key:"1oszz2"}],["path",{d:"M8 10v4",key:"tgpxqk"}],["path",{d:"M8 12H3",key:"a7s4jb"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const T0=Le("sun",[["circle",{cx:"12",cy:"12",r:"4",key:"4exip2"}],["path",{d:"M12 2v2",key:"tus03m"}],["path",{d:"M12 20v2",key:"1lh1kg"}],["path",{d:"m4.93 4.93 1.41 1.41",key:"149t6j"}],["path",{d:"m17.66 17.66 1.41 1.41",key:"ptbguv"}],["path",{d:"M2 12h2",key:"1t8f8n"}],["path",{d:"M20 12h2",key:"1q8mjw"}],["path",{d:"m6.34 17.66-1.41 1.41",key:"1m8zz5"}],["path",{d:"m19.07 4.93-1.41 1.41",key:"1shlcs"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Im=Le("trash-2",[["path",{d:"M10 11v6",key:"nco0om"}],["path",{d:"M14 11v6",key:"outv1u"}],["path",{d:"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",key:"miytrc"}],["path",{d:"M3 6h18",key:"d0wm0j"}],["path",{d:"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",key:"e791ji"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Jy=Le("triangle-alert",[["path",{d:"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",key:"wmoenq"}],["path",{d:"M12 9v4",key:"juzpu7"}],["path",{d:"M12 17h.01",key:"p32p05"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const Dm=Le("undo-2",[["path",{d:"M9 14 4 9l5-5",key:"102s5s"}],["path",{d:"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11",key:"f3b9sd"}]]);/**
+ * @license lucide-vue-next v1.0.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const eb=Le("x",[["path",{d:"M18 6 6 18",key:"1bl5f8"}],["path",{d:"m6 6 12 12",key:"d8bk6v"}]]),Kt=(e,t,n)=>({r:e,g:t,b:n}),tb=e=>"default"in e,Eh=e=>e&&typeof e=="object"&&"r"in e,qh=e=>e&&typeof e=="object"&&"x"in e,kr=(e,t)=>Number.isFinite(e)?e:t;function M0(e,t){if(!tb(e))return Object.fromEntries(Object.entries(e).map(([o,a])=>[o,M0(a,t?.[o])]));const n=e.default;return e.choices?e.choices.includes(t)?t:n:typeof n=="boolean"?typeof t=="boolean"?t:n:qh(n)?qh(t)?{x:kr(t.x,n.x),y:kr(t.y,n.y)}:{...n}:Eh(n)?Eh(t)?{r:kr(t.r,n.r),g:kr(t.g,n.g),b:kr(t.b,n.b)}:{...n}:Math.min(e.max,Math.max(e.min,kr(t,n)))}const Nf=Math.PI/180,C0=["solid","gradient","sky"],nb={sky:{kind:{default:"solid",choices:C0},zenith:{default:Kt(.28,.29,.31)},horizon:{default:Kt(.28,.29,.31)},ground:{default:Kt(.28,.29,.31)}},sun:{elevation:{default:50,min:-90,max:90},azimuth:{default:135,min:-360,max:360},colour:{default:Kt(1,1,1)},strength:{default:1,min:0,max:20},size:{default:.53,min:0,max:30},visible:{default:!1}},ambient:{default:.3,min:0,max:2},fog:{colour:{default:Kt(.28,.29,.31)},density:{default:0,min:0,max:1}}},Xa=e=>M0(nb,e),ob=({r:e,g:t,b:n})=>{const o=.2126*e+.7152*t+.0722*n,a=s=>+(.45*(o+.4*(s-o))).toFixed(3);return Kt(a(e),a(t),a(n))},Ul=(e,t,n)=>({kind:e,zenith:t,horizon:n,ground:ob(n)}),ab={studio:{title:"Studio grey",world:Xa({})},clearDay:{title:"Clear day",world:Xa({sky:Ul("sky",Kt(.18,.42,.85),Kt(.7,.82,.95)),sun:{elevation:45,azimuth:150,colour:Kt(1,.96,.88),strength:1.2,size:2,visible:!0},ambient:.35,fog:{colour:Kt(.7,.82,.95),density:0}})},sunset:{title:"Sunset",world:Xa({sky:Ul("sky",Kt(.16,.18,.42),Kt(.98,.55,.28)),sun:{elevation:6,azimuth:200,colour:Kt(1,.62,.34),strength:1.1,size:3,visible:!0},ambient:.25,fog:{colour:Kt(.9,.55,.38),density:.01}})},overcast:{title:"Overcast",world:Xa({sky:Ul("gradient",Kt(.62,.65,.68),Kt(.78,.8,.82)),sun:{elevation:70,azimuth:120,colour:Kt(.92,.94,1),strength:.45,size:0,visible:!1},ambient:.65,fog:{colour:Kt(.78,.8,.82),density:.02}})},night:{title:"Night",world:Xa({sky:Ul("gradient",Kt(.01,.02,.06),Kt(.06,.09,.18)),sun:{elevation:35,azimuth:230,colour:Kt(.62,.72,1),strength:.5,size:1.5,visible:!0},ambient:.12})}};function sb({elevation:e,azimuth:t}){const n=e*Nf,o=t*Nf;return[Math.cos(n)*Math.sin(o),Math.sin(n),Math.cos(n)*Math.cos(o)]}const Ji=({r:e,g:t,b:n},o=1)=>[e*o,t*o,n*o];function wl(e){const t=Xa(e);return{skyKind:C0.indexOf(t.sky.kind),zenith:Ji(t.sky.zenith),horizon:Ji(t.sky.horizon),ground:Ji(t.sky.ground),sunDirection:sb(t.sun),sunColour:Ji(t.sun.colour,t.sun.strength),sunDisc:t.sun.visible&&t.sun.size>0?Math.cos(t.sun.size/2*Nf):1,ambient:t.ambient,fogColour:Ji(t.fog.colour),fogDensity:t.fog.density}}const Ph=(e,t,n)=>e.map((o,a)=>o+(t[a]-o)*n),$h=e=>e*e*(3-2*e);function Bm(e,[t,n,o],{disc:a=!0}={}){if(e.skyKind===0)return e.horizon;const s=Math.max(-1,Math.min(1,n));let r=s>=0?Ph(e.horizon,e.zenith,e.skyKind===2?Math.sqrt(s):$h(s)):Ph(e.horizon,e.ground,$h(Math.min(1,-s*4)));if(e.skyKind===2&&s>=0){const l=Math.max(0,t*e.sunDirection[0]+n*e.sunDirection[1]+o*e.sunDirection[2]);r=r.map((c,d)=>c+e.sunColour[d]*.25*l**8)}const i=t*e.sunDirection[0]+n*e.sunDirection[1]+o*e.sunDirection[2];return a&&e.sunDisc<1&&i>e.sunDisc?e.sunColour.map(l=>Math.max(l,1)):r}const rb={glsl:{v:e=>`vec3(${e.map(t=>t.toFixed(4)).join(", ")})`,constant:(e,t,n)=>`const ${{v:"vec3",f:"float"}[e]} ${t} = ${n};`,light:e=>`vec3 skyLight(vec3 d) {
+${e}
+}`,colour:e=>`vec3 skyColour(vec3 d) {
+  vec3 c = skyLight(d);
+${e}  return c;
+}`,if:(e,t)=>`  if (${e}) ${t};
+`,up:"float up = clamp(d.y, -1.0, 1.0);",blend:(e,t,n,o)=>`vec3 c = up >= 0.0 ? mix(${e}, ${t}, ${o?"sqrt(up)":"smoothstep(0.0, 1.0, up)"}) : mix(${e}, ${n}, smoothstep(0.0, 1.0, min(1.0, -up * 4.0)));`,max1:"max(SUN_COLOUR, vec3(1.0))"},wgsl:{v:e=>`vec3f(${e.map(t=>t.toFixed(4)).join(", ")})`,constant:(e,t,n)=>`const ${t} = ${n};`,light:e=>`fn skyLight(d: vec3f) -> vec3f {
+${e}
+}`,colour:e=>`fn skyColour(d: vec3f) -> vec3f {
+  var c = skyLight(d);
+${e}  return c;
+}`,if:(e,t)=>`  if (${e}) { ${t}; }
+`,up:"let up = clamp(d.y, -1.0, 1.0);",blend:(e,t,n,o)=>`var c = select(mix(${e}, ${n}, smoothstep(0.0, 1.0, min(1.0, -up * 4.0))), mix(${e}, ${t}, ${o?"sqrt(max(up, 0.0))":"smoothstep(0.0, 1.0, up)"}), up >= 0.0);`,max1:"max(SUN_COLOUR, vec3f(1.0))"}},ll={wgsl:`fn filmic(c: vec3f) -> vec3f {
+  let l = max(dot(c, vec3f(0.2126, 0.7152, 0.0722)), 1e-6);
+  let curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), vec3f(1e-9), vec3f(1.0)), vec3f(1.0 / 2.2));
+}`,glsl:`vec3 filmic(vec3 c) {
+  float l = max(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
+  float curve = l * (2.51 * l + 0.03) / (l * (2.43 * l + 0.59) + 0.14);
+  return pow(clamp(c * (curve / l), 1e-9, 1.0), vec3(1.0 / 2.2));
+}`};function ib(e,t){const n=rb[e],o=n.v,a=[n.constant("v","SUN_DIR",o(t.sunDirection)),n.constant("v","SUN_COLOUR",o(t.sunColour)),n.constant("f","AMBIENT",t.ambient.toFixed(4)),n.constant("v","FOG_COLOUR",o(t.fogColour)),n.constant("f","FOG_DENSITY",t.fogDensity.toFixed(5))],s=t.skyKind===0?`  return ${o(t.horizon)};`:[`  ${n.up}`,`  ${n.blend(o(t.horizon),o(t.zenith),o(t.ground),t.skyKind===2)}`,t.skyKind===2?n.if("up >= 0.0","c += SUN_COLOUR * 0.25 * pow(max(dot(d, SUN_DIR), 0.0), 8.0)").trimEnd():"","  return c;"].filter(Boolean).join(`
+`),r=t.sunDisc<1?n.if(`dot(d, SUN_DIR) > ${t.sunDisc.toFixed(6)}`,`c = ${n.max1}`):"";return[...a,n.light(s),n.colour(r),ll[e]].join(`
+`)}const Xr=(e,t,n)=>Math.min(Math.max(e,t),n),{abs:rd,sin:Qa,cos:ii,round:Kr}=Math;function lb(e,t,n,o,a,s,r){const i=t-a,l=n-s,c=o-r;return e[0]=i,e[1]=l,e[2]=c,e}function cb(e,t,n,o){return e[0]=t,e[1]=o,e[2]=-n,e}function db(e,t,n,o){return e[0]=-o,e[1]=n,e[2]=t,e}function ub(e,t,n,o){return e[0]=n,e[1]=-t,e[2]=o,e}function fb(e,t,n,o,a){const s=Qa(a),r=ii(a),i=t,l=r*n+s*o,c=-s*n+r*o;return e[0]=i,e[1]=l,e[2]=c,e}function hb(e,t,n,o,a){const s=Qa(a),r=ii(a),i=r*t-s*o,l=n,c=s*t+r*o;return e[0]=i,e[1]=l,e[2]=c,e}function pb(e,t,n,o,a){const s=Qa(a),r=ii(a),i=r*t+s*n,l=-s*t+r*n,c=o;return e[0]=i,e[1]=l,e[2]=c,e}function mb(e,t,n,o,a,s,r,i){const l=ii(i),c=a*((a*t+s*n+r*o)*(1-l)),d=s*((a*t+s*n+r*o)*(1-l)),u=r*((a*t+s*n+r*o)*(1-l)),p=s*o-r*n,f=r*t-a*o,h=a*n-s*t,v=p*Qa(i),m=f*Qa(i),g=h*Qa(i),b=c-v,w=d-m,z=u-g,y=t*l,T=n*l,A=o*l,P=b+y,_=w+T,C=z+A;return e[0]=P,e[1]=_,e[2]=C,e}function vb(e,t,n,o,a){const s=t/a,r=n/a,i=o/a;return e[0]=s,e[1]=r,e[2]=i,e}function gb(e,t,n,o,a,s,r,i,l,c,d,u,p,f,h,v,m,g,b,w){const z=a*t,y=s*t,T=r*t,A=l*n,P=c*n,_=d*n,C=z+A,M=y+P,x=T+_,E=p*o,S=f*o,$=h*o,I=C+E,K=M+S,F=x+$,O=I+m,G=K+g,Y=F+b;return e[0]=O,e[1]=G,e[2]=Y,e}function yb(e,t,n,o){const a=rd(t),s=n,r=o;return e[0]=a,e[1]=s,e[2]=r,e}function bb(e,t,n,o){const a=t,s=rd(n),r=o;return e[0]=a,e[1]=s,e[2]=r,e}function xb(e,t,n,o){const a=t,s=n,r=rd(o);return e[0]=a,e[1]=s,e[2]=r,e}function _b(e,t,n,o,a,s,r){const i=t/a,l=n/s,c=o/r,d=Kr(i),u=Kr(l),p=Kr(c),f=a*d,h=s*u,v=r*p,m=t-f,g=n-h,b=o-v;return e[0]=m,e[1]=g,e[2]=b,e}function wb(e,t,n,o,a,s,r,i){const l=t/a,c=n/a,d=o/a,u=Kr(l),p=Kr(c),f=Kr(d),h=Xr(u,-s,s),v=Xr(p,-r,r),m=Xr(f,-i,i),g=h*a,b=v*a,w=m*a,z=t-g,y=n-b,T=o-w;return e[0]=z,e[1]=y,e[2]=T,e}function Sb(e,t,n,o,a,s,r){const i=Xr(t,-a,a),l=Xr(n,-s,s),c=Xr(o,-r,r),d=t-i,u=n-l,p=o-c;return e[0]=d,e[1]=u,e[2]=p,e}function kb(e,t,n,o,a){const s=Qa(a*n),r=ii(a*n),i=r*t-s*o,l=s*t+r*o,c=n;return e[0]=i,e[1]=l,e[2]=c,e}function zb(e,t,n,o,a){const s=Qa(a*t),r=ii(a*t),i=r*t-s*n,l=s*t+r*n,c=o;return e[0]=i,e[1]=l,e[2]=c,e}function Tb(e,t){return e-t}function Mb(e,t){return rd(e)-t}function Cb(e,t,n,o,a,s,r,i,l,c,d,u,p,f,h,v){const m=a*t+s*n+r*o+i,g=l*t+c*n+d*o+u,b=p*t+f*n+h*o+v;return e[0]=m,e[1]=g,e[2]=b,e}const Fm=Object.freeze(Object.defineProperty({__proto__:null,op90RotateX:cb,op90RotateY:db,op90RotateZ:ub,opAffine:Cb,opCheapBend:zb,opElongate:Sb,opInfArray:_b,opLimArray:wb,opOnion:Mb,opRotateE:mb,opRotateX:fb,opRotateY:hb,opRotateZ:pb,opRound:Tb,opScale:vb,opSymmetryX:yb,opSymmetryY:bb,opSymmetryZ:xb,opTransform:gb,opTranslate:lb,opTwist:kb},Symbol.toStringTag,{value:"Module"})),Qo=e=>Math.hypot(...e),Ll=(e,t)=>e.map((n,o)=>(n+t[o])/2),Ih=(e,t=0)=>{const n=e.reduce((o,a)=>o.map((s,r)=>s+a[r]/e.length),[0,0,0]);return[...n,Math.max(...e.map(o=>Qo(o.map((a,s)=>a-n[s]))))+t]},Dh={sdSphere:({r:e})=>[0,0,0,Math.abs(e)],sdBox:({b:e})=>[0,0,0,Qo(e)],sdRoundBox:({b:e,r:t})=>[0,0,0,Qo(e)+Math.abs(t)],sdBoxFrame:({b:e})=>[0,0,0,Qo(e)],sdTorus:({R:e,r:t})=>[0,0,0,Math.abs(e)+Math.abs(t)],sdCappedTorus:({R:e,r:t})=>[0,0,0,Math.abs(e)+Math.abs(t)],sdLink:({R:e,r:t,le:n})=>[0,0,0,Math.abs(e)+Math.abs(t)+Math.abs(n)],sdCapsule:({a:e,b:t,r:n})=>[...Ll(e,t),Qo(e.map((o,a)=>o-t[a]))/2+Math.abs(n)],sdVerticalCapsule:({h:e,r:t})=>[0,e/2,0,Math.abs(e)/2+Math.abs(t)],sdCylinder:({a:e,b:t,r:n})=>[...Ll(e,t),Qo(e.map((o,a)=>o-t[a]))/2+Math.abs(n)],sdVerticalCylinder:({h:e,r:t})=>[0,0,0,Math.hypot(e,t)],sdRoundedCylinder:({h:e,r:t,re:n})=>[0,0,0,Math.hypot(Math.abs(e)+Math.abs(n),2*Math.abs(t))],sdCappedVerticalCone:({h:e,r1:t,r2:n})=>[0,0,0,Math.hypot(e,Math.max(Math.abs(t),Math.abs(n)))],sdCappedCone:({a:e,b:t,ra:n,rb:o})=>[...Ll(e,t),Qo(e.map((a,s)=>a-t[s]))/2+Math.max(Math.abs(n),Math.abs(o))],sdRoundVerticalCone:({h:e,r1:t,r2:n})=>[0,e/2,0,Math.abs(e)/2+Math.max(Math.abs(t),Math.abs(n))],sdRoundCone:({a:e,b:t,r1:n,r2:o})=>[...Ll(e,t),Qo(e.map((a,s)=>a-t[s]))/2+Math.max(Math.abs(n),Math.abs(o))],sdTaperedBox:({b1:e,b2:t,o:n,h:o,r:a})=>[n[0]/2,o/2,n[1]/2,Math.hypot(Math.max(e[0],t[0])+Math.abs(n[0])/2,o/2,Math.max(e[1],t[1])+Math.abs(n[1])/2)+Math.abs(a)],sdSolidAngle:({r:e})=>[0,0,0,Math.abs(e)],sdOctahedron:({s:e})=>[0,0,0,Math.abs(e)],sdPyramid:({h:e})=>[0,0,0,Math.hypot(Math.abs(e),.75)],sdHexPrism:({h:e})=>[0,0,0,Math.hypot(e[0]*1.155,e[1])],sdTriPrism:({h:e})=>[0,0,0,Math.hypot(e[0],e[1])],sdBezier:({A:e,B:t,C:n})=>Ih([e,t,n]),udTriangle:({a:e,b:t,c:n})=>Ih([e,t,n]),sdBunny:()=>[0,0,0,1],sdLpBox:({b:e})=>[0,0,0,Qo(e)],sdLpCone:({r:e,h:t})=>[0,0,0,Math.hypot(e,t)]},Rb={};function Nm(e,t){if(!e||!t)return null;const n=Qo([t[0]-e[0],t[1]-e[1],t[2]-e[2]]);if(n+t[3]<=e[3])return e;if(n+e[3]<=t[3])return t;const o=(n+e[3]+t[3])/2,a=(o-e[3])/n;return[e[0]+(t[0]-e[0])*a,e[1]+(t[1]-e[1])*a,e[2]+(t[2]-e[2])*a,o]}const Ln=e=>({default:e,min:0,max:1}),Lu={default:Kt(1,1,1)},yc={r:Ln(1),g:Ln(1),b:Ln(1),a:Ln(1),metallic:Ln(0),roughness:Ln(.5),emissiveColor:{default:Kt(0,0,0)},emissiveIntensity:{default:1,min:0,max:100},clearCoat:{isEnabled:{default:!1},intensity:Ln(1),roughness:Ln(0),indexOfRefraction:{default:1.5,min:1,max:3},isTintEnabled:{default:!1},tintColor:Lu,tintThickness:{default:1,min:0,max:10}},sheen:{isEnabled:{default:!1},intensity:Ln(1),color:Lu,roughness:Ln(.5)},anisotropy:{isEnabled:{default:!1},intensity:Ln(1),direction:{default:{x:1,y:0}}},iridescence:{isEnabled:{default:!1},intensity:Ln(1),indexOfRefraction:{default:1.3,min:1,max:3},minimumThickness:{default:100,min:0,max:2e3},maximumThickness:{default:400,min:0,max:2e3}},subSurface:{isRefractionEnabled:{default:!1},refractionIntensity:Ln(1),indexOfRefraction:{default:1.5,min:1,max:3},isTranslucencyEnabled:{default:!1},translucencyIntensity:Ln(1),tintColor:Lu,tintColorAtDistance:{default:1,min:.001,max:100},minimumThickness:{default:0,min:0,max:10},maximumThickness:{default:1,min:0,max:10}}},R0=e=>M0(yc,e),Gm=new Set(["r","g","b","a","metallic","roughness"]),Vm=e=>Object.fromEntries(Object.entries(R0(e)).filter(([t])=>!Gm.has(t))),Ab=e=>!e||Object.keys(e).every(t=>Gm.has(t)),Ob=JSON.stringify(Vm({})),Eb=e=>Ab(e)?Ob:JSON.stringify(Vm(e)),zr=(e,t)=>Number.isFinite(e)?Math.min(1,Math.max(0,e)):t,qb=(e={})=>[zr(e.r,1),zr(e.g,1),zr(e.b,1),zr(e.a,1),zr(e.metallic,0),zr(e.roughness,.5)],A0=new Set(["opTranslate","op90RotateX","op90RotateY","op90RotateZ","opRotateX","opRotateY","opRotateZ","opRotateE","opScale","opTransform"]),Pb=e=>[...new Set([...e].map(t=>A0.has(t)?"opAffine":t))],vn=16,bc=1024,O0={f32:1,vec2:2,vec3:3,vec4:4},li=e=>Xe[e].kind==="combine"?0:Xe[e].params.reduce((t,[,n])=>t+O0[n],0)+(Xe[e].kind==="shape"?1:0),ci=e=>Math.ceil(li(e)/4),ju={m:[1,0,0,0,0,1,0,0,0,0,1,0],scale:1,folded:!1},Za=-2,no=-3,Wn=-4,id=3e38,$b={opUnion:{below:()=>0,beyond:()=>0},opSmoothUnion:{below:e=>e/4,beyond:e=>e},opChamferUnion:{below:e=>e/2,beyond:e=>e},opSubtract:{below:()=>0,beyond:()=>0,cut:!0},opIntersect:{below:()=>0},opSmoothSubtract:{below:e=>e/4,beyond:e=>e,cut:!0},opSmoothIntersect:{below:e=>e/4},opChamferSubtract:{below:()=>0,beyond:e=>e,cut:!0},opChamferIntersect:{below:()=>0}},Ib=new Set(["opSubtract","opSmoothSubtract","opChamferSubtract"]),Db=new Set(["opIntersect","opSmoothIntersect","opChamferIntersect"]),Um=e=>e.op?.startsWith("bjs"),xc=e=>Um(e)||Xe[e.op]?.kind==="combine"&&(e.children??[]).every(xc),Bb={op:"sdSphere",args:{r:0},modifiers:[{op:"opTranslate",args:{t:[0,0,1e9]}}]},Fb=(e,t)=>e?t?e[3]<=t[3]?e:t:e:t,Wu=[0,0,0,3e38],Bn=3,Gf=3e38,Nb=new Set(["opSymmetryX","opSymmetryY","opSymmetryZ","opElongate"]),Bh=(e,t,n)=>e==="opDisplace"?t+n:Math.max(t,n),Hu=e=>e<Gf?e:Gf;function Fh({m:e,scale:t}){const n=[0,1,2].map(i=>[e[i],e[4+i],e[8+i]]),o=(i,l)=>i[0]*l[0]+i[1]*l[1]+i[2]*l[2],a=n.map(i=>Math.sqrt(o(i,i))),s=[[0,1],[1,2],[0,2]].map(([i,l])=>Math.abs(o(n[i],n[l]))/(a[i]*a[l])),r=Math.max(...s)<1e-6;return t*(r?Math.max(...a):Math.hypot(...a))}const Vc=new Set([Za,no,Wn]),Gb={sdEllipsoid:({r:e})=>[0,0,0,Math.max(...e.map(Math.abs))]},Xu=(e,t)=>Nm(e,e.map((n,o)=>o===t?-n:n)),Nh={opSymmetryX:e=>Xu(e,0),opSymmetryY:e=>Xu(e,1),opSymmetryZ:e=>Xu(e,2),opElongate:(e,t)=>[...e.slice(0,3),e[3]+Math.hypot(...t)]};function Ku(e,t){if(!e)return null;const[n,o,a,s,r,i,l,c,d,u,p,f]=t.m,h=n*(i*p-l*u)-o*(r*p-l*d)+a*(r*u-i*d),v=e[0]-s,m=e[1]-c,g=e[2]-f;return[((i*p-l*u)*v+(a*u-o*p)*m+(o*l-a*i)*g)/h,((l*d-r*p)*v+(n*p-a*d)*m+(a*r-n*l)*g)/h,((r*u-i*d)*v+(o*d-n*u)*m+(n*i-o*r)*g)/h,e[3]*t.scale]}function Yu(e,t){let n=0;return Object.fromEntries(Xe[e].params.map(([o,a])=>{const s=t.slice(n,n+=O0[a]);return[o,s.length===1?s[0]:s]}))}const Vb=(e,t)=>(Array.isArray(e)?e:[e??0]).slice(0,O0[t]),_c=(e,t={})=>e==="opTransform"?t.transform:Xe[e].params.flatMap(([n,o])=>Vb(t[n],o)),Ub=e=>({m:[e[0],e[4],e[8],e[12],e[1],e[5],e[9],e[13],e[2],e[6],e[10],e[14]],scale:1/Math.hypot(e[0],e[1],e[2])}),jl=new Float64Array(3);function Uc(e,t){const n=_c(e,t),o=(i,l,c)=>(Fm[e](jl,i,l,c,...n),[jl[0],jl[1],jl[2]]),a=o(0,0,0),s=[o(1,0,0),o(0,1,0),o(0,0,1)].map(i=>i.map((l,c)=>l-a[c]));return{m:[0,1,2].flatMap(i=>[s[0][i],s[1][i],s[2][i],a[i]]),scale:1/Math.hypot(...s[0])}}function Vf(e,t){const n=[];for(let o=0;o<3;o++)for(let a=0;a<4;a++){let s=a===3?t.m[4*o+3]:0;for(let r=0;r<3;r++)s+=t.m[4*o+r]*e.m[4*r+a];n.push(s)}return{m:n,scale:e.scale*t.scale,folded:!0}}function di(e){Um(e)&&(e={op:"opUnion",args:{},modifiers:[],children:[]});const t=[],n=[],o=[],a=[],s=S=>a.includes(S)?a.indexOf(S):a.push(S)-1,r=[],i=new Set;let l=0,c=0,d=1,u=0;const p=S=>{const $=S==="point"?d++:u++;if($>=vn)throw new Error(`a scene this deep needs more than ${vn} ${S} registers`);return $},f=(S,$,I,K,F)=>{const O={bound:Za,cut:no,first:Wn}[S];for(O===void 0&&i.add(S),["shape","combine"].includes(Xe[S]?.kind)&&c++,r.push(`${S} ${$} ${I}`),t.push(O??Xe[S].code,$,I,K,...F);t.length%4;)t.push(0)};let h=-1;const v=(S,$)=>{if(h=-1,!$.folded)return S;const I=p("point");return h=t.length+4,f("opAffine",I,S,0,$.m),I};let m=null,g=!0,b=0;const w=(S,$)=>{for(let I=0;I<$.length;I++)m[S+I]=$[I]},z=(S,$)=>{let I=-1,K=null;const F=$.op==="opTransform"?null:Uc($.op,$.args);return()=>I===b?K:(I=b,K=Vf(S(),F??Ub($.args.transform)))};function y(S,$,I,K,F=1,O=()=>ju){const G=d,Y=[];for(const fe of S.modifiers??[])if(A0.has(fe.op))I=Vf(I,Uc(fe.op,fe.args)),O=z(O,fe);else if(Xe[fe.op]?.kind==="warp"){g=!1,F*=Fh(I)/I.scale*(Nb.has(fe.op)?1:1/0),Y.push({op:fe.op,values:_c(fe.op,fe.args),move:I}),$=v($,I),I={...ju,scale:I.scale};const xe=p("point");f(fe.op,xe,$,0,Y.at(-1).values),$=xe}const j=Xe[S.op]?.kind;let Z=null,ee=null,ie=null,X=1/0;const se=(S.children??[]).filter(fe=>!xc(fe));if(j==="combine"&&se.length){const fe=(S.args?.[Xe[S.op].params[0]?.[0]]??0)*I.scale,xe=$b[S.op],$e=xe?.beyond&&$===0,Ne=(ce,he=xe?.cut?"cut":"bound")=>{if(!$e)return ce();const Oe=t.length,Ee=X;f(he,K,0,xe.beyond(fe),[...Wu,l++,0,0,he==="first"?-1:et]);const Re=ce();return t[Oe+2]=(t.length-Oe)/4-Bn,t.splice(Oe+4,4,...Re.sphere??Wu),t[Oe+9]=Hu(Re.lipschitz),he!=="first"&&(t[Oe+10]=Hu(Ee)),{...Re,refill:()=>{const Pe=Re.refill();return w(Oe+4,Pe.sphere??Wu),Pe}}},et=$e&&!xe.cut?l:-1,at=()=>y(se[0],$,I,K,F,O),Ce=$e&&!xe.cut?Ne(at,"first"):at();({sphere:ee,holds:ie,lipschitz:X}=Ce);const L=ce=>Ne(()=>{const he=p("distance"),Oe=y(ce,$,I,he,F,O);return f(S.op,K,he,fe,[]),u--,X=Bh(S.op,X,Oe.lipschitz),Oe}),le=Db.has(S.op)?Fb:Nm,pe=(ce,he)=>({sphere:le(ce.sphere,he.sphere),holds:le(ce.holds,he.holds)}),_e=(ce,he)=>({...pe(ce,he),lipschitz:Bh(S.op,ce.lipschitz,he.lipschitz),refill:()=>pe(ce.refill(),he.refill())}),Ue=ce=>{if(ce.length<4||xe?.cut)return ce.map(L).reduce(_e);const he=ce.length>>1;return Ne(()=>_e(Ue(ce.slice(0,he)),Ue(ce.slice(he))))},Me=se.length>1?Ue(se.slice(1)):{sphere:ee,holds:ie,refill:null},ae=(ce,he)=>{const Oe=Ib.has(S.op)?ce:le(ce,he);return Oe&&xe?[...Oe.slice(0,3),Oe[3]+xe.below(fe)]:null};ee=ae(ee,Me.sphere),ie=ae(ie,Me.holds),Z=()=>{const ce=Ce.refill(),he=Me.refill?.()??ce;return{sphere:ae(ce.sphere,he.sphere),holds:ae(ce.holds,he.holds)}}}else if(j==="shape"){const[fe,xe,$e,Ne,et,at]=qb(S.material),Ce=_c(S.op,S.args);o.push({address:n.length/4,id:S.id??o.length});const L=s(Eb(S.material)),le=n.length+7;n.push(fe,xe,$e,Ne,S.id??o.length-1,et,at,Vh(L,Gh(I))),f(S.op,K,v($,I),o.length-1,[...Ce,I.scale]);const pe=Dh[S.op]?.(Yu(S.op,Ce))??null,_e=pe?null:Gb[S.op]?.(Yu(S.op,Ce))??null,Ue=ae=>{const ce=Ku(pe,ae);return{sphere:ce,holds:ce??Ku(_e,ae)}};({sphere:ee,holds:ie}=Ue(I));const Me=h;o.at(-1).affine=Me,Z=()=>{const ae=O();return Me>=0&&w(Me,ae.m),m[t.length+le]=Vh(L,Gh(ae)),Ue(ae)},X=Dh[S.op]?F*Fh(I)*(Rb[S.op]?.(Yu(S.op,Ce))??1):1/0}else throw new Error(`no shape or combination ${S.op}`);for(const fe of(S.modifiers??[]).filter(xe=>Xe[xe.op]?.kind==="modify")){g=!1;const xe=_c(fe.op,fe.args).map(Ne=>Ne*I.scale);f(fe.op,K,0,0,xe);const $e=Ne=>Ne&&[...Ne.slice(0,3),Ne[3]+Math.abs(xe[0])];[ee,ie]=[$e(ee),$e(ie)]}d=G;for(const{op:fe,values:xe,move:$e}of Y.reverse())ie=ie&&Nh[fe]?Ku(Nh[fe]([...ie.slice(0,3),ie[3]/$e.scale],xe),$e):null;const ye=Z;return{sphere:$===0?ee:null,holds:ie,lipschitz:X,refill:()=>{const fe=ye();return{sphere:$===0?fe.sphere:null,holds:fe.holds}}}}const T=p("distance"),A=y(xc(e)?Bb:e,0,ju,T),{lipschitz:P}=A,_=xc(e)?null:A.holds,C=t.length/4;t.push(-1,0,0,0);let M=0;const x=[];for(let S=0;S<4*C;S+=4){const $=t[S];for(;x.length&&x.at(-1)[0]<=S;)x.pop();if(Hb.has($)&&(t[S+3]=C+1+2*t[S+3]),Vc.has($)){const I=(x.at(-1)?.[1]??0)+t[S+3];x.push([S+4*(Bn+t[S+2]),I]),M=Math.max(M,I)}S+=4*(Vc.has($)?Bn-1:ci(ld[$]))}m=Float32Array.from([...t,...n]);const E={texels:m,length:C,structure:r.join(";"),ops:i,bound:_,bounds:l,nodes:c,shapes:o,slots:a.map(S=>JSON.parse(S)),lipschitz:Hu(P),slack:M};return E.refill=()=>g?(b++,E.bound=A.refill().holds,E):Object.assign(E,di(e)),E}const Gh=e=>e.folded?[e.m[4],e.m[5],e.m[6]]:[0,1,0],Lb=(e,t)=>Math.hypot(e[0]-t[0],e[1]-t[1],e[2]-t[2])+t[3]<=e[3],jb=1.25;function Wb(e,t){if(t?.structure!==e.structure)return e;const n=(a,s)=>Lb(a,s)?a:[...s.slice(0,3),s[3]*jb],{texels:o}=e;for(let a=0;a<4*e.length;a+=4){const s=o[a];if(Vc.has(s)){const r=t.texels.subarray(a+4,a+8),i=o.subarray(a+4,a+8);i[3]<id&&i.set(n(r,i))}a+=4*(Vc.has(s)?Bn-1:ci(ld[s]))}return e.bound&&t.bound&&(e.bound=n(t.bound,e.bound)),e}function Vh(e,[t,n,o]){const a=Math.abs(t)+Math.abs(n)+Math.abs(o)||1;let s=t/a,r=o/a;n<0&&([s,r]=[(1-Math.abs(r))*Math.sign(s||1),(1-Math.abs(s))*Math.sign(r||1)]);const i=l=>Math.round((l*.5+.5)*511);return e+64*(i(s)+512*i(r))}const ld=Object.fromEntries(Object.entries(Xe).map(([e,t])=>[t.code,e])),Hb=new Set(Object.values(Xe).filter(e=>e.kind==="shape").map(e=>e.code));function Lm({texels:e}){const t=Math.ceil(e.length/4/bc),n=new Float32Array(4*bc*t);return n.set(e),{width:bc,height:t,data:n}}const Oo=2,Eo=1024,E0=new Float32Array(1),jm=new Uint32Array(E0.buffer),Uh=e=>(E0[0]=e,jm[0]),Lc=e=>(jm[0]=e,E0[0]);function Xb(e,t,n,o){const a=e[4],s=Lc(e[3]);let r=2*s/a;const i=[0,1,2].map(p=>Lc(e[p])-s),l=[t,n,o];let c=l.map((p,f)=>Math.floor((p-i[f])/r));if(!a||c.some(p=>p<0||p>=a))return{record:-1,low:i,side:0};let d=Oo+c[0]+a*(c[1]+a*c[2]);const u=e[5];for(;e[4*d+3];)c.forEach((p,f)=>i[f]+=p*r),r/=u,c=l.map((p,f)=>Math.min(u-1,Math.max(0,Math.floor((p-i[f])/r)))),d=e[4*d+3]+c[0]+u*(c[1]+u*c[2]);return{record:d,low:i.map((p,f)=>p+c[f]*r),side:r}}function Kb(e,{record:t,low:n,side:o},a,s,r){const i=Lc(e[4*t]),l=Lc(e[6])*Math.hypot(a-n[0]-o/2,s-n[1]-o/2,r-n[2]-o/2);return i>0?i-l:i+l}const Yb=(e,t)=>t<0?[0,2]:[e[4*t+1],e[4*t+2]],Qb={wgsl:e=>`fn sdfCellTexel(i: i32) -> vec4u { return textureLoad(sdfCells, vec2i(i % ${e}, i / ${e}), 0); }
+fn sdfEntry(i: i32) -> i32 {
+  let at = i32(sdfCellTexel(1).w) * 4 + i;
+  return i32(sdfCellTexel(at / 4)[at % 4]);
+}
+// the cell holding p and its low corner and side, or a record of -1 outside the region
+struct SdfCell { record: i32, low: vec3f, side: f32 }
+fn sdfCellAt(p: vec3f) -> SdfCell {
+  let region = bitcast<vec4f>(sdfCellTexel(0));
+  let grid = sdfCellTexel(1);
+  var side = 2.0 * region.w / f32(grid.x);
+  var low = region.xyz - region.w;
+  var at = vec3i(floor((p - low) / side));
+  let n = i32(grid.x);
+  if (n == 0 || any(at < vec3i(0)) || any(at >= vec3i(n))) { return SdfCell(-1, low, side); }
+  var record = ${Oo} + at.x + n * (at.y + n * at.z);
+  let split = i32(grid.y);
+  loop {
+    let children = i32(sdfCellTexel(record).w);
+    if (children == 0) { break; }
+    low = low + vec3f(at) * side;
+    side = side / f32(split);
+    at = clamp(vec3i(floor((p - low) / side)), vec3i(0), vec3i(split - 1));
+    record = children + at.x + split * (at.y + split * at.z);
+  }
+  return SdfCell(record, low + vec3f(at) * side, side);
+}
+fn sdfCellOf(p: vec3f) -> i32 { return sdfCellAt(p).record; }
+fn sdfFarBound(cell: SdfCell, p: vec3f) -> f32 {
+  let centre = bitcast<f32>(sdfCellTexel(cell.record).x);
+  let reach = bitcast<f32>(sdfCellTexel(1).z) * length(p - cell.low - 0.5 * cell.side);
+  return select(centre + reach, centre - reach, centre > 0.0);
+}
+fn sdfReach(p: vec3f, dir: vec3f) -> vec2f {
+  let cell = sdfCellAt(p);
+  if (cell.record < 0) { return vec2f(-1.0, 0.0); }
+  let exits = (select(cell.low, cell.low + cell.side, dir > vec3f(0.0)) - p) / dir;
+  let exit = min(min(exits.x, exits.y), exits.z);
+  let least = bitcast<f32>(sdfCellTexel(cell.record).x) - bitcast<f32>(sdfCellTexel(1).z) * cell.side * 0.8660254;
+  return vec2f(least, max(exit, 0.0) + cell.side * 1e-3);
+}`,glsl:e=>`uniform highp usampler2D sdfCells;
+uvec4 sdfCellTexel(int i) { return texelFetch(sdfCells, ivec2(i % ${e}, i / ${e}), 0); }
+int sdfEntry(int i) {
+  int at = int(sdfCellTexel(1).w) * 4 + i;
+  // a component picked by comparison: some mobile drivers misread a vector indexed by a variable
+  uvec4 t = sdfCellTexel(at / 4);
+  int k = at % 4;
+  return int(k == 0 ? t.x : k == 1 ? t.y : k == 2 ? t.z : t.w);
+}
+struct SdfCell { int record; vec3 low; float side; };
+SdfCell sdfCellAt(vec3 p) {
+  vec4 region = uintBitsToFloat(sdfCellTexel(0));
+  uvec4 grid = sdfCellTexel(1);
+  float side = 2.0 * region.w / float(grid.x);
+  vec3 low = region.xyz - region.w;
+  ivec3 at = ivec3(floor((p - low) / side));
+  int n = int(grid.x);
+  if (n == 0 || any(lessThan(at, ivec3(0))) || any(greaterThanEqual(at, ivec3(n)))) { return SdfCell(-1, low, side); }
+  int record = ${Oo} + at.x + n * (at.y + n * at.z);
+  int split = int(grid.y);
+  while (true) {
+    int children = int(sdfCellTexel(record).w);
+    if (children == 0) { break; }
+    low = low + vec3(at) * side;
+    side = side / float(split);
+    at = clamp(ivec3(floor((p - low) / side)), ivec3(0), ivec3(split - 1));
+    record = children + at.x + split * (at.y + split * at.z);
+  }
+  return SdfCell(record, low + vec3(at) * side, side);
+}
+int sdfCellOf(vec3 p) { return sdfCellAt(p).record; }
+float sdfFarBound(SdfCell cell, vec3 p) {
+  float centre = uintBitsToFloat(sdfCellTexel(cell.record).x);
+  float reach = uintBitsToFloat(sdfCellTexel(1).z) * length(p - cell.low - 0.5 * cell.side);
+  return centre > 0.0 ? centre - reach : centre + reach;
+}
+vec2 sdfReach(vec3 p, vec3 dir) {
+  SdfCell cell = sdfCellAt(p);
+  if (cell.record < 0) { return vec2(-1.0, 0.0); }
+  vec3 exits = (mix(cell.low, cell.low + cell.side, greaterThan(dir, vec3(0.0))) - p) / dir;
+  float exit = min(min(exits.x, exits.y), exits.z);
+  float least = uintBitsToFloat(sdfCellTexel(cell.record).x) - uintBitsToFloat(sdfCellTexel(1).z) * cell.side * 0.8660254;
+  return vec2(least, max(exit, 0.0) + cell.side * 1e-3);
+}`},Zb=e=>Qb[e](Eo);function Qu(e){const t=new Uint32Array(4*Eo);return t.set([0,0,0,0,0,0,0,Oo,0,e]),t}const Jb={f32:1,vec2:2,vec3:3,vec4:4},Sl="xyzw",Ks=["x","y","z"],Wl="0.0001";function Wm(e,t){const n=Object.assign({},...e.map(s=>s.FUNCTIONS)),o=new Set,a=s=>{o.has(s)||!n[s]||(n[s].uses.forEach(a),o.add(s))};return t.forEach(a),[...e.map(s=>s.CONSTANTS).filter(Boolean),...[...o].map(s=>n[s].code)]}function ex(e,t){let n=0;return Xe[t].params.map(([,o])=>{const a=Array.from({length:Jb[o]},(r,i)=>n+i);n+=a.length;const s=a[0]>>2;return a.length===4&&a[0]%4===0?`t${s}`:a.every(r=>r>>2===s)?`t${s}.${a.map(r=>Sl[r&3]).join("")}`:e.construct(o,a.map(r=>`t${r>>2}.${Sl[r&3]}`))})}const Tr=(e,t)=>e.construct("vec3",Ks.map(t));function tx(e,t,n,o,a){return[...ox(e,t,n,o,a),"if (pair) {",...nx(e,t,n,o).map(s=>`  ${s}`),"}"]}function nx(e,t,{a:n,b:o,c:a},s){const{kind:r}=Xe[t];if(r==="warp")return[`others[${n}] = ${e.call(t,[`others[${o}]`,...s])};`];if(r==="modify")return[`otherDistances[${n}] = ${e.call(t,[`otherDistances[${n}]`,...s])};`];if(r==="shape"){const l=li(t)-1;return[`otherDistances[${n}] = ${e.call(t,[`others[${o}]`,...s])} * t${l>>2}.${Sl[l&3]};`]}const i=Xe[t].params.length?[a]:[];return[`otherDistances[${n}] = ${e.call(t,[`otherDistances[${n}]`,`otherDistances[${o}]`,...i])};`]}function ox(e,t,{a:n,b:o,c:a},s,r){const{kind:i}=Xe[t];if(i==="warp"){const c=u=>e.call(t,[Tr(e,p=>`points[${o}].${p} + ${Wl} * j${u}[${o}].${p}`),...s]),d=r[`${t}Along`]?Ks.map(u=>`j${u}[${n}] = ${e.call(`${t}Along`,[`points[${o}]`,`j${u}[${o}]`,...s])};`):Ks.flatMap(u=>[e.declare(!1,`m${u}`,"vec3",c(u)),`j${u}[${n}] = ${Tr(e,p=>`(m${u}.${p} - q.${p}) / ${Wl}`)};`]);return[e.declare(!1,"q","vec3",e.call(t,[`points[${o}]`,...s])),...d,`points[${n}] = q;`]}if(i==="modify")return[...r[`${t}Weight`]?[`grads[${n}] = ${Tr(e,c=>`grads[${n}].${c} * ${e.call(`${t}Weight`,[`distances[${n}]`,...s])}`)};`]:[],`distances[${n}] = ${e.call(t,[`distances[${n}]`,...s])};`];if(i==="shape"){const c=li(t)-1,d=s,u=`t${c>>2}.${Sl[c&3]}`;return[...r[`${t}Gradient`]?[e.declare(!1,"g","vec4",e.call(`${t}Gradient`,[`points[${o}]`,...d]))]:[e.declare(!1,"g0","f32",e.call(t,[`points[${o}]`,...d])),e.declare(!1,"g","vec4",e.construct("vec4",["g0",...Ks.map(f=>`(${e.call(t,[Tr(e,h=>`points[${o}].${h}${h===f?` + ${Wl}`:""}`),...d])} - g0) / ${Wl}`)]))],`distances[${n}] = g.x * ${u};`,`grads[${n}] = ${Tr(e,f=>`${u} * (g.y * j${f}[${o}].x + g.z * j${f}[${o}].y + g.w * j${f}[${o}].z)`)};`,`ids[${n}] = sdfTexel(${e.int(a)} + 1).x;`]}const l=Xe[t].params.length?[a]:[];return[e.declare(!1,"d1","f32",`distances[${n}]`),e.declare(!1,"d2","f32",`distances[${o}]`),r[`${t}Weights`]?e.declare(!1,"w","vec2",e.call(`${t}Weights`,["d1","d2",a])):e.declare(!1,"w","vec2",e.construct("vec2",[e.call(`${t}Share`,["d1","d2",a]),`1.0 - ${e.call(`${t}Share`,["d1","d2",a])}`])),`grads[${n}] = ${Tr(e,c=>`w.x * grads[${n}].${c} + w.y * grads[${o}].${c}`)};`,`ids[${n}] = ${e.pick(`${e.call(`${t}Share`,["d1","d2",a])} < 0.5`,`ids[${o}]`,`ids[${n}]`)};`,`distances[${n}] = ${e.call(t,["d1","d2",...l])};`]}function q0(e,t,{pc:n,a:o,b:a,c:s},r,i=!1,l={}){const{kind:c}=Xe[t],d=i&&c!=="warp"?["sdfNodes = sdfNodes + 1.0;"]:[],u=m=>typeof n=="number"?n+m:`${n} + ${m}`,p=Array.from({length:ci(t)},(m,g)=>e.declare(!1,`t${g}`,"vec4",`sdfTexel(${u(g+1)})`)),f=ex(e,t);if(r==="near")return[...p,...tx(e,t,{a:o,b:a,c:s},f,l),...d];if(c==="warp")return[...p,`points[${o}] = ${e.call(t,[`points[${a}]`,...f])};`];if(c==="modify")return[...p,`distances[${o}] = ${e.call(t,[`distances[${o}]`,...f])};`,...d];if(c==="shape"){const m=li(t)-1,g=[...p,`distances[${o}] = ${e.call(t,[`points[${a}]`,...f])} * t${m>>2}.${Sl[m&3]};`];return r&&g.push(`colours[${o}] = sdfTexel(${e.int(s)});`,`props[${o}] = sdfTexel(${e.int(s)} + 1);`,`ids[${o}] = props[${o}].x;`),[...g,...d]}const h=Xe[t].params.length?[s]:[],v=[e.declare(!1,"d1","f32",`distances[${o}]`),e.declare(!1,"d2","f32",`distances[${a}]`),`distances[${o}] = ${e.call(t,["d1","d2",...h])};`,...d];return r&&v.push(e.declare(!1,"share","f32",e.call(`${t}Share`,["d1","d2",s])),`colours[${o}] = colours[${a}] * (1.0 - share) + colours[${o}] * share;`,`ids[${o}] = ${e.pick("share < 0.5",`ids[${a}]`,`ids[${o}]`)};`,e.declare(!1,"slot","f32",e.pick("share < 0.5",`props[${a}].w`,`props[${o}].w`)),`props[${o}] = props[${a}] * (1.0 - share) + props[${o}] * share;`,`props[${o}].w = slot;`),v}function Hm(e,t){const n=t==="near";return[e.array("vec3","points",vn),e.array("f32","distances",vn),...t===!0?[e.array("vec4","colours",vn),e.array("vec4","props",vn)]:[],...t?[e.array("f32","ids",vn)]:[],...n?[...Ks.map(o=>e.array("vec3",`j${o}`,vn)),e.array("vec3","grads",vn)]:[],...n?[e.array("vec3","others",vn),e.array("f32","otherDistances",vn),"others[0] = pOther;"]:[],...n?[e.declare(!1,"pair","bool","pOther.x != p.x || pOther.y != p.y || pOther.z != p.z")]:[],"points[0] = p;",...n?Ks.map(o=>`j${o}[0] = ${e.construct("vec3",Ks.map(a=>a===o?"1.0":"0.0"))};`):[]]}const Xm=(e,t)=>[e.declare(!0,"cell","SdfCell","sdfCellAt(p)"),`if (cell.record >= 0 && ${e.int("sdfCellTexel(cell.record).z")} == 0) {`,...t?[]:[`  ${e.declare(!1,"bound","f32","sdfFarBound(cell, p)")}`,"  if (abs(bound) >= sdfFloor) { return bound; }"],"  cell.record = -1;","}",e.declare(!1,"count","i32",`${e.pick("cell.record < 0","2",e.int("sdfCellTexel(max(cell.record, 0)).z"))}`)],Yr=(e,t,n,o)=>o==="near"?`(${Yr(e,t,n)} && (!pair || ${Lh("others[0]",e,t,n.replaceAll("distances[","otherDistances["))}))`:Lh("points[0]",e,t,n),Lh=(e,t,n,o)=>`sdfBeyond(dot(${e} - ${t}.xyz, ${e} - ${t}.xyz), ${t}.w + ${n} + ${o})`,Uf=(e,t,n,o)=>{const[a,s]=[`-distances[${o}]`,t==="near"?`min(distances[${o}], reach)`:`distances[${o}]`];return typeof n=="boolean"?n?a:s:e.pick(n,a,s)},Km=(e,t,n,o)=>[`distances[${o}] = sqrt(dot(points[0] - ${t}.xyz, points[0] - ${t}.xyz)) - ${t}.w - ${n};`,`otherDistances[${o}] = sqrt(dot(others[0] - ${t}.xyz, others[0] - ${t}.xyz)) - ${t}.w - ${n};`,`grads[${o}] = ${e.construct("vec3",["0.0","0.0","0.0"])};`,`ids[${o}] = 0.0;`],ax={false:["sdfDistance","f32"],true:["sdfSurface","SdfSurface"],near:["sdfNear","SdfNear"]},Ym=(e,t)=>[`return ${t==="near"?e.construct("SdfNear",[e.construct("vec4",["distances[0]","grads[0].x","grads[0].y","grads[0].z"]),"ids[0]",e.pick("pair","otherDistances[0]","distances[0]")]):t?e.construct("SdfSurface",["colours[0]","ids[0]","props[0]"]):"distances[0]"};`],Qm=(e,t,n,o="")=>{const[a,s]=ax[t];return e.define(`${a}${o}`,t==="near"?[["p","vec3"],["pOther","vec3"],["reach","f32"]]:[["p","vec3"]],s,n.map(r=>`  ${r}`))},sx=(e,t)=>{const n=Xe[e].kind,o=n==="combine"?[e,`${e}Share`]:[e];return t?[...o,...{combine:[`${e}Weights`],warp:[`${e}Along`],shape:[`${e}Gradient`],modify:[`${e}Weight`]}[n]]:o};function Zm(e,t,n,{cells:o,count:a,gradient:s}){const r=[...n].flatMap(i=>sx(i,s));return[...e.texels("sdfProgram",bc),...o?[Zb(e.language),e.global("f32","sdfFloor")]:[],e.struct("SdfSurface",[["colour","vec4"],["id","f32"],["props","vec4"]]),...s?[e.struct("SdfNear",[["near","vec4"],["id","f32"],["other","f32"]])]:[],...a?[e.global("f32","sdfNodes")]:[],e.define("sdfBeyond",[["dd","f32"],["e","f32"]],"bool",["return e <= 0.0 || dd >= e * e;"]),...Wm(t,r)]}function rx(e,t,n){const o=[...n].filter(s=>Xe[s]),a=o.flatMap(s=>Xe[s].kind==="combine"?[s,`${s}Share`]:[s]);return{code:[...Wm(t,a),Jm(e,o)].join(`
+`),dispatch:s=>e.choose(`${e.int("h.x")}`,o.map(r=>[Xe[r].code,q0(e,r,{pc:s,a:e.int("h.y"),b:e.int("h.z"),c:"h.w"},!1)]))}}const Jm=(e,t)=>e.define("sdfLength",[["op","i32"]],"i32",[...e.choose("op",t.map(n=>[Xe[n].code,[`return ${ci(n)};`]])),"  return 0;"]),ev=e=>Object.assign({},...e.map(t=>t.FUNCTIONS)),tv=e=>e?[!1,!0,"near"]:[!1,!0];function P0(e,t,n,{cells:o=!1,count:a=!1,gradient:s=!1,subgroups:r=!1}={}){const i=[...n].filter(v=>Xe[v]),l=ev(t),c=v=>v==="near"?e.pick(`op == ${Wn}`,Yr("sphere","h.w","reach",v),Yr("sphere","h.w",Uf(e,v,`op == ${no}`,"a"),v)):`(op != ${Wn} && ${Yr("sphere","h.w",Uf(e,v,`op == ${no}`,"a"),v)})`,d=v=>v==="near"?[`  if (op == ${Wn}) {`,...Km(e,"sphere","h.w","a").map(m=>`    ${m}`),"  }"]:[],u=v=>e.choose("op",i.map(m=>[Xe[m].code,q0(e,m,{pc:"pc",a:"a",b:"b",c:"h.w"},v,a,l)])),p=v=>e.until("pc >= end",[e.declare(!1,"h","vec4","sdfTexel(pc)"),e.declare(!1,"op","i32",e.int("h.x")),e.declare(!1,"a","i32",e.int("h.y")),e.declare(!1,"b","i32",e.int("h.z")),`if (op == ${Za} || op == ${no} || op == ${Wn}) {`,`  ${e.declare(!1,"sphere","vec4","sdfTexel(pc + 1)")}`,`  pc = pc + ${Bn};`,...r?[`  ${e.declare(!1,"passes","bool",`pc < until || ${c(v)}`)}`,"  if (passes && pc >= until) {",...d(v).map(m=>`  ${m}`),"    until = pc + b;","  }","  if (subgroupAll(passes)) { pc = pc + b; continue; }"]:[`  if (${c(v)}) {`,...d(v),"    pc = pc + b;","    continue;","  }"],"  continue;","}","if (op < 0) { break; }",...r?["if (pc >= until) {",...u(v).map(m=>`  ${m}`),"}"]:u(v),`pc = pc + 1 + ${e.call("sdfLength",["op"])};`]),f=v=>[e.declare(!1,"list","i32",e.pick("cell.record < 0","0",e.int("sdfCellTexel(max(cell.record, 0)).y"))),...e.until("r >= count",[e.declare(!1,"start","i32","sdfEntry(list + r)"),e.declare(!1,"end","i32","sdfEntry(list + r + 1)"),"r = r + 2;","if (end == 0) {","  if (start >= pc) {",`    ${e.declare(!1,"h","vec4","sdfTexel(start)")}`,`    distances[${e.int("h.y")}] = ${e.float(id)};`,`    pc = start + ${Bn} + ${e.int("h.z")};`,"  }","  continue;","}","pc = max(pc, start);",...p(v)])],h=v=>[...o?Xm(e,v):[],...Hm(e,v),e.declare(!0,"pc","i32",e.int("0")),...r?[e.declare(!0,"until","i32",e.int("0"))]:[],...o?[e.declare(!0,"r","i32",e.int("0")),...f(v)]:[e.declare(!1,"end","i32",e.int("1 << 30")),...p(v)],...Ym(e,v)];return[...Zm(e,t,i,{cells:o,count:a,gradient:s}),Jm(e,i),...tv(s).map(v=>Qm(e,v,h(v)))].join(`
+`)}const ix=/\b(points|distances|colours|props|ids)\[(\d+)\]/g,jh={points:"vec3",distances:"f32",colours:"vec4",props:"vec4",ids:"f32"};function lx(e,t){const n=["points[0] = p;",...t].map(s=>s.replace(ix,"$1_$2")),o=new Set(n.join(`
+`).match(/\b(points|distances|colours|props|ids)_\d+\b/g)),a=s=>s==="f32"?"0.0":e.construct(s,["0.0"]);return[...[...o].map(s=>e.declare(!0,s,jh[s.split("_")[0]],a(jh[s.split("_")[0]]))),...n]}function $0(e,t,n,{cells:o=!1,count:a=!1,gradient:s=!1,name:r="",shared:i=void 0,skips:l=!0,scalars:c=!1}={}){const d=n.texels,u=ev(t),p=new Set,f=(g,b,w)=>{const z=[];for(;g<b;){const[y,T,A,P]=d.subarray(4*g,4*g+4);if(y===Za||y===no||y===Wn){const M=g+Bn+A,x=f(g+Bn,M,w).map($=>`  ${$}`),E=`sdfTexel(${g+1})`,S=`sdfTexel(${g}).w`;y===Wn&&w==="near"?z.push(`if (${Yr(E,S,"reach",w)}) {`,...Km(e,E,S,T).map($=>`  ${$}`),"} else {",...x,"}"):y===Wn||!l?z.push(...x):z.push(`if (!(${Yr(E,S,Uf(e,w,y===no,T),w)})) {`,...x,"}"),g=M;continue}const _=ld[y];p.add(_);const C={pc:g,a:T,b:A,c:Xe[_].kind==="combine"?`sdfTexel(${g}).w`:P};z.push("{",...q0(e,_,C,w,a,u).map(M=>`  ${M}`),"}"),g+=1+ci(_)}return z},h=g=>{const b=[...f(0,n.length,g),...Ym(e,g)],w=c&&g!=="near"?lx(e,b):[...Hm(e,g),...b];return[...o?Xm(e,g):[],...w]},v=tv(s).map(g=>Qm(e,g,h(g),r)),m=i===void 0?p:i&&new Set([...i].filter(g=>Xe[g]));return[...m?Zm(e,t,m,{cells:o,count:a,gradient:s}):[],...v].join(`
+`)}const cx=new Set("alias break case const continue continuing default discard else enable false fn for if let loop override return struct switch true var while select step mix in out inout uniform float int uint bool vec2 vec3 vec4 mat2 mat3 mat4 sampler2D texture sample input output main lowp mediump highp precision flat smooth centroid invariant layout attribute varying f32 i32 u32 vec2f vec3f vec4f mod active filter common partition".split(" ")),Jo=e=>cx.has(e)?`${e}_`:e,jc=e=>{const t=String(e);return/[.e]/.test(t)?t.includes("e")&&!t.includes(".")?t.replace("e",".0e"):t:`${t}.0`},zo={f32:"float",bool:"bool",vec2:"vec2",vec3:"vec3",vec4:"vec4",mat4:"mat4",i32:"int"},I0={language:"glsl",type:e=>zo[e],ident:Jo,float:jc,constant:(e,t)=>`const float ${Jo(e)} = ${jc(t)};`,declare:(e,t,n,o)=>`${zo[n]??n} ${Jo(t)} = ${o};`,pick:(e,t,n)=>`(${e} ? ${t} : ${n})`,construct:(e,t)=>`${zo[e]??e}(${t.join(", ")})`,call:(e,t)=>`${e}(${t.join(", ")})`,fn:(e,t)=>`${zo[e.returns]} ${Jo(e.name)}(${e.params.map(n=>`${zo[n.type]} ${Jo(n.name)}`).join(", ")}) {
+${t(e.node.body.body,1).join(`
+`)}
+}`,define:(e,t,n,o)=>`${zo[n]??n} ${e}(${t.map(([a,s])=>`${zo[s]??s} ${a}`).join(", ")}) {
+${o.join(`
+`)}
+}`,global:(e,t)=>`${zo[e]} ${t};`,int:e=>`int(${e})`,array:(e,t,n)=>`${zo[e]} ${t}[${n}];`,struct:(e,t)=>`struct ${e} { ${t.map(([n,o])=>`${zo[o]} ${n};`).join(" ")} };`,until:(e,t)=>[`while (!(${e})) {`,...t.map(n=>`  ${n}`),"}"],choose:(e,t)=>[`switch (${e}) {`,...t.flatMap(([n,o])=>[`  case ${n}: {`,...o.map(a=>`    ${a}`),"    break;","  }"]),"  default: break;","}"],texels:(e,t)=>[`uniform highp sampler2D ${e};`,`vec4 sdfTexel(int i) { return texelFetch(${e}, ivec2(i % ${t}, i / ${t}), 0); }`],loop:(e,t,n,o,a)=>`for (${zo[t]} ${e} = ${n}; ${o}; ${a})`},To={f32:"f32",bool:"bool",vec2:"vec2f",vec3:"vec3f",vec4:"vec4f",mat4:"mat4x4f",i32:"i32"},oi={language:"wgsl",type:e=>To[e],ident:Jo,float:jc,constant:(e,t)=>`const ${Jo(e)}: f32 = ${jc(t)};`,declare:(e,t,n,o)=>`${e?"var":"let"} ${Jo(t)}: ${To[n]??n} = ${o};`,pick:(e,t,n)=>`select(${n}, ${t}, ${e})`,construct:(e,t)=>`${To[e]??e}(${t.join(", ")})`,call:(e,t)=>`${e}(${t.join(", ")})`,fn:(e,t)=>`fn ${Jo(e.name)}(${e.params.map(n=>`${Jo(n.name)}: ${To[n.type]}`).join(", ")}) -> ${To[e.returns]} {
+${t(e.node.body.body,1).join(`
+`)}
+}`,define:(e,t,n,o)=>`fn ${e}(${t.map(([a,s])=>`${a}: ${To[s]??s}`).join(", ")}) -> ${To[n]??n} {
+${o.join(`
+`)}
+}`,global:(e,t)=>`var<private> ${t}: ${To[e]};`,int:e=>`i32(${e})`,array:(e,t,n)=>`var ${t}: array<${To[e]}, ${n}>;`,struct:(e,t)=>`struct ${e} { ${t.map(([n,o])=>`${n}: ${To[o]}`).join(", ")} }`,until:(e,t)=>["loop {",`  if (${e}) { break; }`,...t.map(n=>`  ${n}`),"}"],choose:(e,t)=>[`switch (${e}) {`,...t.flatMap(([n,o])=>[`  case ${n}: {`,...o.map(a=>`    ${a}`),"  }"]),"  default: {}","}"],texels:(e,t)=>[`fn sdfTexel(i: i32) -> vec4f { return textureLoad(${e}, vec2i(i % ${t}, i / ${t}), 0); }`],loop:(e,t,n,o,a)=>`for (var ${e}: ${To[t]} = ${n}; ${o}; ${a})`},dx="",ux={sdBunny:{code:`float sdBunny(vec3 p) {
+  if (dot(p, p) > 1.0) {
+    return length(p) - 0.8;
+  }
+  vec4 q = vec4(p, 1.0);
+  vec4 f00 = sin(mat4(-3.02, 1.95, -3.42, -0.6, 3.08, 0.85, -2.25, -0.24, -0.29, 1.16, -3.74, 2.89, -0.71, 4.5, -3.24, -3.5) * q);
+  vec4 f01 = sin(mat4(-0.4, -3.61, 3.23, -0.14, -0.36, 3.64, -3.91, 2.66, 2.9, -0.54, -2.75, 2.71, 7.02, -5.41, -1.12, -7.41) * q);
+  vec4 f02 = sin(mat4(-1.77, -1.28, -4.29, -3.2, -3.49, -2.81, -0.64, 2.79, 3.15, 2.14, -3.85, 1.83, -2.07, 4.49, 5.33, -2.17) * q);
+  vec4 f03 = sin(mat4(-0.49, 0.68, 3.05, 0.42, -2.87, 0.78, 3.78, -3.41, -2.65, 0.33, 0.07, -0.64, -3.24, -5.9, 1.14, -4.71) * q);
+  vec4 f10 = sin(mat4(-0.34, 0.06, -0.59, -0.76, 0.1, -0.19, -0.12, 0.44, 0.64, -0.02, -0.26, 0.15, -0.16, 0.21, 0.91, 0.15) * f00 + mat4(0.01, 0.54, -0.77, 0.11, 0.06, -0.14, 0.43, 0.51, -0.18, 0.08, 0.39, 0.2, 0.33, -0.49, -0.1, 0.19) * f01 + mat4(0.27, 0.22, 0.43, 0.53, 0.18, -0.17, 0.23, -0.64, -0.14, 0.02, -0.1, 0.16, -0.13, -0.06, -0.04, -0.36) * f02 + mat4(-0.13, 0.29, -0.29, 0.08, 1.13, 0.02, -0.83, 0.32, -0.32, 0.04, -0.31, -0.16, 0.14, -0.03, -0.2, 0.39) * f03 + vec4(0.73, -4.28, -1.56, -1.8)) + f00;
+  vec4 f11 = sin(mat4(-1.11, 0.55, -0.12, -1.0, 0.16, 0.15, -0.3, 0.31, -0.01, 0.01, 0.31, -0.42, -0.29, 0.38, -0.04, 0.71) * f00 + mat4(0.96, -0.02, 0.86, 0.52, -0.14, 0.6, 0.44, 0.43, 0.02, -0.15, -0.49, -0.05, -0.06, -0.25, -0.03, -0.22) * f01 + mat4(0.52, 0.44, -0.05, -0.11, -0.56, -0.1, -0.61, -0.4, -0.04, 0.55, 0.32, -0.07, -0.02, 0.28, 0.26, -0.49) * f02 + mat4(0.02, -0.32, 0.06, -0.17, -0.59, 0.0, -0.24, 0.6, -0.06, 0.13, -0.21, -0.27, -0.12, -0.14, 0.58, -0.55) * f03 + vec4(-2.24, -3.48, -0.8, 1.41)) + f01;
+  vec4 f12 = sin(mat4(0.44, -0.06, -0.79, -0.46, 0.05, -0.6, 0.3, 0.36, 0.35, 0.12, 0.02, 0.12, 0.4, -0.26, 0.63, -0.21) * f00 + mat4(-0.48, 0.43, -0.73, -0.4, 0.11, -0.01, 0.71, 0.05, -0.25, 0.25, -0.28, -0.2, 0.32, -0.02, -0.84, 0.16) * f01 + mat4(0.39, -0.07, 0.9, 0.36, -0.38, -0.27, -1.86, -0.39, 0.48, -0.2, -0.05, 0.1, -0.0, -0.21, 0.29, 0.63) * f02 + mat4(0.46, -0.32, 0.06, 0.09, 0.72, -0.47, 0.81, 0.78, 0.9, 0.02, -0.21, 0.08, -0.16, 0.22, 0.32, -0.13) * f03 + vec4(3.38, 1.2, 0.84, 1.41)) + f02;
+  vec4 f13 = sin(mat4(-0.41, -0.24, -0.71, -0.25, -0.24, -0.75, -0.09, 0.02, -0.27, -0.42, 0.02, 0.03, -0.01, 0.51, -0.12, -1.24) * f00 + mat4(0.64, 0.31, -1.36, 0.61, -0.34, 0.11, 0.14, 0.79, 0.22, -0.16, -0.29, -0.7, 0.02, -0.37, 0.49, 0.39) * f01 + mat4(0.79, 0.47, 0.54, -0.47, -1.13, -0.35, -1.03, -0.22, -0.67, -0.26, 0.1, 0.21, -0.07, -0.73, -0.11, 0.72) * f02 + mat4(0.43, -0.23, 0.13, 0.09, 1.38, -0.63, 1.57, -0.2, 0.39, -0.14, 0.42, 0.13, -0.57, -0.08, -0.21, 0.21) * f03 + vec4(-0.34, -3.28, 0.43, -0.52)) + f03;
+  vec4 f20 = sin(mat4(-0.72, 0.23, -0.89, 0.52, 0.38, 0.19, -0.16, -0.88, 0.26, -0.37, 0.09, 0.63, 0.29, -0.72, 0.3, -0.95) * f10 + mat4(-0.22, -0.51, -0.42, -0.73, -0.32, 0.0, -1.03, 1.17, -0.2, -0.03, -0.13, -0.16, -0.41, 0.09, 0.36, -0.84) * f11 + mat4(-0.21, 0.01, 0.33, 0.47, 0.05, 0.2, -0.44, -1.04, 0.13, 0.12, -0.13, 0.31, 0.01, -0.34, 0.41, -0.34) * f12 + mat4(-0.13, -0.06, -0.39, -0.22, 0.48, 0.25, 0.24, -0.97, -0.34, 0.14, 0.42, -0.0, -0.44, 0.05, 0.09, -0.95) * f13 + vec4(0.48, 0.87, -0.87, -2.06)) / 1.4 + f10;
+  vec4 f21 = sin(mat4(-0.27, 0.29, -0.21, 0.15, 0.34, -0.23, 0.85, -0.09, -1.15, -0.24, -0.05, -0.25, -0.12, -0.73, -0.17, -0.37) * f10 + mat4(-1.11, 0.35, -0.93, -0.06, -0.79, -0.03, -0.46, -0.37, 0.6, -0.37, -0.14, 0.45, -0.03, -0.21, 0.02, 0.59) * f11 + mat4(-0.92, -0.17, -0.58, -0.18, 0.58, 0.6, 0.83, -1.04, -0.8, -0.16, 0.23, -0.11, 0.08, 0.16, 0.76, 0.61) * f12 + mat4(0.29, 0.45, 0.3, 0.39, -0.91, 0.66, -0.35, -0.35, 0.21, 0.16, -0.54, -0.63, 1.1, -0.38, 0.2, 0.15) * f13 + vec4(-1.72, -0.14, 1.92, 2.08)) / 1.4 + f11;
+  vec4 f22 = sin(mat4(1.0, 0.66, 1.3, -0.51, 0.88, 0.25, -0.67, 0.03, -0.68, -0.08, -0.12, -0.14, 0.46, 1.15, 0.38, -0.1) * f10 + mat4(0.51, -0.57, 0.41, -0.09, 0.68, -0.5, -0.04, -1.01, 0.2, 0.44, -0.6, 0.46, -0.09, -0.37, -1.3, 0.04) * f11 + mat4(0.14, 0.29, -0.45, -0.06, -0.65, 0.33, -0.37, -0.95, 0.71, -0.07, 1.0, -0.6, -1.68, -0.2, -0.0, -0.7) * f12 + mat4(-0.31, 0.69, 0.56, 0.13, 0.95, 0.36, 0.56, 0.59, -0.63, 0.52, -0.3, 0.17, 1.23, 0.72, 0.95, 0.75) * f13 + vec4(-0.9, -3.26, -0.44, -3.11)) / 1.4 + f12;
+  vec4 f23 = sin(mat4(0.51, -0.98, -0.28, 0.16, -0.22, -0.17, -1.03, 0.22, 0.7, -0.15, 0.12, 0.43, 0.78, 0.67, -0.85, -0.25) * f10 + mat4(0.81, 0.6, -0.89, 0.61, -1.03, -0.33, 0.6, -0.11, -0.06, 0.01, -0.02, -0.44, 0.73, 0.69, 1.02, 0.62) * f11 + mat4(-0.1, 0.52, 0.8, -0.65, 0.4, -0.75, 0.47, 1.56, 0.03, 0.05, 0.08, 0.31, -0.03, 0.22, -1.63, 0.07) * f12 + mat4(-0.18, -0.07, -1.22, 0.48, -0.01, 0.56, 0.07, 0.15, 0.24, 0.25, -0.09, -0.54, 0.23, -0.08, 0.2, 0.36) * f13 + vec4(-1.11, -4.28, 1.02, -0.23)) / 1.4 + f13;
+  return dot(f20, vec4(0.09, 0.12, -0.07, -0.03)) + dot(f21, vec4(-0.04, 0.07, -0.08, 0.05)) + dot(f22, vec4(-0.01, 0.06, -0.02, 0.07)) + dot(f23, vec4(-0.05, 0.07, 0.03, 0.04)) - 0.16;
+}`,uses:[]}},fx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:dx,FUNCTIONS:ux},Symbol.toStringTag,{value:"Module"})),hx="",px={opUnion:{code:`float opUnion(float d1, float d2) {
+  return min(d1, d2);
+}`,uses:[]},opSubtract:{code:`float opSubtract(float d1, float d2) {
+  return max(d1, -d2);
+}`,uses:[]},opIntersect:{code:`float opIntersect(float d1, float d2) {
+  return max(d1, d2);
+}`,uses:[]},opChamferUnion:{code:`float opChamferUnion(float d1, float d2, float r) {
+  return min(min(d1, d2), (d1 - r + d2) * 0.5);
+}`,uses:[]},opChamferSubtract:{code:`float opChamferSubtract(float d1, float d2, float r) {
+  return max(max(d1, -d2), (d1 + r - d2) * 0.5);
+}`,uses:[]},opChamferIntersect:{code:`float opChamferIntersect(float d1, float d2, float r) {
+  return max(max(d1, d2), (d1 + r + d2) * 0.5);
+}`,uses:[]},blend:{code:`float blend(float gap, float k) {
+  float h = max(k - abs(gap), 0.0);
+  return h * h * 0.25 / max(k, 1.0e-30);
+}`,uses:[]},opSmoothUnion:{code:`float opSmoothUnion(float d1, float d2, float k) {
+  return min(d1, d2) - blend(d1 - d2, k);
+}`,uses:["blend"]},opSmoothSubtract:{code:`float opSmoothSubtract(float d1, float d2, float k) {
+  return max(d1, -d2) + blend(d1 + d2, k);
+}`,uses:["blend"]},opSmoothIntersect:{code:`float opSmoothIntersect(float d1, float d2, float k) {
+  return max(d1, d2) + blend(d1 - d2, k);
+}`,uses:["blend"]},opDisplace:{code:`float opDisplace(float d1, float d2) {
+  return d1 + d2;
+}`,uses:[]},opUnionShare:{code:`float opUnionShare(float d1, float d2, float k) {
+  return (d1 < d2 ? 1.0 : 0.0);
+}`,uses:[]},opSubtractShare:{code:`float opSubtractShare(float d1, float d2, float k) {
+  return 1.0;
+}`,uses:[]},opIntersectShare:{code:`float opIntersectShare(float d1, float d2, float k) {
+  return (d1 > d2 ? 1.0 : 0.0);
+}`,uses:[]},opSmoothUnionShare:{code:`float opSmoothUnionShare(float d1, float d2, float k) {
+  return clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opSmoothSubtractShare:{code:`float opSmoothSubtractShare(float d1, float d2, float k) {
+  return 1.0;
+}`,uses:[]},opSmoothIntersectShare:{code:`float opSmoothIntersectShare(float d1, float d2, float k) {
+  return clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opChamferUnionShare:{code:`float opChamferUnionShare(float d1, float d2, float k) {
+  return (d1 < d2 ? 1.0 : 0.0);
+}`,uses:[]},opChamferSubtractShare:{code:`float opChamferSubtractShare(float d1, float d2, float k) {
+  return 1.0;
+}`,uses:[]},opChamferIntersectShare:{code:`float opChamferIntersectShare(float d1, float d2, float k) {
+  return (d1 > d2 ? 1.0 : 0.0);
+}`,uses:[]},opDisplaceShare:{code:`float opDisplaceShare(float d1, float d2, float k) {
+  return 1.0;
+}`,uses:[]}},mx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:hx,FUNCTIONS:px},Symbol.toStringTag,{value:"Module"})),vx="",gx={sdLpBox:{code:`float sdLpBox(vec3 p, vec3 b, vec4 r, vec2 e) {
+  vec2 rx = (p.x > 0.0 ? r.xy : r.zw);
+  float k = (p.z > 0.0 ? rx.x : rx.y);
+  vec2 q = abs(p.xz) - b.xz + k;
+  float d = min(max(q.x, q.y), 0.0) + length(max(q, vec2(0.0))) - k;
+  float er = (p.y > 0.0 ? e.x : e.y);
+  vec2 w = vec2(d + er, abs(p.y) - (b.y - er));
+  return min(max(w.x, w.y), 0.0) + length(max(w, vec2(0.0))) - er;
+}`,uses:[]},sdLpCone:{code:`float sdLpCone(vec3 p, float r, float h) {
+  vec2 w = vec2(length(p.xz) - r, p.y + h);
+  vec2 e = vec2(-r, 2.0 * h);
+  vec2 q = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+  float d = length(q);
+  if (max(q.x, q.y) > 0.0) {
+    return d;
+  }
+  return -min(d, w.y);
+}`,uses:[]},opScSmoothUnion:{code:`float opScSmoothUnion(float d1, float d2, float k) {
+  float h = max(k - abs(d1 - d2), 0.0) / k;
+  return (min(d1, d2) - h * h * h * k * (1.0 / 6.0)) / max(1.0, k);
+}`,uses:[]},opScSmoothIntersect:{code:`float opScSmoothIntersect(float d1, float d2, float k) {
+  return -opScSmoothUnion(-d1, -d2, k);
+}`,uses:["opScSmoothUnion"]},opScSmoothSubtract:{code:`float opScSmoothSubtract(float d1, float d2, float k) {
+  return -opScSmoothUnion(-d1, d2, k);
+}`,uses:["opScSmoothUnion"]},opScSmoothUnionShare:{code:`float opScSmoothUnionShare(float d1, float d2, float k) {
+  return clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opScSmoothIntersectShare:{code:`float opScSmoothIntersectShare(float d1, float d2, float k) {
+  return clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opScSmoothSubtractShare:{code:`float opScSmoothSubtractShare(float d1, float d2, float k) {
+  return 1.0;
+}`,uses:[]},polarAngle:{code:`float polarAngle(float x, float y, float r) {
+  float a = (r > 0.0 ? acos(clamp(x / r, -1.0, 1.0)) : 0.0);
+  return (y < 0.0 ? 2.0 * 3.14159 - a : a);
+}`,uses:[]},polarFold:{code:`vec2 polarFold(vec2 q) {
+  float r = length(q);
+  float a = polarAngle(q.x, q.y, r);
+  float m = a - 1.0472 * floor(a / 1.0472);
+  float f = (m > 0.5 * 1.0472 ? 1.0472 - m : m);
+  return vec2(r * cos(f), r * sin(f));
+}`,uses:["polarAngle"]},opScPolarFold:{code:`vec3 opScPolarFold(vec3 p) {
+  return vec3(polarFold(p.xy), p.z);
+}`,uses:["polarFold"]},opScWaveZ:{code:`vec3 opScWaveZ(vec3 p, float o, float f, float a) {
+  return vec3(p.x, p.y, p.z - sin((p.y + o) * f) * a);
+}`,uses:[]},sdScWave:{code:`float sdScWave(vec3 p, float r, float a, float f, float ph) {
+  return length(p.xz) - r - sin(p.y * f + ph) * a;
+}`,uses:[]},sdScWaveShell:{code:`float sdScWaveShell(vec3 p, float r, float a, float f, float ph, float t) {
+  return abs(sdScWave(p, r, a, f, ph)) - t;
+}`,uses:["sdScWave"]},box2:{code:`float box2(vec2 q, vec2 c, vec2 d) {
+  vec2 w = abs(q - c) - d;
+  return length(max(w, vec2(0.0, 0.0))) + min(max(w.x, w.y), 0.0);
+}`,uses:[]},sdScCylinders:{code:`float sdScCylinders(vec3 p, vec3 a, vec3 axis, float l, float ri, float re, float e) {
+  vec3 n = p - a;
+  float y = abs(dot(axis, n));
+  float x = sqrt(dot(n, n) - y * y);
+  vec2 q = vec2(x, y);
+  return min(box2(q, vec2(0.0, 0.0), vec2(ri, l)), box2(q, vec2(0.0, l - e / 2.0), vec2(re, e / 2.0)));
+}`,uses:["box2"]},sdScTubular:{code:`float sdScTubular(vec3 p, vec3 a, vec3 axis, float mr, float ht, float l) {
+  vec3 q = p - a;
+  float t = dot(q, axis);
+  float s = (t > l / 2.0 ? t - l : -t);
+  float y = abs(length(q - axis * t) - mr) - ht;
+  if (s > 0.0) {
+    return sqrt(s * s + max(y, 0.0) * max(y, 0.0));
+  }
+  return max(y, s);
+}`,uses:[]},extrudeZ:{code:`float extrudeZ(float d, float z, float z0, float h) {
+  float s = z - z0;
+  if (s <= 0.0) {
+    return length(vec2(s, max(d, 0.0)));
+  }
+  if (s >= h) {
+    return length(vec2(s - h, max(d, 0.0)));
+  }
+  return max(d, max(-s, s - h));
+}`,uses:[]},sdScHub:{code:`float sdScHub(vec3 p, float z0, float h, float R, vec2 c, float r, float k) {
+  vec2 q = p.xy;
+  float d = opScSmoothUnion(length(q) - R, length(polarFold(q) - c) - r, k);
+  return extrudeZ(d, p.z, z0, h);
+}`,uses:["polarFold","opScSmoothUnion","extrudeZ"]},triangle2:{code:`float triangle2(vec2 q, vec2 a, vec2 b, vec2 c) {
+  vec2 ab = b - a;
+  vec2 ap = q - a;
+  vec2 bc = c - b;
+  vec2 bp = q - b;
+  vec2 ca = a - c;
+  vec2 cp = q - c;
+  float nab = dot(vec2(ab.y, -ab.x), ap);
+  float nbc = dot(vec2(bc.y, -bc.x), bp);
+  float nca = dot(vec2(ca.y, -ca.x), cp);
+  if (nab > 0.0 || nbc > 0.0 || nca > 0.0) {
+    float dab = distance(ab * clamp(dot(ab, ap) / dot(ab, ab), 0.0, 1.0), ap);
+    float dbc = distance(bc * clamp(dot(bc, bp) / dot(bc, bc), 0.0, 1.0), bp);
+    float dca = distance(ca * clamp(dot(ca, cp) / dot(ca, ca), 0.0, 1.0), cp);
+    return min(min(dab, dbc), dca);
+  }
+  return max(max(nab / length(ab), nbc / length(bc)), nca / length(ca));
+}`,uses:[]},sdScTriangleExtrusion:{code:`float sdScTriangleExtrusion(vec3 p, vec2 a, vec2 b, vec2 c, float z0, float h, float g) {
+  return extrudeZ(triangle2(p.xy, a, b, c), p.z, z0, h) - g;
+}`,uses:["triangle2","extrudeZ"]}},yx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:vx,FUNCTIONS:gx},Symbol.toStringTag,{value:"Module"})),bx="",xx={sdSphere:{code:`float sdSphere(vec3 p, float r) {
+  return length(p) - r;
+}`,uses:[]},sdEllipsoid:{code:`float sdEllipsoid(vec3 p, vec3 r) {
+  float k0 = length(p / r);
+  float k1 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / k1;
+}`,uses:[]},sdBox:{code:`float sdBox(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  return length(max(q, vec3(0.0))) + min(max(q.x, max(q.y, q.z)), 0.0);
+}`,uses:[]},sdRoundBox:{code:`float sdRoundBox(vec3 p, vec3 b, float r) {
+  return sdBox(p, b) - r;
+}`,uses:["sdBox"]},sdTaperedBox:{code:`float sdTaperedBox(vec3 p, vec2 b1, vec2 b2, vec2 o, float h, float r) {
+  vec4 b = vec4(b1.x, b1.x, b1.y, b1.y);
+  vec4 k = (vec4(b2.x, b2.x, b2.y, b2.y) + vec4(-o.x, o.x, -o.y, o.y) - b) / h;
+  vec4 k2 = k * k;
+  vec4 n = vec4(1.0) / sqrt(vec4(1.0) + k2);
+  vec4 e = vec4(1.0) / (vec4(1.0) + vec4(k2.x, k2.x, k2.y, k2.y) + vec4(k2.z, k2.w, k2.z, k2.w));
+  vec4 q0 = vec4(-p.x, p.x, -p.z, p.z) - b;
+  vec4 q = q0 - k * p.y;
+  vec4 v = q * n;
+  float x = max(v.x, v.y);
+  float y = max(v.z, v.w);
+  float side = max(x, y);
+  float cap = max(-p.y, p.y - h);
+  float d = max(side, cap);
+  if (d <= 0.0) {
+    return d - r;
+  }
+  if (side >= cap) {
+    bool axisX = x >= y;
+    vec2 vv = (axisX ? v.xy : v.zw);
+    vec2 kk = (axisX ? k.xy : k.zw);
+    vec2 nn = (axisX ? n.xy : n.zw);
+    float dz = side * ((vv.x >= vv.y ? kk.x * nn.x : kk.y * nn.y));
+    float z = p.y + dz;
+    vec2 other = ((axisX ? q.zw : q.xy)) - ((axisX ? k.zw : k.xy)) * dz;
+    if (z >= 0.0 && z <= h && max(other.x, other.y) <= 0.0) {
+      return d - r;
+    }
+  } else {
+    float z = (p.y < 0.0 ? 0.0 : h);
+    vec4 c = q0 - k * z;
+    if (max(max(c.x, c.y), max(c.z, c.w)) <= 0.0) {
+      return d - r;
+    }
+  }
+  vec4 q1 = q0 - k * h;
+  vec2 c0 = max(max(q0.xz, q0.yw), vec2(0.0));
+  vec2 c1 = max(max(q1.xz, q1.yw), vec2(0.0));
+  float z1 = p.y - h;
+  float d2 = min(dot(c0, c0) + p.y * p.y, dot(c1, c1) + z1 * z1);
+  vec4 u = vec4(k.x, k.x, k.y, k.y);
+  vec4 w = vec4(k.z, k.w, k.z, k.w);
+  vec4 a0 = vec4(q0.x, q0.x, q0.y, q0.y);
+  vec4 b0 = vec4(q0.z, q0.w, q0.z, q0.w);
+  vec4 t = clamp((a0 * u + b0 * w + p.y) * e, vec4(0.0), vec4(h));
+  vec4 ea = a0 - u * t;
+  vec4 eb = b0 - w * t;
+  vec4 et = t - p.y;
+  vec4 l = ea * ea + eb * eb + et * et;
+  return sqrt(min(d2, min(min(l.x, l.y), min(l.z, l.w)))) - r;
+}`,uses:[]},sdBoxFrame:{code:`float sdBoxFrame(vec3 p, vec3 b, float e) {
+  vec3 q = abs(p) - b;
+  vec3 w = abs(q + e) - e;
+  return min(min(length(max(vec3(q.x, w.y, w.z), vec3(0.0))) + min(max(q.x, max(w.y, w.z)), 0.0), length(max(vec3(w.x, q.y, w.z), vec3(0.0))) + min(max(w.x, max(q.y, w.z)), 0.0)), length(max(vec3(w.x, w.y, q.z), vec3(0.0))) + min(max(w.x, max(w.y, q.z)), 0.0));
+}`,uses:[]},sdGyroid:{code:`float sdGyroid(vec3 p, float h) {
+  return abs(dot(sin(p), cos(p.zxy))) - h;
+}`,uses:[]},sdTorus:{code:`float sdTorus(vec3 p, float R, float r) {
+  return length(vec2(length(p.xz) - R, p.y)) - r;
+}`,uses:[]},sdCappedTorus:{code:`float sdCappedTorus(vec3 p, float R, float r, vec2 sincos) {
+  vec3 q = vec3(abs(p.x), p.y, p.z);
+  float k = (sincos.y * q.x > sincos.x * q.y ? dot(q.xy, sincos) : length(q.xy));
+  return sqrt(dot(q, q) + R * R - 2.0 * R * k) - r;
+}`,uses:[]},sdLink:{code:`float sdLink(vec3 p, float R, float r, float le) {
+  vec3 q = vec3(p.x, max(abs(p.y) - le, 0.0), p.z);
+  return length(vec2(length(q.xy) - R, q.z)) - r;
+}`,uses:[]},sdCapsule:{code:`float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a;
+  vec3 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}`,uses:[]},sdVerticalCapsule:{code:`float sdVerticalCapsule(vec3 p, float h, float r) {
+  return length(vec3(p.x, p.y - clamp(p.y, 0.0, h), p.z)) - r;
+}`,uses:[]},sdCylinder:{code:`float sdCylinder(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 ba = b - a;
+  vec3 pa = p - a;
+  float baba = dot(ba, ba);
+  float paba = dot(pa, ba);
+  float x = length(pa * baba - ba * paba) - r * baba;
+  float y = abs(paba - baba * 0.5) - baba * 0.5;
+  float x2 = x * x;
+  float y2 = y * y * baba;
+  float d = (max(x, y) < 0.0 ? -min(x2, y2) : x2 * step(0.0, x) + y2 * step(0.0, y));
+  return sign(d) * sqrt(abs(d)) / baba;
+}`,uses:[]},sdVerticalCylinder:{code:`float sdVerticalCylinder(vec3 p, float h, float r) {
+  vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2(0.0)));
+}`,uses:[]},sdRoundedCylinder:{code:`float sdRoundedCylinder(vec3 p, float h, float r, float re) {
+  vec2 d = vec2(length(p.xz) - 2.0 * r + re, abs(p.y) - h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2(0.0))) - re;
+}`,uses:[]},sdInfiniteCylinder:{code:`float sdInfiniteCylinder(vec3 p, vec3 c) {
+  return length(p.xz - c.xy) - c.z;
+}`,uses:[]},sdCone:{code:`float sdCone(vec3 p, float h, vec2 sincos) {
+  vec2 q = vec2(sincos.x / sincos.y, -1.0) * h;
+  vec2 w = vec2(length(p.xz), p.y);
+  vec2 a = w - q * clamp(dot(w, q) / dot(q, q), 0.0, 1.0);
+  vec2 b = w - q * vec2(clamp(w.x / q.x, 0.0, 1.0), 1.0);
+  float k = sign(q.y);
+  float d = min(dot(a, a), dot(b, b));
+  float s = max(k * (w.x * q.y - w.y * q.x), k * (w.y - q.y));
+  return sqrt(d) * sign(s);
+}`,uses:[]},sdConeBound:{code:`float sdConeBound(vec3 p, float h, vec2 sincos) {
+  return max(dot(sincos.yx, vec2(length(p.xz), p.y)), -h - p.y);
+}`,uses:[]},sdInfiniteCone:{code:`float sdInfiniteCone(vec3 p, vec2 sincos) {
+  vec2 q = vec2(length(p.xz), -p.y);
+  float d = length(q - sincos * max(dot(q, sincos), 0.0));
+  return (q.x * sincos.y - q.y * sincos.x > 0.0 ? d : -d);
+}`,uses:[]},sdCappedVerticalCone:{code:`float sdCappedVerticalCone(vec3 p, float h, float r1, float r2) {
+  vec2 q = vec2(length(p.xz), p.y);
+  vec2 k1 = vec2(r2, h);
+  vec2 k2 = vec2(r2 - r1, 2.0 * h);
+  vec2 ca = vec2(q.x - min(q.x, (q.y < 0.0 ? r1 : r2)), abs(q.y) - h);
+  vec2 cb = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  float s = (cb.x < 0.0 && ca.y < 0.0 ? -1.0 : 1.0);
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));
+}`,uses:[]},sdCappedCone:{code:`float sdCappedCone(vec3 p, vec3 a, vec3 b, float ra, float rb) {
+  float rba = rb - ra;
+  float baba = dot(b - a, b - a);
+  float papa = dot(p - a, p - a);
+  float paba = dot(p - a, b - a) / baba;
+  float x = sqrt(papa - paba * paba * baba);
+  float cax = max(0.0, x - ((paba < 0.5 ? ra : rb)));
+  float cay = abs(paba - 0.5) - 0.5;
+  float k = rba * rba + baba;
+  float f = clamp((rba * (x - ra) + paba * baba) / k, 0.0, 1.0);
+  float cbx = x - ra - f * rba;
+  float cby = paba - f;
+  float s = (cbx < 0.0 && cay < 0.0 ? -1.0 : 1.0);
+  return s * sqrt(min(cax * cax + cay * cay * baba, cbx * cbx + cby * cby * baba));
+}`,uses:[]},sdRoundVerticalCone:{code:`float sdRoundVerticalCone(vec3 p, float h, float r1, float r2) {
+  vec2 q = vec2(length(p.xz), p.y);
+  float b = (r1 - r2) / h;
+  float a = sqrt(1.0 - b * b);
+  float k = dot(q, vec2(-b, a));
+  if (k < 0.0) {
+    return length(q) - r1;
+  }
+  if (k > a * h) {
+    return length(q - vec2(0.0, h)) - r2;
+  }
+  return dot(q, vec2(a, b)) - r1;
+}`,uses:[]},sdRoundCone:{code:`float sdRoundCone(vec3 p, vec3 a, vec3 b, float r1, float r2) {
+  vec3 ba = b - a;
+  float l2 = dot(ba, ba);
+  float rr = r1 - r2;
+  float a2 = l2 - rr * rr;
+  vec3 pa = p - a;
+  if (a2 <= 0.0) {
+    return min(length(pa) - r1, length(p - b) - r2);
+  }
+  float il2 = 1.0 / l2;
+  float y = dot(pa, ba);
+  float z = y - l2;
+  vec3 w = pa * l2 - ba * y;
+  float x2 = dot(w, w);
+  float y2 = y * y * l2;
+  float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) {
+    return sqrt(x2 + z2) * il2 - r2;
+  }
+  if (sign(y) * a2 * y2 < k) {
+    return sqrt(x2 + y2) * il2 - r1;
+  }
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}`,uses:[]},sdSolidAngle:{code:`float sdSolidAngle(vec3 p, vec2 sincos, float r) {
+  vec2 q = vec2(length(p.xz), p.y);
+  float l = length(q) - r;
+  float m = length(q - sincos * clamp(dot(q, sincos), 0.0, r));
+  return max(l, m * sign(sincos.y * q.x - sincos.x * q.y));
+}`,uses:[]},sdPlane:{code:`float sdPlane(vec3 p, vec3 n, float h) {
+  return dot(p, n) + h;
+}`,uses:[]},sdOctahedron:{code:`float sdOctahedron(vec3 p, float s) {
+  vec3 q = abs(p);
+  float m = q.x + q.y + q.z - s;
+  if (3.0 * q.x < m) {
+    q = q.xyz;
+  } else {
+    if (3.0 * q.y < m) {
+      q = q.yzx;
+    } else {
+      if (3.0 * q.z < m) {
+        q = q.zxy;
+      } else {
+        return m * 0.57735027;
+      }
+    }
+  }
+  float k = clamp(0.5 * (q.z - q.y + s), 0.0, s);
+  return length(vec3(q.x, q.y - s + k, q.z - k));
+}`,uses:[]},sdOctahedronBound:{code:`float sdOctahedronBound(vec3 p, float s) {
+  vec3 q = abs(p);
+  return (q.x + q.y + q.z - s) * 0.57735027;
+}`,uses:[]},sdPyramid:{code:`float sdPyramid(vec3 p, float h) {
+  float m2 = h * h + 0.25;
+  vec2 xz = abs(p.xz);
+  xz = (xz.y > xz.x ? xz.yx : xz);
+  xz = xz - 0.5;
+  vec3 q = vec3(xz.y, h * p.y - 0.5 * xz.x, h * xz.x + 0.5 * p.y);
+  float s = max(-q.x, 0.0);
+  float t = clamp((q.y - 0.5 * xz.y) / (m2 + 0.25), 0.0, 1.0);
+  float a = m2 * (q.x + s) * (q.x + s) + q.y * q.y;
+  float b = m2 * (q.x + 0.5 * t) * (q.x + 0.5 * t) + (q.y - m2 * t) * (q.y - m2 * t);
+  float d2 = min(a, b) * step(min(q.y, -q.x * m2 - q.y * 0.5), 0.0);
+  return sqrt((d2 + q.z * q.z) / m2) * sign(max(q.z, -p.y));
+}`,uses:[]},sdHexPrism:{code:`float sdHexPrism(vec3 p, vec2 h) {
+  vec3 k = vec3(-0.8660254, 0.5, 0.57735);
+  vec3 a = abs(p);
+  vec2 v = a.xy - k.xy * (2.0 * min(dot(k.xy, a.xy), 0.0));
+  float d1 = length(v - vec2(clamp(v.x, -k.z * h.x, k.z * h.x), h.x)) * sign(v.y - h.x);
+  float d2 = a.z - h.y;
+  return min(max(d1, d2), 0.0) + length(max(vec2(d1, d2), vec2(0.0)));
+}`,uses:[]},sdTriPrism:{code:`float sdTriPrism(vec3 p, vec2 h) {
+  vec3 q = abs(p);
+  return max(q.z - h.y, max(q.x * 0.866025 + p.y * 0.5, -p.y) - h.x * 0.5);
+}`,uses:[]},sdBezier:{code:`float sdBezier(vec3 p, vec3 A, vec3 B, vec3 C) {
+  vec3 a = B - A;
+  vec3 b = A - B * 2.0 + C;
+  vec3 c = a * 2.0;
+  vec3 d = A - p;
+  float kk = 1.0 / dot(b, b);
+  float kx = kk * dot(a, b);
+  float ky = kk * (2.0 * dot(a, a) + dot(d, b)) / 3.0;
+  float kz = kk * dot(d, a);
+  float p1 = ky - kx * kx;
+  float p3 = p1 * p1 * p1;
+  float q = kx * (2.0 * kx * kx - 3.0 * ky) + kz;
+  float h = q * q + 4.0 * p3;
+  if (h >= 0.0) {
+    float sh = sqrt(h);
+    vec2 x = (vec2(sh, -sh) - q) / 2.0;
+    vec2 uv = sign(x) * pow(abs(x), vec2(1.0 / 3.0));
+    float t = clamp(uv.x + uv.y - kx, 0.0, 1.0);
+    vec3 f = d + (c + b * t) * t;
+    return length(f);
+  }
+  float z = sqrt(-p1);
+  float v = acos(q / (p1 * z * 2.0)) / 3.0;
+  float m = cos(v);
+  float n = sin(v) * 1.732050808;
+  vec2 t = clamp(vec2(m + m, -n - m) * z - kx, vec2(0.0), vec2(1.0));
+  vec3 f = d + (c + b * t.x) * t.x;
+  vec3 g = d + (c + b * t.y) * t.y;
+  return sqrt(min(dot(f, f), dot(g, g)));
+}`,uses:[]},udTriangle:{code:`float udTriangle(vec3 p, vec3 a, vec3 b, vec3 c) {
+  vec3 ba = b - a;
+  vec3 pa = p - a;
+  vec3 cb = c - b;
+  vec3 pb = p - b;
+  vec3 ac = a - c;
+  vec3 pc = p - c;
+  vec3 nor = cross(ba, ac);
+  vec3 d1 = ba * clamp(dot(ba, pa) / dot(ba, ba), 0.0, 1.0) - pa;
+  vec3 d2 = cb * clamp(dot(cb, pb) / dot(cb, cb), 0.0, 1.0) - pb;
+  vec3 d3 = ac * clamp(dot(ac, pc) / dot(ac, ac), 0.0, 1.0) - pc;
+  float k0 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));
+  float k1 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);
+  float t = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) + sign(dot(cross(ac, nor), pc));
+  return sqrt((t < 2.0 ? k0 : k1));
+}`,uses:[]}},_x=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:bx,FUNCTIONS:xx},Symbol.toStringTag,{value:"Module"})),wx="",Sx={opTranslate:{code:`vec3 opTranslate(vec3 p, vec3 t) {
+  return p - t;
+}`,uses:[]},op90RotateX:{code:`vec3 op90RotateX(vec3 p) {
+  return vec3(p.x, p.z, -p.y);
+}`,uses:[]},op90RotateY:{code:`vec3 op90RotateY(vec3 p) {
+  return vec3(-p.z, p.y, p.x);
+}`,uses:[]},op90RotateZ:{code:`vec3 op90RotateZ(vec3 p) {
+  return vec3(p.y, -p.x, p.z);
+}`,uses:[]},opRotateX:{code:`vec3 opRotateX(vec3 p, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(p.x, c * p.y + s * p.z, -s * p.y + c * p.z);
+}`,uses:[]},opRotateY:{code:`vec3 opRotateY(vec3 p, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
+}`,uses:[]},opRotateZ:{code:`vec3 opRotateZ(vec3 p, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(c * p.x + s * p.y, -s * p.x + c * p.y, p.z);
+}`,uses:[]},opRotateE:{code:`vec3 opRotateE(vec3 p, vec3 e, float a) {
+  float c = cos(a);
+  return e * (dot(e, p) * (1.0 - c)) - cross(e, p) * sin(a) + p * c;
+}`,uses:[]},opScale:{code:`vec3 opScale(vec3 p, float s) {
+  return p / s;
+}`,uses:[]},opTransform:{code:`vec3 opTransform(vec3 p, vec4 c0, vec4 c1, vec4 c2, vec4 c3) {
+  return c0.xyz * p.x + c1.xyz * p.y + c2.xyz * p.z + c3.xyz;
+}`,uses:[]},opSymmetryX:{code:`vec3 opSymmetryX(vec3 p) {
+  return vec3(abs(p.x), p.y, p.z);
+}`,uses:[]},opSymmetryY:{code:`vec3 opSymmetryY(vec3 p) {
+  return vec3(p.x, abs(p.y), p.z);
+}`,uses:[]},opSymmetryZ:{code:`vec3 opSymmetryZ(vec3 p) {
+  return vec3(p.x, p.y, abs(p.z));
+}`,uses:[]},opInfArray:{code:`vec3 opInfArray(vec3 p, vec3 c) {
+  return p - c * round(p / c);
+}`,uses:[]},opLimArray:{code:`vec3 opLimArray(vec3 p, float c, vec3 lim) {
+  return p - clamp(round(p / c), -lim, lim) * c;
+}`,uses:[]},opElongate:{code:`vec3 opElongate(vec3 p, vec3 h) {
+  return p - clamp(p, -h, h);
+}`,uses:[]},opTwist:{code:`vec3 opTwist(vec3 p, float k) {
+  float s = sin(k * p.y);
+  float c = cos(k * p.y);
+  return vec3(c * p.x - s * p.z, s * p.x + c * p.z, p.y);
+}`,uses:[]},opCheapBend:{code:`vec3 opCheapBend(vec3 p, float k) {
+  float s = sin(k * p.x);
+  float c = cos(k * p.x);
+  return vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z);
+}`,uses:[]},opRound:{code:`float opRound(float d, float r) {
+  return d - r;
+}`,uses:[]},opOnion:{code:`float opOnion(float d, float thickness) {
+  return abs(d) - thickness;
+}`,uses:[]},opAffine:{code:`vec3 opAffine(vec3 p, vec4 r0, vec4 r1, vec4 r2) {
+  return vec3(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
+}`,uses:[]}},kx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:wx,FUNCTIONS:Sx},Symbol.toStringTag,{value:"Module"})),zx="",Tx={opUnionWeights:{code:`vec2 opUnionWeights(float d1, float d2, float k) {
+  float s = (d1 < d2 ? 1.0 : 0.0);
+  return vec2(s, 1.0 - s);
+}`,uses:[]},opIntersectWeights:{code:`vec2 opIntersectWeights(float d1, float d2, float k) {
+  float s = (d1 > d2 ? 1.0 : 0.0);
+  return vec2(s, 1.0 - s);
+}`,uses:[]},opSubtractWeights:{code:`vec2 opSubtractWeights(float d1, float d2, float k) {
+  return (d1 > -d2 ? vec2(1.0, 0.0) : vec2(0.0, -1.0));
+}`,uses:[]},opSmoothUnionWeights:{code:`vec2 opSmoothUnionWeights(float d1, float d2, float k) {
+  float s = clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return vec2(s, 1.0 - s);
+}`,uses:[]},opSmoothIntersectWeights:{code:`vec2 opSmoothIntersectWeights(float d1, float d2, float k) {
+  float s = clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return vec2(s, 1.0 - s);
+}`,uses:[]},opSmoothSubtractWeights:{code:`vec2 opSmoothSubtractWeights(float d1, float d2, float k) {
+  float u = d1 + d2;
+  float b = max(k - abs(u), 0.0) * 0.5 / max(k, 1.0e-30);
+  return (u > 0.0 ? vec2(1.0 - b, -b) : vec2(b, b - 1.0));
+}`,uses:[]}},Mx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:zx,FUNCTIONS:Tx},Symbol.toStringTag,{value:"Module"})),Cx="",Rx={along:{code:`vec3 along(vec3 v) {
+  float l = length(v);
+  return (l > 0.0 ? v / l : vec3(0.0, 1.0, 0.0));
+}`,uses:[]},sdSphereGradient:{code:`vec4 sdSphereGradient(vec3 p, float r) {
+  return vec4(length(p) - r, along(p));
+}`,uses:["along"]},sdBoxGradient:{code:`vec4 sdBoxGradient(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  vec3 s = vec3((p.x < 0.0 ? -1.0 : 1.0), (p.y < 0.0 ? -1.0 : 1.0), (p.z < 0.0 ? -1.0 : 1.0));
+  float m = max(q.x, max(q.y, q.z));
+  if (m > 0.0) {
+    vec3 w = max(q, vec3(0.0));
+    return vec4(length(w), along(w * s));
+  }
+  vec3 face = (q.x >= m ? vec3(s.x, 0.0, 0.0) : (q.y >= m ? vec3(0.0, s.y, 0.0) : vec3(0.0, 0.0, s.z)));
+  return vec4(m, face);
+}`,uses:["along"]},sdRoundBoxGradient:{code:`vec4 sdRoundBoxGradient(vec3 p, vec3 b, float r) {
+  vec4 g = sdBoxGradient(p, b);
+  return vec4(g.x - r, g.yzw);
+}`,uses:["sdBoxGradient"]},sdCapsuleGradient:{code:`vec4 sdCapsuleGradient(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a;
+  vec3 ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  vec3 v = pa - ba * h;
+  return vec4(length(v) - r, along(v));
+}`,uses:["along"]},sdVerticalCapsuleGradient:{code:`vec4 sdVerticalCapsuleGradient(vec3 p, float h, float r) {
+  vec3 v = vec3(p.x, p.y - clamp(p.y, 0.0, h), p.z);
+  return vec4(length(v) - r, along(v));
+}`,uses:["along"]},sdRoundConeGradient:{code:`vec4 sdRoundConeGradient(vec3 p, vec3 a, vec3 b, float r1, float r2) {
+  vec3 ba = b - a;
+  float l2 = dot(ba, ba);
+  float rr = r1 - r2;
+  float a2 = l2 - rr * rr;
+  float il2 = 1.0 / l2;
+  vec3 pa = p - a;
+  float y = dot(pa, ba);
+  float z = y - l2;
+  vec3 w = pa * l2 - ba * y;
+  float x2 = dot(w, w);
+  float y2 = y * y * l2;
+  float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) {
+    return vec4(sqrt(x2 + z2) * il2 - r2, along(p - b));
+  }
+  if (sign(y) * a2 * y2 < k) {
+    return vec4(sqrt(x2 + y2) * il2 - r1, along(pa));
+  }
+  float l = sqrt(l2);
+  return vec4((sqrt(x2 * a2 * il2) + y * rr) * il2 - r1, along(w) * (sqrt(a2) / l) + ba * (rr * il2));
+}`,uses:["along"]},sdPlaneGradient:{code:`vec4 sdPlaneGradient(vec3 p, vec3 n, float h) {
+  return vec4(dot(p, n) + h, n);
+}`,uses:[]},sdTaperedBoxGradient:{code:`vec4 sdTaperedBoxGradient(vec3 p, vec2 b1, vec2 b2, vec2 o, float h, float r) {
+  vec4 b = vec4(b1.x, b1.x, b1.y, b1.y);
+  vec4 k = (vec4(b2.x, b2.x, b2.y, b2.y) + vec4(-o.x, o.x, -o.y, o.y) - b) / h;
+  vec4 k2 = k * k;
+  vec4 n = vec4(1.0) / sqrt(vec4(1.0) + k2);
+  vec4 e = vec4(1.0) / (vec4(1.0) + vec4(k2.x, k2.x, k2.y, k2.y) + vec4(k2.z, k2.w, k2.z, k2.w));
+  vec4 q0 = vec4(-p.x, p.x, -p.z, p.z) - b;
+  vec4 q = q0 - k * p.y;
+  vec4 v = q * n;
+  float x = max(v.x, v.y);
+  float y = max(v.z, v.w);
+  float side = max(x, y);
+  float cap = max(-p.y, p.y - h);
+  float d = max(side, cap);
+  vec3 g0 = vec3(-1.0, -k.x, 0.0) * n.x;
+  vec3 g1 = vec3(1.0, -k.y, 0.0) * n.y;
+  vec3 g2 = vec3(0.0, -k.z, -1.0) * n.z;
+  vec3 g3 = vec3(0.0, -k.w, 1.0) * n.w;
+  vec3 gx = (v.x >= v.y ? g0 : g1);
+  vec3 gz = (v.z >= v.w ? g2 : g3);
+  vec3 gSide = (x >= y ? gx : gz);
+  vec3 gCap = (-p.y >= p.y - h ? vec3(0.0, -1.0, 0.0) : vec3(0.0, 1.0, 0.0));
+  vec3 gPlane = (side >= cap ? gSide : gCap);
+  if (d <= 0.0) {
+    return vec4(d - r, gPlane);
+  }
+  if (side >= cap) {
+    bool axisX = x >= y;
+    vec2 vv = (axisX ? v.xy : v.zw);
+    vec2 kk = (axisX ? k.xy : k.zw);
+    vec2 nn = (axisX ? n.xy : n.zw);
+    float dz = side * ((vv.x >= vv.y ? kk.x * nn.x : kk.y * nn.y));
+    float z = p.y + dz;
+    vec2 other = ((axisX ? q.zw : q.xy)) - ((axisX ? k.zw : k.xy)) * dz;
+    if (z >= 0.0 && z <= h && max(other.x, other.y) <= 0.0) {
+      return vec4(d - r, gPlane);
+    }
+  } else {
+    float z = (p.y < 0.0 ? 0.0 : h);
+    vec4 c = q0 - k * z;
+    if (max(max(c.x, c.y), max(c.z, c.w)) <= 0.0) {
+      return vec4(d - r, gPlane);
+    }
+  }
+  vec4 q1 = q0 - k * h;
+  vec2 c0 = max(max(q0.xz, q0.yw), vec2(0.0));
+  vec2 c1 = max(max(q1.xz, q1.yw), vec2(0.0));
+  float z1 = p.y - h;
+  vec3 o0 = vec3((q0.y >= q0.x ? c0.x : -c0.x), p.y, (q0.w >= q0.z ? c0.y : -c0.y));
+  vec3 o1 = vec3((q1.y >= q1.x ? c1.x : -c1.x), z1, (q1.w >= q1.z ? c1.y : -c1.y));
+  vec4 u = vec4(k.x, k.x, k.y, k.y);
+  vec4 w = vec4(k.z, k.w, k.z, k.w);
+  vec4 a0 = vec4(q0.x, q0.x, q0.y, q0.y);
+  vec4 b0 = vec4(q0.z, q0.w, q0.z, q0.w);
+  vec4 t = clamp((a0 * u + b0 * w + p.y) * e, vec4(0.0), vec4(h));
+  vec4 ea = a0 - u * t;
+  vec4 eb = b0 - w * t;
+  vec4 et = t - p.y;
+  vec4 l = ea * ea + eb * eb + et * et;
+  vec3 e0 = vec3(-ea.x, -et.x, -eb.x);
+  vec3 e1 = vec3(-ea.y, -et.y, eb.y);
+  vec3 e2 = vec3(ea.z, -et.z, -eb.z);
+  vec3 e3 = vec3(ea.w, -et.w, eb.w);
+  float lo = min(min(l.x, l.y), min(l.z, l.w));
+  vec3 edge = (l.x <= lo ? e0 : (l.y <= lo ? e1 : (l.z <= lo ? e2 : e3)));
+  float d0 = dot(o0, o0);
+  float d1 = dot(o1, o1);
+  float cap2 = min(d0, d1);
+  float best = min(cap2, lo);
+  vec3 off = (lo <= cap2 ? edge : (d0 <= d1 ? o0 : o1));
+  return vec4(sqrt(best) - r, along(off));
+}`,uses:["along"]}},Ax=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Cx,FUNCTIONS:Rx},Symbol.toStringTag,{value:"Module"})),Ox="",Ex={opTranslateAlong:{code:`vec3 opTranslateAlong(vec3 p, vec3 v, vec3 t) {
+  return v;
+}`,uses:[]},op90RotateXAlong:{code:`vec3 op90RotateXAlong(vec3 p, vec3 v) {
+  return vec3(v.x, v.z, -v.y);
+}`,uses:[]},op90RotateYAlong:{code:`vec3 op90RotateYAlong(vec3 p, vec3 v) {
+  return vec3(-v.z, v.y, v.x);
+}`,uses:[]},op90RotateZAlong:{code:`vec3 op90RotateZAlong(vec3 p, vec3 v) {
+  return vec3(v.y, -v.x, v.z);
+}`,uses:[]},opRotateXAlong:{code:`vec3 opRotateXAlong(vec3 p, vec3 v, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(v.x, c * v.y + s * v.z, -s * v.y + c * v.z);
+}`,uses:[]},opRotateYAlong:{code:`vec3 opRotateYAlong(vec3 p, vec3 v, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(c * v.x - s * v.z, v.y, s * v.x + c * v.z);
+}`,uses:[]},opRotateZAlong:{code:`vec3 opRotateZAlong(vec3 p, vec3 v, float a) {
+  float s = sin(a);
+  float c = cos(a);
+  return vec3(c * v.x + s * v.y, -s * v.x + c * v.y, v.z);
+}`,uses:[]},opRotateEAlong:{code:`vec3 opRotateEAlong(vec3 p, vec3 v, vec3 e, float a) {
+  float c = cos(a);
+  return e * (dot(e, v) * (1.0 - c)) - cross(e, v) * sin(a) + v * c;
+}`,uses:[]},opScaleAlong:{code:`vec3 opScaleAlong(vec3 p, vec3 v, float s) {
+  return v / s;
+}`,uses:[]},opTransformAlong:{code:`vec3 opTransformAlong(vec3 p, vec3 v, vec4 c0, vec4 c1, vec4 c2, vec4 c3) {
+  return c0.xyz * v.x + c1.xyz * v.y + c2.xyz * v.z;
+}`,uses:[]},opSymmetryXAlong:{code:`vec3 opSymmetryXAlong(vec3 p, vec3 v) {
+  return vec3((p.x < 0.0 ? -v.x : v.x), v.y, v.z);
+}`,uses:[]},opSymmetryYAlong:{code:`vec3 opSymmetryYAlong(vec3 p, vec3 v) {
+  return vec3(v.x, (p.y < 0.0 ? -v.y : v.y), v.z);
+}`,uses:[]},opSymmetryZAlong:{code:`vec3 opSymmetryZAlong(vec3 p, vec3 v) {
+  return vec3(v.x, v.y, (p.z < 0.0 ? -v.z : v.z));
+}`,uses:[]},opAffineAlong:{code:`vec3 opAffineAlong(vec3 p, vec3 v, vec4 r0, vec4 r1, vec4 r2) {
+  return vec3(dot(r0.xyz, v), dot(r1.xyz, v), dot(r2.xyz, v));
+}`,uses:[]},opRoundWeight:{code:`float opRoundWeight(float d, float r) {
+  return 1.0;
+}`,uses:[]}},qx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Ox,FUNCTIONS:Ex},Symbol.toStringTag,{value:"Module"})),nv=[fx,mx,yx,_x,kx,Mx,Ax,qx],Px="",$x={sdBunny:{code:`fn sdBunny(p: vec3f) -> f32 {
+  if (dot(p, p) > 1.0) {
+    return length(p) - 0.8;
+  }
+  let q: vec4f = vec4f(p, 1.0);
+  let f00: vec4f = sin(mat4x4f(-3.02, 1.95, -3.42, -0.6, 3.08, 0.85, -2.25, -0.24, -0.29, 1.16, -3.74, 2.89, -0.71, 4.5, -3.24, -3.5) * q);
+  let f01: vec4f = sin(mat4x4f(-0.4, -3.61, 3.23, -0.14, -0.36, 3.64, -3.91, 2.66, 2.9, -0.54, -2.75, 2.71, 7.02, -5.41, -1.12, -7.41) * q);
+  let f02: vec4f = sin(mat4x4f(-1.77, -1.28, -4.29, -3.2, -3.49, -2.81, -0.64, 2.79, 3.15, 2.14, -3.85, 1.83, -2.07, 4.49, 5.33, -2.17) * q);
+  let f03: vec4f = sin(mat4x4f(-0.49, 0.68, 3.05, 0.42, -2.87, 0.78, 3.78, -3.41, -2.65, 0.33, 0.07, -0.64, -3.24, -5.9, 1.14, -4.71) * q);
+  let f10: vec4f = sin(mat4x4f(-0.34, 0.06, -0.59, -0.76, 0.1, -0.19, -0.12, 0.44, 0.64, -0.02, -0.26, 0.15, -0.16, 0.21, 0.91, 0.15) * f00 + mat4x4f(0.01, 0.54, -0.77, 0.11, 0.06, -0.14, 0.43, 0.51, -0.18, 0.08, 0.39, 0.2, 0.33, -0.49, -0.1, 0.19) * f01 + mat4x4f(0.27, 0.22, 0.43, 0.53, 0.18, -0.17, 0.23, -0.64, -0.14, 0.02, -0.1, 0.16, -0.13, -0.06, -0.04, -0.36) * f02 + mat4x4f(-0.13, 0.29, -0.29, 0.08, 1.13, 0.02, -0.83, 0.32, -0.32, 0.04, -0.31, -0.16, 0.14, -0.03, -0.2, 0.39) * f03 + vec4f(0.73, -4.28, -1.56, -1.8)) + f00;
+  let f11: vec4f = sin(mat4x4f(-1.11, 0.55, -0.12, -1.0, 0.16, 0.15, -0.3, 0.31, -0.01, 0.01, 0.31, -0.42, -0.29, 0.38, -0.04, 0.71) * f00 + mat4x4f(0.96, -0.02, 0.86, 0.52, -0.14, 0.6, 0.44, 0.43, 0.02, -0.15, -0.49, -0.05, -0.06, -0.25, -0.03, -0.22) * f01 + mat4x4f(0.52, 0.44, -0.05, -0.11, -0.56, -0.1, -0.61, -0.4, -0.04, 0.55, 0.32, -0.07, -0.02, 0.28, 0.26, -0.49) * f02 + mat4x4f(0.02, -0.32, 0.06, -0.17, -0.59, 0.0, -0.24, 0.6, -0.06, 0.13, -0.21, -0.27, -0.12, -0.14, 0.58, -0.55) * f03 + vec4f(-2.24, -3.48, -0.8, 1.41)) + f01;
+  let f12: vec4f = sin(mat4x4f(0.44, -0.06, -0.79, -0.46, 0.05, -0.6, 0.3, 0.36, 0.35, 0.12, 0.02, 0.12, 0.4, -0.26, 0.63, -0.21) * f00 + mat4x4f(-0.48, 0.43, -0.73, -0.4, 0.11, -0.01, 0.71, 0.05, -0.25, 0.25, -0.28, -0.2, 0.32, -0.02, -0.84, 0.16) * f01 + mat4x4f(0.39, -0.07, 0.9, 0.36, -0.38, -0.27, -1.86, -0.39, 0.48, -0.2, -0.05, 0.1, -0.0, -0.21, 0.29, 0.63) * f02 + mat4x4f(0.46, -0.32, 0.06, 0.09, 0.72, -0.47, 0.81, 0.78, 0.9, 0.02, -0.21, 0.08, -0.16, 0.22, 0.32, -0.13) * f03 + vec4f(3.38, 1.2, 0.84, 1.41)) + f02;
+  let f13: vec4f = sin(mat4x4f(-0.41, -0.24, -0.71, -0.25, -0.24, -0.75, -0.09, 0.02, -0.27, -0.42, 0.02, 0.03, -0.01, 0.51, -0.12, -1.24) * f00 + mat4x4f(0.64, 0.31, -1.36, 0.61, -0.34, 0.11, 0.14, 0.79, 0.22, -0.16, -0.29, -0.7, 0.02, -0.37, 0.49, 0.39) * f01 + mat4x4f(0.79, 0.47, 0.54, -0.47, -1.13, -0.35, -1.03, -0.22, -0.67, -0.26, 0.1, 0.21, -0.07, -0.73, -0.11, 0.72) * f02 + mat4x4f(0.43, -0.23, 0.13, 0.09, 1.38, -0.63, 1.57, -0.2, 0.39, -0.14, 0.42, 0.13, -0.57, -0.08, -0.21, 0.21) * f03 + vec4f(-0.34, -3.28, 0.43, -0.52)) + f03;
+  let f20: vec4f = sin(mat4x4f(-0.72, 0.23, -0.89, 0.52, 0.38, 0.19, -0.16, -0.88, 0.26, -0.37, 0.09, 0.63, 0.29, -0.72, 0.3, -0.95) * f10 + mat4x4f(-0.22, -0.51, -0.42, -0.73, -0.32, 0.0, -1.03, 1.17, -0.2, -0.03, -0.13, -0.16, -0.41, 0.09, 0.36, -0.84) * f11 + mat4x4f(-0.21, 0.01, 0.33, 0.47, 0.05, 0.2, -0.44, -1.04, 0.13, 0.12, -0.13, 0.31, 0.01, -0.34, 0.41, -0.34) * f12 + mat4x4f(-0.13, -0.06, -0.39, -0.22, 0.48, 0.25, 0.24, -0.97, -0.34, 0.14, 0.42, -0.0, -0.44, 0.05, 0.09, -0.95) * f13 + vec4f(0.48, 0.87, -0.87, -2.06)) / 1.4 + f10;
+  let f21: vec4f = sin(mat4x4f(-0.27, 0.29, -0.21, 0.15, 0.34, -0.23, 0.85, -0.09, -1.15, -0.24, -0.05, -0.25, -0.12, -0.73, -0.17, -0.37) * f10 + mat4x4f(-1.11, 0.35, -0.93, -0.06, -0.79, -0.03, -0.46, -0.37, 0.6, -0.37, -0.14, 0.45, -0.03, -0.21, 0.02, 0.59) * f11 + mat4x4f(-0.92, -0.17, -0.58, -0.18, 0.58, 0.6, 0.83, -1.04, -0.8, -0.16, 0.23, -0.11, 0.08, 0.16, 0.76, 0.61) * f12 + mat4x4f(0.29, 0.45, 0.3, 0.39, -0.91, 0.66, -0.35, -0.35, 0.21, 0.16, -0.54, -0.63, 1.1, -0.38, 0.2, 0.15) * f13 + vec4f(-1.72, -0.14, 1.92, 2.08)) / 1.4 + f11;
+  let f22: vec4f = sin(mat4x4f(1.0, 0.66, 1.3, -0.51, 0.88, 0.25, -0.67, 0.03, -0.68, -0.08, -0.12, -0.14, 0.46, 1.15, 0.38, -0.1) * f10 + mat4x4f(0.51, -0.57, 0.41, -0.09, 0.68, -0.5, -0.04, -1.01, 0.2, 0.44, -0.6, 0.46, -0.09, -0.37, -1.3, 0.04) * f11 + mat4x4f(0.14, 0.29, -0.45, -0.06, -0.65, 0.33, -0.37, -0.95, 0.71, -0.07, 1.0, -0.6, -1.68, -0.2, -0.0, -0.7) * f12 + mat4x4f(-0.31, 0.69, 0.56, 0.13, 0.95, 0.36, 0.56, 0.59, -0.63, 0.52, -0.3, 0.17, 1.23, 0.72, 0.95, 0.75) * f13 + vec4f(-0.9, -3.26, -0.44, -3.11)) / 1.4 + f12;
+  let f23: vec4f = sin(mat4x4f(0.51, -0.98, -0.28, 0.16, -0.22, -0.17, -1.03, 0.22, 0.7, -0.15, 0.12, 0.43, 0.78, 0.67, -0.85, -0.25) * f10 + mat4x4f(0.81, 0.6, -0.89, 0.61, -1.03, -0.33, 0.6, -0.11, -0.06, 0.01, -0.02, -0.44, 0.73, 0.69, 1.02, 0.62) * f11 + mat4x4f(-0.1, 0.52, 0.8, -0.65, 0.4, -0.75, 0.47, 1.56, 0.03, 0.05, 0.08, 0.31, -0.03, 0.22, -1.63, 0.07) * f12 + mat4x4f(-0.18, -0.07, -1.22, 0.48, -0.01, 0.56, 0.07, 0.15, 0.24, 0.25, -0.09, -0.54, 0.23, -0.08, 0.2, 0.36) * f13 + vec4f(-1.11, -4.28, 1.02, -0.23)) / 1.4 + f13;
+  return dot(f20, vec4f(0.09, 0.12, -0.07, -0.03)) + dot(f21, vec4f(-0.04, 0.07, -0.08, 0.05)) + dot(f22, vec4f(-0.01, 0.06, -0.02, 0.07)) + dot(f23, vec4f(-0.05, 0.07, 0.03, 0.04)) - 0.16;
+}`,uses:[]}},Ix=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Px,FUNCTIONS:$x},Symbol.toStringTag,{value:"Module"})),Dx="",Bx={opUnion:{code:`fn opUnion(d1: f32, d2: f32) -> f32 {
+  return min(d1, d2);
+}`,uses:[]},opSubtract:{code:`fn opSubtract(d1: f32, d2: f32) -> f32 {
+  return max(d1, -d2);
+}`,uses:[]},opIntersect:{code:`fn opIntersect(d1: f32, d2: f32) -> f32 {
+  return max(d1, d2);
+}`,uses:[]},opChamferUnion:{code:`fn opChamferUnion(d1: f32, d2: f32, r: f32) -> f32 {
+  return min(min(d1, d2), (d1 - r + d2) * 0.5);
+}`,uses:[]},opChamferSubtract:{code:`fn opChamferSubtract(d1: f32, d2: f32, r: f32) -> f32 {
+  return max(max(d1, -d2), (d1 + r - d2) * 0.5);
+}`,uses:[]},opChamferIntersect:{code:`fn opChamferIntersect(d1: f32, d2: f32, r: f32) -> f32 {
+  return max(max(d1, d2), (d1 + r + d2) * 0.5);
+}`,uses:[]},blend:{code:`fn blend(gap: f32, k: f32) -> f32 {
+  let h: f32 = max(k - abs(gap), 0.0);
+  return h * h * 0.25 / max(k, 1.0e-30);
+}`,uses:[]},opSmoothUnion:{code:`fn opSmoothUnion(d1: f32, d2: f32, k: f32) -> f32 {
+  return min(d1, d2) - blend(d1 - d2, k);
+}`,uses:["blend"]},opSmoothSubtract:{code:`fn opSmoothSubtract(d1: f32, d2: f32, k: f32) -> f32 {
+  return max(d1, -d2) + blend(d1 + d2, k);
+}`,uses:["blend"]},opSmoothIntersect:{code:`fn opSmoothIntersect(d1: f32, d2: f32, k: f32) -> f32 {
+  return max(d1, d2) + blend(d1 - d2, k);
+}`,uses:["blend"]},opDisplace:{code:`fn opDisplace(d1: f32, d2: f32) -> f32 {
+  return d1 + d2;
+}`,uses:[]},opUnionShare:{code:`fn opUnionShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return select(0.0, 1.0, d1 < d2);
+}`,uses:[]},opSubtractShare:{code:`fn opSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return 1.0;
+}`,uses:[]},opIntersectShare:{code:`fn opIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return select(0.0, 1.0, d1 > d2);
+}`,uses:[]},opSmoothUnionShare:{code:`fn opSmoothUnionShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opSmoothSubtractShare:{code:`fn opSmoothSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return 1.0;
+}`,uses:[]},opSmoothIntersectShare:{code:`fn opSmoothIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opChamferUnionShare:{code:`fn opChamferUnionShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return select(0.0, 1.0, d1 < d2);
+}`,uses:[]},opChamferSubtractShare:{code:`fn opChamferSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return 1.0;
+}`,uses:[]},opChamferIntersectShare:{code:`fn opChamferIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return select(0.0, 1.0, d1 > d2);
+}`,uses:[]},opDisplaceShare:{code:`fn opDisplaceShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return 1.0;
+}`,uses:[]}},Fx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Dx,FUNCTIONS:Bx},Symbol.toStringTag,{value:"Module"})),Nx="",Gx={sdLpBox:{code:`fn sdLpBox(p: vec3f, b: vec3f, r: vec4f, e: vec2f) -> f32 {
+  let rx: vec2f = select(r.zw, r.xy, p.x > 0.0);
+  let k: f32 = select(rx.y, rx.x, p.z > 0.0);
+  let q: vec2f = abs(p.xz) - b.xz + k;
+  let d: f32 = min(max(q.x, q.y), 0.0) + length(max(q, vec2f(0.0))) - k;
+  let er: f32 = select(e.y, e.x, p.y > 0.0);
+  let w: vec2f = vec2f(d + er, abs(p.y) - (b.y - er));
+  return min(max(w.x, w.y), 0.0) + length(max(w, vec2f(0.0))) - er;
+}`,uses:[]},sdLpCone:{code:`fn sdLpCone(p: vec3f, r: f32, h: f32) -> f32 {
+  let w: vec2f = vec2f(length(p.xz) - r, p.y + h);
+  let e: vec2f = vec2f(-r, 2.0 * h);
+  let q: vec2f = w - e * clamp(dot(w, e) / dot(e, e), 0.0, 1.0);
+  let d: f32 = length(q);
+  if (max(q.x, q.y) > 0.0) {
+    return d;
+  }
+  return -min(d, w.y);
+}`,uses:[]},opScSmoothUnion:{code:`fn opScSmoothUnion(d1: f32, d2: f32, k: f32) -> f32 {
+  let h: f32 = max(k - abs(d1 - d2), 0.0) / k;
+  return (min(d1, d2) - h * h * h * k * (1.0 / 6.0)) / max(1.0, k);
+}`,uses:[]},opScSmoothIntersect:{code:`fn opScSmoothIntersect(d1: f32, d2: f32, k: f32) -> f32 {
+  return -opScSmoothUnion(-d1, -d2, k);
+}`,uses:["opScSmoothUnion"]},opScSmoothSubtract:{code:`fn opScSmoothSubtract(d1: f32, d2: f32, k: f32) -> f32 {
+  return -opScSmoothUnion(-d1, d2, k);
+}`,uses:["opScSmoothUnion"]},opScSmoothUnionShare:{code:`fn opScSmoothUnionShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opScSmoothIntersectShare:{code:`fn opScSmoothIntersectShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+}`,uses:[]},opScSmoothSubtractShare:{code:`fn opScSmoothSubtractShare(d1: f32, d2: f32, k: f32) -> f32 {
+  return 1.0;
+}`,uses:[]},polarAngle:{code:`fn polarAngle(x: f32, y: f32, r: f32) -> f32 {
+  let a: f32 = select(0.0, acos(clamp(x / r, -1.0, 1.0)), r > 0.0);
+  return select(a, 2.0 * 3.14159 - a, y < 0.0);
+}`,uses:[]},polarFold:{code:`fn polarFold(q: vec2f) -> vec2f {
+  let r: f32 = length(q);
+  let a: f32 = polarAngle(q.x, q.y, r);
+  let m: f32 = a - 1.0472 * floor(a / 1.0472);
+  let f: f32 = select(m, 1.0472 - m, m > 0.5 * 1.0472);
+  return vec2f(r * cos(f), r * sin(f));
+}`,uses:["polarAngle"]},opScPolarFold:{code:`fn opScPolarFold(p: vec3f) -> vec3f {
+  return vec3f(polarFold(p.xy), p.z);
+}`,uses:["polarFold"]},opScWaveZ:{code:`fn opScWaveZ(p: vec3f, o: f32, f: f32, a: f32) -> vec3f {
+  return vec3f(p.x, p.y, p.z - sin((p.y + o) * f) * a);
+}`,uses:[]},sdScWave:{code:`fn sdScWave(p: vec3f, r: f32, a: f32, f: f32, ph: f32) -> f32 {
+  return length(p.xz) - r - sin(p.y * f + ph) * a;
+}`,uses:[]},sdScWaveShell:{code:`fn sdScWaveShell(p: vec3f, r: f32, a: f32, f: f32, ph: f32, t: f32) -> f32 {
+  return abs(sdScWave(p, r, a, f, ph)) - t;
+}`,uses:["sdScWave"]},box2:{code:`fn box2(q: vec2f, c: vec2f, d: vec2f) -> f32 {
+  let w: vec2f = abs(q - c) - d;
+  return length(max(w, vec2f(0.0, 0.0))) + min(max(w.x, w.y), 0.0);
+}`,uses:[]},sdScCylinders:{code:`fn sdScCylinders(p: vec3f, a: vec3f, axis: vec3f, l: f32, ri: f32, re: f32, e: f32) -> f32 {
+  let n: vec3f = p - a;
+  let y: f32 = abs(dot(axis, n));
+  let x: f32 = sqrt(dot(n, n) - y * y);
+  let q: vec2f = vec2f(x, y);
+  return min(box2(q, vec2f(0.0, 0.0), vec2f(ri, l)), box2(q, vec2f(0.0, l - e / 2.0), vec2f(re, e / 2.0)));
+}`,uses:["box2"]},sdScTubular:{code:`fn sdScTubular(p: vec3f, a: vec3f, axis: vec3f, mr: f32, ht: f32, l: f32) -> f32 {
+  let q: vec3f = p - a;
+  let t: f32 = dot(q, axis);
+  let s: f32 = select(-t, t - l, t > l / 2.0);
+  let y: f32 = abs(length(q - axis * t) - mr) - ht;
+  if (s > 0.0) {
+    return sqrt(s * s + max(y, 0.0) * max(y, 0.0));
+  }
+  return max(y, s);
+}`,uses:[]},extrudeZ:{code:`fn extrudeZ(d: f32, z: f32, z0: f32, h: f32) -> f32 {
+  let s: f32 = z - z0;
+  if (s <= 0.0) {
+    return length(vec2f(s, max(d, 0.0)));
+  }
+  if (s >= h) {
+    return length(vec2f(s - h, max(d, 0.0)));
+  }
+  return max(d, max(-s, s - h));
+}`,uses:[]},sdScHub:{code:`fn sdScHub(p: vec3f, z0: f32, h: f32, R: f32, c: vec2f, r: f32, k: f32) -> f32 {
+  let q: vec2f = p.xy;
+  let d: f32 = opScSmoothUnion(length(q) - R, length(polarFold(q) - c) - r, k);
+  return extrudeZ(d, p.z, z0, h);
+}`,uses:["polarFold","opScSmoothUnion","extrudeZ"]},triangle2:{code:`fn triangle2(q: vec2f, a: vec2f, b: vec2f, c: vec2f) -> f32 {
+  let ab: vec2f = b - a;
+  let ap: vec2f = q - a;
+  let bc: vec2f = c - b;
+  let bp: vec2f = q - b;
+  let ca: vec2f = a - c;
+  let cp: vec2f = q - c;
+  let nab: f32 = dot(vec2f(ab.y, -ab.x), ap);
+  let nbc: f32 = dot(vec2f(bc.y, -bc.x), bp);
+  let nca: f32 = dot(vec2f(ca.y, -ca.x), cp);
+  if (nab > 0.0 || nbc > 0.0 || nca > 0.0) {
+    let dab: f32 = distance(ab * clamp(dot(ab, ap) / dot(ab, ab), 0.0, 1.0), ap);
+    let dbc: f32 = distance(bc * clamp(dot(bc, bp) / dot(bc, bc), 0.0, 1.0), bp);
+    let dca: f32 = distance(ca * clamp(dot(ca, cp) / dot(ca, ca), 0.0, 1.0), cp);
+    return min(min(dab, dbc), dca);
+  }
+  return max(max(nab / length(ab), nbc / length(bc)), nca / length(ca));
+}`,uses:[]},sdScTriangleExtrusion:{code:`fn sdScTriangleExtrusion(p: vec3f, a: vec2f, b: vec2f, c: vec2f, z0: f32, h: f32, g: f32) -> f32 {
+  return extrudeZ(triangle2(p.xy, a, b, c), p.z, z0, h) - g;
+}`,uses:["triangle2","extrudeZ"]}},Vx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Nx,FUNCTIONS:Gx},Symbol.toStringTag,{value:"Module"})),Ux="",Lx={sdSphere:{code:`fn sdSphere(p: vec3f, r: f32) -> f32 {
+  return length(p) - r;
+}`,uses:[]},sdEllipsoid:{code:`fn sdEllipsoid(p: vec3f, r: vec3f) -> f32 {
+  let k0: f32 = length(p / r);
+  let k1: f32 = length(p / (r * r));
+  return k0 * (k0 - 1.0) / k1;
+}`,uses:[]},sdBox:{code:`fn sdBox(p: vec3f, b: vec3f) -> f32 {
+  let q: vec3f = abs(p) - b;
+  return length(max(q, vec3f(0.0))) + min(max(q.x, max(q.y, q.z)), 0.0);
+}`,uses:[]},sdRoundBox:{code:`fn sdRoundBox(p: vec3f, b: vec3f, r: f32) -> f32 {
+  return sdBox(p, b) - r;
+}`,uses:["sdBox"]},sdTaperedBox:{code:`fn sdTaperedBox(p: vec3f, b1: vec2f, b2: vec2f, o: vec2f, h: f32, r: f32) -> f32 {
+  let b: vec4f = vec4f(b1.x, b1.x, b1.y, b1.y);
+  let k: vec4f = (vec4f(b2.x, b2.x, b2.y, b2.y) + vec4f(-o.x, o.x, -o.y, o.y) - b) / h;
+  let k2: vec4f = k * k;
+  let n: vec4f = vec4f(1.0) / sqrt(vec4f(1.0) + k2);
+  let e: vec4f = vec4f(1.0) / (vec4f(1.0) + vec4f(k2.x, k2.x, k2.y, k2.y) + vec4f(k2.z, k2.w, k2.z, k2.w));
+  let q0: vec4f = vec4f(-p.x, p.x, -p.z, p.z) - b;
+  let q: vec4f = q0 - k * p.y;
+  let v: vec4f = q * n;
+  let x: f32 = max(v.x, v.y);
+  let y: f32 = max(v.z, v.w);
+  let side: f32 = max(x, y);
+  let cap: f32 = max(-p.y, p.y - h);
+  let d: f32 = max(side, cap);
+  if (d <= 0.0) {
+    return d - r;
+  }
+  if (side >= cap) {
+    let axisX: bool = x >= y;
+    let vv: vec2f = select(v.zw, v.xy, axisX);
+    let kk: vec2f = select(k.zw, k.xy, axisX);
+    let nn: vec2f = select(n.zw, n.xy, axisX);
+    let dz: f32 = side * (select(kk.y * nn.y, kk.x * nn.x, vv.x >= vv.y));
+    let z: f32 = p.y + dz;
+    let other: vec2f = (select(q.xy, q.zw, axisX)) - (select(k.xy, k.zw, axisX)) * dz;
+    if (z >= 0.0 && z <= h && max(other.x, other.y) <= 0.0) {
+      return d - r;
+    }
+  } else {
+    let z: f32 = select(h, 0.0, p.y < 0.0);
+    let c: vec4f = q0 - k * z;
+    if (max(max(c.x, c.y), max(c.z, c.w)) <= 0.0) {
+      return d - r;
+    }
+  }
+  let q1: vec4f = q0 - k * h;
+  let c0: vec2f = max(max(q0.xz, q0.yw), vec2f(0.0));
+  let c1: vec2f = max(max(q1.xz, q1.yw), vec2f(0.0));
+  let z1: f32 = p.y - h;
+  let d2: f32 = min(dot(c0, c0) + p.y * p.y, dot(c1, c1) + z1 * z1);
+  let u: vec4f = vec4f(k.x, k.x, k.y, k.y);
+  let w: vec4f = vec4f(k.z, k.w, k.z, k.w);
+  let a0: vec4f = vec4f(q0.x, q0.x, q0.y, q0.y);
+  let b0: vec4f = vec4f(q0.z, q0.w, q0.z, q0.w);
+  let t: vec4f = clamp((a0 * u + b0 * w + p.y) * e, vec4f(0.0), vec4f(h));
+  let ea: vec4f = a0 - u * t;
+  let eb: vec4f = b0 - w * t;
+  let et: vec4f = t - p.y;
+  let l: vec4f = ea * ea + eb * eb + et * et;
+  return sqrt(min(d2, min(min(l.x, l.y), min(l.z, l.w)))) - r;
+}`,uses:[]},sdBoxFrame:{code:`fn sdBoxFrame(p: vec3f, b: vec3f, e: f32) -> f32 {
+  let q: vec3f = abs(p) - b;
+  let w: vec3f = abs(q + e) - e;
+  return min(min(length(max(vec3f(q.x, w.y, w.z), vec3f(0.0))) + min(max(q.x, max(w.y, w.z)), 0.0), length(max(vec3f(w.x, q.y, w.z), vec3f(0.0))) + min(max(w.x, max(q.y, w.z)), 0.0)), length(max(vec3f(w.x, w.y, q.z), vec3f(0.0))) + min(max(w.x, max(w.y, q.z)), 0.0));
+}`,uses:[]},sdGyroid:{code:`fn sdGyroid(p: vec3f, h: f32) -> f32 {
+  return abs(dot(sin(p), cos(p.zxy))) - h;
+}`,uses:[]},sdTorus:{code:`fn sdTorus(p: vec3f, R: f32, r: f32) -> f32 {
+  return length(vec2f(length(p.xz) - R, p.y)) - r;
+}`,uses:[]},sdCappedTorus:{code:`fn sdCappedTorus(p: vec3f, R: f32, r: f32, sincos: vec2f) -> f32 {
+  let q: vec3f = vec3f(abs(p.x), p.y, p.z);
+  let k: f32 = select(length(q.xy), dot(q.xy, sincos), sincos.y * q.x > sincos.x * q.y);
+  return sqrt(dot(q, q) + R * R - 2.0 * R * k) - r;
+}`,uses:[]},sdLink:{code:`fn sdLink(p: vec3f, R: f32, r: f32, le: f32) -> f32 {
+  let q: vec3f = vec3f(p.x, max(abs(p.y) - le, 0.0), p.z);
+  return length(vec2f(length(q.xy) - R, q.z)) - r;
+}`,uses:[]},sdCapsule:{code:`fn sdCapsule(p: vec3f, a: vec3f, b: vec3f, r: f32) -> f32 {
+  let pa: vec3f = p - a;
+  let ba: vec3f = b - a;
+  let h: f32 = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}`,uses:[]},sdVerticalCapsule:{code:`fn sdVerticalCapsule(p: vec3f, h: f32, r: f32) -> f32 {
+  return length(vec3f(p.x, p.y - clamp(p.y, 0.0, h), p.z)) - r;
+}`,uses:[]},sdCylinder:{code:`fn sdCylinder(p: vec3f, a: vec3f, b: vec3f, r: f32) -> f32 {
+  let ba: vec3f = b - a;
+  let pa: vec3f = p - a;
+  let baba: f32 = dot(ba, ba);
+  let paba: f32 = dot(pa, ba);
+  let x: f32 = length(pa * baba - ba * paba) - r * baba;
+  let y: f32 = abs(paba - baba * 0.5) - baba * 0.5;
+  let x2: f32 = x * x;
+  let y2: f32 = y * y * baba;
+  let d: f32 = select(x2 * step(0.0, x) + y2 * step(0.0, y), -min(x2, y2), max(x, y) < 0.0);
+  return sign(d) * sqrt(abs(d)) / baba;
+}`,uses:[]},sdVerticalCylinder:{code:`fn sdVerticalCylinder(p: vec3f, h: f32, r: f32) -> f32 {
+  let d: vec2f = abs(vec2f(length(p.xz), p.y)) - vec2f(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2f(0.0)));
+}`,uses:[]},sdRoundedCylinder:{code:`fn sdRoundedCylinder(p: vec3f, h: f32, r: f32, re: f32) -> f32 {
+  let d: vec2f = vec2f(length(p.xz) - 2.0 * r + re, abs(p.y) - h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, vec2f(0.0))) - re;
+}`,uses:[]},sdInfiniteCylinder:{code:`fn sdInfiniteCylinder(p: vec3f, c: vec3f) -> f32 {
+  return length(p.xz - c.xy) - c.z;
+}`,uses:[]},sdCone:{code:`fn sdCone(p: vec3f, h: f32, sincos: vec2f) -> f32 {
+  let q: vec2f = vec2f(sincos.x / sincos.y, -1.0) * h;
+  let w: vec2f = vec2f(length(p.xz), p.y);
+  let a: vec2f = w - q * clamp(dot(w, q) / dot(q, q), 0.0, 1.0);
+  let b: vec2f = w - q * vec2f(clamp(w.x / q.x, 0.0, 1.0), 1.0);
+  let k: f32 = sign(q.y);
+  let d: f32 = min(dot(a, a), dot(b, b));
+  let s: f32 = max(k * (w.x * q.y - w.y * q.x), k * (w.y - q.y));
+  return sqrt(d) * sign(s);
+}`,uses:[]},sdConeBound:{code:`fn sdConeBound(p: vec3f, h: f32, sincos: vec2f) -> f32 {
+  return max(dot(sincos.yx, vec2f(length(p.xz), p.y)), -h - p.y);
+}`,uses:[]},sdInfiniteCone:{code:`fn sdInfiniteCone(p: vec3f, sincos: vec2f) -> f32 {
+  let q: vec2f = vec2f(length(p.xz), -p.y);
+  let d: f32 = length(q - sincos * max(dot(q, sincos), 0.0));
+  return select(-d, d, q.x * sincos.y - q.y * sincos.x > 0.0);
+}`,uses:[]},sdCappedVerticalCone:{code:`fn sdCappedVerticalCone(p: vec3f, h: f32, r1: f32, r2: f32) -> f32 {
+  let q: vec2f = vec2f(length(p.xz), p.y);
+  let k1: vec2f = vec2f(r2, h);
+  let k2: vec2f = vec2f(r2 - r1, 2.0 * h);
+  let ca: vec2f = vec2f(q.x - min(q.x, select(r2, r1, q.y < 0.0)), abs(q.y) - h);
+  let cb: vec2f = q - k1 + k2 * clamp(dot(k1 - q, k2) / dot(k2, k2), 0.0, 1.0);
+  let s: f32 = select(1.0, -1.0, cb.x < 0.0 && ca.y < 0.0);
+  return s * sqrt(min(dot(ca, ca), dot(cb, cb)));
+}`,uses:[]},sdCappedCone:{code:`fn sdCappedCone(p: vec3f, a: vec3f, b: vec3f, ra: f32, rb: f32) -> f32 {
+  let rba: f32 = rb - ra;
+  let baba: f32 = dot(b - a, b - a);
+  let papa: f32 = dot(p - a, p - a);
+  let paba: f32 = dot(p - a, b - a) / baba;
+  let x: f32 = sqrt(papa - paba * paba * baba);
+  let cax: f32 = max(0.0, x - (select(rb, ra, paba < 0.5)));
+  let cay: f32 = abs(paba - 0.5) - 0.5;
+  let k: f32 = rba * rba + baba;
+  let f: f32 = clamp((rba * (x - ra) + paba * baba) / k, 0.0, 1.0);
+  let cbx: f32 = x - ra - f * rba;
+  let cby: f32 = paba - f;
+  let s: f32 = select(1.0, -1.0, cbx < 0.0 && cay < 0.0);
+  return s * sqrt(min(cax * cax + cay * cay * baba, cbx * cbx + cby * cby * baba));
+}`,uses:[]},sdRoundVerticalCone:{code:`fn sdRoundVerticalCone(p: vec3f, h: f32, r1: f32, r2: f32) -> f32 {
+  let q: vec2f = vec2f(length(p.xz), p.y);
+  let b: f32 = (r1 - r2) / h;
+  let a: f32 = sqrt(1.0 - b * b);
+  let k: f32 = dot(q, vec2f(-b, a));
+  if (k < 0.0) {
+    return length(q) - r1;
+  }
+  if (k > a * h) {
+    return length(q - vec2f(0.0, h)) - r2;
+  }
+  return dot(q, vec2f(a, b)) - r1;
+}`,uses:[]},sdRoundCone:{code:`fn sdRoundCone(p: vec3f, a: vec3f, b: vec3f, r1: f32, r2: f32) -> f32 {
+  let ba: vec3f = b - a;
+  let l2: f32 = dot(ba, ba);
+  let rr: f32 = r1 - r2;
+  let a2: f32 = l2 - rr * rr;
+  let pa: vec3f = p - a;
+  if (a2 <= 0.0) {
+    return min(length(pa) - r1, length(p - b) - r2);
+  }
+  let il2: f32 = 1.0 / l2;
+  let y: f32 = dot(pa, ba);
+  let z: f32 = y - l2;
+  let w: vec3f = pa * l2 - ba * y;
+  let x2: f32 = dot(w, w);
+  let y2: f32 = y * y * l2;
+  let z2: f32 = z * z * l2;
+  let k: f32 = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) {
+    return sqrt(x2 + z2) * il2 - r2;
+  }
+  if (sign(y) * a2 * y2 < k) {
+    return sqrt(x2 + y2) * il2 - r1;
+  }
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
+}`,uses:[]},sdSolidAngle:{code:`fn sdSolidAngle(p: vec3f, sincos: vec2f, r: f32) -> f32 {
+  let q: vec2f = vec2f(length(p.xz), p.y);
+  let l: f32 = length(q) - r;
+  let m: f32 = length(q - sincos * clamp(dot(q, sincos), 0.0, r));
+  return max(l, m * sign(sincos.y * q.x - sincos.x * q.y));
+}`,uses:[]},sdPlane:{code:`fn sdPlane(p: vec3f, n: vec3f, h: f32) -> f32 {
+  return dot(p, n) + h;
+}`,uses:[]},sdOctahedron:{code:`fn sdOctahedron(p: vec3f, s: f32) -> f32 {
+  var q: vec3f = abs(p);
+  let m: f32 = q.x + q.y + q.z - s;
+  if (3.0 * q.x < m) {
+    q = q.xyz;
+  } else {
+    if (3.0 * q.y < m) {
+      q = q.yzx;
+    } else {
+      if (3.0 * q.z < m) {
+        q = q.zxy;
+      } else {
+        return m * 0.57735027;
+      }
+    }
+  }
+  let k: f32 = clamp(0.5 * (q.z - q.y + s), 0.0, s);
+  return length(vec3f(q.x, q.y - s + k, q.z - k));
+}`,uses:[]},sdOctahedronBound:{code:`fn sdOctahedronBound(p: vec3f, s: f32) -> f32 {
+  let q: vec3f = abs(p);
+  return (q.x + q.y + q.z - s) * 0.57735027;
+}`,uses:[]},sdPyramid:{code:`fn sdPyramid(p: vec3f, h: f32) -> f32 {
+  let m2: f32 = h * h + 0.25;
+  var xz: vec2f = abs(p.xz);
+  xz = select(xz, xz.yx, xz.y > xz.x);
+  xz = xz - 0.5;
+  let q: vec3f = vec3f(xz.y, h * p.y - 0.5 * xz.x, h * xz.x + 0.5 * p.y);
+  let s: f32 = max(-q.x, 0.0);
+  let t: f32 = clamp((q.y - 0.5 * xz.y) / (m2 + 0.25), 0.0, 1.0);
+  let a: f32 = m2 * (q.x + s) * (q.x + s) + q.y * q.y;
+  let b: f32 = m2 * (q.x + 0.5 * t) * (q.x + 0.5 * t) + (q.y - m2 * t) * (q.y - m2 * t);
+  let d2: f32 = min(a, b) * step(min(q.y, -q.x * m2 - q.y * 0.5), 0.0);
+  return sqrt((d2 + q.z * q.z) / m2) * sign(max(q.z, -p.y));
+}`,uses:[]},sdHexPrism:{code:`fn sdHexPrism(p: vec3f, h: vec2f) -> f32 {
+  let k: vec3f = vec3f(-0.8660254, 0.5, 0.57735);
+  let a: vec3f = abs(p);
+  let v: vec2f = a.xy - k.xy * (2.0 * min(dot(k.xy, a.xy), 0.0));
+  let d1: f32 = length(v - vec2f(clamp(v.x, -k.z * h.x, k.z * h.x), h.x)) * sign(v.y - h.x);
+  let d2: f32 = a.z - h.y;
+  return min(max(d1, d2), 0.0) + length(max(vec2f(d1, d2), vec2f(0.0)));
+}`,uses:[]},sdTriPrism:{code:`fn sdTriPrism(p: vec3f, h: vec2f) -> f32 {
+  let q: vec3f = abs(p);
+  return max(q.z - h.y, max(q.x * 0.866025 + p.y * 0.5, -p.y) - h.x * 0.5);
+}`,uses:[]},sdBezier:{code:`fn sdBezier(p: vec3f, A: vec3f, B: vec3f, C: vec3f) -> f32 {
+  let a: vec3f = B - A;
+  let b: vec3f = A - B * 2.0 + C;
+  let c: vec3f = a * 2.0;
+  let d: vec3f = A - p;
+  let kk: f32 = 1.0 / dot(b, b);
+  let kx: f32 = kk * dot(a, b);
+  let ky: f32 = kk * (2.0 * dot(a, a) + dot(d, b)) / 3.0;
+  let kz: f32 = kk * dot(d, a);
+  let p1: f32 = ky - kx * kx;
+  let p3: f32 = p1 * p1 * p1;
+  let q: f32 = kx * (2.0 * kx * kx - 3.0 * ky) + kz;
+  let h: f32 = q * q + 4.0 * p3;
+  if (h >= 0.0) {
+    let sh: f32 = sqrt(h);
+    let x: vec2f = (vec2f(sh, -sh) - q) / 2.0;
+    let uv: vec2f = sign(x) * pow(abs(x), vec2f(1.0 / 3.0));
+    let t: f32 = clamp(uv.x + uv.y - kx, 0.0, 1.0);
+    let f: vec3f = d + (c + b * t) * t;
+    return length(f);
+  }
+  let z: f32 = sqrt(-p1);
+  let v: f32 = acos(q / (p1 * z * 2.0)) / 3.0;
+  let m: f32 = cos(v);
+  let n: f32 = sin(v) * 1.732050808;
+  let t: vec2f = clamp(vec2f(m + m, -n - m) * z - kx, vec2f(0.0), vec2f(1.0));
+  let f: vec3f = d + (c + b * t.x) * t.x;
+  let g: vec3f = d + (c + b * t.y) * t.y;
+  return sqrt(min(dot(f, f), dot(g, g)));
+}`,uses:[]},udTriangle:{code:`fn udTriangle(p: vec3f, a: vec3f, b: vec3f, c: vec3f) -> f32 {
+  let ba: vec3f = b - a;
+  let pa: vec3f = p - a;
+  let cb: vec3f = c - b;
+  let pb: vec3f = p - b;
+  let ac: vec3f = a - c;
+  let pc: vec3f = p - c;
+  let nor: vec3f = cross(ba, ac);
+  let d1: vec3f = ba * clamp(dot(ba, pa) / dot(ba, ba), 0.0, 1.0) - pa;
+  let d2: vec3f = cb * clamp(dot(cb, pb) / dot(cb, cb), 0.0, 1.0) - pb;
+  let d3: vec3f = ac * clamp(dot(ac, pc) / dot(ac, ac), 0.0, 1.0) - pc;
+  let k0: f32 = min(min(dot(d1, d1), dot(d2, d2)), dot(d3, d3));
+  let k1: f32 = dot(nor, pa) * dot(nor, pa) / dot(nor, nor);
+  let t: f32 = sign(dot(cross(ba, nor), pa)) + sign(dot(cross(cb, nor), pb)) + sign(dot(cross(ac, nor), pc));
+  return sqrt(select(k1, k0, t < 2.0));
+}`,uses:[]}},jx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Ux,FUNCTIONS:Lx},Symbol.toStringTag,{value:"Module"})),Wx="",Hx={opTranslate:{code:`fn opTranslate(p: vec3f, t: vec3f) -> vec3f {
+  return p - t;
+}`,uses:[]},op90RotateX:{code:`fn op90RotateX(p: vec3f) -> vec3f {
+  return vec3f(p.x, p.z, -p.y);
+}`,uses:[]},op90RotateY:{code:`fn op90RotateY(p: vec3f) -> vec3f {
+  return vec3f(-p.z, p.y, p.x);
+}`,uses:[]},op90RotateZ:{code:`fn op90RotateZ(p: vec3f) -> vec3f {
+  return vec3f(p.y, -p.x, p.z);
+}`,uses:[]},opRotateX:{code:`fn opRotateX(p: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(p.x, c * p.y + s * p.z, -s * p.y + c * p.z);
+}`,uses:[]},opRotateY:{code:`fn opRotateY(p: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(c * p.x - s * p.z, p.y, s * p.x + c * p.z);
+}`,uses:[]},opRotateZ:{code:`fn opRotateZ(p: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(c * p.x + s * p.y, -s * p.x + c * p.y, p.z);
+}`,uses:[]},opRotateE:{code:`fn opRotateE(p: vec3f, e: vec3f, a: f32) -> vec3f {
+  let c: f32 = cos(a);
+  return e * (dot(e, p) * (1.0 - c)) - cross(e, p) * sin(a) + p * c;
+}`,uses:[]},opScale:{code:`fn opScale(p: vec3f, s: f32) -> vec3f {
+  return p / s;
+}`,uses:[]},opTransform:{code:`fn opTransform(p: vec3f, c0: vec4f, c1: vec4f, c2: vec4f, c3: vec4f) -> vec3f {
+  return c0.xyz * p.x + c1.xyz * p.y + c2.xyz * p.z + c3.xyz;
+}`,uses:[]},opSymmetryX:{code:`fn opSymmetryX(p: vec3f) -> vec3f {
+  return vec3f(abs(p.x), p.y, p.z);
+}`,uses:[]},opSymmetryY:{code:`fn opSymmetryY(p: vec3f) -> vec3f {
+  return vec3f(p.x, abs(p.y), p.z);
+}`,uses:[]},opSymmetryZ:{code:`fn opSymmetryZ(p: vec3f) -> vec3f {
+  return vec3f(p.x, p.y, abs(p.z));
+}`,uses:[]},opInfArray:{code:`fn opInfArray(p: vec3f, c: vec3f) -> vec3f {
+  return p - c * round(p / c);
+}`,uses:[]},opLimArray:{code:`fn opLimArray(p: vec3f, c: f32, lim: vec3f) -> vec3f {
+  return p - clamp(round(p / c), -lim, lim) * c;
+}`,uses:[]},opElongate:{code:`fn opElongate(p: vec3f, h: vec3f) -> vec3f {
+  return p - clamp(p, -h, h);
+}`,uses:[]},opTwist:{code:`fn opTwist(p: vec3f, k: f32) -> vec3f {
+  let s: f32 = sin(k * p.y);
+  let c: f32 = cos(k * p.y);
+  return vec3f(c * p.x - s * p.z, s * p.x + c * p.z, p.y);
+}`,uses:[]},opCheapBend:{code:`fn opCheapBend(p: vec3f, k: f32) -> vec3f {
+  let s: f32 = sin(k * p.x);
+  let c: f32 = cos(k * p.x);
+  return vec3f(c * p.x - s * p.y, s * p.x + c * p.y, p.z);
+}`,uses:[]},opRound:{code:`fn opRound(d: f32, r: f32) -> f32 {
+  return d - r;
+}`,uses:[]},opOnion:{code:`fn opOnion(d: f32, thickness: f32) -> f32 {
+  return abs(d) - thickness;
+}`,uses:[]},opAffine:{code:`fn opAffine(p: vec3f, r0: vec4f, r1: vec4f, r2: vec4f) -> vec3f {
+  return vec3f(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
+}`,uses:[]}},Xx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Wx,FUNCTIONS:Hx},Symbol.toStringTag,{value:"Module"})),Kx="",Yx={opUnionWeights:{code:`fn opUnionWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  let s: f32 = select(0.0, 1.0, d1 < d2);
+  return vec2f(s, 1.0 - s);
+}`,uses:[]},opIntersectWeights:{code:`fn opIntersectWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  let s: f32 = select(0.0, 1.0, d1 > d2);
+  return vec2f(s, 1.0 - s);
+}`,uses:[]},opSubtractWeights:{code:`fn opSubtractWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  return select(vec2f(0.0, -1.0), vec2f(1.0, 0.0), d1 > -d2);
+}`,uses:[]},opSmoothUnionWeights:{code:`fn opSmoothUnionWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  let s: f32 = clamp(0.5 + 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return vec2f(s, 1.0 - s);
+}`,uses:[]},opSmoothIntersectWeights:{code:`fn opSmoothIntersectWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  let s: f32 = clamp(0.5 - 0.5 * (d2 - d1) / k, 0.0, 1.0);
+  return vec2f(s, 1.0 - s);
+}`,uses:[]},opSmoothSubtractWeights:{code:`fn opSmoothSubtractWeights(d1: f32, d2: f32, k: f32) -> vec2f {
+  let u: f32 = d1 + d2;
+  let b: f32 = max(k - abs(u), 0.0) * 0.5 / max(k, 1.0e-30);
+  return select(vec2f(b, b - 1.0), vec2f(1.0 - b, -b), u > 0.0);
+}`,uses:[]}},Qx=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Kx,FUNCTIONS:Yx},Symbol.toStringTag,{value:"Module"})),Zx="",Jx={along:{code:`fn along(v: vec3f) -> vec3f {
+  let l: f32 = length(v);
+  return select(vec3f(0.0, 1.0, 0.0), v / l, l > 0.0);
+}`,uses:[]},sdSphereGradient:{code:`fn sdSphereGradient(p: vec3f, r: f32) -> vec4f {
+  return vec4f(length(p) - r, along(p));
+}`,uses:["along"]},sdBoxGradient:{code:`fn sdBoxGradient(p: vec3f, b: vec3f) -> vec4f {
+  let q: vec3f = abs(p) - b;
+  let s: vec3f = vec3f(select(1.0, -1.0, p.x < 0.0), select(1.0, -1.0, p.y < 0.0), select(1.0, -1.0, p.z < 0.0));
+  let m: f32 = max(q.x, max(q.y, q.z));
+  if (m > 0.0) {
+    let w: vec3f = max(q, vec3f(0.0));
+    return vec4f(length(w), along(w * s));
+  }
+  let face: vec3f = select(select(vec3f(0.0, 0.0, s.z), vec3f(0.0, s.y, 0.0), q.y >= m), vec3f(s.x, 0.0, 0.0), q.x >= m);
+  return vec4f(m, face);
+}`,uses:["along"]},sdRoundBoxGradient:{code:`fn sdRoundBoxGradient(p: vec3f, b: vec3f, r: f32) -> vec4f {
+  let g: vec4f = sdBoxGradient(p, b);
+  return vec4f(g.x - r, g.yzw);
+}`,uses:["sdBoxGradient"]},sdCapsuleGradient:{code:`fn sdCapsuleGradient(p: vec3f, a: vec3f, b: vec3f, r: f32) -> vec4f {
+  let pa: vec3f = p - a;
+  let ba: vec3f = b - a;
+  let h: f32 = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  let v: vec3f = pa - ba * h;
+  return vec4f(length(v) - r, along(v));
+}`,uses:["along"]},sdVerticalCapsuleGradient:{code:`fn sdVerticalCapsuleGradient(p: vec3f, h: f32, r: f32) -> vec4f {
+  let v: vec3f = vec3f(p.x, p.y - clamp(p.y, 0.0, h), p.z);
+  return vec4f(length(v) - r, along(v));
+}`,uses:["along"]},sdRoundConeGradient:{code:`fn sdRoundConeGradient(p: vec3f, a: vec3f, b: vec3f, r1: f32, r2: f32) -> vec4f {
+  let ba: vec3f = b - a;
+  let l2: f32 = dot(ba, ba);
+  let rr: f32 = r1 - r2;
+  let a2: f32 = l2 - rr * rr;
+  let il2: f32 = 1.0 / l2;
+  let pa: vec3f = p - a;
+  let y: f32 = dot(pa, ba);
+  let z: f32 = y - l2;
+  let w: vec3f = pa * l2 - ba * y;
+  let x2: f32 = dot(w, w);
+  let y2: f32 = y * y * l2;
+  let z2: f32 = z * z * l2;
+  let k: f32 = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) {
+    return vec4f(sqrt(x2 + z2) * il2 - r2, along(p - b));
+  }
+  if (sign(y) * a2 * y2 < k) {
+    return vec4f(sqrt(x2 + y2) * il2 - r1, along(pa));
+  }
+  let l: f32 = sqrt(l2);
+  return vec4f((sqrt(x2 * a2 * il2) + y * rr) * il2 - r1, along(w) * (sqrt(a2) / l) + ba * (rr * il2));
+}`,uses:["along"]},sdPlaneGradient:{code:`fn sdPlaneGradient(p: vec3f, n: vec3f, h: f32) -> vec4f {
+  return vec4f(dot(p, n) + h, n);
+}`,uses:[]},sdTaperedBoxGradient:{code:`fn sdTaperedBoxGradient(p: vec3f, b1: vec2f, b2: vec2f, o: vec2f, h: f32, r: f32) -> vec4f {
+  let b: vec4f = vec4f(b1.x, b1.x, b1.y, b1.y);
+  let k: vec4f = (vec4f(b2.x, b2.x, b2.y, b2.y) + vec4f(-o.x, o.x, -o.y, o.y) - b) / h;
+  let k2: vec4f = k * k;
+  let n: vec4f = vec4f(1.0) / sqrt(vec4f(1.0) + k2);
+  let e: vec4f = vec4f(1.0) / (vec4f(1.0) + vec4f(k2.x, k2.x, k2.y, k2.y) + vec4f(k2.z, k2.w, k2.z, k2.w));
+  let q0: vec4f = vec4f(-p.x, p.x, -p.z, p.z) - b;
+  let q: vec4f = q0 - k * p.y;
+  let v: vec4f = q * n;
+  let x: f32 = max(v.x, v.y);
+  let y: f32 = max(v.z, v.w);
+  let side: f32 = max(x, y);
+  let cap: f32 = max(-p.y, p.y - h);
+  let d: f32 = max(side, cap);
+  let g0: vec3f = vec3f(-1.0, -k.x, 0.0) * n.x;
+  let g1: vec3f = vec3f(1.0, -k.y, 0.0) * n.y;
+  let g2: vec3f = vec3f(0.0, -k.z, -1.0) * n.z;
+  let g3: vec3f = vec3f(0.0, -k.w, 1.0) * n.w;
+  let gx: vec3f = select(g1, g0, v.x >= v.y);
+  let gz: vec3f = select(g3, g2, v.z >= v.w);
+  let gSide: vec3f = select(gz, gx, x >= y);
+  let gCap: vec3f = select(vec3f(0.0, 1.0, 0.0), vec3f(0.0, -1.0, 0.0), -p.y >= p.y - h);
+  let gPlane: vec3f = select(gCap, gSide, side >= cap);
+  if (d <= 0.0) {
+    return vec4f(d - r, gPlane);
+  }
+  if (side >= cap) {
+    let axisX: bool = x >= y;
+    let vv: vec2f = select(v.zw, v.xy, axisX);
+    let kk: vec2f = select(k.zw, k.xy, axisX);
+    let nn: vec2f = select(n.zw, n.xy, axisX);
+    let dz: f32 = side * (select(kk.y * nn.y, kk.x * nn.x, vv.x >= vv.y));
+    let z: f32 = p.y + dz;
+    let other: vec2f = (select(q.xy, q.zw, axisX)) - (select(k.xy, k.zw, axisX)) * dz;
+    if (z >= 0.0 && z <= h && max(other.x, other.y) <= 0.0) {
+      return vec4f(d - r, gPlane);
+    }
+  } else {
+    let z: f32 = select(h, 0.0, p.y < 0.0);
+    let c: vec4f = q0 - k * z;
+    if (max(max(c.x, c.y), max(c.z, c.w)) <= 0.0) {
+      return vec4f(d - r, gPlane);
+    }
+  }
+  let q1: vec4f = q0 - k * h;
+  let c0: vec2f = max(max(q0.xz, q0.yw), vec2f(0.0));
+  let c1: vec2f = max(max(q1.xz, q1.yw), vec2f(0.0));
+  let z1: f32 = p.y - h;
+  let o0: vec3f = vec3f(select(-c0.x, c0.x, q0.y >= q0.x), p.y, select(-c0.y, c0.y, q0.w >= q0.z));
+  let o1: vec3f = vec3f(select(-c1.x, c1.x, q1.y >= q1.x), z1, select(-c1.y, c1.y, q1.w >= q1.z));
+  let u: vec4f = vec4f(k.x, k.x, k.y, k.y);
+  let w: vec4f = vec4f(k.z, k.w, k.z, k.w);
+  let a0: vec4f = vec4f(q0.x, q0.x, q0.y, q0.y);
+  let b0: vec4f = vec4f(q0.z, q0.w, q0.z, q0.w);
+  let t: vec4f = clamp((a0 * u + b0 * w + p.y) * e, vec4f(0.0), vec4f(h));
+  let ea: vec4f = a0 - u * t;
+  let eb: vec4f = b0 - w * t;
+  let et: vec4f = t - p.y;
+  let l: vec4f = ea * ea + eb * eb + et * et;
+  let e0: vec3f = vec3f(-ea.x, -et.x, -eb.x);
+  let e1: vec3f = vec3f(-ea.y, -et.y, eb.y);
+  let e2: vec3f = vec3f(ea.z, -et.z, -eb.z);
+  let e3: vec3f = vec3f(ea.w, -et.w, eb.w);
+  let lo: f32 = min(min(l.x, l.y), min(l.z, l.w));
+  let edge: vec3f = select(select(select(e3, e2, l.z <= lo), e1, l.y <= lo), e0, l.x <= lo);
+  let d0: f32 = dot(o0, o0);
+  let d1: f32 = dot(o1, o1);
+  let cap2: f32 = min(d0, d1);
+  let best: f32 = min(cap2, lo);
+  let off: vec3f = select(select(o1, o0, d0 <= d1), edge, lo <= cap2);
+  return vec4f(sqrt(best) - r, along(off));
+}`,uses:["along"]}},e3=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:Zx,FUNCTIONS:Jx},Symbol.toStringTag,{value:"Module"})),t3="",n3={opTranslateAlong:{code:`fn opTranslateAlong(p: vec3f, v: vec3f, t: vec3f) -> vec3f {
+  return v;
+}`,uses:[]},op90RotateXAlong:{code:`fn op90RotateXAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(v.x, v.z, -v.y);
+}`,uses:[]},op90RotateYAlong:{code:`fn op90RotateYAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(-v.z, v.y, v.x);
+}`,uses:[]},op90RotateZAlong:{code:`fn op90RotateZAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(v.y, -v.x, v.z);
+}`,uses:[]},opRotateXAlong:{code:`fn opRotateXAlong(p: vec3f, v: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(v.x, c * v.y + s * v.z, -s * v.y + c * v.z);
+}`,uses:[]},opRotateYAlong:{code:`fn opRotateYAlong(p: vec3f, v: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(c * v.x - s * v.z, v.y, s * v.x + c * v.z);
+}`,uses:[]},opRotateZAlong:{code:`fn opRotateZAlong(p: vec3f, v: vec3f, a: f32) -> vec3f {
+  let s: f32 = sin(a);
+  let c: f32 = cos(a);
+  return vec3f(c * v.x + s * v.y, -s * v.x + c * v.y, v.z);
+}`,uses:[]},opRotateEAlong:{code:`fn opRotateEAlong(p: vec3f, v: vec3f, e: vec3f, a: f32) -> vec3f {
+  let c: f32 = cos(a);
+  return e * (dot(e, v) * (1.0 - c)) - cross(e, v) * sin(a) + v * c;
+}`,uses:[]},opScaleAlong:{code:`fn opScaleAlong(p: vec3f, v: vec3f, s: f32) -> vec3f {
+  return v / s;
+}`,uses:[]},opTransformAlong:{code:`fn opTransformAlong(p: vec3f, v: vec3f, c0: vec4f, c1: vec4f, c2: vec4f, c3: vec4f) -> vec3f {
+  return c0.xyz * v.x + c1.xyz * v.y + c2.xyz * v.z;
+}`,uses:[]},opSymmetryXAlong:{code:`fn opSymmetryXAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(select(v.x, -v.x, p.x < 0.0), v.y, v.z);
+}`,uses:[]},opSymmetryYAlong:{code:`fn opSymmetryYAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(v.x, select(v.y, -v.y, p.y < 0.0), v.z);
+}`,uses:[]},opSymmetryZAlong:{code:`fn opSymmetryZAlong(p: vec3f, v: vec3f) -> vec3f {
+  return vec3f(v.x, v.y, select(v.z, -v.z, p.z < 0.0));
+}`,uses:[]},opAffineAlong:{code:`fn opAffineAlong(p: vec3f, v: vec3f, r0: vec4f, r1: vec4f, r2: vec4f) -> vec3f {
+  return vec3f(dot(r0.xyz, v), dot(r1.xyz, v), dot(r2.xyz, v));
+}`,uses:[]},opRoundWeight:{code:`fn opRoundWeight(d: f32, r: f32) -> f32 {
+  return 1.0;
+}`,uses:[]}},o3=Object.freeze(Object.defineProperty({__proto__:null,CONSTANTS:t3,FUNCTIONS:n3},Symbol.toStringTag,{value:"Module"})),kl=[Ix,Fx,Vx,jx,Xx,Qx,e3,o3],wc={shadertoy:"Shadertoy",computetoys:"compute.toys"},ov={inlined:"Inlined",colours:"Inlined with colours",specialised:"Specialised",interpreter:"Interpreter"},av={shaded:"Shaded",normals:"Normals",distance:"Distance slice",steps:"Steps"},Hl={target:[0,0,0],alpha:Math.PI/2+Math.PI/7,beta:Math.PI/2,radius:2,fov:.8},a3=100,s3={f32:1,vec2:2,vec3:3,vec4:4},ai={glsl:{target:I0,library:nv,type:{f32:"float",vec2:"vec2",vec3:"vec3",vec4:"vec4",mat3:"mat3"},local:(e,t,n)=>`${e} ${t} = ${n};`,constant:(e,t,n)=>`const ${e} ${t} = ${n};`,fn:(e,t,n,o)=>`${n} ${e}(${t.map(([a,s])=>`${s} ${a}`).join(", ")}) {
+${o}
+}`,array:(e,t)=>`const vec4 ${e}[${t.length}] = vec4[${t.length}](
+${t.join(`,
+`)}
+);`},wgsl:{target:oi,library:kl,type:{f32:"f32",vec2:"vec2f",vec3:"vec3f",vec4:"vec4f",mat3:"mat3x3f"},local:(e,t,n)=>`let ${t} = ${n};`,constant:(e,t,n)=>`const ${t} = ${n};`,fn:(e,t,n,o)=>`fn ${e}(${t.map(([a,s])=>`${a}: ${s}`).join(", ")}) -> ${n} {
+${o}
+}`,array:(e,t)=>`var<private> ${e}: array<vec4f, ${t.length}> = array<vec4f, ${t.length}>(
+${t.join(`,
+`)}
+);`}},r3={shadertoy:"glsl",computetoys:"wgsl"};function sv(e,t=0){if(Math.abs(e)<t)return"0.0";const n=String(Number(e.toPrecision(6)));if(n.includes("e")){const[o,a]=n.split("e");return`${o.includes(".")?o:`${o}.0`}e${a.replace("+","")}`}return n.includes(".")?n:`${n}.0`}const Pr=1e-6,qo=e=>sv(e,Pr),Ys=(e,t)=>{const n=t.map(qo);if(n.length===1)return n[0];const o=n.every(a=>a===n[0]);return`${e.type[`vec${n.length}`]}(${o?n[0]:n.join(", ")})`},i3=new Set(`map colourAt march normalAt occlusion shadow filmic skyLight skyColour render distanceColour heat mainImage main_image main p q d k
+  time mouse custom screen dispatch keyboard nearest bilinear trilinear pass_in pass_out channel0 channel1
+  iResolution iTime iTimeDelta iFrame iFrameRate iMouse iDate iSampleRate iChannel0 iChannel1 iChannel2 iChannel3
+  int uint float bool int2 int3 int4 uint2 uint3 uint4 float2 float3 float4 bool2 bool3 bool4 float2x2 float3x3 float4x4
+  ${Object.keys(Xe).join(" ")}`.split(/\s+/));function l3(){const e=new Map;return t=>{const n=/^[a-zA-Z]/.test(t)?t:`n${t}`,o=(e.get(n)??0)+1;return e.set(n,o),o===1&&!i3.has(n)&&!I0.ident(n).endsWith("_")?n:`${n}${o===1?2:o}`}}const Xl=e=>(e.name||qr[e.op]?.title||e.op).replace(/[^a-zA-Z0-9]+/g," ").trim().split(" ").filter(Boolean),Wh=e=>e.map((t,n)=>n?t[0].toUpperCase()+t.slice(1):t[0].toLowerCase()+t.slice(1)).join(""),Hh=e=>e.map(t=>t[0].toUpperCase()+t.slice(1)).join(""),el=(e,t,n="")=>({fn:e,args:t,suffix:n}),D0=e=>typeof e=="string"?e:`${e.fn}(${e.args.map(D0).join(", ")})${e.suffix}`;function rv(e,t,n=0){const o=D0(e);if(typeof e=="string"||t+n+o.length<=a3)return o;const a=" ".repeat(t+2);return`${e.fn}(
+${e.args.map(s=>a+rv(s,t+2)).join(`,
+`)}
+${" ".repeat(t)})${e.suffix}`}function Xh(e,t,n={}){return Xe[t].params.map(([o,a])=>{const s=n[o]??0;return Ys(e,(Array.isArray(s)?s:[s]).slice(0,s3[a]))})}function c3(e,t,{colours:n=!1}={}){const o=ai[t],a=o.type,s=l3(),r=[],i=[],l=new Set,c=new Map,d=new Set,u=y=>/^[a-zA-Z_]\w*$/.test(y),p=(y,T)=>{const A=s(y);return i.push(o.local(a.vec3,A,T)),A};function f(y,{m:T,scale:A},P){const _=[0,1,2].map(O=>T.slice(4*O,4*O+3)),C=[T[3],T[7],T[11]],M=1/A,x=_.map(O=>O.map(G=>G/M)),E=[0,1,2].every(O=>[0,1,2].every(G=>Math.abs(x[O].reduce((Y,j,Z)=>Y+x[O][Z]*x[G][Z],0)-(O===G?1:0))<1e-5)),S=O=>O.every((G,Y)=>G.every((j,Z)=>Math.abs(j-(Y===Z?1:0))<Pr)),$=(O,G)=>{const Y=s(`${Wh(Xl(P))}${O}`),j=[0,1,2].map(Z=>G.map(ee=>qo(ee[Z])).join(", "));return r.push(o.constant(a.mat3,Y,`${a.mat3}(
+  ${j.join(`,
+  `)}
+)`)),Y};if(!E){const O=C.every(G=>Math.abs(G)<Pr)?"":` + ${Ys(o,C)}`;return`${$("Transform",_)} * ${y}${O}`}const I=[0,1,2].map(O=>-(x[0][O]*C[0]+x[1][O]*C[1]+x[2][O]*C[2])/M),K=I.every(O=>Math.abs(O)<Pr)?y:`${y} - ${Ys(o,I)}`,F=S(x)?K:`${$("Rotation",x)} * ${K===y?y:`(${K})`}`;return Math.abs(M-1)<=Pr?F:`${F===K&&K!==y?`(${K})`:F} / ${qo(1/M)}`}const h=y=>{const{r:T=1,g:A=1,b:P=1}=y.material??{},_=Ys(o,[T,A,P]);if(!c.has(_)){const C=s(`${Wh(Xl(y))}Colour`);c.set(_,C),r.push(o.constant(a.vec3,C,_))}return c.get(_)};function v(y,T,A){let P=null;const _=()=>{P&&(T=f(T,P,y),A*=P.scale,P=null)};for(const I of y.modifiers??[])A0.has(I.op)?P=P?Vf(P,Uc(I.op,I.args)):{...Uc(I.op,I.args),folded:!0}:Xe[I.op]?.kind==="warp"&&(_(),l.add(I.op),T=p(`p${Hh(Xl(y))}`,D0(el(I.op,[T,...Xh(o,I.op,I.args)]))));_();const C=Xe[y.op]?.kind,M=(y.modifiers??[]).filter(I=>Xe[I.op]?.kind==="modify"),x=(I,K="")=>M.reduce((F,O)=>(l.add(O.op),K&&d.add(O.op),el(`${O.op}${K}`,[F,...Xe[O.op].params.map(([G])=>qo((O.args?.[G]??0)*A))])),I);if(C==="shape"){l.add(y.op);const I=x(el(y.op,[T,...Xh(o,y.op,y.args)],Math.abs(A-1)>Pr?` * ${qo(A)}`:""));return n?el(a.vec4,[I,h(y)]):I}if(C!=="combine"||!y.children?.length)throw new Error(`no shape or combination ${y.op}`);y.children.length>1&&l.add(y.op),y.children.length>1&&!u(T)&&(T=p(`p${Hh(Xl(y))}`,T));const[E]=Xe[y.op].params,S=E?[qo((y.args?.[E[0]]??0)*A)]:[],$=n?`${y.op}Colour`:y.op;return x(y.children.map(I=>v(I,T,A)).reduce((I,K)=>el($,[I,K,...S])),n?"Colour":"")}const m=v(e,"p",1),g=[...i,`return ${rv(m,0,9)};`].map(y=>y.replace(/^/gm,"  ")).join(`
+`),b=[...l].filter(y=>Xe[y].kind==="combine"),w=[...l,...n?b.map(y=>`${y}Share`):[]],z=n?[...b.map(y=>d3(o,y)),...[...d].map(y=>u3(o,y)),o.fn("scene",[["p",a.vec3]],a.vec4,g),o.fn("map",[["p",a.vec3]],a.f32,"  return scene(p).x;"),o.fn("colourAt",[["p",a.vec3]],a.vec3,"  return scene(p).yzw;")]:[o.fn("map",[["p",a.vec3]],a.f32,g),o.fn("colourAt",[["p",a.vec3]],a.vec3,`  return ${a.vec3}(0.9);`)];return{library:f3(o,w),scene:[r.join(`
+`),...z].filter(Boolean).join(`
+
+`)}}function d3(e,t){const n=e.type,o=Xe[t].params.length?["k"]:[],a=`${t}Share(a.x, b.x, ${o[0]??"0.0"})`,s=[e.local(n.f32,"share",a),`  return ${n.vec4}(${t}(a.x, b.x${o.map(r=>`, ${r}`).join("")}), mix(b.yzw, a.yzw, share));`];return e.fn(`${t}Colour`,[["a",n.vec4],["b",n.vec4],...o.map(r=>[r,n.f32])],n.vec4,[`  ${s[0]}`,s[1]].join(`
+`))}function u3(e,t){const n=e.type,o=Xe[t].params.map(([a])=>a);return e.fn(`${t}Colour`,[["a",n.vec4],...o.map(a=>[a,n.f32])],n.vec4,`  return ${n.vec4}(${t}(a.x, ${o.join(", ")}), a.yzw);`)}function f3(e,t){const n=Object.assign({},...e.library.map(s=>s.FUNCTIONS)),o=new Set,a=s=>{o.has(s)||!n[s]||(n[s].uses.forEach(a),o.add(s))};return t.forEach(a),[...e.library.map(s=>s.CONSTANTS).filter(Boolean),...[...o].map(s=>n[s].code)].join(`
+
+`)}function h3(e,t,n){const o=ai[t],a=di(e),s=[];for(let d=0;d<a.texels.length;d+=4)s.push(`  ${o.type.vec4}(${[...a.texels.subarray(d,d+4)].map(u=>sv(u)).join(", ")})`);const r={...o.target,texels:()=>[o.array("sdfProgramTexels",s),o.fn("sdfTexel",[["i",t==="glsl"?"int":"i32"]],o.type.vec4,"  return sdfProgramTexels[i];")]},i=n==="interpreter"?P0(r,o.library,a.ops):$0(r,o.library,a),l=o.type,c=[o.fn("map",[["p",l.vec3]],l.f32,"  return sdfDistance(p);"),o.fn("colourAt",[["p",l.vec3]],l.vec3,"  return sdfSurface(p).colour.rgb;")];return{library:i,scene:c.join(`
+
+`)}}function p3(e,t){if(t)return{...Hl,...t};const n=e.bound;return n?{...Hl,target:n.slice(0,3),radius:1.15*n[3]/Math.sin(Hl.fov/2)}:Hl}function iv(e,{platform:t="shadertoy",form:n="colours",view:o="shaded",camera:a,title:s,world:r}={}){const i=r3[t],l=n==="inlined"||n==="colours"?c3(e,i,{colours:n==="colours"}):h3(e,i,n),c=di(e),d={...p3(c,a),bound:c.bound,view:Object.keys(av).indexOf(o)},u=`// ${s??"A scene"} from the SDF Editor: ${ov[n]}, for ${wc[t]}.`,p=`// the world: the sky behind the scene, its sun, ambient light and fog
+${ib(i,wl(r))}`;return[u,m3(i,d.view),Kl("Library"),l.library,Kl("Scene"),l.scene,Kl("World"),p,Kl("Render"),y3[i](d)].join(`
+
+`)+`
+`}const Kl=e=>`// ---- ${e} ${"-".repeat(Math.max(0,108-e.length))}`,m3=(e,t)=>`// The view: 0 shaded, 1 normals, 2 distance on a slice (the mouse moves it), 3 march steps
+${e==="glsl"?`#define VIEW ${t}`:`const VIEW = ${t};`}`;function Kh(e,{target:t,alpha:n,beta:o,radius:a,fov:s,bound:r}){const i=e.type,[l,c]=r?[r[3],[...r.slice(0,3),r[3]+Yh]]:[1,[0,0,0,Qh]];return["// the camera orbits TARGET at RADIUS from it; drag the mouse to turn it",e.constant(i.vec3,"TARGET",Ys(e,t)),e.constant(i.f32,"RADIUS",qo(a)),e.constant(i.vec2,"ANGLES",Ys(e,[n,o])),e.constant(i.f32,"FOV",qo(s)),"// a sphere holding the scene, where the march starts and ends, and its size",e.constant(i.vec4,"BOUND",Ys(e,c)),e.constant(i.f32,"SIZE",qo(l)),e.constant(e===ai.glsl?"int":"i32","MAX_STEPS",String(v3)),e.constant(i.f32,"EPS",qo(Yh)),e.constant(i.f32,"FAR",qo(Qh)),e.constant(e===ai.glsl?"int":"i32","SHADOW_STEPS",String(g3))].join(`
+`)}const v3=70,Yh=.005,Qh=300,g3=32,y3={glsl:e=>`${Kh(ai.glsl,e)}
+
+// the march from ro along rd within BOUND: (distance travelled, steps taken), the distance -1 on a miss. A hit is
+// nearer than EPS or the pixel's cone, which widens by spread a unit
+vec2 march(vec3 ro, vec3 rd, float spread) {
+  vec3 oc = ro - BOUND.xyz;
+  float b = dot(oc, rd);
+  float h = b * b - dot(oc, oc) + BOUND.w * BOUND.w;
+  if (h < 0.0) return vec2(-1.0, 0.0);
+  float t = max(-b - sqrt(h), 0.0);
+  float end = min(-b + sqrt(h), FAR);
+  for (int i = 0; i < MAX_STEPS; i++) {
+    float d = map(ro + rd * t);
+    if (d < max(EPS, spread * t)) return vec2(t, float(i + 1));
+    t += d;
+    if (t > end) return vec2(-1.0, float(i + 1));
+  }
+  return vec2(-1.0, float(MAX_STEPS));
+}
+
+// the normal from four taps on a tetrahedron's corners
+vec3 normalAt(vec3 p) {
+  const float h = 0.001;
+  const vec2 k = vec2(1.0, -1.0);
+  return normalize(k.xyy * map(p + k.xyy * h) + k.yyx * map(p + k.yyx * h) + k.yxy * map(p + k.yxy * h) + k.xxx * map(p + k.xxx * h));
+}
+
+// how open the surface is: steps out along the normal, each counting by how much nearer the surface lies than it
+float occlusion(vec3 p, vec3 n) {
+  // measured from the surface: the march stops short of it by as much as its tolerance, unevenly, which would band
+  float shortfall = map(p);
+  float closed = 0.0;
+  float total = 0.0;
+  float weight = 1.0;
+  for (int i = 1; i <= 16; i++) {
+    float reach = 0.1 * float(i) / 16.0;
+    closed += clamp((reach - (map(p + n * reach) - shortfall)) / reach, 0.0, 1.0) * weight;
+    total += weight;
+    weight *= 0.85;
+  }
+  return clamp(1.0 - closed / total, 0.0, 1.0);
+}
+
+// the share of the sun reaching p: a march toward it keeping the least of 8 times each distance over the way gone
+// (Quilez's soft shadow)
+float shadow(vec3 p, vec3 n) {
+  float lit = 1.0;
+  float along = 0.02;
+  for (int i = 0; i < SHADOW_STEPS; i++) {
+    float d = map(p + n * 0.01 + SUN_DIR * along);
+    lit = min(lit, 8.0 * d / along);
+    along += clamp(d, 0.02, 0.5);
+    if (lit < 0.01 || along > FAR) break;
+  }
+  return clamp(lit, 0.0, 1.0);
+}
+
+// distance as Quilez colours it: orange outside, blue inside, rings a step apart, white at the surface
+vec3 distanceColour(float d) {
+  vec3 col = d > 0.0 ? vec3(0.9, 0.6, 0.3) : vec3(0.65, 0.85, 1.0);
+  col *= 1.0 - exp(-6.0 * abs(d));
+  col *= 0.8 + 0.2 * cos(150.0 * d);
+  return mix(col, vec3(1.0), 1.0 - smoothstep(0.0, 0.01, abs(d)));
+}
+
+// a count from 0 to 1 on a log scale, black through blue, green and yellow to red
+vec3 heat(float steps) {
+  float t = clamp(log2(1.0 + steps) / log2(1.0 + float(MAX_STEPS)), 0.0, 1.0);
+  return clamp(vec3(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), 0.0, 1.0) * min(1.0, 4.0 * t);
+}
+
+vec3 render(vec2 fragCoord, vec2 size, vec2 mouse) {
+  vec2 angles = VIEW == 2 ? ANGLES : ANGLES - (mouse - 0.5) * vec2(6.2831853, 3.1415927);
+  angles.y = clamp(angles.y, 0.01, 3.13);
+  vec3 ro = TARGET + RADIUS * vec3(cos(angles.x) * sin(angles.y), cos(angles.y), sin(angles.x) * sin(angles.y));
+  vec3 forward = normalize(TARGET - ro);
+  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), forward));
+  vec3 up = cross(forward, right);
+  vec2 uv = (2.0 * fragCoord - size) / size.y;
+  vec3 rd = normalize(forward + tan(FOV / 2.0) * (uv.x * right + uv.y * up));
+  if (VIEW == 2) {
+    // a plane facing the view through TARGET, moved nearer or further by the mouse
+    float depth = RADIUS + (mouse.x - 0.5) * 2.0 * SIZE;
+    return distanceColour(map(ro + rd * depth / dot(rd, forward)) / SIZE);
+  }
+  float c = dot(rd, forward);
+  vec2 hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
+  if (VIEW == 3) return heat(hit.y);
+  if (hit.x < 0.0) return filmic(skyColour(rd));
+  vec3 p = ro + rd * hit.x;
+  vec3 n = normalAt(p);
+  if (VIEW == 1) return n * 0.5 + 0.5;
+  // in linear light: the sun under its soft shadow, the sky's light by how open the surface is, then the fog
+  vec3 lit = pow(max(colourAt(p), 0.0), vec3(2.2)) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) * shadow(p, n) + AMBIENT * skyLight(n) * occlusion(p, n));
+  return filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * hit.x)));
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 mouse = iMouse.xy == vec2(0.0) ? vec2(0.5) : iMouse.xy / iResolution.xy;
+  fragColor = vec4(render(fragCoord, iResolution.xy, mouse), 1.0);
+}`,wgsl:e=>`${Kh(ai.wgsl,e)}
+
+// the march from ro along rd within BOUND: (distance travelled, steps taken), the distance -1 on a miss. A hit is
+// nearer than EPS or the pixel's cone, which widens by spread a unit
+fn march(ro: vec3f, rd: vec3f, spread: f32) -> vec2f {
+  let oc = ro - BOUND.xyz;
+  let b = dot(oc, rd);
+  let h = b * b - dot(oc, oc) + BOUND.w * BOUND.w;
+  if (h < 0.0) { return vec2f(-1.0, 0.0); }
+  var t = max(-b - sqrt(h), 0.0);
+  let end = min(-b + sqrt(h), FAR);
+  for (var i = 0; i < MAX_STEPS; i++) {
+    let d = map(ro + rd * t);
+    if (d < max(EPS, spread * t)) { return vec2f(t, f32(i + 1)); }
+    t += d;
+    if (t > end) { return vec2f(-1.0, f32(i + 1)); }
+  }
+  return vec2f(-1.0, f32(MAX_STEPS));
+}
+
+// the normal from four taps on a tetrahedron's corners
+fn normalAt(p: vec3f) -> vec3f {
+  let h = 0.001;
+  let k = vec2f(1.0, -1.0);
+  return normalize(k.xyy * map(p + k.xyy * h) + k.yyx * map(p + k.yyx * h) + k.yxy * map(p + k.yxy * h) + k.xxx * map(p + k.xxx * h));
+}
+
+// how open the surface is: steps out along the normal, each counting by how much nearer the surface lies than it
+fn occlusion(p: vec3f, n: vec3f) -> f32 {
+  // measured from the surface: the march stops short of it by as much as its tolerance, unevenly, which would band
+  let shortfall = map(p);
+  var closed = 0.0;
+  var total = 0.0;
+  var weight = 1.0;
+  for (var i = 1; i <= 16; i++) {
+    let reach = 0.1 * f32(i) / 16.0;
+    closed += clamp((reach - (map(p + n * reach) - shortfall)) / reach, 0.0, 1.0) * weight;
+    total += weight;
+    weight *= 0.85;
+  }
+  return clamp(1.0 - closed / total, 0.0, 1.0);
+}
+
+// the share of the sun reaching p: a march toward it keeping the least of 8 times each distance over the way gone
+// (Quilez's soft shadow)
+fn shadow(p: vec3f, n: vec3f) -> f32 {
+  var lit = 1.0;
+  var along = 0.02;
+  for (var i = 0; i < SHADOW_STEPS; i++) {
+    let d = map(p + n * 0.01 + SUN_DIR * along);
+    lit = min(lit, 8.0 * d / along);
+    along += clamp(d, 0.02, 0.5);
+    if (lit < 0.01 || along > FAR) { break; }
+  }
+  return clamp(lit, 0.0, 1.0);
+}
+
+// distance as Quilez colours it: orange outside, blue inside, rings a step apart, white at the surface
+fn distanceColour(d: f32) -> vec3f {
+  var col = select(vec3f(0.65, 0.85, 1.0), vec3f(0.9, 0.6, 0.3), d > 0.0);
+  col *= 1.0 - exp(-6.0 * abs(d));
+  col *= 0.8 + 0.2 * cos(150.0 * d);
+  return mix(col, vec3f(1.0), 1.0 - smoothstep(0.0, 0.01, abs(d)));
+}
+
+// a count from 0 to 1 on a log scale, black through blue, green and yellow to red
+fn heat(steps: f32) -> vec3f {
+  let t = clamp(log2(1.0 + steps) / log2(1.0 + f32(MAX_STEPS)), 0.0, 1.0);
+  return clamp(vec3f(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), vec3f(0.0), vec3f(1.0)) * min(1.0, 4.0 * t);
+}
+
+fn render(fragCoord: vec2f, size: vec2f, turn: vec2f) -> vec3f {
+  var angles = ANGLES;
+  if (VIEW != 2) { angles -= (turn - 0.5) * vec2f(6.2831853, 3.1415927); }
+  angles.y = clamp(angles.y, 0.01, 3.13);
+  let ro = TARGET + RADIUS * vec3f(cos(angles.x) * sin(angles.y), cos(angles.y), sin(angles.x) * sin(angles.y));
+  let forward = normalize(TARGET - ro);
+  let right = normalize(cross(vec3f(0.0, 1.0, 0.0), forward));
+  let up = cross(forward, right);
+  let uv = (2.0 * fragCoord - size) / size.y;
+  let rd = normalize(forward + tan(FOV / 2.0) * (uv.x * right + uv.y * up));
+  if (VIEW == 2) {
+    // a plane facing the view through TARGET, moved nearer or further by the mouse
+    let depth = RADIUS + (turn.x - 0.5) * 2.0 * SIZE;
+    return distanceColour(map(ro + rd * depth / dot(rd, forward)) / SIZE);
+  }
+  let c = dot(rd, forward);
+  let hit = march(ro, rd, tan(FOV / 2.0) / size.y * c * c);
+  if (VIEW == 3) { return heat(hit.y); }
+  if (hit.x < 0.0) { return filmic(skyColour(rd)); }
+  let p = ro + rd * hit.x;
+  let n = normalAt(p);
+  if (VIEW == 1) { return n * 0.5 + 0.5; }
+  // in linear light: the sun under its soft shadow, the sky's light by how open the surface is, then the fog
+  let lit = pow(max(colourAt(p), vec3f(0.0)), vec3f(2.2)) * (SUN_COLOUR * max(dot(n, SUN_DIR), 0.0) * shadow(p, n) + AMBIENT * skyLight(n) * occlusion(p, n));
+  return filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * hit.x)));
+}
+
+@compute @workgroup_size(16, 16)
+fn main_image(@builtin(global_invocation_id) id: vec3u) {
+  let screen_size = textureDimensions(screen);
+  if (id.x >= screen_size.x || id.y >= screen_size.y) { return; }
+  let size = vec2f(screen_size);
+  let fragCoord = vec2f(f32(id.x) + 0.5, size.y - f32(id.y) - 0.5);
+  let pointer = vec2f(mouse.pos);
+  let turn = select(vec2f(pointer.x, size.y - pointer.y) / size, vec2f(0.5), all(pointer == vec2f(0.0)));
+  // compute.toys shows linear colour
+  textureStore(screen, id.xy, vec4f(pow(render(fragCoord, size, turn), vec3f(2.2)), 1.0));
+}`},lv=e=>e?.name||e?.def?.title||e?.op||"Scene";function cv(e){const t=e?.scenes?.[0]?.activeCamera;if(t?.alpha===void 0)return null;const{x:n,y:o,z:a}=t.target;return{target:[n,o,a],alpha:t.alpha,beta:t.beta,radius:t.radius,fov:t.fov}}const Zh=(e,t,n)=>iv(e.serialize(!0),{platform:t,title:lv(e),camera:e.parent?null:cv(n),world:e.scene?.world}),Wt=kt({name:"QCardSection",props:{tag:{type:String,default:"div"},horizontal:Boolean},setup(e,{slots:t}){const n=D(()=>`q-card__section q-card__section--${e.horizontal===!0?"horiz row no-wrap":"vert"}`);return()=>oe(e.tag,{class:n.value},$t(t.default))}}),dv=kt({name:"QBtnGroup",props:{unelevated:Boolean,outline:Boolean,flat:Boolean,rounded:Boolean,square:Boolean,push:Boolean,stretch:Boolean,glossy:Boolean,spread:Boolean},setup(e,{slots:t}){const n=D(()=>{const o=["unelevated","outline","flat","rounded","square","push","stretch","glossy"].filter(a=>e[a]===!0).map(a=>`q-btn-group--${a}`).join(" ");return`q-btn-group row no-wrap${o.length!==0?" "+o:""}`+(e.spread===!0?" q-btn-group--spread":" inline")});return()=>oe("div",{class:n.value},$t(t.default))}}),Lf=kt({name:"QBtnToggle",props:{...Cl,modelValue:{required:!0},options:{type:Array,required:!0,validator:e=>e.every(t=>("label"in t||"icon"in t||"slot"in t)&&"value"in t)},color:String,textColor:String,toggleColor:{type:String,default:"primary"},toggleTextColor:String,outline:Boolean,flat:Boolean,unelevated:Boolean,rounded:Boolean,push:Boolean,glossy:Boolean,size:String,padding:String,noCaps:Boolean,noWrap:Boolean,dense:Boolean,readonly:Boolean,disable:Boolean,stack:Boolean,stretch:Boolean,spread:Boolean,clearable:Boolean,ripple:{type:[Boolean,Object],default:!0}},emits:["update:modelValue","clear","click"],setup(e,{slots:t,emit:n}){const o=D(()=>e.options.find(p=>p.value===e.modelValue)!==void 0),a=D(()=>({type:"hidden",name:e.name,value:e.modelValue})),s=sd(a),r=D(()=>rg(e)),i=D(()=>({rounded:e.rounded,dense:e.dense,...r.value})),l=D(()=>e.options.map((p,f)=>{const{attrs:h,value:v,slot:m,...g}=p;return{slot:m,props:{key:f,"aria-pressed":v===e.modelValue?"true":"false",...h,...g,...i.value,disable:e.disable===!0||g.disable===!0,color:v===e.modelValue?d(g,"toggleColor"):d(g,"color"),textColor:v===e.modelValue?d(g,"toggleTextColor"):d(g,"textColor"),noCaps:d(g,"noCaps")===!0,noWrap:d(g,"noWrap")===!0,size:d(g,"size"),padding:d(g,"padding"),ripple:d(g,"ripple"),stack:d(g,"stack")===!0,stretch:d(g,"stretch")===!0,onClick(b){c(v,p,b)}}}}));function c(p,f,h){e.readonly!==!0&&(e.modelValue===p?e.clearable===!0&&(n("update:modelValue",null,null),n("clear")):n("update:modelValue",p,f),n("click",h))}function d(p,f){return p[f]===void 0?e[f]:p[f]}function u(){const p=l.value.map(f=>oe(Fe,f.props,f.slot!==void 0?t[f.slot]:void 0));return e.name!==void 0&&e.disable!==!0&&o.value===!0&&s(p,"push"),ri(t.default,p)}return()=>oe(dv,{class:"q-btn-toggle",...r.value,rounded:e.rounded,stretch:e.stretch,glossy:e.glossy,spread:e.spread},u)}});function uv(e,t){const n=re(null),o=D(()=>e.disable===!0?null:oe("span",{ref:n,class:"no-outline",tabindex:-1}));function a(s){const r=t.value;s?.qAvoidFocus!==!0&&(s?.type.indexOf("key")===0?document.activeElement!==r&&r?.contains(document.activeElement)===!0&&r.focus():n.value!==null&&(s===void 0||r?.contains(s.target)===!0)&&n.value.focus())}return{refocusTargetEl:o,refocusTarget:a}}const fv={xs:30,sm:35,md:40,lg:50,xl:60},hv={...Kn,...sm,...Cl,modelValue:{required:!0,default:null},val:{},trueValue:{default:!0},falseValue:{default:!1},indeterminateValue:{default:null},checkedIcon:String,uncheckedIcon:String,indeterminateIcon:String,toggleOrder:{type:String,validator:e=>e==="tf"||e==="ft"},toggleIndeterminate:Boolean,label:String,leftLabel:Boolean,color:String,keepColor:Boolean,dense:Boolean,disable:Boolean,tabindex:[String,Number]},pv=["update:modelValue"];function mv(e,t){const{props:n,slots:o,emit:a,proxy:s}=yt(),{$q:r}=s,i=Yn(n,r),l=re(null),{refocusTargetEl:c,refocusTarget:d}=uv(n,l),u=rm(n,fv),p=D(()=>n.val!==void 0&&Array.isArray(n.modelValue)),f=D(()=>{const x=Ha(n.val);return p.value===!0?n.modelValue.findIndex(E=>Ha(E)===x):-1}),h=D(()=>p.value===!0?f.value!==-1:Ha(n.modelValue)===Ha(n.trueValue)),v=D(()=>p.value===!0?f.value===-1:Ha(n.modelValue)===Ha(n.falseValue)),m=D(()=>h.value===!1&&v.value===!1),g=D(()=>n.disable===!0?-1:n.tabindex||0),b=D(()=>`q-${e} cursor-pointer no-outline row inline no-wrap items-center`+(n.disable===!0?" disabled":"")+(i.value===!0?` q-${e}--dark`:"")+(n.dense===!0?` q-${e}--dense`:"")+(n.leftLabel===!0?" reverse":"")),w=D(()=>{const x=h.value===!0?"truthy":v.value===!0?"falsy":"indet",E=n.color!==void 0&&(n.keepColor===!0||(e==="toggle"?h.value===!0:v.value!==!0))?` text-${n.color}`:"";return`q-${e}__inner relative-position non-selectable q-${e}__inner--${x}${E}`}),z=D(()=>{const x={type:"checkbox"};return n.name!==void 0&&Object.assign(x,{".checked":h.value,"^checked":h.value===!0?"checked":void 0,name:n.name,value:p.value===!0?n.val:n.trueValue}),x}),y=sd(z),T=D(()=>{const x={tabindex:g.value,role:e==="toggle"?"switch":"checkbox","aria-label":n.label,"aria-checked":m.value===!0?"mixed":h.value===!0?"true":"false"};return n.disable===!0&&(x["aria-disabled"]="true"),x});function A(x){x!==void 0&&(Pn(x),d(x)),n.disable!==!0&&a("update:modelValue",P(),x)}function P(){if(p.value===!0){if(h.value===!0){const x=n.modelValue.slice();return x.splice(f.value,1),x}return n.modelValue.concat([n.val])}if(h.value===!0){if(n.toggleOrder!=="ft"||n.toggleIndeterminate===!1)return n.falseValue}else if(v.value===!0){if(n.toggleOrder==="ft"||n.toggleIndeterminate===!1)return n.trueValue}else return n.toggleOrder!=="ft"?n.trueValue:n.falseValue;return n.indeterminateValue}function _(x){(x.keyCode===13||x.keyCode===32)&&Pn(x)}function C(x){(x.keyCode===13||x.keyCode===32)&&A(x)}const M=t(h,m);return Object.assign(s,{toggle:A}),()=>{const x=M();n.disable!==!0&&y(x,"unshift",` q-${e}__native absolute q-ma-none q-pa-none`);const E=[oe("div",{class:w.value,style:u.value,"aria-hidden":"true"},x)];c.value!==null&&E.push(c.value);const S=n.label!==void 0?ri(o.default,[n.label]):$t(o.default);return S!==void 0&&E.push(oe("div",{class:`q-${e}__label q-anchor--skip`},S)),oe("div",{ref:l,class:b.value,...T.value,onClick:A,onKeydown:_,onKeyup:C},E)}}const jt=kt({name:"QToggle",props:{...hv,icon:String,iconColor:String},emits:pv,setup(e){function t(n,o){const a=D(()=>(n.value===!0?e.checkedIcon:o.value===!0?e.indeterminateIcon:e.uncheckedIcon)||e.icon),s=D(()=>n.value===!0?e.iconColor:null);return()=>[oe("div",{class:"q-toggle__track"}),oe("div",{class:"q-toggle__thumb absolute flex flex-center no-wrap"},a.value!==void 0?[oe(Hn,{name:a.value,color:s.value})]:void 0)]}return mv("toggle",t)}}),ta=kt({name:"QCardActions",props:{...ig,vertical:Boolean},setup(e,{slots:t}){const n=lg(e),o=D(()=>`q-card__actions ${n.value} q-card__actions--${e.vertical===!0?"vert column":"horiz row"}`);return()=>oe("div",{class:o.value},$t(t.default))}}),go=kt({name:"QCard",props:{...Kn,tag:{type:String,default:"div"},square:Boolean,flat:Boolean,bordered:Boolean},setup(e,{slots:t}){const{proxy:{$q:n}}=yt(),o=Yn(e,n),a=D(()=>"q-card"+(o.value===!0?" q-card--dark q-dark":"")+(e.bordered===!0?" q-card--bordered":"")+(e.square===!0?" q-card--square no-border-radius":"")+(e.flat===!0?" q-card--flat no-shadow":""));return()=>oe(e.tag,{class:a.value},$t(t.default))}});function b3(e,t,n){let o;function a(){o!==void 0&&(rh.remove(o),o=void 0)}return At(()=>{e.value===!0&&a()}),{removeFromHistory:a,addToHistory(){o={condition:()=>n.value===!0,handler:t},rh.add(o)}}}let tl=0,Zu,Ju,cl,ef=!1,Jh,ep,tp,$s=null;function x3(e){_3(e)&&Pn(e)}function _3(e){if(e.target===document.body||e.target.classList.contains("q-layout__backdrop"))return!0;const t=cg(e),n=e.shiftKey&&!e.deltaX,o=!n&&Math.abs(e.deltaX)<=Math.abs(e.deltaY),a=n||o?e.deltaY:e.deltaX;for(let s=0;s<t.length;s++){const r=t[s];if(L1(r,o))return o?a<0&&r.scrollTop===0?!0:a>0&&r.scrollTop+r.clientHeight===r.scrollHeight:a<0&&r.scrollLeft===0?!0:a>0&&r.scrollLeft+r.clientWidth===r.scrollWidth}return!0}function np(e){e.target===document&&(document.scrollingElement.scrollTop=document.scrollingElement.scrollTop)}function Yl(e){ef!==!0&&(ef=!0,requestAnimationFrame(()=>{ef=!1;const{height:t}=e.target,{clientHeight:n,scrollTop:o}=document.scrollingElement;(cl===void 0||t!==window.innerHeight)&&(cl=n-t,document.scrollingElement.scrollTop=o),o>cl&&(document.scrollingElement.scrollTop-=Math.ceil((o-cl)/8))}))}function op(e){const t=document.body,n=window.visualViewport!==void 0;if(e==="add"){const{overflowY:o,overflowX:a}=window.getComputedStyle(t);Zu=V1(window),Ju=U1(window),Jh=t.style.left,ep=t.style.top,tp=window.location.href,t.style.left=`-${Zu}px`,t.style.top=`-${Ju}px`,a!=="hidden"&&(a==="scroll"||t.scrollWidth>window.innerWidth)&&t.classList.add("q-body--force-scrollbar-x"),o!=="hidden"&&(o==="scroll"||t.scrollHeight>window.innerHeight)&&t.classList.add("q-body--force-scrollbar-y"),t.classList.add("q-body--prevent-scroll"),document.qScrollPrevented=!0,hn.is.ios===!0&&(n===!0?(window.scrollTo(0,0),window.visualViewport.addEventListener("resize",Yl,Zo.passiveCapture),window.visualViewport.addEventListener("scroll",Yl,Zo.passiveCapture),window.scrollTo(0,0)):window.addEventListener("scroll",np,Zo.passiveCapture))}hn.is.desktop===!0&&hn.is.mac===!0&&window[`${e}EventListener`]("wheel",x3,Zo.notPassive),e==="remove"&&(hn.is.ios===!0&&(n===!0?(window.visualViewport.removeEventListener("resize",Yl,Zo.passiveCapture),window.visualViewport.removeEventListener("scroll",Yl,Zo.passiveCapture)):window.removeEventListener("scroll",np,Zo.passiveCapture)),t.classList.remove("q-body--prevent-scroll"),t.classList.remove("q-body--force-scrollbar-x"),t.classList.remove("q-body--force-scrollbar-y"),document.qScrollPrevented=!1,t.style.left=Jh,t.style.top=ep,window.location.href===tp&&window.scrollTo(Zu,Ju),cl=void 0)}function w3(e){let t="add";if(e===!0){if(tl++,$s!==null){clearTimeout($s),$s=null;return}if(tl>1)return}else{if(tl===0||(tl--,tl>0))return;if(t="remove",hn.is.ios===!0&&hn.is.nativeMobile===!0){$s!==null&&clearTimeout($s),$s=setTimeout(()=>{op(t),$s=null},100);return}}op(t)}function S3(){let e;return{preventBodyScroll(t){t!==e&&(e!==void 0||t===!0)&&(e=t,w3(t))}}}let Ql=0;const k3={standard:"fixed-full flex-center",top:"fixed-top justify-center",bottom:"fixed-bottom justify-center",right:"fixed-right items-center",left:"fixed-left items-center"},ap={standard:["scale","scale"],top:["slide-down","slide-up"],bottom:["slide-up","slide-down"],right:["slide-left","slide-right"],left:["slide-right","slide-left"]},Do=kt({name:"QDialog",inheritAttrs:!1,props:{...f0,...fl,transitionShow:String,transitionHide:String,persistent:Boolean,autoClose:Boolean,allowFocusOutside:Boolean,noEscDismiss:Boolean,noBackdropDismiss:Boolean,noRouteDismiss:Boolean,noRefocus:Boolean,noFocus:Boolean,noShake:Boolean,seamless:Boolean,maximized:Boolean,fullWidth:Boolean,fullHeight:Boolean,square:Boolean,backdropFilter:String,position:{type:String,default:"standard",validator:e=>["standard","top","bottom","left","right"].includes(e)}},emits:[...h0,"shake","click","escapeKey"],setup(e,{slots:t,emit:n,attrs:o}){const a=yt(),s=re(null),r=re(!1),i=re(!1);let l=null,c=null,d,u;const p=D(()=>e.persistent!==!0&&e.noRouteDismiss!==!0&&e.seamless!==!0),{preventBodyScroll:f}=S3(),{registerTimeout:h}=ei(),{registerTick:v,removeTick:m}=jr(),{transitionProps:g,transitionStyle:b}=v0(e,()=>ap[e.position][0],()=>ap[e.position][1]),w=D(()=>b.value+(e.backdropFilter!==void 0?`;backdrop-filter:${e.backdropFilter};-webkit-backdrop-filter:${e.backdropFilter}`:"")),{showPortal:z,hidePortal:y,portalIsAccessible:T,renderPortal:A}=m0(a,s,ie,"dialog"),{hide:P}=p0({showing:r,hideOnRouteChange:p,handleShow:$,handleHide:I,processOnMount:!0}),{addToHistory:_,removeFromHistory:C}=b3(r,P,p),M=D(()=>`q-dialog__inner flex no-pointer-events q-dialog__inner--${e.maximized===!0?"maximized":"minimized"} q-dialog__inner--${e.position} ${k3[e.position]}`+(i.value===!0?" q-dialog__inner--animating":"")+(e.fullWidth===!0?" q-dialog__inner--fullwidth":"")+(e.fullHeight===!0?" q-dialog__inner--fullheight":"")+(e.square===!0?" q-dialog__inner--square":"")),x=D(()=>r.value===!0&&e.seamless!==!0),E=D(()=>e.autoClose===!0?{onClick:j}:{}),S=D(()=>[`q-dialog fullscreen no-pointer-events q-dialog--${x.value===!0?"modal":"seamless"}`,o.class]);Te(()=>e.maximized,X=>{r.value===!0&&Y(X)}),Te(x,X=>{f(X),X===!0?(g0(ee),_m(O)):(Ec(ee),Oc(O))});function $(X){_(),c=e.noRefocus===!1&&document.activeElement!==null?document.activeElement:null,Y(e.maximized),z(),i.value=!0,e.noFocus!==!0?(document.activeElement?.blur(),v(K)):m(),h(()=>{if(a.proxy.$q.platform.is.ios===!0){if(e.seamless!==!0&&document.activeElement){const{top:se,bottom:ye}=document.activeElement.getBoundingClientRect(),{innerHeight:fe}=window,xe=window.visualViewport!==void 0?window.visualViewport.height:fe;se>0&&ye>xe/2&&(document.scrollingElement.scrollTop=Math.min(document.scrollingElement.scrollHeight-xe,ye>=fe?1/0:Math.ceil(document.scrollingElement.scrollTop+ye-xe/2))),document.activeElement.scrollIntoView()}u=!0,s.value.click(),u=!1}z(!0),i.value=!1,n("show",X)},e.transitionDuration)}function I(X){m(),C(),G(!0),i.value=!0,y(),c!==null&&(((X?.type.indexOf("key")===0?c.closest('[tabindex]:not([tabindex^="-"])'):void 0)||c).focus(),c=null),h(()=>{y(!0),i.value=!1,n("hide",X)},e.transitionDuration)}function K(X){Ml(()=>{let se=s.value;if(se!==null){if(X!==void 0){const ye=se.querySelector(X);if(ye!==null){ye.focus({preventScroll:!0});return}}se.contains(document.activeElement)!==!0&&(se=se.querySelector("[autofocus][tabindex], [data-autofocus][tabindex]")||se.querySelector("[autofocus] [tabindex], [data-autofocus] [tabindex]")||se.querySelector("[autofocus], [data-autofocus]")||se,se.focus({preventScroll:!0}))}})}function F(X){X&&typeof X.focus=="function"?X.focus({preventScroll:!0}):K(),n("shake");const se=s.value;se!==null&&(se.classList.remove("q-animate--scale"),se.classList.add("q-animate--scale"),l!==null&&clearTimeout(l),l=setTimeout(()=>{l=null,s.value!==null&&(se.classList.remove("q-animate--scale"),K())},170))}function O(){e.seamless!==!0&&(e.persistent===!0||e.noEscDismiss===!0?e.maximized!==!0&&e.noShake!==!0&&F():(n("escapeKey"),P()))}function G(X){l!==null&&(clearTimeout(l),l=null),(X===!0||r.value===!0)&&(Y(!1),e.seamless!==!0&&(f(!1),Ec(ee),Oc(O))),X!==!0&&(c=null)}function Y(X){X===!0?d!==!0&&(Ql<1&&document.body.classList.add("q-body--dialog"),Ql++,d=!0):d===!0&&(Ql<2&&document.body.classList.remove("q-body--dialog"),Ql--,d=!1)}function j(X){u!==!0&&(P(X),n("click",X))}function Z(X){e.persistent!==!0&&e.noBackdropDismiss!==!0?P(X):e.noShake!==!0&&F()}function ee(X){e.allowFocusOutside!==!0&&T.value===!0&&Zp(s.value,X.target)!==!0&&K('[tabindex]:not([tabindex="-1"])')}Object.assign(a.proxy,{focus:K,shake:F,__updateRefocusTarget(X){c=X||null}}),At(G);function ie(){return oe("div",{role:"dialog","aria-modal":x.value===!0?"true":"false",...o,class:S.value},[oe(Zr,{name:"q-transition--fade",appear:!0},()=>x.value===!0?oe("div",{class:"q-dialog__backdrop fixed-full",style:w.value,"aria-hidden":"true",tabindex:-1,onClick:Z}):null),oe(Zr,g.value,()=>r.value===!0?oe("div",{ref:s,class:M.value,style:b.value,tabindex:-1,...E.value},$t(t.default)):null)])}return A}}),z3=new Set("if else for while loop break continue return const let var fn struct switch case default discard in out inout uniform select true false".split(" ")),T3=/^(void|bool|int|uint|float|[iu]?vec[234][fiu]?|mat[234](x[234])?f?|f32|i32|u32|array|vec[234]|sampler2D|texture_\w+)$/,M3=/(\/\/[^\n]*)|(#\w+)|(\b\d+\.?\d*(?:e[+-]?\d+)?[fu]?\b)|([A-Za-z_]\w*)(?=\s*\()|([A-Za-z_]\w*)/g,Sc=e=>e.replace(/[&<>]/g,t=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[t]),Mr=(e,t)=>`<span class="hl-${e}">${Sc(t)}</span>`;function C3(e){let t="",n=0;for(const o of e.matchAll(M3)){t+=Sc(e.slice(n,o.index));const[a,s,r,i,l,c]=o,d=l??c;s?t+=Mr("comment",a):r?t+=Mr("directive",a):i?t+=Mr("number",a):T3.test(d)?t+=Mr("type",a):z3.has(d)?t+=Mr("keyword",a):t+=l?Mr("call",a):Sc(a),n=o.index+a.length}return t+Sc(e.slice(n))}const R3={class:"text-subtitle1"},A3={class:"export-note"},O3={key:0,class:"text-negative"},E3=["innerHTML"],q3={__name:"ExportDialog",props:{node:{type:Object,default:null}},emits:["close"],setup(e){const t=e,n=w0(),o=qt("engine",null),a={shadertoy:"https://www.shadertoy.com/new",computetoys:"https://compute.toys/new"},s=re("shadertoy"),r=re("colours"),i=re("shaded"),l=re(!0),c=[{label:"Platform",model:s,names:wc},{label:"Form",model:r,names:ov},{label:"View",model:i,names:av}],d={inlined:"Readable: library, nested scene, render; one grey material.",colours:"Readable: library, nested scene with its colours, render.",specialised:"The editor's shader for this structure, its numbers in a constant array.",interpreter:"The editor's interpreter for any program of these ops, the program in a constant array."},u=z=>Object.entries(z).map(([y,T])=>({value:y,label:T})),p=D(()=>lv(t.node)),f=D(()=>t.node?.parent?null:cv(o?.value)),h=D(()=>{try{const z=l.value?f.value:null;return{code:iv(t.node.serialize(!0),{platform:s.value,form:r.value,view:i.value,camera:z,title:p.value,world:t.node.scene?.world})}}catch(z){return{failure:`This node cannot be exported: ${z.message}`}}}),v=D(()=>h.value.code),m=D(()=>h.value.failure),g=D(()=>v.value?.split(`
+`).length??0),b=D(()=>C3(v.value??""));function w(){_0(v.value).then(()=>n.notify({message:`Copied for ${wc[s.value]}`}))}return(z,y)=>(N(),Se(Do,{"model-value":!!e.node,"onUpdate:modelValue":y[1]||(y[1]=T=>!T&&z.$emit("close"))},{default:q(()=>[e.node?(N(),Se(go,{key:0,dark:"",class:"export-card"},{default:q(()=>[k(Wt,{class:"row items-center q-gutter-sm q-pb-sm"},{default:q(()=>[B("div",R3,"Export "+be(p.value),1),k(_l),He(k(Fe,{flat:"",round:"",dense:"",icon:"mdi-close"},null,512),[[ct]])]),_:1}),k(Wt,{class:"q-pt-none export-options"},{default:q(()=>[(N(),ne(Ve,null,Je(c,T=>B("div",{key:T.label,class:"export-choice"},[B("span",null,be(T.label),1),k(Lf,{modelValue:T.model.value,"onUpdate:modelValue":A=>T.model.value=A,options:u(T.names),spread:"",dense:"",dark:"","no-caps":"",unelevated:"","toggle-color":"primary",class:"segmented"},null,8,["modelValue","onUpdate:modelValue","options"])])),64)),B("div",A3,[B("span",null,be(d[r.value])+" "+be(g.value)+" lines.",1),k(jt,{modelValue:l.value,"onUpdate:modelValue":y[0]||(y[0]=T=>l.value=T),disable:!f.value,dense:"",dark:"",size:"sm",label:"Editor's camera"},null,8,["modelValue","disable"])])]),_:1}),k(Wt,{class:"q-pt-none code-section"},{default:q(()=>[m.value?(N(),ne("div",O3,be(m.value),1)):(N(),ne("pre",{key:1,class:"export-code",innerHTML:b.value},null,8,E3))]),_:1}),k(ta,{align:"right"},{default:q(()=>[k(Fe,{flat:"","no-caps":"",icon:"mdi-open-in-new",label:`Open ${H(wc)[s.value]}`,href:a[s.value],target:"_blank"},null,8,["label","href"]),k(Fe,{unelevated:"","no-caps":"",color:"primary",icon:"mdi-content-copy",label:"Copy",disable:!!m.value,onClick:w},null,8,["disable"])]),_:1})]),_:1})):Ie("",!0)]),_:1},8,["model-value"]))}},vv=xt(q3,[["__scopeId","data-v-364aff5b"]]),jf=64*256,sp=64,tf=8,rp=32,P3=(e,t)=>{const{code:n,dispatch:o}=rx(oi,kl,e),a=s=>`(${s} == ${Za} || ${s} == ${no} || ${s} == ${Wn})`;return`
+// a cell to make children for: its list, its children's first record, and whether its list and children are as they
+// were before an edit (patch)
+struct Parent { list: u32, count: u32, children: u32, same: u32, low: vec3f, side: f32 }
+struct Params { region: vec4f, lipschitz: f32, split: u32, level: u32, depth: u32, records: u32, pool: u32, poolTexel: u32, changes: u32 }
+@group(0) @binding(0) var<storage, read> sdfProgram: array<vec4f>;
+@group(0) @binding(1) var<storage, read_write> cells: array<u32>;
+@group(0) @binding(2) var<storage, read_write> counters: array<atomic<u32>>;
+@group(0) @binding(3) var<storage, read> parents: array<Parent>;
+@group(0) @binding(4) var<storage, read_write> children: array<Parent>;
+@group(0) @binding(5) var<uniform> params: Params;
+// the texels an edit changed, sorted (patch)
+@group(0) @binding(6) var<storage, read> changed: array<i32>;
+// the bounds open around the instruction a centre run is at: each one's texel, the distance so far, whether single,
+// and its end
+var<private> stack: array<vec4f, ${sp}>;
+fn openAt(i: i32) -> i32 { return i32(stack[i].x); }
+fn sdfTexel(i: i32) -> vec4f { return sdfProgram[i]; }
+${n}
+fn entry(i: u32) -> i32 { return i32(cells[4u * params.poolTexel + i]); }
+// a bound's end: past its header and what it guards
+fn past(at: i32) -> i32 { return at + ${Bn} + i32(sdfTexel(at).z); }
+fn boundIndex(at: i32) -> u32 { return u32(sdfTexel(at + 2).x); }
+// the bounds pruned over the cell at hand, a bit each
+var<private> mask: array<u32, ${t}>;
+fn masked(i: u32) -> bool { return ((mask[i / 32u] >> (i % 32u)) & 1u) == 1u; }
+fn prune(i: u32) { mask[i / 32u] = mask[i / 32u] | (1u << (i % 32u)); }
+fn keep(i: u32) { mask[i / 32u] = mask[i / 32u] & ~(1u << (i % 32u)); }
+
+// the parent's list run at p, setting in the mask each bound pruned over the cell (h_ its half diagonal). One loop
+// walks the list's ranges and closes the bounds that end as it passes them, at a pruned first or at the end
+fn centre(list: u32, count: u32, p: vec3f, h_: f32) -> f32 {
+  var points: array<vec3f, ${vn}>;
+  var distances: array<f32, ${vn}>;
+  points[0] = p;
+  var open = 0;
+  var other = 0;
+  // a bound that did not fit the open stack: no reset may run after it, as it could prune what is still open
+  var overflowed = false;
+  var resetUnion: array<i32, ${tf}>;
+  var resetTo: array<i32, ${tf}>;
+  var resets = 0;
+  var at = 0;
+  var r = 0u;
+  var start = 0;
+  var end = 0;
+  // whether the range at r is read: its start and end
+  var read = false;
+  loop {
+    if (!read && r < count) {
+      start = entry(list + r);
+      end = entry(list + r + 1u);
+      read = true;
+      if (end != 0) { at = max(at, start); }
+    }
+    let done = r >= count;
+    let marker = !done && end == 0;
+    // a pruned first already passed by a skip is no more than a range that ends here
+    if (marker && start < at) {
+      r = r + 2u;
+      read = false;
+      continue;
+    }
+    if (!done && !marker && at >= end) {
+      r = r + 2u;
+      read = false;
+      continue;
+    }
+    let until = select(select(at, start, marker), 1 << 30, done);
+    loop {
+      if (open == 0 || i32(stack[open - 1].w) > until) { break; }
+      open = open - 1;
+      let top = stack[open];
+      let b = i32(top.x);
+      let info = sdfTexel(b + 2);
+      if (top.z == 1.0 && distances[other] - info.y * h_ - sdfTexel(b).w > top.y + info.z * h_) { prune(u32(info.x)); }
+    }
+    if (done) { break; }
+    if (marker) {
+      distances[i32(sdfTexel(start).y)] = ${oi.float(id)};
+      at = past(start);
+      r = r + 2u;
+      read = false;
+      continue;
+    }
+    let h = sdfTexel(at);
+    let op = i32(h.x);
+    if (op == ${Wn}) {
+      at = at + ${Bn};
+      continue;
+    }
+    if (op == ${Za} || op == ${no}) {
+      let sphere = sdfTexel(at + 1);
+      let info = sdfTexel(at + 2);
+      let soFar = select(1.0, -1.0, op == ${no}) * distances[i32(h.y)];
+      if (length(p - sphere.xyz) - sphere.w - h_ - h.w > soFar + info.z * h_) {
+        prune(u32(info.x));
+        at = past(at);
+      } else {
+        if (open < ${sp}) {
+          let next = i32(sdfTexel(at + ${Bn}).x);
+          stack[open] = vec4f(f32(at), soFar, select(1.0, 0.0, next == ${Za} || next == ${no}), f32(past(at)));
+          open = open + 1;
+        } else {
+          overflowed = true;
+        }
+        at = at + ${Bn};
+      }
+      continue;
+    }
+    if (op < 0) { r = count; continue; }
+    let size = 1 + sdfLength(op);
+    let isCombine = ${$3(e)};
+    if (isCombine && open > 0 && !overflowed) {
+      let child = openAt(open - 1);
+      let info = sdfTexel(child + 2);
+      let group = i32(info.w);
+      if (group >= 0 && i32(stack[open - 1].w) == at + size &&
+          distances[i32(sdfTexel(child).y)] - info.z * h_ - sdfTexel(child).w > distances[i32(h.z)] + info.y * h_) {
+        let to = i32(info.x);
+        var lowest = group;
+        var slot = -1;
+        for (var k = 0; k < resets; k = k + 1) {
+          if (resetUnion[k] == group) { lowest = max(resetTo[k], group); slot = k; }
+        }
+        for (var i = lowest; i < to; i = i + 1) { prune(u32(i)); }
+        for (var o = 0; o < open; o = o + 1) { keep(boundIndex(openAt(o))); }
+        if (slot < 0 && resets < ${tf}) { slot = resets; resets = resets + 1; }
+        if (slot >= 0) { resetUnion[slot] = group; resetTo[slot] = to; }
+      }
+    }
+    if (isCombine) { other = i32(h.z); }
+${o("at").map(s=>`    ${s}`).join(`
+`)}
+    at = at + size;
+  }
+  return distances[0];
+}
+
+// the list being written: its entries so far, where it is written from and whether, and the end of its last range
+var<private> listed: u32;
+var<private> listFirst: u32;
+var<private> writing: bool;
+var<private> lastEnd: i32;
+fn put(at: u32, value: i32) {
+  if (writing) { cells[4u * params.poolTexel + listFirst + at] = u32(value); }
+}
+// a range of texels, joined to the last when it starts where that ends
+fn putRange(start: i32, end: i32) {
+  if (start >= end) { return; }
+  if (lastEnd == start) {
+    put(listed - 1u, end);
+  } else {
+    put(listed, start);
+    put(listed + 1u, end);
+    listed = listed + 2u;
+  }
+  lastEnd = end;
+}
+fn putFirst(at: i32) {
+  put(listed, at);
+  put(listed + 1u, 0);
+  listed = listed + 2u;
+  lastEnd = -1;
+}
+
+// the parent's list less what the mask prunes: how many entries, written from first when write is set
+fn walk(list: u32, count: u32, write: bool, first: u32) -> u32 {
+  listed = 0u;
+  listFirst = first;
+  writing = write;
+  lastEnd = -1;
+  var at = 0;
+  var r = 0u;
+  var kept = 0;
+  var end = 0;
+  var inRange = false;
+  loop {
+    if (!inRange) {
+      if (r >= count) { break; }
+      let start = entry(list + r);
+      end = entry(list + r + 1u);
+      r = r + 2u;
+      if (end == 0) {
+        if (start >= at) {
+          putFirst(start);
+          at = past(start);
+        }
+      } else {
+        at = max(at, start);
+        kept = at;
+        inRange = true;
+      }
+    } else if (at >= end) {
+      putRange(kept, end);
+      inRange = false;
+    } else {
+      let op = i32(sdfTexel(at).x);
+      if (!${a("op")}) {
+        at = at + 1 + sdfLength(op);
+      } else if (!masked(boundIndex(at))) {
+        at = at + ${Bn};
+      } else {
+        putRange(kept, at);
+        if (op == ${Wn}) { putFirst(at); }
+        at = past(at);
+        kept = at;
+      }
+    }
+  }
+  return listed;
+}
+
+fn record(i: u32, distance: f32, list: u32, count: u32, kids: u32) {
+  let at = 4u * (${Oo}u + i);
+  cells[at] = bitcast<u32>(distance);
+  cells[at + 1u] = list;
+  cells[at + 2u] = count;
+  cells[at + 3u] = kids;
+}
+
+@compute @workgroup_size(64) fn level(@builtin(global_invocation_id) id: vec3u) {
+  let s = params.split;
+  let total = atomicLoad(&counters[2u + params.level]) * s * s * s;
+  for (var t = id.x; t < total; t = t + ${jf}u) {
+    let parent = parents[t / (s * s * s)];
+    let c = t % (s * s * s);
+    let side = parent.side / f32(s);
+    let low = parent.low + vec3f(f32(c % s), f32((c / s) % s), f32(c / (s * s))) * side;
+    let h_ = side * 0.8660254;
+    for (var w = 0; w < ${t}; w = w + 1) { mask[w] = 0u; }
+    let distance = centre(parent.list, parent.count, low + side * 0.5, h_);
+    let at = parent.children + c;
+    if (abs(distance) > 2.0 * params.lipschitz * h_) {
+      record(at, distance, 0u, 0u, 0u);
+      continue;
+    }
+    let n = walk(parent.list, parent.count, false, 0u);
+    let first = atomicAdd(&counters[1], n);
+    if (first + n > params.pool) {
+      record(at, distance, parent.list, parent.count, 0u);
+      continue;
+    }
+    walk(parent.list, parent.count, true, first);
+    var kids = 0u;
+    if (params.level < params.depth) {
+      let k = atomicAdd(&counters[0], 64u);
+      if (k + 64u <= params.records) {
+        kids = ${Oo}u + k;
+        children[atomicAdd(&counters[3u + params.level], 1u)] = Parent(first, n, k, 0u, low, side);
+      }
+    }
+    record(at, distance, first, n, kids);
+  }
+}
+
+// whether a list's ranges hold a texel the edit changed
+fn readsChanged(list: u32, count: u32) -> bool {
+  for (var r = 0u; r < count; r = r + 2u) {
+    let start = entry(list + r);
+    let end = entry(list + r + 1u);
+    if (end == 0) { continue; }
+    var lo = 0u;
+    var hi = params.changes;
+    while (lo < hi) {
+      let m = (lo + hi) / 2u;
+      if (changed[m] < start) { lo = m + 1u; } else { hi = m; }
+    }
+    if (lo < params.changes && changed[lo] < end) { return true; }
+  }
+  return false;
+}
+
+// a level of cells after an edit, in place: a cell whose parent's list is as it was and reads nothing the edit changed
+// is as it was, with all below it; any other is run again where its record is, its list kept where it is unchanged
+@compute @workgroup_size(64) fn refresh(@builtin(global_invocation_id) id: vec3u) {
+  let s = params.split;
+  let total = atomicLoad(&counters[2u + params.level]) * s * s * s;
+  for (var t = id.x; t < total; t = t + ${jf}u) {
+    let parent = parents[t / (s * s * s)];
+    if (parent.same == 1u && !readsChanged(parent.list, parent.count)) { continue; }
+    let c = t % (s * s * s);
+    let side = parent.side / f32(s);
+    let low = parent.low + vec3f(f32(c % s), f32((c / s) % s), f32(c / (s * s))) * side;
+    let h_ = side * 0.8660254;
+    for (var w = 0; w < ${t}; w = w + 1) { mask[w] = 0u; }
+    let distance = centre(parent.list, parent.count, low + side * 0.5, h_);
+    let at = parent.children + c;
+    if (abs(distance) > 2.0 * params.lipschitz * h_) {
+      record(at, distance, 0u, 0u, 0u);
+      continue;
+    }
+    let was = 4u * (${Oo}u + at);
+    let oldList = cells[was + 1u];
+    let oldCount = cells[was + 2u];
+    let oldKids = cells[was + 3u];
+    let n = walk(parent.list, parent.count, false, 0u);
+    let first = atomicAdd(&counters[1], n);
+    if (first + n > params.pool) {
+      record(at, distance, parent.list, parent.count, 0u);
+      continue;
+    }
+    walk(parent.list, parent.count, true, first);
+    var same = n == oldCount;
+    for (var i = 0u; same && i < n; i = i + 1u) { same = entry(first + i) == entry(oldList + i); }
+    let list = select(first, oldList, same);
+    var kids = 0u;
+    if (params.level < params.depth) {
+      var k = oldKids - ${Oo}u;
+      if (oldKids == 0u) { k = atomicAdd(&counters[0], 64u); }
+      if (k + 64u <= params.records) {
+        kids = ${Oo}u + k;
+        children[atomicAdd(&counters[3u + params.level], 1u)] = Parent(list, n, k, select(0u, 1u, same && oldKids != 0u), low, side);
+      }
+    }
+    record(at, distance, list, n, kids);
+  }
+}
+`},$3=e=>[...e].filter(t=>Xe[t]?.kind==="combine").map(t=>`op == ${Xe[t].code}`).join(" || ")||"false";function ip(e,{rows:t=4096,n=16,depth:o=2}={}){const a=new Map,s=(_,C)=>{const M=[..._].sort().join()+C;if(!a.has(M)){const x=e.createShaderModule({code:P3(_,C)}),E=S=>e.createComputePipeline({layout:"auto",compute:{module:x,entryPoint:S}});a.set(M,{module:x,pipeline:E("level"),patching:E("refresh")})}return a.get(M)},r=Eo*t,i=Math.floor((r-Oo)/5/64)*64,l=Oo+i,c=4*(r-l),d=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC,u=e.createBuffer({size:16*r,usage:d}),p=e.createBuffer({size:16*4,usage:d}),f=[0,1].map(()=>e.createBuffer({size:(i/64+1)*rp,usage:d})),h=e.createTexture({size:[Eo,t],format:"rgba32uint",usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC});let v=null;const m=Array.from({length:o+1},()=>e.createBuffer({size:48,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));let g=null;const b=_=>{(!v||v.size<_.texels.byteLength)&&(v?.destroy(),v=e.createBuffer({size:_.texels.byteLength,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST})),e.queue.writeBuffer(v,0,_.texels)},w=(_,C,M,x,E,S=0)=>{for(let $=0;$<=o;$++){const I=new ArrayBuffer(48);new Float32Array(I,0,5).set([...C,_.lipschitz]),new Uint32Array(I,20,7).set([$?4:n,$,o,i,c,l,S]),e.queue.writeBuffer(m[$],0,I);const K=E.beginComputePass();K.setPipeline(M);const F=[v,u,p,f[$%2],f[($+1)%2],m[$],...S?[g]:[]];K.setBindGroup(0,e.createBindGroup({layout:M.getBindGroupLayout(0),entries:F.map((O,G)=>({binding:G,resource:{buffer:O}}))})),K.dispatchWorkgroups(jf/64),K.end()}return E.copyBufferToTexture({buffer:u,bytesPerRow:16*Eo},{texture:x},[Eo,t]),e.queue.submit([E.finish()]),x},z=([_,C,M,x],E)=>{const S=new ArrayBuffer(rp);return new Uint32Array(S,0,4).set([0,2,0,E]),new Float32Array(S,16,4).set([_-x,C-x,M-x,2*x]),S};function y(_,{region:C=_.bound,into:M=h,encoder:x=e.createCommandEncoder()}={}){return b(_),e.queue.writeBuffer(u,0,Uint32Array.from([...C.map(Uh),n,4,Uh(_.lipschitz),l])),e.queue.writeBuffer(u,16*l,Uint32Array.from([0,_.length])),e.queue.writeBuffer(p,0,Uint32Array.from([n**3,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0])),e.queue.writeBuffer(f[0],0,z(C,0)),w(_,C,s(_.ops,Math.max(1,Math.ceil(_.bounds/32))).pipeline,M,x)}function T(_,C,{region:M=_.bound,into:x=h,encoder:E=e.createCommandEncoder()}={}){return C.length?(b(_),(!g||g.size<C.byteLength)&&(g?.destroy(),g=e.createBuffer({size:Math.max(256,2*C.byteLength),usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST})),e.queue.writeBuffer(g,0,C),e.queue.writeBuffer(p,8,Uint32Array.from([1,0,0,0,0,0,0,0,0,0,0,0,0,0])),e.queue.writeBuffer(f[0],0,z(M,1)),w(_,M,s(_.ops,Math.max(1,Math.ceil(_.bounds/32))).patching,x,E,C.length)):x}async function A(){const _=e.createBuffer({size:8,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}),C=e.createCommandEncoder();C.copyBufferToBuffer(p,0,_,0,8),e.queue.submit([C.finish()]),await _.mapAsync(GPUMapMode.READ);const[M,x]=new Uint32Array(_.getMappedRange());return _.destroy(),Math.max(M/i,x/c)}function P(){for(const _ of[u,p,...f,...m,v,g])_?.destroy();h.destroy()}return{build:y,patch:T,needed:A,destroy:P,rows:t,depth:o,texture:h,cells:u,counters:p,compilation:_=>s(_.ops,Math.max(1,Math.ceil(_.bounds/32))).module.getCompilationInfo()}}const Wf=`fn trace(origin: vec3f, dir: vec3f, near: f32, far: f32, eps: f32, radius: f32, spread: f32, steps: f32, relax: f32, taps: f32, h: f32, samples: f32, reach: f32, light: vec3f, shadows: f32, every: f32, phase: f32) -> mat4x4f {
+  let occluding: f32 = floor((max(samples - phase, 0.0) + max(every, 1.0) - 1.0) / max(every, 1.0));
+  var t: f32 = near;
+  var omega: f32 = relax;
+  var previous: f32 = 0.0;
+  var stride: f32 = 0.0;
+  var hit: f32 = 0.0;
+  var taken: f32 = 0.0;
+  var k: f32 = -1.0;
+  var at: vec3f = origin;
+  var n: vec3f = vec3f(0.0);
+  var normal: vec3f = vec3f(0.0);
+  var closed: f32 = 0.0;
+  var weight: f32 = 1.0;
+  var total: f32 = 0.0;
+  var lit: f32 = 1.0;
+  var along: f32 = 0.02;
+  var shortfall: f32 = 0.0;
+  for (var i: f32 = 0.0; i < steps + taps + occluding + shadows; i = i + 1.0) {
+    let y: f32 = sign(k - 1.5);
+    let z: f32 = fract(k * 0.5) * 4.0 - 1.0;
+    let corner: vec3f = vec3f(y * z, y, z);
+    let j: f32 = (k - taps) * max(every, 1.0) + phase;
+    let out_: f32 = reach * (j + 1.0) / max(samples, 1.0);
+    let q: vec3f = select(select(select(at + normal * (0.01 - shortfall) + light * along, at + normal * out_, k < taps + occluding), at + corner * h, k < taps), origin + dir * t, k < 0.0);
+    let fine: f32 = select(0.0, 1.0, k >= 0.0 && k < taps);
+    let d: f32 = sdfAt(q, fine);
+    if (k < 0.0) {
+      taken = i + 1.0;
+      if (d < max(eps, radius + spread * t)) {
+        hit = 1.0;
+        at = q;
+        shortfall = d;
+        k = 0.0;
+        if (taps < 0.5) {
+          break;
+        }
+      } else {
+        let overshot: bool = omega > 1.0 && d + previous < stride;
+        if (overshot) {
+          stride = stride - omega * stride;
+          omega = 1.0;
+        } else {
+          stride = d * omega;
+        }
+        previous = d;
+        t = t + stride;
+        if (t > far || taken >= steps) {
+          break;
+        }
+      }
+    } else {
+      if (k < taps) {
+        n = n + corner * d;
+        normal = normalize(n);
+      } else {
+        if (k < taps + occluding) {
+          weight = pow(0.85, j);
+          closed = closed + clamp((out_ - (d - shortfall)) / out_, 0.0, 1.0) * weight;
+          total = total + weight;
+        } else {
+          lit = min(lit, 8.0 * d / along);
+          along = along + clamp(d, 0.02, 0.5);
+          if (lit < 0.01 || along > far) {
+            break;
+          }
+        }
+      }
+      k = k + 1.0;
+      if (k >= taps + occluding + shadows) {
+        break;
+      }
+    }
+  }
+  let open: f32 = select(1.0, clamp(1.0 - closed / max(total, 0.000001), 0.0, 1.0), total > 0.0);
+  return mat4x4f(t, hit, taken, open, normal.x, normal.y, normal.z, clamp(lit, 0.0, 1.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+}
+fn clipped(origin: vec3f, dir: vec3f, bound: vec4f, far: f32) -> vec2f {
+  let oc: vec3f = origin - bound.xyz;
+  let b: f32 = dot(oc, dir);
+  let h: f32 = b * b - dot(oc, oc) + bound.w * bound.w;
+  if (h < 0.0) {
+    return vec2f(1.0, 0.0);
+  }
+  let s: f32 = sqrt(h);
+  return vec2f(max(-b - s, 0.0), min(-b + s, far));
+}
+fn lit(colour: vec3f, n: vec3f, dir: vec3f, light: vec3f, open: f32) -> vec3f {
+  let sky: vec3f = mix(vec3f(0.1, 0.1, 0.4), vec3f(0.4, 0.4, 0.8), vec3f(clamp(dir.y, 0.0, 1.0)));
+  return (colour * clamp(dot(n, light), 0.3, 1.0) + sky * 0.2) * open;
+}`,lp=`mat4 trace(vec3 origin, vec3 dir, float near, float far, float eps, float radius, float spread, float steps, float relax, float taps, float h, float samples, float reach, vec3 light, float shadows, float every, float phase) {
+  float occluding = floor((max(samples - phase, 0.0) + max(every, 1.0) - 1.0) / max(every, 1.0));
+  float t = near;
+  float omega = relax;
+  float previous = 0.0;
+  float stride = 0.0;
+  float hit = 0.0;
+  float taken = 0.0;
+  float k = -1.0;
+  vec3 at = origin;
+  vec3 n = vec3(0.0);
+  vec3 normal = vec3(0.0);
+  float closed = 0.0;
+  float weight = 1.0;
+  float total = 0.0;
+  float lit = 1.0;
+  float along = 0.02;
+  float shortfall = 0.0;
+  for (float i = 0.0; i < steps + taps + occluding + shadows; i = i + 1.0) {
+    float y = sign(k - 1.5);
+    float z = fract(k * 0.5) * 4.0 - 1.0;
+    vec3 corner = vec3(y * z, y, z);
+    float j = (k - taps) * max(every, 1.0) + phase;
+    float out_ = reach * (j + 1.0) / max(samples, 1.0);
+    vec3 q = (k < 0.0 ? origin + dir * t : (k < taps ? at + corner * h : (k < taps + occluding ? at + normal * out_ : at + normal * (0.01 - shortfall) + light * along)));
+    float fine = (k >= 0.0 && k < taps ? 1.0 : 0.0);
+    float d = sdfAt(q, fine);
+    if (k < 0.0) {
+      taken = i + 1.0;
+      if (d < max(eps, radius + spread * t)) {
+        hit = 1.0;
+        at = q;
+        shortfall = d;
+        k = 0.0;
+        if (taps < 0.5) {
+          break;
+        }
+      } else {
+        bool overshot = omega > 1.0 && d + previous < stride;
+        if (overshot) {
+          stride = stride - omega * stride;
+          omega = 1.0;
+        } else {
+          stride = d * omega;
+        }
+        previous = d;
+        t = t + stride;
+        if (t > far || taken >= steps) {
+          break;
+        }
+      }
+    } else {
+      if (k < taps) {
+        n = n + corner * d;
+        normal = normalize(n);
+      } else {
+        if (k < taps + occluding) {
+          weight = pow(0.85, j);
+          closed = closed + clamp((out_ - (d - shortfall)) / out_, 0.0, 1.0) * weight;
+          total = total + weight;
+        } else {
+          lit = min(lit, 8.0 * d / along);
+          along = along + clamp(d, 0.02, 0.5);
+          if (lit < 0.01 || along > far) {
+            break;
+          }
+        }
+      }
+      k = k + 1.0;
+      if (k >= taps + occluding + shadows) {
+        break;
+      }
+    }
+  }
+  float open = (total > 0.0 ? clamp(1.0 - closed / max(total, 0.000001), 0.0, 1.0) : 1.0);
+  return mat4(t, hit, taken, open, normal.x, normal.y, normal.z, clamp(lit, 0.0, 1.0), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+}
+vec2 clipped(vec3 origin, vec3 dir, vec4 bound, float far) {
+  vec3 oc = origin - bound.xyz;
+  float b = dot(oc, dir);
+  float h = b * b - dot(oc, oc) + bound.w * bound.w;
+  if (h < 0.0) {
+    return vec2(1.0, 0.0);
+  }
+  float s = sqrt(h);
+  return vec2(max(-b - s, 0.0), min(-b + s, far));
+}
+vec3 lit(vec3 colour, vec3 n, vec3 dir, vec3 light, float open) {
+  vec3 sky = mix(vec3(0.1, 0.1, 0.4), vec3(0.4, 0.4, 0.8), vec3(clamp(dir.y, 0.0, 1.0)));
+  return (colour * clamp(dot(n, light), 0.3, 1.0) + sky * 0.2) * open;
+}`,gv=["skyKind","zenith","horizon","ground","sunDirection","sunColour","sunDisc"],yv=["skyKind","zenith","horizon","ground","sunDirection","sunColour","ambient","fogColour","fogDensity"],Hf=new Set(["camPosition","camForward","camRight","camUp","light","zenith","horizon","ground","sunDirection","sunColour","fogColour"]),I3={solid:0,wireframe:1,rendered:2},D3={skyKind:0,zenith:[.2,.2,.2],horizon:[.2,.2,.2],ground:[.2,.2,.2],sunDirection:[.4,.8,.45],sunColour:[1,1,1],sunDisc:1,ambient:.3,fogColour:[.5,.5,.5],fogDensity:0},B3=[57/255,57/255,57/255],Zl={wgsl:`fn skyLight(d: vec3f) -> vec3f {
+  if (uniforms.skyKind < 0.5) { return uniforms.horizon; }
+  let up = clamp(d.y, -1.0, 1.0);
+  var c = select(mix(uniforms.horizon, uniforms.ground, smoothstep(0.0, 1.0, min(1.0, -up * 4.0))), mix(uniforms.horizon, uniforms.zenith, select(smoothstep(0.0, 1.0, up), sqrt(max(up, 0.0)), uniforms.skyKind > 1.5)), up >= 0.0);
+  if (uniforms.skyKind > 1.5 && up >= 0.0) { c = c + uniforms.sunColour * 0.25 * pow(max(dot(d, uniforms.sunDirection), 0.0), 8.0); }
+  return c;
+}`,glsl:`vec3 skyLight(vec3 d) {
+  if (skyKind < 0.5) return horizon;
+  float up = clamp(d.y, -1.0, 1.0);
+  vec3 c = up >= 0.0 ? mix(horizon, zenith, skyKind > 1.5 ? sqrt(max(up, 0.0)) : smoothstep(0.0, 1.0, up)) : mix(horizon, ground, smoothstep(0.0, 1.0, min(1.0, -up * 4.0)));
+  if (skyKind > 1.5 && up >= 0.0) c += sunColour * 0.25 * pow(max(dot(d, sunDirection), 0.0), 8.0);
+  return c;
+}`},F3=.18,N3=32,Xf=32,bv=1,G3=new Set([0,bv,2]),Kf=["camInverse","camPosition","camForward","camRight","camUp","ortho","orthoHalf","near","far","eps","pixel","steps","relax","aoSamples","aoEvery","aoPhase","light","bound","slice","jitter","refine","warm","volume","volumeBox","region","baseRegion","shading","shadows","rim","pbr","thick","rays","raySizes","raySteps","meshShadow",...yv],V3=(e,t)=>!!e?.bound&&e.structure===t.structure&&e.lipschitz===t.lipschitz&&t.bound?.every((n,o)=>n===e.bound[o]);function U3(e,t){const n=[];for(let o=0;o<t.length;o++)for(let a=4*o;a<4*o+4;a++)if(e.texels[a]!==t.texels[a]){n.push(o);break}return Int32Array.from(n)}const L3=1e4,cp=5e3,dp=(e,t)=>e.includes("sdfFloor")?`  sdfFloor = ${t};`:"",nf=2048,Cr="1.0, 0.667, 0.251",Rr="0.945, 0.345, 0.0",wn=256,up={wgsl:`const FEEDBACK_LEAST = 0.08;
+const FEEDBACK_MOST = 0.6;
+fn unpackColour(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+fn tent(x: f32) -> f32 {
+  return max(0.0, 1.0 - abs(x));
+}`,glsl:`const float FEEDBACK_LEAST = 0.08;
+const float FEEDBACK_MOST = 0.6;
+vec3 unpackColour(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+float tent(float x) {
+  return max(0.0, 1.0 - abs(x));
+}`},j3=["region","view","jitter","eyeInverse","eye","eyeForward","previous","fresh"],W3=["blank","selectionShown","hiddenOn","selected","hovered","outline","debugScale","region","accumRegion","view","edges","eyeInverse","eye","eyeForward","gridAxis","gridBehind","grid","shading","background","wire",...gv],Yf=["sdfProgram","sdfCells","sdfBase","sdfVolume"],H3=[...Yf,"sdfHit","sdfHitSurface","meshDepth"],X3=[0,0,0,5],Wc={steps:"m.z",nodes:"sdfNodes"},K3=300,Y3=3,Ft=256,wa=16,of=Ft/wa,Q3=e=>({width:wa*Ft/(e?1:4),height:Ft/wa*Ft}),Z3=[0,0,1,0],Yo={width:48,height:48},J3=.002,nl=[{label:"as made"},{label:"scalars",scalars:!0},{label:"no bound skips",skips:!1},{label:"no cells",cells:!1},{label:"plain",scalars:!0,skips:!1,cells:!1}];function fp(e,t){let n=0;for(let o=0;o<e.length;o+=4)(e[o+2]!==t[o+2]||e[o+2]>.5&&(e_(e[o],t[o])>12||Math.abs(e[o+3]-t[o+3])>.01*Math.abs(e[o+3])+.001))&&n++;return n}function Jl(e,t){let n=1,o=0;for(;e>0;e=Math.floor(e/t))n/=t,o+=n*(e%t);return o}const e_=(e,t)=>Math.max(Math.abs(e%256-t%256),Math.abs(Math.floor(e/256)%256-Math.floor(t/256)%256),Math.abs(Math.floor(e/65536)-Math.floor(t/65536))),t_={wgsl:{target:oi,library:kl,raymarch:Wf,march:(e,t,n=!1)=>`varying vUV: vec2f;
+${[...new Set(Kf)].map(o=>`uniform ${o}: ${Hf.has(o)?"vec3f":{camInverse:"mat4x4f",rays:"mat4x4f",raySizes:"vec4f",orthoHalf:"vec2f",bound:"vec4f",volumeBox:"vec4f",slice:"vec4f",jitter:"vec2f",region:"vec2f",baseRegion:"vec2f"}[o]??"f32"};`).join(`
+`)}
+var sdfProgram: texture_2d<f32>;
+var sdfCells: texture_2d<u32>;
+var sdfBase: texture_2d<f32>;
+var sdfVolume: texture_3d<f32>;
+var sdfVolumeSampler: sampler;
+// the view depth of Babylon's meshes, for the SDF's shadows on them (meshShadow)
+var meshDepth: texture_2d<f32>;
+${e.replace(/\bsdfDistance\b/g,"sdfExact")}
+// the pixel's ray from origin and its cone (radius, spread): a far cell answers its bound only beyond the hit tolerance
+var<private> sdfRay: vec3f;
+var<private> sdfCone: vec2f;
+// the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
+// program's own
+fn sdfAt(p: vec3f, fine: f32) -> f32 {
+${dp(e,"max(uniforms.eps, sdfCone.x + sdfCone.y * length(p - sdfRay))")}
+  let g = (p - uniforms.volumeBox.xyz) / uniforms.volumeBox.w;
+  let n = f32(${Ft} - 1);
+  if (fine > 0.5 || uniforms.volume < 0.5 || any(g < vec3f(0.0)) || any(g > vec3f(n))) { return sdfExact(p); }
+  // the texture filters between voxel centres: one fetch
+  return textureSampleLevel(sdfVolume, sdfVolumeSampler, (g + 0.5) / f32(${Ft}), 0.0).r;
+}
+fn sdfDistance(p: vec3f) -> f32 { return sdfAt(p, 1.0); }
+${n?`// a bake's texel, at a fragment's position in the target: the program's distance at its voxel, the slices tiled
+// VOLUME_TILES a row (copied into the volume)
+fn baked(at: vec2f) -> vec4f {
+  let px = vec2i(floor(at));
+  let z = px.x / ${Ft} + (px.y / ${Ft}) * ${wa};
+  return vec4f(sdfExact(uniforms.volumeBox.xyz + vec3f(f32(px.x % ${Ft}), f32(px.y % ${Ft}), f32(z)) * uniforms.volumeBox.w), 0.0, 0.0, 0.0);
+}`:""}
+${Wf}
+// where a ray enters a bound's sphere, behind its origin too
+fn entering(origin: vec3f, dir: vec3f, bound: vec4f) -> f32 {
+  let oc = origin - bound.xyz;
+  let b = dot(oc, dir);
+  return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
+// a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
+// angle at the view's centre, which narrows by cos² off axis
+fn pixelCone(dir: vec3f) -> vec2f {
+  let c = dot(dir, uniforms.camForward);
+  return select(vec2f(0.0, 0.5 * uniforms.pixel * c * c), vec2f(0.5 * uniforms.pixel, 0.0), uniforms.ortho > 0.5);
+}
+${Zl.wgsl}
+${ll.wgsl}
+// a surface of colour seen along dir, t away, open to the sky by open, lit as the shading mode says: Solid by a studio
+// light from the view's upper left, Rendered by the World (in linear light, under the sun's soft shadow), Wireframe as
+// its normal. normal: [n, the share of the sun reaching it]
+fn shade(colour: vec3f, normal: vec4f, dir: vec3f, open: f32, t: f32) -> vec3f {
+  let n = normal.xyz;
+  if (uniforms.shading > 1.5) {
+    let lit = pow(max(colour, vec3f(0.0)), vec3f(2.2)) * (uniforms.sunColour * max(dot(n, uniforms.sunDirection), 0.0) * normal.w + uniforms.ambient * skyLight(n) * open);
+    return filmic(mix(uniforms.fogColour, lit, exp(-uniforms.fogDensity * t)));
+  }
+  if (uniforms.shading > 0.5) { return n * 0.5 + 0.5; }
+  let key = normalize(uniforms.camUp * 0.6 - uniforms.camRight * 0.5 - uniforms.camForward * 0.6);
+  let shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
+  // a rim along the silhouette, so a dark colour still shows its shape
+  let edge = pow(1.0 - max(dot(n, -dir), 0.0), 3.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine + uniforms.rim * edge;
+}
+fn packColour(c: vec3f) -> f32 {
+  let b = floor(clamp(c, vec3f(0.0), vec3f(1.0)) * 255.0 + 0.5);
+  return b.r + b.g * 256.0 + b.b * 65536.0;
+}
+// a unit normal in 24 bits: its octahedral projection, 12 bits an axis
+fn packNormal(n: vec3f) -> f32 {
+  var e = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
+  if (n.z < 0.0) { e = (1.0 - abs(e.yx)) * select(vec2f(-1.0), vec2f(1.0), e >= vec2f(0.0)); }
+  let q = floor((e * 0.5 + 0.5) * 4095.0 + 0.5);
+  return q.x + q.y * 4096.0;
+}
+// the march's four targets: its picture [colour, opacity, id, view depth], the surface for Babylon's materials
+// (src/sdf/babylon/pbr.js) [normal, metallic | roughness | openness, slot | axis, 0], the share of each shadowed light
+// that reaches it and [thickness in mm, 0, 0, 0] (WebGL 2 draws the last two by a light pass of their own)
+// what the surface's materials ask of the SDF beyond the hit, in one loop of one distance a turn (each call site
+// inlines the program): first, for the slots (thick, a bitmask) whose materials let light through, how far the SDF runs
+// inside along -n, its thickness; then the soft shadows (Quilez's, as the trace's) of up to four lights. rays holds a
+// column per light, [toward it, 1] or [its position, 2] (0: none), raySizes its penumbra, the tangent of its angular
+// radius or its radius. Returns the lights' shares, the thickness in mm into thickness
+fn secondary(at: vec3f, n: vec3f, slotAxis: f32, thickness: ptr<function, f32>) -> vec4f {
+  let slot = slotAxis - 64.0 * floor(slotAxis / 64.0);
+  var shares = vec4f(1.0);
+  *thickness = 0.0;
+  // the thickness: onto the surface, which the march stops short of by a varying way; then in along -n, each step at
+  // least a tenth of the way so far, since a face beside the path holds a sphere trace back; then the step that came
+  // out halved back to the surface
+  var k = select(0, -1, floor(uniforms.thick / exp2(slot)) % 2.0 > 0.5);
+  var p = at;
+  var projected = false;
+  var inside = 0.0;
+  var outside = -1.0;
+  var halved = 0;
+  let o = at + n * 0.02;
+  var t = 0.02;
+  var taken = 0.0;
+  var least = 1.0;
+  for (var i = 0; i < 48 + 4 * ${Xf}; i++) {
+    if (k > 3) { break; }
+    var q = p;
+    var toward = n;
+    var reach = 0.0;
+    var size = 0.0;
+    let along = select(0.5 * (inside + outside), t, outside < 0.0);
+    if (k < 0) {
+      q = p - n * select(0.0, along, projected);
+    } else {
+      let ray = uniforms.rays[k];
+      if (ray.w < 0.5) { k++; continue; }
+      let point = ray.w > 1.5;
+      toward = normalize(select(ray.xyz, ray.xyz - o, point));
+      reach = clipped(o, toward, uniforms.bound, select(1e30, distance(ray.xyz, o), point)).y;
+      let sized = dot(uniforms.raySizes, vec4f(vec4i(k) == vec4i(0, 1, 2, 3)));
+      size = select(sized, sized / max(distance(ray.xyz, o), 1e-3), point);
+      q = o + toward * t;
+    }
+    // a shadow ray clear of the surface reads the volume, if any: its blend near a surface would shadow it
+    let d = sdfAt(q, select(0.0, 1.0, k < 0 || t < 2.0 * uniforms.volumeBox.w));
+    if (k < 0) {
+      if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
+      var done = false;
+      if (outside < 0.0) {
+        if (d > 0.0) { outside = t; } else if (t > 60.0) { done = true; } else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+      } else {
+        if (d > 0.0) { outside = along; } else { inside = along; }
+        halved++;
+        done = halved >= 6;
+      }
+      if (done || i >= 47) {
+        *thickness = min(floor(select(0.5 * (inside + outside), t, outside < 0.0) * 1000.0 + 0.5), 16777215.0);
+        k = 0;
+        t = 0.02;
+      }
+    } else {
+      least = min(least, d / (max(size, 1e-3) * t));
+      t += clamp(d, 0.02, 0.5);
+      taken += 1.0;
+      if (least < 0.01 || t > reach || taken >= uniforms.raySteps) {
+        // (a one-hot select, not shares[k]: Direct3D's compiler is slow over indexed writes)
+        shares = select(shares, vec4f(clamp(least, 0.0, 1.0)), vec4i(k) == vec4i(0, 1, 2, 3));
+        k++;
+        t = 0.02;
+        taken = 0.0;
+        least = 1.0;
+      }
+    }
+  }
+  return shares;
+}
+fn sdfLit(a: vec4f, b: vec4f, shares: vec4f, thickness: f32) -> FragmentOutputs {
+  fragmentOutputs.fragData0 = a;
+  fragmentOutputs.fragData1 = b;
+  fragmentOutputs.fragData2 = shares;
+  fragmentOutputs.fragData3 = vec4f(thickness, 0.0, 0.0, 0.0);
+  return fragmentOutputs;
+}
+fn sdfOut(a: vec4f, b: vec4f) -> FragmentOutputs {
+  return sdfLit(a, b, vec4f(1.0), 0.0);
+}
+// whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
+fn nearEdge(px: vec2i) -> bool {
+  let size = vec2i(uniforms.baseRegion);
+  let c = textureLoad(sdfBase, px, 0);
+  for (var y = -1; y <= 1; y++) {
+    for (var x = -1; x <= 1; x++) {
+      let n = textureLoad(sdfBase, clamp(px + vec2i(x, y), vec2i(0), size - 1), 0);
+      if (n.z != c.z || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) { return true; }
+    }
+  }
+  return false;
+}
+// the nearest view depth the unjittered picture hit around a pixel: a ray by an edge meets nothing nearer than its
+// neighbours unless a neighbour saw it, so its march may start just short of it
+fn nearestAround(px: vec2i) -> f32 {
+  let size = vec2i(uniforms.baseRegion);
+  var nearest = 3.0e38;
+  for (var y = -1; y <= 1; y++) {
+    for (var x = -1; x <= 1; x++) {
+      let n = textureLoad(sdfBase, clamp(px + vec2i(x, y), vec2i(0), size - 1), 0);
+      if (n.y > 0.5) { nearest = min(nearest, n.w); }
+    }
+  }
+  return nearest;
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+${n?`  return sdfOut(baked(input.position.xy), vec4f(0.0));
+`:""}  if (uniforms.refine > 0.5 && !nearEdge(vec2i(input.vUV * uniforms.baseRegion))) {
+    return sdfOut(vec4f(0.0, -1.0, 0.0, 0.0), vec4f(0.0));
+  }
+  let ns = input.vUV * 2.0 - 1.0 + uniforms.jitter;
+  var origin = uniforms.camPosition;
+  var dir = uniforms.camForward;
+  if (uniforms.ortho > 0.5) {
+    origin = origin + uniforms.camRight * (ns.x * uniforms.orthoHalf.x) + uniforms.camUp * (ns.y * uniforms.orthoHalf.y);
+  } else {
+    let a = uniforms.camInverse * vec4f(ns, -1.0, 1.0);
+    let b = uniforms.camInverse * vec4f(ns, 1.0, 1.0);
+    dir = normalize(b.xyz / b.w - a.xyz / a.w);
+  }
+${t==="slice"?`  // the distance where the ray meets the slice's plane
+  let n = uniforms.slice.xyz;
+  let t = (uniforms.slice.w - dot(origin, n)) / dot(dir, n);
+  if (t > 0.0 && t < uniforms.far) {
+    return sdfOut(vec4f(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, uniforms.camForward)), vec4f(0.0));
+  }
+  return sdfOut(vec4f(0.0, 0.0, 0.0, 3.0e38), vec4f(0.0));
+}`:`  // the SDF's shadows on Babylon's meshes (meshShadow): no trace, the lights' shares at the mesh in view
+  var meshAt = -1.0;
+  if (uniforms.meshShadow > 0.5) {
+    let z = textureLoad(meshDepth, vec2i(input.vUV * vec2f(textureDimensions(meshDepth))), 0).r;
+    if (z <= 0.0 || z >= uniforms.far) { return sdfOut(vec4f(0.0), vec4f(0.0)); }
+    meshAt = (z - dot(origin - uniforms.camPosition, uniforms.camForward)) / dot(dir, uniforms.camForward);
+  }
+  var span = clipped(origin, dir, uniforms.bound, uniforms.far);
+  // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
+  if (uniforms.ortho > 0.5 && span.x < span.y) { span.x = max(entering(origin, dir, uniforms.bound), uniforms.near); }
+  if (uniforms.refine > 0.5 && uniforms.warm > 0.5) {
+    let nearest = nearestAround(vec2i(input.vUV * uniforms.baseRegion));
+    span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, uniforms.camForward));
+  }
+  let cone = pixelCone(dir);
+  sdfRay = origin;
+  sdfCone = cone;
+  var r = mat4x4f();
+  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${t?"0.0":"4.0"}, 0.001, ${t?"0.0":"uniforms.aoSamples"}, 0.1, uniforms.sunDirection, ${t?"0.0":"uniforms.shadows"}, uniforms.aoEvery, uniforms.aoPhase); }
+  let m = r[0];
+${t?`  return sdfOut(vec4f(${Wc[t]}, 1.0, 1.0, 0.0), vec4f(0.0));
+}`:`  let mesh = meshAt >= 0.0;
+  if (m.y < 0.5 && !mesh) {
+    return sdfOut(vec4f(0.0, 0.0, 0.0, 3.0e38), vec4f(0.0));
+  }
+  var s: SdfSurface;
+  if (!mesh) { s = sdfSurface(origin + dir * m.x); }
+  // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit
+  let colour = select(shade(s.colour.rgb, r[1], dir, m.w, m.x), s.colour.rgb, uniforms.pbr > 0.5);
+  var thickness = 0.0;
+  var shares = vec4f(1.0);
+  // one call: each call site inlines the program (a mesh's rays leave toward the eye, slot 63 thin); an edge's or a
+  // refining sample's pixel keeps the march's (src/sdf/babylon/pbr.js)
+  if (uniforms.pbr > 0.5 && uniforms.refine < 0.5) { shares = secondary(origin + dir * select(m.x, meshAt, mesh), select(r[1].xyz, -dir, mesh), select(s.props.w, 63.0, mesh), &thickness); }
+  if (mesh) { return sdfLit(vec4f(0.0, 1.0, 0.0, meshAt), vec4f(0.0), shares, 0.0); }
+  return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, 0.0), shares, thickness);
+}`}`}`,accumulate:`varying vUV: vec2f;
+uniform weight: f32;
+uniform region: vec2f;
+var sdfBase: texture_2d<f32>;
+var sdfSample: texture_2d<f32>;
+var sdfPrevious: texture_2d<f32>;
+fn unpackColour(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let px = vec2i(input.vUV * uniforms.region);
+  var out: FragmentOutputs;
+  out.color = premultiplied(textureLoad(sdfBase, px, 0));
+  if (uniforms.weight < 1.0) {
+    let s = textureLoad(sdfSample, px, 0);
+    let previous = textureLoad(sdfPrevious, px, 0);
+    // a sample stays within what the unjittered pixel and its neighbours show, as temporal antialiasing clamps
+    var low = vec4f(1e30);
+    var high = vec4f(-1e30);
+    for (var y = -1; y <= 1; y++) {
+      for (var x = -1; x <= 1; x++) {
+        let n = premultiplied(textureLoad(sdfBase, clamp(px + vec2i(x, y), vec2i(0), vec2i(uniforms.region) - 1), 0));
+        low = min(low, n);
+        high = max(high, n);
+      }
+    }
+    out.color = select(mix(previous, clamp(premultiplied(s), low, high), uniforms.weight), previous, s.y < 0.0);
+  }
+  return out;
+}`,resolve:`varying vUV: vec2f;
+uniform region: vec2f;
+uniform view: vec2f;
+uniform jitter: vec2f;
+uniform eyeInverse: mat4x4f;
+uniform eye: vec3f;
+uniform eyeForward: vec3f;
+uniform previous: mat4x4f;
+uniform fresh: f32;
+var sdfMarch: texture_2d<f32>;
+var sdfHistory: texture_2d<f32>;
+${up.wgsl}
+fn marchTexel(k: vec2i) -> vec4f {
+  return textureLoad(sdfMarch, clamp(k, vec2i(0), vec2i(uniforms.region) - 1), 0);
+}
+fn historyTexel(k: vec2i) -> vec4f {
+  return textureLoad(sdfHistory, clamp(k, vec2i(0), vec2i(uniforms.view) - 1), 0);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  // where this view pixel lies among the march's jittered samples, in march pixels
+  let at = input.vUV * uniforms.region - 0.5 - uniforms.jitter * uniforms.region * 0.5;
+  let base = vec2i(floor(at));
+  let t = fract(at);
+  var current = vec4f(0.0);
+  var low = vec4f(1e30);
+  var high = vec4f(-1e30);
+  var nearest = 3e38;
+  for (var y = -1; y <= 2; y++) {
+    for (var x = -1; x <= 2; x++) {
+      let m = marchTexel(base + vec2i(x, y));
+      let c = premultiplied(m);
+      let w = tent(f32(x) - t.x) * tent(f32(y) - t.y);
+      current += c * w;
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+        low = min(low, c);
+        high = max(high, c);
+        if (m.z > 0.5) { nearest = min(nearest, m.w); }
+      }
+    }
+  }
+  var out: FragmentOutputs;
+  // how near the nearest sample lies to this pixel's centre, in view pixels: a sample on it counts in full
+  let off = (t - round(t)) * uniforms.view / uniforms.region;
+  let near = exp(-dot(off, off));
+  let ns = input.vUV * 2.0 - 1.0;
+  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
+  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
+  let origin = a.xyz / a.w;
+  let dir = normalize(b.xyz / b.w - origin);
+  // the point this pixel shows, nearest of its samples' hits, or far along its ray where none hit
+  let depth = select(1e4, nearest, nearest < 1e30);
+  let point = origin + dir * (depth / max(dot(dir, uniforms.eyeForward), 1e-4));
+  let then = uniforms.previous * vec4f(point, 1.0);
+  let uv = then.xy / then.w * 0.5 + 0.5;
+  if (uniforms.fresh > 0.5 || then.w <= 0.0 || any(uv < vec2f(0.0)) || any(uv > vec2f(1.0))) {
+    out.color = current;
+    return out;
+  }
+  let h = uv * uniforms.view - 0.5;
+  let hb = vec2i(floor(h));
+  let ht = fract(h);
+  let history = mix(mix(historyTexel(hb), historyTexel(hb + vec2i(1, 0)), ht.x), mix(historyTexel(hb + vec2i(0, 1)), historyTexel(hb + vec2i(1, 1)), ht.x), ht.y);
+  out.color = mix(clamp(history, low, high), current, mix(FEEDBACK_LEAST, FEEDBACK_MOST, near));
+  return out;
+}`,compose:`varying vUV: vec2f;
+uniform region: vec2f;
+uniform accumRegion: vec2f;
+uniform selected: f32;
+uniform hovered: f32;
+uniform outline: f32;
+uniform selectionShown: f32;
+uniform view: vec2f;
+uniform edges: f32;
+uniform blank: f32;
+uniform eyeInverse: mat4x4f;
+uniform eye: vec3f;
+uniform eyeForward: vec3f;
+uniform gridAxis: f32;
+uniform gridBehind: f32;
+uniform hiddenOn: f32;
+uniform grid: f32;
+uniform shading: f32;
+uniform background: vec3f;
+uniform wire: vec4f;
+uniform skyKind: f32;
+uniform zenith: vec3f;
+uniform horizon: vec3f;
+uniform ground: vec3f;
+uniform sunDirection: vec3f;
+uniform sunColour: vec3f;
+uniform sunDisc: f32;
+#ifdef SDF_DEBUG
+uniform debugScale: f32;
+#endif
+var textureSamplerSampler: sampler;
+var textureSampler: texture_2d<f32>;
+#ifndef SDF_OVER
+var sceneDepthSampler: sampler;
+var sceneDepth: texture_2d<f32>;
+#endif
+var sdfMarch: texture_2d<f32>;
+var sdfAccum: texture_2d<f32>;
+var sdfEdges: texture_2d<f32>;
+var sdfSelection: texture_2d<f32>;
+var sdfHidden: texture_2d<f32>;
+var sdfFrames: texture_2d<f32>;
+fn unpackColour(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn premultiplied(m: vec4f) -> vec4f {
+  let a = select(0.0, m.y, m.z > 0.5);
+  return vec4f(unpackColour(m.x) * a, a);
+}
+${Zl.wgsl}
+${ll.wgsl}
+fn skyColour(d: vec3f) -> vec3f {
+  if (uniforms.skyKind < 0.5) { return uniforms.horizon; }
+  return select(skyLight(d), max(uniforms.sunColour, vec3f(1.0)), uniforms.sunDisc < 1.0 && dot(d, uniforms.sunDirection) > uniforms.sunDisc);
+}
+// the pixel's ray: its origin on the near plane, and its direction
+fn rayAt(uv: vec2f) -> mat2x3f {
+  let ns = uv * 2.0 - 1.0;
+  let a = uniforms.eyeInverse * vec4f(ns, -1.0, 1.0);
+  let b = uniforms.eyeInverse * vec4f(ns, 1.0, 1.0);
+  return mat2x3f(a.xyz / a.w, normalize(b.xyz / b.w - a.xyz / a.w));
+}
+// the march's value at a pixel of the view: marched there by an edge, else its nearest texel
+fn surfaceAt(q: vec2i) -> vec4f {
+  let e = select(vec4f(0.0, -1.0, 0.0, 0.0), textureLoad(sdfEdges, q, 0), uniforms.edges > 0.5);
+  return select(marchAt(vec2i((vec2f(q) + 0.5) / uniforms.view * uniforms.region)), e, e.y >= 0.0);
+}
+fn normalOf(m: vec4f) -> vec3f {
+  return unpackColour(m.x) * 2.0 - 1.0;
+}
+// how much a wire covers a hit pixel q of the view: a silhouette or a jump in depth, a seam between shapes (wire.w),
+// a crease sharper than the angle whose cosine is wire.y
+fn wires(q: vec2i, c: vec4f) -> f32 {
+  var w = 0.0;
+  for (var i = 0; i < 4; i++) {
+    let o = select(select(vec2i(0, -1), vec2i(0, 1), i == 2), select(vec2i(-1, 0), vec2i(1, 0), i == 0), i < 2);
+    let n = surfaceAt(clamp(q + o, vec2i(0), vec2i(uniforms.view) - 1));
+    if (n.z < 0.5 || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) { w = 1.0; }
+    else if (n.z != c.z && uniforms.wire.w > 0.5) { w = max(w, 0.8); }
+    else if (dot(normalOf(n), normalOf(c)) < uniforms.wire.y) { w = max(w, 0.9); }
+  }
+  return w;
+}
+// how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
+fn gridLines(p: vec2f, spacing: f32) -> f32 {
+  let q = p / spacing;
+  let w = max(fwidth(q), vec2f(1e-6));
+  let g = abs(fract(q - 0.5) - 0.5) / w;
+  return (1.0 - min(min(g.x, g.y), 1.0)) * (1.0 - smoothstep(0.08, 0.3, max(w.x, w.y)));
+}
+// the floor grid where the pixel's ray meets its plane: [colour, coverage], and the view depth there (3e38 for none)
+fn gridAt(uv: vec2f) -> mat2x4f {
+  let ray = rayAt(uv);
+  let origin = ray[0];
+  let dir = ray[1];
+  let axis = vec3f(select(0.0, 1.0, uniforms.gridAxis == 0.0), select(0.0, 1.0, uniforms.gridAxis == 1.0), select(0.0, 1.0, uniforms.gridAxis == 2.0));
+  let facing = dot(dir, axis);
+  let t = -dot(origin, axis) / select(facing, 1e-6, abs(facing) < 1e-6);
+  let p = origin + dir * t;
+  let plane = select(select(p.xy, p.xz, uniforms.gridAxis == 1.0), p.yz, uniforms.gridAxis == 0.0);
+  let lines = max(max(gridLines(plane, 0.1) * 0.15, gridLines(plane, 1.0) * 0.3), gridLines(plane, 10.0) * 0.55);
+  let w = max(fwidth(plane), vec2f(1e-6));
+  let onAxis = vec2f(1.0) - min(abs(plane) / (w * 1.5), vec2f(1.0));
+  // the axes along the plane's first and second coordinates: x red, then y green or z blue
+  let first = select(vec3f(0.9, 0.25, 0.3), vec3f(0.35, 0.8, 0.2), uniforms.gridAxis == 0.0);
+  let second = select(vec3f(0.25, 0.45, 0.95), vec3f(0.35, 0.8, 0.2), uniforms.gridAxis == 2.0);
+  var colour = vec4f(vec3f(0.55), lines);
+  colour = mix(colour, vec4f(first, 1.0), onAxis.y);
+  colour = mix(colour, vec4f(second, 1.0), onAxis.x);
+  let seen = smoothstep(0.0, 0.12, abs(facing)) * uniforms.grid * select(0.0, 1.0, t > 0.0);
+  return mat2x4f(vec4f(colour.rgb, colour.a * seen), vec4f(select(3e38, t * dot(dir, uniforms.eyeForward), seen > 0.0), 0.0, 0.0, 0.0));
+}
+fn accumTexel(px: vec2i) -> vec4f {
+  return textureLoad(sdfAccum, clamp(px, vec2i(0), vec2i(uniforms.accumRegion) - 1), 0);
+}
+// the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
+// the view
+fn accumAt(uv: vec2f) -> vec4f {
+  let f = uv * uniforms.accumRegion - 0.5;
+  let b = vec2i(floor(f));
+  let t = fract(f);
+  return mix(mix(accumTexel(b), accumTexel(b + vec2i(1, 0)), t.x), mix(accumTexel(b + vec2i(0, 1)), accumTexel(b + vec2i(1, 1)), t.x), t.y);
+}
+// the shape id at px, also when Babylon lights the SDF (blank): the outline's
+fn idAt(px: vec2i) -> f32 {
+  return textureLoad(sdfMarch, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0).z;
+}
+fn marchAt(px: vec2i) -> vec4f {
+  if (uniforms.blank > 0.5) { return vec4f(0.0, 0.0, 0.0, 3e38); }
+  let size = vec2i(uniforms.region);
+  return textureLoad(sdfMarch, clamp(px, vec2i(0), size - 1), 0);
+}
+// the surface's view depth at uv: the march's four nearest samples on m's shape blended, so a march smaller than the
+// view gives the Wireframe lattice a smooth surface rather than steps that shift as the view moves
+fn depthAt(uv: vec2f, m: vec4f) -> f32 {
+  let t = uv * uniforms.region - 0.5;
+  let base = vec2i(floor(t));
+  let f = t - floor(t);
+  var sum = 0.0;
+  var weight = 0.0;
+  for (var k = 0; k < 4; k++) {
+    let o = vec2i(k & 1, k >> 1);
+    let s = marchAt(base + o);
+    let w = select(1.0 - f.x, f.x, o.x == 1) * select(1.0 - f.y, f.y, o.y == 1);
+    if (s.z == m.z && abs(s.w - m.w) < 0.05 * abs(m.w) + 1e-3) { sum += w * s.w; weight += w; }
+  }
+  return select(m.w, sum / weight, weight > 1e-4);
+}
+// a world point in the space of the shape with this id, so the Wireframe lattice moves with it
+fn inFrame(id: f32, p: vec3f) -> vec3f {
+  let i = i32(id);
+  if (id < 0.5 || i >= i32(textureDimensions(sdfFrames).y) * ${wn}) { return p; }
+  let at = vec2i(3 * (i % ${wn}), i / ${wn});
+  let r0 = textureLoad(sdfFrames, at, 0);
+  let r1 = textureLoad(sdfFrames, at + vec2i(1, 0), 0);
+  let r2 = textureLoad(sdfFrames, at + vec2i(2, 0), 0);
+  return vec3f(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
+}
+// the selection alone, marched apart: where its shapes lie, also behind others
+fn hiddenAt(px: vec2i) -> vec4f {
+  return textureLoad(sdfHidden, clamp(px, vec2i(0), vec2i(uniforms.region) - 1), 0);
+}
+// the selection's silhouette where other shapes hide it, dashed: X-ray's outline of what lies behind
+fn hiddenOutline(uv: vec2f, view: vec2i) -> vec4f {
+  let q = vec2i(uv * uniforms.region);
+  let h = hiddenAt(q);
+  if (h.z < 0.5) { return vec4f(0.0); }
+  let rim = hiddenAt(q + vec2i(1, 0)).z < 0.5 || hiddenAt(q - vec2i(1, 0)).z < 0.5 || hiddenAt(q + vec2i(0, 1)).z < 0.5 || hiddenAt(q - vec2i(0, 1)).z < 0.5;
+  let behind = marchAt(q).w < h.w * 0.995;
+  let dash = fract(f32(view.x + view.y) / 12.0) < 0.5;
+  if (!rim || !behind || !dash) { return vec4f(0.0); }
+  return vec4f(select(vec3f(${Rr}), vec3f(${Cr}), picked(h.z, true) > 0.5), 1.0);
+}
+// whether a shape is the primary one, or (not primary) any selected one
+fn picked(id: f32, primary: bool) -> f32 {
+  let i = i32(id);
+  let mark = select(0.0, textureLoad(sdfSelection, vec2i(i % ${wn}, i / ${wn}), 0).r, id > 0.5 && i < i32(textureDimensions(sdfSelection).y) * ${wn});
+  return select(0.0, 1.0, mark > select(0.5, 1.5, primary));
+}
+// how much of the selected shapes covers uv, filtered bilinearly from the march's texels: the outline's anti-aliasing
+fn selectedAt(uv: vec2f, primary: bool) -> f32 {
+  let f = uv * uniforms.region - 0.5;
+  let base = vec2i(floor(f));
+  let t = fract(f);
+  let p = vec4f(picked(idAt(base), primary), picked(idAt(base + vec2i(1, 0)), primary), picked(idAt(base + vec2i(0, 1)), primary), picked(idAt(base + vec2i(1, 1)), primary));
+  return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
+}
+// how strongly uv lies on the outline, inside the selected shapes' edge
+fn outlineAt(uv: vec2f, primary: bool) -> f32 {
+  let inside = selectedAt(uv, primary);
+  if (inside <= 0.0) { return 0.0; }
+  let texel = 1.0 / uniforms.region;
+  var edge = 0.0;
+  for (var i = 0; i < 8; i++) {
+    let a = f32(i) * 0.785398;
+    edge = edge + 0.25 * (1.0 - selectedAt(uv + vec2f(cos(a), sin(a)) * uniforms.outline * texel, primary));
+  }
+  return min(edge, 1.0) * inside;
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let px = vec2i(input.vUV * uniforms.region);
+  // a pixel by an edge of a smaller march is marched at the view's own resolution
+  var exact = vec4f(0.0, -1.0, 0.0, 0.0);
+  if (uniforms.edges > 0.5) { exact = textureLoad(sdfEdges, vec2i(input.vUV * uniforms.view), 0); }
+  let m = select(marchAt(px), exact, exact.y >= 0.0);
+#ifdef SDF_DEBUG
+  // a count on a log scale from black through blue, green and yellow to red
+  let t = clamp(log2(1.0 + m.x) / log2(1.0 + uniforms.debugScale), 0.0, 1.0);
+  var shown: FragmentOutputs;
+  shown.color = vec4f(clamp(vec3f(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), vec3f(0.0), vec3f(1.0)) * min(1.0, 4.0 * t), 1.0);
+  return shown;
+#else
+  let floorGrid = gridAt(input.vUV);
+  let ray = rayAt(input.vUV);
+  // the lattice traced on the surface in Wireframe, wire.x apart
+  let lattice = inFrame(m.z, ray[0] + ray[1] * ((min(select(depthAt(input.vUV, m), m.w, exact.y >= 0.0), 1e6) - dot(ray[0] - uniforms.eye, uniforms.eyeForward)) / dot(ray[1], uniforms.eyeForward))) / uniforms.wire.x;
+  let latticeWidth = max(fwidth(lattice), vec3f(1e-6));
+  let latticeLines = vec3f(1.0) - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, vec3f(1.0));
+  let contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
+  let wireframe = uniforms.shading > 0.5 && uniforms.shading < 1.5;
+  var colour = textureSample(textureSampler, textureSamplerSampler, input.vUV);
+  // behind everything: the World's sky when Rendered, else the theme's grey
+  let behind = select(uniforms.background, filmic(skyColour(ray[1])), uniforms.shading > 1.5);
+  colour = vec4f(mix(behind, colour.rgb, colour.a), 1.0);
+#ifdef SDF_OVER
+  let meshDepth = 3e38;
+#else
+  let meshDepth = textureSample(sceneDepth, sceneDepthSampler, input.vUV).r;
+#endif
+  // the grid lies over what is behind it, and under the SDF where the SDF is nearer
+  let gridCover = select(0.0, floorGrid[0].a, floorGrid[1].x < meshDepth);
+  var sdf = select(select(accumAt(input.vUV), premultiplied(exact), exact.y >= 0.0), vec4f(0.0), uniforms.blank > 0.5);
+  // Wireframe fills the surface with the background, hiding what lies behind it; X-ray (wire.z) shows all through it
+  if (wireframe) { sdf = select(vec4f(behind * sdf.a, sdf.a), vec4f(0.0), uniforms.wire.z > 0.5); }
+  let shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
+  let gridFront = !shown || m.z < 0.5 || (uniforms.gridBehind < 0.5 && floorGrid[1].x < m.w) || (wireframe && uniforms.wire.z > 0.5);
+  if (!gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
+  if (shown) {
+    colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+  }
+  if (gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
+  if (shown) {
+    if (m.z > 0.5 && m.z == uniforms.hovered) {
+      let grey = dot(colour.rgb, vec3f(0.299, 0.587, 0.114));
+      colour = vec4f(mix(vec3f(grey), colour.rgb, 1.8) * 1.5, 1.0);
+    }
+  }
+  if (wireframe) {
+    let q = vec2i(input.vUV * uniforms.view);
+    let c = surfaceAt(q);
+    if (c.z > 0.5 && (c.w < meshDepth || uniforms.wire.z > 0.5)) {
+      let ink = select(select(vec3f(0.85), vec3f(${Rr}), picked(c.z, false) > 0.5), vec3f(${Cr}), picked(c.z, true) > 0.5);
+      colour = vec4f(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
+    }
+    if (uniforms.hiddenOn > 0.5) {
+      let hidden = hiddenOutline(input.vUV, q);
+      colour = vec4f(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
+    }
+  }
+  if (!wireframe && (uniforms.shading < 1.5 || uniforms.selectionShown > 0.5)) {
+    colour = mix(colour, vec4f(${Rr}, 1.0), outlineAt(input.vUV, false));
+    colour = mix(colour, vec4f(${Cr}, 1.0), outlineAt(input.vUV, true));
+  }
+  var out: FragmentOutputs;
+  out.color = colour;
+  return out;
+#endif
+}`},glsl:{target:I0,library:nv,raymarch:lp,march:(e,t,n=!1,o=!1)=>`precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp usampler2D;
+varying vec2 vUV;
+${[...new Set(Kf)].map(a=>`uniform ${Hf.has(a)?"vec3":{camInverse:"mat4",rays:"mat4",raySizes:"vec4",orthoHalf:"vec2",bound:"vec4",volumeBox:"vec4",slice:"vec4",jitter:"vec2",region:"vec2",baseRegion:"vec2"}[a]??"float"} ${a};`).join(`
+`)}
+uniform highp usampler2D sdfBase;
+uniform highp usampler2D sdfVolume;
+${o?`// the march's two targets, and the view depth of Babylon's meshes for the SDF's shadows on them (meshShadow)
+uniform highp usampler2D sdfHit;
+uniform highp usampler2D sdfHitSurface;
+uniform highp sampler2D meshDepth;
+`:""}${e.replace(/\bsdfDistance\b/g,"sdfExact")}
+// the pixel's ray from origin and its cone (radius, spread): a far cell answers its bound only beyond the hit tolerance
+vec3 sdfRay;
+vec2 sdfCone;
+// where a ray enters a bound's sphere, behind its origin too
+float entering(vec3 origin, vec3 dir, vec4 bound) {
+  vec3 oc = origin - bound.xyz;
+  float b = dot(oc, dir);
+  return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
+// the volume's distance at a voxel: four of a row a texel, its slices tiled VOLUME_TILES a row
+float voxel(ivec3 i) {
+  int x = (i.z % ${wa}) * ${Ft} + i.x;
+  int y = (i.z / ${wa}) * ${Ft} + i.y;
+  return uintBitsToFloat(texelFetch(sdfVolume, ivec2(x / 4, y), 0))[x % 4];
+}
+// the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
+// program's own
+float sdfAt(vec3 p, float fine) {
+${dp(e,"max(eps, sdfCone.x + sdfCone.y * length(p - sdfRay))")}
+  vec3 g = (p - volumeBox.xyz) / volumeBox.w;
+  float n = float(${Ft} - 1);
+  if (fine > 0.5 || volume < 0.5 || any(lessThan(g, vec3(0.0))) || any(greaterThan(g, vec3(n)))) return sdfExact(p);
+  vec3 b = min(floor(g), vec3(n - 1.0));
+  vec3 f = g - b;
+  ivec3 i = ivec3(b);
+  float x00 = mix(voxel(i), voxel(i + ivec3(1, 0, 0)), f.x);
+  float x10 = mix(voxel(i + ivec3(0, 1, 0)), voxel(i + ivec3(1, 1, 0)), f.x);
+  float x01 = mix(voxel(i + ivec3(0, 0, 1)), voxel(i + ivec3(1, 0, 1)), f.x);
+  float x11 = mix(voxel(i + ivec3(0, 1, 1)), voxel(i + ivec3(1, 1, 1)), f.x);
+  return mix(mix(x00, x10, f.y), mix(x01, x11, f.y), f.z);
+}
+float sdfDistance(vec3 p) { return sdfAt(p, 1.0); }
+${o?`
+// what the surface's materials ask of the SDF beyond the hit, in one loop of one distance a turn: the thickness for
+// the slots whose materials let light through, then up to four lights' soft shadows (see the WGSL's secondary)
+// (defined with the trace, below)
+vec2 clipped(vec3 origin, vec3 dir, vec4 bound, float far);
+vec4 secondary(vec3 at, vec3 n, float slotAxis, out float thickness) {
+  float slot = slotAxis - 64.0 * floor(slotAxis / 64.0);
+  vec4 shares = vec4(1.0);
+  thickness = 0.0;
+  int k = mod(floor(thick / exp2(slot)), 2.0) > 0.5 ? -1 : 0;
+  vec3 p = at;
+  bool projected = false;
+  float inside = 0.0;
+  float outside = -1.0;
+  int halved = 0;
+  vec3 o = at + n * 0.02;
+  float t = 0.02;
+  float taken = 0.0;
+  float least = 1.0;
+  for (int i = 0; i < 48 + 4 * ${Xf}; i++) {
+    if (k > 3) break;
+    vec3 q = p;
+    vec3 toward = n;
+    float reach = 0.0;
+    float size = 0.0;
+    float along = outside < 0.0 ? t : 0.5 * (inside + outside);
+    if (k < 0) {
+      q = p - n * (projected ? along : 0.0);
+    } else {
+      vec4 ray = rays[k];
+      if (ray.w < 0.5) { k++; continue; }
+      bool point = ray.w > 1.5;
+      toward = normalize(point ? ray.xyz - o : ray.xyz);
+      reach = clipped(o, toward, bound, point ? distance(ray.xyz, o) : 1e30).y;
+      float sized = dot(raySizes, vec4(equal(ivec4(k), ivec4(0, 1, 2, 3))));
+      size = point ? sized / max(distance(ray.xyz, o), 1e-3) : sized;
+      q = o + toward * t;
+    }
+    // a shadow ray clear of the surface reads the volume, if any: its blend near a surface would shadow it
+    float d = sdfAt(q, k < 0 || t < 2.0 * volumeBox.w ? 1.0 : 0.0);
+    if (k < 0) {
+      if (!projected) { p = at - n * d; projected = true; t = 0.002; continue; }
+      bool done = false;
+      if (outside < 0.0) {
+        if (d > 0.0) outside = t; else if (t > 60.0) done = true; else { inside = t; t += max(-d, 0.1 * t + 0.002); }
+      } else {
+        if (d > 0.0) outside = along; else inside = along;
+        halved++;
+        done = halved >= 6;
+      }
+      if (done || i >= 47) {
+        thickness = min(floor((outside < 0.0 ? t : 0.5 * (inside + outside)) * 1000.0 + 0.5), 16777215.0);
+        k = 0;
+        t = 0.02;
+      }
+    } else {
+      least = min(least, d / (max(size, 1e-3) * t));
+      t += clamp(d, 0.02, 0.5);
+      taken += 1.0;
+      if (least < 0.01 || t > reach || taken >= raySteps) {
+        shares = mix(shares, vec4(clamp(least, 0.0, 1.0)), vec4(equal(ivec4(k), ivec4(0, 1, 2, 3))));
+        k++;
+        t = 0.02;
+        taken = 0.0;
+        least = 1.0;
+      }
+    }
+  }
+  return shares;
+}`:""}
+${n?`// a bake's texel, at a fragment's position in the target: the program's distance at its four voxels
+vec4 baked(vec2 at) {
+  ivec2 px = ivec2(floor(at));
+  vec4 out4 = vec4(0.0);
+  for (int c = 0; c < 4; c++) {
+    int x = px.x * 4 + c;
+    int z = (x / ${Ft}) + (px.y / ${Ft}) * ${wa};
+    out4[c] = sdfExact(volumeBox.xyz + vec3(float(x % ${Ft}), float(px.y % ${Ft}), float(z)) * volumeBox.w);
+  }
+  return out4;
+}`:""}
+${lp}
+// the march's values as the bits of an unsigned target, which every WebGL 2 device renders to (many phones render
+// to no float target)
+layout(location = 0) out highp uvec4 sdfOut;
+layout(location = 1) out highp uvec4 sdfSurfaceOut;
+#define SDF_OUT(v) sdfOut = floatBitsToUint(v); sdfSurfaceOut = uvec4(0u)
+${Zl.glsl}
+${ll.glsl}
+// a surface of colour seen along dir, t away, open to the sky by open, lit as the shading mode says: Solid by a studio
+// light from the view's upper left, Rendered by the World (in linear light, under the sun's soft shadow), Wireframe as
+// its normal. normal: [n, the share of the sun reaching it]
+vec3 shade(vec3 colour, vec4 normal, vec3 dir, float open, float t) {
+  vec3 n = normal.xyz;
+  if (shading > 1.5) {
+    vec3 lit = pow(max(colour, 0.0), vec3(2.2)) * (sunColour * max(dot(n, sunDirection), 0.0) * normal.w + ambient * skyLight(n) * open);
+    return filmic(mix(fogColour, lit, exp(-fogDensity * t)));
+  }
+  if (shading > 0.5) return n * 0.5 + 0.5;
+  vec3 key = normalize(camUp * 0.6 - camRight * 0.5 - camForward * 0.6);
+  float shine = pow(max(dot(reflect(dir, n), key), 0.0), 24.0);
+  // a rim along the silhouette, so a dark colour still shows its shape
+  float edge = pow(1.0 - max(dot(n, -dir), 0.0), 3.0);
+  return colour * (0.35 + 0.65 * max(dot(n, key), 0.0)) * mix(0.55, 1.0, open) + 0.12 * shine + rim * edge;
+}
+float packColour(vec3 c) {
+  vec3 b = floor(clamp(c, 0.0, 1.0) * 255.0 + 0.5);
+  return b.r + b.g * 256.0 + b.b * 65536.0;
+}
+// a unit normal in 24 bits: its octahedral projection, 12 bits an axis
+float packNormal(vec3 n) {
+  vec2 e = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
+  if (n.z < 0.0) e = (1.0 - abs(e.yx)) * vec2(e.x >= 0.0 ? 1.0 : -1.0, e.y >= 0.0 ? 1.0 : -1.0);
+  vec2 q = floor((e * 0.5 + 0.5) * 4095.0 + 0.5);
+  return q.x + q.y * 4096.0;
+}
+vec3 unpackNormal(float v) {
+  vec2 e = vec2(mod(v, 4096.0), floor(v / 4096.0)) / 4095.0 * 2.0 - 1.0;
+  vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
+  if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+  return normalize(n);
+}
+// whether a pixel of the unjittered picture lies by an edge: a neighbour shows another shape or another depth
+bool nearEdge(ivec2 px) {
+  ivec2 size = ivec2(baseRegion);
+  vec4 c = uintBitsToFloat(texelFetch(sdfBase, px, 0));
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec4 n = uintBitsToFloat(texelFetch(sdfBase, clamp(px + ivec2(x, y), ivec2(0), size - 1), 0));
+      if (n.z != c.z || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) return true;
+    }
+  }
+  return false;
+}
+// the nearest view depth the unjittered picture hit around a pixel: a ray by an edge meets nothing nearer than its
+// neighbours unless a neighbour saw it, so its march may start just short of it
+float nearestAround(ivec2 px) {
+  ivec2 size = ivec2(baseRegion);
+  float nearest = 3.0e38;
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec4 n = uintBitsToFloat(texelFetch(sdfBase, clamp(px + ivec2(x, y), ivec2(0), size - 1), 0));
+      if (n.y > 0.5) nearest = min(nearest, n.w);
+    }
+  }
+  return nearest;
+}
+void main(void) {
+${n?`  SDF_OUT(baked(gl_FragCoord.xy));
+  return;
+`:""}  if (refine > 0.5 && !nearEdge(ivec2(vUV * baseRegion))) {
+    SDF_OUT(vec4(0.0, -1.0, 0.0, 0.0));
+    return;
+  }
+  vec2 ns = vUV * 2.0 - 1.0 + jitter;
+  vec3 origin = camPosition;
+  vec3 dir = camForward;
+  if (ortho > 0.5) {
+    origin += camRight * (ns.x * orthoHalf.x) + camUp * (ns.y * orthoHalf.y);
+  } else {
+    vec4 a = camInverse * vec4(ns, -1.0, 1.0);
+    vec4 b = camInverse * vec4(ns, 1.0, 1.0);
+    dir = normalize(b.xyz / b.w - a.xyz / a.w);
+  }
+${t==="slice"?`  vec3 n = slice.xyz;
+  float t = (slice.w - dot(origin, n)) / dot(dir, n);
+  SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
+  if (t > 0.0 && t < far) SDF_OUT(vec4(sdfDistance(origin + dir * t), 1.0, 1.0, t * dot(dir, camForward)));
+}`:`${o?`  // the lights' shares and the thickness (secondary) at the march's hit, or with meshShadow where Babylon's meshes
+  // show (their rays leave toward the eye, slot 63 thin), into the march's two outputs
+  ivec2 px = ivec2(gl_FragCoord.xy);
+  float at = 0.0;
+  vec3 n = -dir;
+  float slotAxis = 63.0;
+  if (meshShadow > 0.5) {
+    float z = texelFetch(meshDepth, ivec2(vUV * vec2(textureSize(meshDepth, 0))), 0).r;
+    if (z <= 0.0 || z >= far) {
+      SDF_OUT(vec4(1.0));
+      return;
+    }
+    at = (z - dot(origin - camPosition, camForward)) / dot(dir, camForward);
+  } else {
+    vec4 a = uintBitsToFloat(texelFetch(sdfHit, px, 0));
+    if (a.y < 0.5) {
+      SDF_OUT(vec4(1.0));
+      return;
+    }
+    vec4 b = uintBitsToFloat(texelFetch(sdfHitSurface, px, 0));
+    at = a.w / dot(dir, camForward);
+    n = unpackNormal(b.x);
+    slotAxis = b.z;
+  }
+  float thickness = 0.0;
+  sdfOut = floatBitsToUint(secondary(origin + dir * at, n, slotAxis, thickness));
+  sdfSurfaceOut = floatBitsToUint(vec4(thickness, 0.0, 0.0, 0.0));
+}`:`  vec2 span = clipped(origin, dir, bound, far);
+  // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
+  if (ortho > 0.5 && span.x < span.y) span.x = max(entering(origin, dir, bound), near);
+  if (refine > 0.5 && warm > 0.5) {
+    float nearest = nearestAround(ivec2(vUV * baseRegion));
+    span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, camForward));
+  }
+  float c = dot(dir, camForward);
+  vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
+  sdfRay = origin;
+  sdfCone = cone;
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${t?"0.0":"4.0"}, 0.001, ${t?"0.0":"aoSamples"}, 0.1, sunDirection, ${t?"0.0":"shadows"}, aoEvery, aoPhase) : mat4(0.0);
+  vec4 m = r[0];
+${t?`  SDF_OUT(vec4(${Wc[t]}, 1.0, 1.0, 0.0));
+}`:`  if (m.y < 0.5) {
+    SDF_OUT(vec4(0.0, 0.0, 0.0, 3.0e38));
+    return;
+  }
+  SdfSurface s = sdfSurface(origin + dir * m.x);
+  // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit; the light pass reads the rest
+  vec3 colour = pbr > 0.5 ? s.colour.rgb : shade(s.colour.rgb, r[1], dir, m.w, m.x);
+  sdfOut = floatBitsToUint(vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
+  sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, 0.0));
+}`}`}`}`,accumulate:`precision highp float;
+precision highp int;
+precision highp usampler2D;
+varying vec2 vUV;
+uniform float weight;
+uniform vec2 region;
+uniform highp usampler2D sdfBase;
+uniform highp usampler2D sdfSample;
+uniform highp usampler2D sdfPrevious;
+layout(location = 0) out highp uvec4 sdfOut;
+vec3 unpackColour(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+void main(void) {
+  ivec2 px = ivec2(vUV * region);
+  vec4 base = uintBitsToFloat(texelFetch(sdfBase, px, 0));
+  if (weight >= 1.0) {
+    sdfOut = floatBitsToUint(premultiplied(base));
+    return;
+  }
+  vec4 s = uintBitsToFloat(texelFetch(sdfSample, px, 0));
+  vec4 previous = uintBitsToFloat(texelFetch(sdfPrevious, px, 0));
+  // a sample stays within what the unjittered pixel and its neighbours show, as temporal antialiasing clamps
+  vec4 low = vec4(1e30);
+  vec4 high = vec4(-1e30);
+  for (int y = -1; y <= 1; y++) {
+    for (int x = -1; x <= 1; x++) {
+      vec4 n = premultiplied(uintBitsToFloat(texelFetch(sdfBase, clamp(px + ivec2(x, y), ivec2(0), ivec2(region) - 1), 0)));
+      low = min(low, n);
+      high = max(high, n);
+    }
+  }
+  sdfOut = floatBitsToUint(s.y < 0.0 ? previous : mix(previous, clamp(premultiplied(s), low, high), weight));
+}`,resolve:`precision highp float;
+precision highp int;
+precision highp usampler2D;
+varying vec2 vUV;
+uniform vec2 region;
+uniform vec2 view;
+uniform vec2 jitter;
+uniform mat4 eyeInverse;
+uniform vec3 eye;
+uniform vec3 eyeForward;
+uniform mat4 previous;
+uniform float fresh;
+uniform highp usampler2D sdfMarch;
+uniform highp usampler2D sdfHistory;
+layout(location = 0) out highp uvec4 sdfOut;
+${up.glsl}
+vec4 marchTexel(ivec2 k) {
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(k, ivec2(0), ivec2(region) - 1), 0));
+}
+vec4 historyTexel(ivec2 k) {
+  return uintBitsToFloat(texelFetch(sdfHistory, clamp(k, ivec2(0), ivec2(view) - 1), 0));
+}
+void main(void) {
+  vec2 at = vUV * region - 0.5 - jitter * region * 0.5;
+  ivec2 base = ivec2(floor(at));
+  vec2 t = fract(at);
+  vec4 current = vec4(0.0);
+  vec4 low = vec4(1e30);
+  vec4 high = vec4(-1e30);
+  float nearest = 3e38;
+  for (int y = -1; y <= 2; y++) {
+    for (int x = -1; x <= 2; x++) {
+      vec4 m = marchTexel(base + ivec2(x, y));
+      vec4 c = premultiplied(m);
+      current += c * tent(float(x) - t.x) * tent(float(y) - t.y);
+      if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+        low = min(low, c);
+        high = max(high, c);
+        if (m.z > 0.5) nearest = min(nearest, m.w);
+      }
+    }
+  }
+  vec2 off = (t - round(t)) * view / region;
+  float near = exp(-dot(off, off));
+  vec2 ns = vUV * 2.0 - 1.0;
+  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
+  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
+  vec3 origin = a.xyz / a.w;
+  vec3 dir = normalize(b.xyz / b.w - origin);
+  float depth = nearest < 1e30 ? nearest : 1e4;
+  vec3 point = origin + dir * (depth / max(dot(dir, eyeForward), 1e-4));
+  vec4 then = previous * vec4(point, 1.0);
+  vec2 uv = then.xy / then.w * 0.5 + 0.5;
+  if (fresh > 0.5 || then.w <= 0.0 || any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
+    sdfOut = floatBitsToUint(current);
+    return;
+  }
+  vec2 h = uv * view - 0.5;
+  ivec2 hb = ivec2(floor(h));
+  vec2 ht = fract(h);
+  vec4 history = mix(mix(historyTexel(hb), historyTexel(hb + ivec2(1, 0)), ht.x), mix(historyTexel(hb + ivec2(0, 1)), historyTexel(hb + ivec2(1, 1)), ht.x), ht.y);
+  sdfOut = floatBitsToUint(mix(clamp(history, low, high), current, mix(FEEDBACK_LEAST, FEEDBACK_MOST, near)));
+}`,compose:`precision highp float;
+precision highp int;
+precision highp sampler2D;
+precision highp usampler2D;
+varying vec2 vUV;
+uniform vec2 region;
+uniform vec2 accumRegion;
+uniform float selected;
+uniform float hovered;
+uniform float outline;
+uniform float selectionShown;
+uniform vec2 view;
+uniform float edges;
+uniform float blank;
+uniform mat4 eyeInverse;
+uniform vec3 eye;
+uniform vec3 eyeForward;
+uniform float gridAxis;
+uniform float gridBehind;
+uniform float hiddenOn;
+uniform float grid;
+uniform float shading;
+uniform vec3 background;
+uniform vec4 wire;
+uniform float skyKind;
+uniform vec3 zenith;
+uniform vec3 horizon;
+uniform vec3 ground;
+uniform vec3 sunDirection;
+uniform vec3 sunColour;
+uniform float sunDisc;
+#ifdef SDF_DEBUG
+uniform float debugScale;
+#endif
+uniform sampler2D textureSampler;
+#ifndef SDF_OVER
+uniform sampler2D sceneDepth;
+#endif
+uniform highp usampler2D sdfMarch;
+uniform highp usampler2D sdfAccum;
+uniform highp usampler2D sdfEdges;
+uniform highp sampler2D sdfSelection;
+uniform highp usampler2D sdfHidden;
+uniform highp sampler2D sdfFrames;
+vec3 unpackColour(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec4 premultiplied(vec4 m) {
+  float a = m.z > 0.5 ? m.y : 0.0;
+  return vec4(unpackColour(m.x) * a, a);
+}
+// the surface's view depth at uv: the march's four nearest samples on m's shape blended, so a march smaller than the
+// view gives the Wireframe lattice a smooth surface rather than steps that shift as the view moves
+float depthAt(vec2 uv, vec4 m) {
+  vec2 t = uv * region - 0.5;
+  ivec2 base = ivec2(floor(t));
+  vec2 f = t - floor(t);
+  float sum = 0.0, weight = 0.0;
+  for (int k = 0; k < 4; k++) {
+    ivec2 o = ivec2(k & 1, k >> 1);
+    vec4 s = marchAt(base + o);
+    float w = (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+    if (s.z == m.z && abs(s.w - m.w) < 0.05 * abs(m.w) + 1e-3) { sum += w * s.w; weight += w; }
+  }
+  return weight > 1e-4 ? sum / weight : m.w;
+}
+// a world point in the space of the shape with this id, so the Wireframe lattice moves with it
+vec3 inFrame(float id, vec3 p) {
+  int i = int(id);
+  if (id < 0.5 || i >= textureSize(sdfFrames, 0).y * ${wn}) return p;
+  ivec2 at = ivec2(3 * (i % ${wn}), i / ${wn});
+  vec4 r0 = texelFetch(sdfFrames, at, 0);
+  vec4 r1 = texelFetch(sdfFrames, at + ivec2(1, 0), 0);
+  vec4 r2 = texelFetch(sdfFrames, at + ivec2(2, 0), 0);
+  return vec3(dot(r0.xyz, p) + r0.w, dot(r1.xyz, p) + r1.w, dot(r2.xyz, p) + r2.w);
+}
+vec4 hiddenAt(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfHidden, clamp(px, ivec2(0), ivec2(region) - 1), 0));
+}
+float idAt(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), ivec2(region) - 1), 0)).z;
+}
+vec4 marchAt(ivec2 px) {
+  if (blank > 0.5) return vec4(0.0, 0.0, 0.0, 3e38);
+  ivec2 size = ivec2(region);
+  return uintBitsToFloat(texelFetch(sdfMarch, clamp(px, ivec2(0), size - 1), 0));
+}
+${Zl.glsl}
+${ll.glsl}
+vec3 skyColour(vec3 d) {
+  if (skyKind < 0.5) return horizon;
+  return sunDisc < 1.0 && dot(d, sunDirection) > sunDisc ? max(sunColour, vec3(1.0)) : skyLight(d);
+}
+// the pixel's ray: its origin on the near plane, and its direction
+void rayAt(vec2 uv, out vec3 origin, out vec3 dir) {
+  vec2 ns = uv * 2.0 - 1.0;
+  vec4 a = eyeInverse * vec4(ns, -1.0, 1.0);
+  vec4 b = eyeInverse * vec4(ns, 1.0, 1.0);
+  origin = a.xyz / a.w;
+  dir = normalize(b.xyz / b.w - origin);
+}
+// the march's value at a pixel of the view: marched there by an edge, else its nearest texel
+vec4 surfaceAt(ivec2 q) {
+  vec4 e = edges > 0.5 ? uintBitsToFloat(texelFetch(sdfEdges, q, 0)) : vec4(0.0, -1.0, 0.0, 0.0);
+  return e.y >= 0.0 ? e : marchAt(ivec2((vec2(q) + 0.5) / view * region));
+}
+vec3 normalOf(vec4 m) {
+  return unpackColour(m.x) * 2.0 - 1.0;
+}
+// how much a wire covers a hit pixel q of the view: a silhouette or a jump in depth, a seam between shapes (wire.w),
+// a crease sharper than the angle whose cosine is wire.y
+float wires(ivec2 q, vec4 c) {
+  float w = 0.0;
+  for (int i = 0; i < 4; i++) {
+    ivec2 o = i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : ivec2(0, -1);
+    vec4 n = surfaceAt(clamp(q + o, ivec2(0), ivec2(view) - 1));
+    if (n.z < 0.5 || abs(n.w - c.w) > 0.02 * min(n.w, c.w)) w = 1.0;
+    else if (n.z != c.z && wire.w > 0.5) w = max(w, 0.8);
+    else if (dot(normalOf(n), normalOf(c)) < wire.y) w = max(w, 0.9);
+  }
+  return w;
+}
+// how much of a grid line of this spacing lies on p: lines nearer than a few pixels apart fade out, so they never alias
+float gridLines(vec2 p, float spacing) {
+  vec2 q = p / spacing;
+  vec2 w = max(fwidth(q), vec2(1e-6));
+  vec2 g = abs(fract(q - 0.5) - 0.5) / w;
+  return (1.0 - min(min(g.x, g.y), 1.0)) * (1.0 - smoothstep(0.08, 0.3, max(w.x, w.y)));
+}
+// the floor grid where the pixel's ray meets its plane, as colour and coverage; depth: the view depth there
+vec4 gridAt(vec2 uv, out float depth) {
+  vec3 origin;
+  vec3 dir;
+  rayAt(uv, origin, dir);
+  vec3 axis = vec3(gridAxis == 0.0 ? 1.0 : 0.0, gridAxis == 1.0 ? 1.0 : 0.0, gridAxis == 2.0 ? 1.0 : 0.0);
+  float facing = dot(dir, axis);
+  float t = -dot(origin, axis) / (abs(facing) < 1e-6 ? 1e-6 : facing);
+  vec3 p = origin + dir * t;
+  vec2 plane = gridAxis == 0.0 ? p.yz : gridAxis == 1.0 ? p.xz : p.xy;
+  float lines = max(max(gridLines(plane, 0.1) * 0.15, gridLines(plane, 1.0) * 0.3), gridLines(plane, 10.0) * 0.55);
+  vec2 w = max(fwidth(plane), vec2(1e-6));
+  vec2 onAxis = 1.0 - min(abs(plane) / (w * 1.5), 1.0);
+  // the axes along the plane's first and second coordinates: x red, then y green or z blue
+  vec3 first = gridAxis == 0.0 ? vec3(0.35, 0.8, 0.2) : vec3(0.9, 0.25, 0.3);
+  vec3 second = gridAxis == 2.0 ? vec3(0.35, 0.8, 0.2) : vec3(0.25, 0.45, 0.95);
+  vec4 colour = vec4(vec3(0.55), lines);
+  colour = mix(colour, vec4(first, 1.0), onAxis.y);
+  colour = mix(colour, vec4(second, 1.0), onAxis.x);
+  float seen = smoothstep(0.0, 0.12, abs(facing)) * grid * (t > 0.0 ? 1.0 : 0.0);
+  depth = seen > 0.0 ? t * dot(dir, eyeForward) : 3e38;
+  return vec4(colour.rgb, colour.a * seen);
+}
+vec4 accumTexel(ivec2 px) {
+  return uintBitsToFloat(texelFetch(sdfAccum, clamp(px, ivec2(0), ivec2(accumRegion) - 1), 0));
+}
+// the SDF's colour times its coverage, and its coverage, filtered bilinearly: smooth when the march is smaller than
+// the view
+vec4 accumAt(vec2 uv) {
+  vec2 f = uv * accumRegion - 0.5;
+  ivec2 b = ivec2(floor(f));
+  vec2 t = fract(f);
+  return mix(mix(accumTexel(b), accumTexel(b + ivec2(1, 0)), t.x), mix(accumTexel(b + ivec2(0, 1)), accumTexel(b + ivec2(1, 1)), t.x), t.y);
+}
+float picked(float id, bool primary) {
+  int i = int(id);
+  float mark = id > 0.5 && i < textureSize(sdfSelection, 0).y * ${wn} ? texelFetch(sdfSelection, ivec2(i % ${wn}, i / ${wn}), 0).r : 0.0;
+  return mark > (primary ? 1.5 : 0.5) ? 1.0 : 0.0;
+}
+float selectedAt(vec2 uv, bool primary) {
+  vec2 f = uv * region - 0.5;
+  ivec2 base = ivec2(floor(f));
+  vec2 t = fract(f);
+  vec4 p = vec4(picked(idAt(base), primary), picked(idAt(base + ivec2(1, 0)), primary), picked(idAt(base + ivec2(0, 1)), primary), picked(idAt(base + ivec2(1, 1)), primary));
+  return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
+}
+vec4 hiddenOutline(vec2 uv, ivec2 view) {
+  ivec2 q = ivec2(uv * region);
+  vec4 h = hiddenAt(q);
+  if (h.z < 0.5) return vec4(0.0);
+  bool rim = hiddenAt(q + ivec2(1, 0)).z < 0.5 || hiddenAt(q - ivec2(1, 0)).z < 0.5 || hiddenAt(q + ivec2(0, 1)).z < 0.5 || hiddenAt(q - ivec2(0, 1)).z < 0.5;
+  bool behind = marchAt(q).w < h.w * 0.995;
+  bool dash = fract(float(view.x + view.y) / 12.0) < 0.5;
+  if (!rim || !behind || !dash) return vec4(0.0);
+  return vec4(picked(h.z, true) > 0.5 ? vec3(${Cr}) : vec3(${Rr}), 1.0);
+}
+float outlineAt(vec2 uv, bool primary) {
+  float inside = selectedAt(uv, primary);
+  if (inside <= 0.0) return 0.0;
+  vec2 texel = 1.0 / region;
+  float edge = 0.0;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398;
+    edge += 0.25 * (1.0 - selectedAt(uv + vec2(cos(a), sin(a)) * outline * texel, primary));
+  }
+  return min(edge, 1.0) * inside;
+}
+void main(void) {
+  ivec2 px = ivec2(vUV * region);
+  // a pixel by an edge of a smaller march is marched at the view's own resolution
+  vec4 exact = edges > 0.5 ? uintBitsToFloat(texelFetch(sdfEdges, ivec2(vUV * view), 0)) : vec4(0.0, -1.0, 0.0, 0.0);
+  vec4 m = exact.y >= 0.0 ? exact : marchAt(px);
+#ifdef SDF_DEBUG
+  float t = clamp(log2(1.0 + m.x) / log2(1.0 + debugScale), 0.0, 1.0);
+  gl_FragColor = vec4(clamp(vec3(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), 0.0, 1.0) * min(1.0, 4.0 * t), 1.0);
+#else
+  float gridDepth;
+  vec4 floorGrid = gridAt(vUV, gridDepth);
+  vec3 rayOrigin;
+  vec3 rayDir;
+  rayAt(vUV, rayOrigin, rayDir);
+  // the lattice traced on the surface in Wireframe, wire.x apart
+  vec3 lattice = inFrame(m.z, rayOrigin + rayDir * ((min(exact.y >= 0.0 ? m.w : depthAt(vUV, m), 1e6) - dot(rayOrigin - eye, eyeForward)) / dot(rayDir, eyeForward))) / wire.x;
+  vec3 latticeWidth = max(fwidth(lattice), vec3(1e-6));
+  vec3 latticeLines = 1.0 - min(abs(fract(lattice - 0.5) - 0.5) / latticeWidth, 1.0);
+  float contour = max(max(latticeLines.x, latticeLines.y), latticeLines.z) * (1.0 - smoothstep(0.1, 0.4, max(max(latticeWidth.x, latticeWidth.y), latticeWidth.z)));
+  bool wireframe = shading > 0.5 && shading < 1.5;
+  vec4 colour = texture2D(textureSampler, vUV);
+  // behind everything: the World's sky when Rendered, else the theme's grey
+  vec3 behind = shading > 1.5 ? filmic(skyColour(rayDir)) : background;
+  colour = vec4(mix(behind, colour.rgb, colour.a), 1.0);
+#ifdef SDF_OVER
+  float meshDepth = 3e38;
+#else
+  float meshDepth = texture2D(sceneDepth, vUV).r;
+#endif
+  // the grid lies over what is behind it, and under the SDF where the SDF is nearer
+  float gridCover = gridDepth < meshDepth ? floorGrid.a : 0.0;
+  vec4 sdf = blank > 0.5 ? vec4(0.0) : exact.y >= 0.0 ? premultiplied(exact) : accumAt(vUV);
+  // Wireframe fills the surface with the background, hiding what lies behind it; X-ray (wire.z) shows all through it
+  if (wireframe) sdf = wire.z > 0.5 ? vec4(0.0) : vec4(behind * sdf.a, sdf.a);
+  bool shown = sdf.a > 0.0 && (m.z < 0.5 || m.w < meshDepth);
+  bool gridFront = !shown || m.z < 0.5 || (gridBehind < 0.5 && gridDepth < m.w) || (wireframe && wire.z > 0.5);
+  if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
+  if (shown) colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
+  if (gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
+  if (shown) {
+    if (m.z > 0.5 && m.z == hovered) {
+      float grey = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
+      colour = vec4(mix(vec3(grey), colour.rgb, 1.8) * 1.5, 1.0);
+    }
+  }
+  if (wireframe) {
+    ivec2 q = ivec2(vUV * view);
+    vec4 c = surfaceAt(q);
+    if (c.z > 0.5 && (c.w < meshDepth || wire.z > 0.5)) {
+      vec3 ink = picked(c.z, true) > 0.5 ? vec3(${Cr}) : picked(c.z, false) > 0.5 ? vec3(${Rr}) : vec3(0.85);
+      colour = vec4(mix(colour.rgb, ink, max(wires(q, c), contour * 0.45)), 1.0);
+    }
+    if (hiddenOn > 0.5) {
+      vec4 hidden = hiddenOutline(vUV, q);
+      colour = vec4(mix(colour.rgb, hidden.rgb, hidden.a * 0.9), 1.0);
+    }
+  }
+  if (!wireframe && (shading < 1.5 || selectionShown > 0.5)) {
+    colour = mix(colour, vec4(${Rr}, 1.0), outlineAt(vUV, false));
+    colour = mix(colour, vec4(${Cr}, 1.0), outlineAt(vUV, true));
+  }
+  gl_FragColor = colour;
+#endif
+}`}};function n_({B:e,scene:t,camera:n,settings:o,light:a=new e.Vector3(0,1,0),ops:s=Object.keys(Xe),size:r,own:i=!0,refines:l=!0,edges:c=()=>!0,temporal:d=()=>!1,warm:u=()=>!1,volume:p=()=>!1,pbr:f=()=>!1,pbrReady:h=()=>!0}){const{Matrix:v,EffectRenderer:m,EffectWrapper:g,PostProcess:b,ShaderStore:w,ShaderLanguage:z,Constants:y,Camera:T,Vector3:A,Viewport:P}=e,_=t.getEngine(),C=t_[_.isWebGPU?"wgsl":"glsl"],M=_.isWebGPU?z.WGSL:z.GLSL,x=new m(_),E=new P(0,0,1,1);let S=E;x.setViewport=()=>_.setViewport(S);let $=null;const I=()=>$??r();let K=!1,F=null;const O=()=>{const R=n.getProjectionMatrix().m.slice(),Q=_.getAspectRatio(n,!0);return n.mode===T.PERSPECTIVE_CAMERA&&(n.fovMode===T.FOVMODE_VERTICAL_FIXED?R[0]=R[5]/Q:R[5]=R[0]*Q),{inverse:n.getViewMatrix().multiply(v.FromArray(R)).invert(),lens:R}},G=(R,Q,me=!0,ve=r())=>{F=O(),$=ve,S=me instanceof P?me:me?new P(0,0,ve.width/Q.width,ve.height/Q.height):E,x.render(R,Q),S=E,$=null},Y=_.isWebGPU?w.ShadersStoreWGSL:w.ShadersStore,j=R=>{let Q=2166136261;for(let ve=0;ve<R.length;ve++)Q=Math.imul(Q^R.charCodeAt(ve),16777619);const me=`sdf${(Q>>>0).toString(36)}${R.length.toString(36)}`;return Y[`${me}FragmentShader`]??=R,me},Z=R=>{const Q=new g({engine:_,shaderLanguage:M,...R,fragmentShader:j(R.fragmentShader),useShaderStore:!0});return Q.stored=Q.options.fragmentShader,Q},ee=R=>{const{effect:Q}=R;if(R.onApplyObservable.clear(),R.onEffectCreatedObservable.clear(),Q&&!Q.isReady())return Q.executeWhenCompiled(()=>ee(R));setTimeout(()=>{Q?.dispose(),(!Q||Q._isDisposed)&&delete Y[`${R.stored}FragmentShader`]},L3)},ie=(R,Q,me=!1,ve=!1)=>{const ke=Z({name:me?"sdfBake":ve?"sdfLight":"sdfMarch",fragmentShader:C.march(R,Q,me,ve),uniformNames:[...Kf],samplerNames:[...ve?H3:X?Yf:[...Yf,"meshDepth"]],shaderLanguage:M});return ke.onApplyObservable.add(()=>Oa(ke.effect)),ke.sdf=R,ke},X=!_.isWebGPU,se=R=>R.light??=ie(R.sdf,void 0,!1,!0),ye=R=>!!R?.effect?.isReady(),fe=()=>o().shading==="rendered"&&f(),xe=()=>fe()&&h()&&(!X||!!Me?.general&&ye(se(Me.general))),$e=R=>[R.getTypeID(),R.getAbsolutePosition().asArray(),R.direction?.asArray()??[],R.radius].join(),Ne=()=>t.lights.filter(R=>R.isEnabled()&&R.shadowEnabled&&G3.has(R.getTypeID())).slice(0,4),et=R=>{const Q=()=>{const ve=R.effect?.getPipelineContext();return!ve?.program||ve.isReady};if(R?.light&&et(R.light),!R||Q())return R&&ee(R);const me=setInterval(()=>Q()&&(clearInterval(me),ee(R)),250)};let at=new Set(Pb(s));const Ce=R=>{const Q=P0(C.target,C.library,at,{cells:!0,count:R in Wc});return{debug:R,sdf:Q,general:ie(Q,R),bake:null,own:null,ownOf:null,tried:null,since:0,trusted:null,checking:null}},L=R=>{et(R?.general),et(R?.bake),et(R?.own)};let le=0;const pe=({label:R,...Q},me)=>ie($0(C.target,C.library,he,{cells:!0,count:me in Wc,...Q}),me),_e=typeof i=="function"?i:()=>i;function Ue(R){_e()&&(!_.isWebGPU&&fe()&&!xe()&&R.tried!==ce||(R.ownOf!==ce&&(et(R.own),R.own=R.ownOf=null),R.tried!==ce&&ye(R.general)&&he.length<=nf?(R.own=pe(nl[le],R.debug),R.ownOf=R.tried=ce,R.since=performance.now()):R.own&&!ye(R.own)&&performance.now()-R.since>cp&&(et(R.own),R.own=R.ownOf=null)))}let Me=Ce(),ae=null,ce="",he=null,Oe=null,Ee=null,Re=null,Pe=null,st=0,ft=!1,Ze=!0,tt=_.isWebGPU?ip(_._device):null;const de=tt&&Math.min(_._device.limits.maxTextureDimension2D,Math.floor(_._device.limits.maxStorageBufferBindingSize/16/Eo)),Ae=(R,Q)=>(tt.destroy(),tt=ip(_._device,{rows:R,depth:Q}));let qe=null;function Qe(R,Q,me){qe||(qe=new Worker(new URL("/sdf-editor/assets/prune.worker-B3ZYhAEZ.js",import.meta.url),{type:"module"}),qe.onmessage=({data:ke})=>{ke.id===st&&(te(ke.cells),Ze=!0,en="")});const ve=Object.fromEntries(Object.entries(R).filter(([,ke])=>typeof ke!="function"));qe.postMessage({id:me,program:ve,options:{region:Q}})}let it=null;function ht(R,Q){const me=R.bound??X3,ve=++st;if(Q&&tt&&V3(it,R)){tt.patch(R,U3(it,R),{region:me,into:Ee._hardwareTexture.underlyingResource}),it=R,en="",tt.needed().then(ke=>ke>1&&ve===st&&!ft&&(it=null,ht(R,Q)),()=>{});return}it=null,Ze=R.length<=nf,Ze||(Re??=W(1),_.updateRawTexture(Re,Qu(R.length),y.TEXTUREFORMAT_RGBA_INTEGER,!1,null,y.TEXTURETYPE_UNSIGNED_INTEGER)),!Q&&Ze||R.lipschitz>=Gf?(Ze=!0,te(Qu(R.length))):tt?It(R,me,ve):(te(Qu(R.length)),Qe(R,me,ve))}function It(R,Q,me){Ee?.height!==tt.texture.height&&(Ee=U(tt.texture.height)),Pe=null,tt.build(R,{region:Q,into:Ee._hardwareTexture.underlyingResource}),tt.needed().then(ve=>{if(me!==st||ft)return;if(ve<=1)return Ze=!0,it=R,en="";const ke=Math.ceil(tt.rows*ve*1.1/64)*64;if(ke<=de)return It(R,Q,me,Ae(ke,tt.depth));if(tt.depth>0)return It(R,Q,me,Ae(tt.rows,tt.depth-1));Qe(R,Q,me)},()=>{})}function U(R){return Ee?.dispose(),W(R)}function W(R){return _.createRawTexture(null,Eo,R,y.TEXTUREFORMAT_RGBA_INTEGER,!1,!1,y.TEXTURE_NEAREST_SAMPLINGMODE,null,y.TEXTURETYPE_UNSIGNED_INTEGER)}let V=null;function te(R){Pe=R;const Q=2**Math.ceil(Math.log2(R.length/4/Eo));Ee?.height!==Q&&(Ee=U(Q)),V?.length!==4*Eo*Ee.height&&(V=new Uint32Array(4*Eo*Ee.height)),V.set(R),V.fill(0,R.length),_.updateRawTexture(Ee,V,y.TEXTUREFORMAT_RGBA_INTEGER,!1,null,y.TEXTURETYPE_UNSIGNED_INTEGER)}let ge=null,rt=null,Dt=[];function dt(R,Q){const me=[R,Me.general].map(se).find(ye);return me?(Rn=!0,G(me,Q),Rn=!1,!0):!1}let Ut=null,Jt=!1,zt=null,Ht=!1,pn=null,Rn=!1,$n="",mn=[],An=!1,In=!0,oo=!1,Tt=0,_t=null,Mt="",pt=0,On=!1,rn=[0,0],En=0,en="",yn=0,Lt=null;const Fo=()=>o().occluded!==!1&&_.getCaps().textureFloatRender,No=()=>xe()&&_.getCaps().textureFloatRender?t.meshes.filter(R=>R.receiveShadows&&!R.metadata?.sdfSurface&&R.isEnabled()&&R.isVisible):[];let Go=null;function oa(R,{prune:Q=!0}={}){if(ft)return;he=Wb(di(R),he),Uo=performance.now();const{width:me,height:ve,data:ke}=Lm(he);!Oe||Oe.height!==ve?(Oe?.dispose(),Oe=_.createRawTexture(ke,me,ve,y.TEXTUREFORMAT_RGBA,!1,!1,y.TEXTURE_NEAREST_SAMPLINGMODE,null,y.TEXTURETYPE_FLOAT)):_.updateRawTexture(Oe,ke,y.TEXTUREFORMAT_RGBA,!1,null,y.TEXTURETYPE_FLOAT),fa(he),ce=he.structure,[...he.ops].every(ze=>at.has(ze))||(at=new Set([...at,...he.ops]),L(Me),L(ae),Me=Ce(),ae=null),ht(he,Q),In=!0,en="",uo++}r??=()=>({width:_.getRenderWidth(!0),height:_.getRenderHeight(!0)});const aa=r;r=()=>{const R=aa(),Q=Ze?1:Math.sqrt(nf/he.length);return Q>=1?R:{width:Math.max(1,Math.floor(R.width*Q)),height:Math.max(1,Math.floor(R.height*Q))}};function sa(){const{width:R,height:Q}=r();if(ge&&ge.width>=R&&ge.height>=Q)return;const me=Math.max(R,l?_.getRenderWidth(!0):0,ge?.width??0),ve=Math.max(Q,l?_.getRenderHeight(!0):0,ge?.height??0);for(const ze of[ge,rt,Ut,zt,pn,...Dt,...mn])ze?.dispose();zt=pn=null;const ke=()=>_.createRenderTargetTexture({width:me,height:ve},Qn());ao=()=>{const ze=Qn(),je=(X?[0,1]:[0,1,2,3]).map(()=>ze.type);return _.createMultipleRenderTarget({width:me,height:ve},{types:je,formats:je.map(()=>ze.format),samplingModes:je.map(()=>ze.samplingMode),generateMipMaps:!1,generateDepthBuffer:!1,textureCount:je.length},!0)},ge=ao(),rt=l?ke():_.createRenderTargetTexture({width:1,height:1},Qn()),l&&(Ut=ao(),Dt=[ke(),ke()],mn=[ke(),ke()]),In=!0,en=""}let ao=null;const Qn=()=>({..._.isWebGPU?{type:y.TEXTURETYPE_FLOAT,format:y.TEXTUREFORMAT_RGBA}:{type:y.TEXTURETYPE_UNSIGNED_INTEGER,format:y.TEXTUREFORMAT_RGBA_INTEGER},samplingMode:y.TEXTURE_NEAREST_SAMPLINGMODE,generateDepthBuffer:!1,generateMipMaps:!1}),Dn=()=>{const R=o();return[n.getViewMatrix().asArray().join(),n.getProjectionMatrix().asArray().join(),R.epsilon,R.adaptive_epsilon,R.max_steps,R.max_dist,R.relax,R.debug,R.slice,R.shading,JSON.stringify(R.world),a.asArray().join(),Bt()?.name,xe()?Ne().map($e).join(";"):""].join("|")},ra=()=>`${Dn()}|${o().ao_samples}|${o().ao_every??1}|${jo()}|${xe()}`;let qn=null,Vo=null,yo=[0,0,0,1],so=!1,ro=null,io=null,Nn=null,bo=0,Uo=0,lo=null,Zn=null;const co=Q3(_.isWebGPU),xo=()=>_.isWebGPU?lo:qn?.texture,_o=()=>Vo??=_.isWebGPU?_.createRawTexture3D(new Uint16Array(1),1,1,1,y.TEXTUREFORMAT_R,!1,!1,y.TEXTURE_BILINEAR_SAMPLINGMODE,null,y.TEXTURETYPE_HALF_FLOAT):_.createRenderTargetTexture({width:1,height:1},Qn()).texture,Lo=()=>!!(p()&&he?.bound&&!(Ot(Me)&&_e())&&(o().debug??"none")==="none"),jo=()=>Lo()&&ro===he,Ra=()=>_.isWebGPU?{type:y.TEXTURETYPE_HALF_FLOAT,format:y.TEXTUREFORMAT_R,samplingMode:y.TEXTURE_NEAREST_SAMPLINGMODE,generateDepthBuffer:!1,generateMipMaps:!1}:Qn(),ia=()=>Me.bake??=ie(Me.sdf,void 0,!0);function la(){if(Zn&&(Aa(),ro=Zn,Zn=null),!(!Lo()||ro===he||Zn===he||!ye(ia()))&&!(performance.now()-Uo<K3)){if(io!==he){const[R,Q,me,ve]=he.bound;yo=[R-ve,Q-ve,me-ve,2*ve/(Ft-1)],io=he,bo=0}qn??=_.createRenderTargetTexture(co,Ra()),so=!0,G(ia(),qn,new P(0,bo/of,1,1/of),co),so=!1,!(++bo<of)&&(io=null,_.isWebGPU?Zn=he:ro=he)}}function Aa(){lo??=_.createRawTexture3D(null,Ft,Ft,Ft,y.TEXTUREFORMAT_R,!1,!1,y.TEXTURE_BILINEAR_SAMPLINGMODE,null,y.TEXTURETYPE_HALF_FLOAT);const R=_._device,Q=R.createCommandEncoder(),me=qn.texture._hardwareTexture.underlyingResource,ve=lo._hardwareTexture.underlyingResource;for(let ke=0;ke<Ft;ke++)Q.copyTextureToTexture({texture:me,origin:{x:ke%wa*Ft,y:Math.floor(ke/wa)*Ft}},{texture:ve,origin:{x:0,y:0,z:ke}},[Ft,Ft,1]);R.queue.submit([Q.finish()])}let ca="",uo=0;function Oa(R){const Q=o(),me=n.getWorldMatrix();R.setMatrix("camInverse",F.inverse);const{lens:ve}=F,ke=[((n.orthoRight??0)-(n.orthoLeft??0))/2,((n.orthoTop??0)-(n.orthoBottom??0))/2],ze=n.mode===T.ORTHOGRAPHIC_CAMERA?n.globalPosition.subtract(A.TransformNormal(A.Right(),me).normalize().scale(ve[12]*ke[0])).subtract(A.TransformNormal(A.Up(),me).normalize().scale(ve[13]*ke[1])):n.globalPosition;R.setVector3("camPosition",ze),R.setVector3("camForward",A.TransformNormal(A.Forward(),me).normalize()),R.setVector3("camRight",A.TransformNormal(A.Right(),me).normalize()),R.setVector3("camUp",A.TransformNormal(A.Up(),me).normalize()),R.setFloat("ortho",n.mode===T.ORTHOGRAPHIC_CAMERA?1:0),R.setFloat2("orthoHalf",((n.orthoRight??0)-(n.orthoLeft??0))/2,((n.orthoTop??0)-(n.orthoBottom??0))/2),R.setFloat("near",n.minZ),R.setFloat("far",Q.max_dist),R.setFloat("eps",Q.epsilon);const je=n.mode===T.ORTHOGRAPHIC_CAMERA?(n.orthoTop??0)-(n.orthoBottom??0):2*Math.tan(n.fov/2);R.setFloat("pixel",Q.adaptive_epsilon?je/I().height:0),R.setFloat("steps",Q.max_steps),R.setFloat("relax",Q.relax??1),R.setFloat("aoSamples",Q.ao_samples??16);const nt=Q.ao_every??1;R.setFloat("aoEvery",nt),R.setFloat("aoPhase",(nt-1)/2),R.setVector3("light",a),R.setFloat4("slice",...Q.slice??Z3),R.setFloat2("jitter",...rn),da(R,yv),R.setFloat("shadows",Q.shading==="rendered"&&!xe()?N3:0),R.setFloat("pbr",xe()?1:0);const bt=new Float32Array(16),ln=[0,0,0,0];xe()&&Ne().forEach((xn,Vn)=>{const _n=xn.getTypeID()!==bv,ko=_n?xn.getAbsolutePosition():(xn.transformedDirection??xn.direction).scale(-1);bt.set([ko.x,ko.y,ko.z,_n?2:1],4*Vn),ln[Vn]=xn.radius}),R.setMatrix("rays",v.FromArray(bt)),R.setFloat4("raySizes",...ln),R.setFloat("raySteps",Xf),R.setFloat("meshShadow",Ht?1:0),Rn&&(R._bindTexture("sdfHit",ge.textures[0]),R._bindTexture("sdfHitSurface",ge.textures[1])),(Rn||!X)&&(Go??=_.createRawTexture(new Float32Array(4),1,1,y.TEXTUREFORMAT_RGBA,!1,!1,y.TEXTURE_NEAREST_SAMPLINGMODE,null,y.TEXTURETYPE_FLOAT),R._bindTexture("meshDepth",Ht?Lt.getDepthMap().getInternalTexture():Go)),R.setFloat("thick",xe()?(he?.slots??[]).reduce((xn,Vn,_n)=>Vn.subSurface?.isTranslucencyEnabled||Vn.subSurface?.isRefractionEnabled?xn+2**_n:xn,0):0),R.setFloat("rim",Q.rim??F3),R.setFloat("refine",On||K?1:0),R.setFloat("warm",u()?1:0),R.setFloat2("region",I().width,I().height),R.setFloat2("baseRegion",r().width,r().height),R._bindTexture("sdfBase",(On||K?ge:rt).texture);const Tn=he.bound;R.setFloat4("bound",...Tn?[Tn[0],Tn[1],Tn[2],Tn[3]+Q.epsilon]:[0,0,0,3e38]),R._bindTexture("sdfProgram",Oe),R.setFloat("volume",so?-1:jo()?1:0),R.setFloat4("volumeBox",...yo),R._bindTexture("sdfVolume",!so&&xo()||_o()),R._bindTexture("sdfCells",Ze?Ee:Re)}function da(R,Q){const me=o();R.setFloat("shading",I3[me.shading]??0);const ve=me.world??D3;for(const ke of Q)Hf.has(ke)?R.setVector3(ke,new A(...ve[ke])):R.setFloat(ke,ve[ke])}function Bt(){const R=o().debug??"none";R!=="none"&&ae?.debug!==R&&(L(ae),ae=Ce(R));const Q=R==="none"?Me:ae;Ue(Q),ye(Q.own)&&ye(Q.general)&&Q.checking!==ce&&Ea(Q);const me=Ot(Q)&&_e()?Q.own:ye(Q.general)?Q.general:null;return me&&{w:me,name:`${R} ${me===Q.own?"own":"general"}`}}const Ot=R=>ye(R.own)&&R.trusted===ce;let Gt="none yet";async function Et(R){const Q=_.createRenderTargetTexture(Yo,Qn()),me=rn;rn=[0,0],G(R,Q,!1,Yo),rn=me;const ve=await Gn(Q.texture,0,0,Yo.width,Yo.height);return Q.dispose(),ve}async function Wo(){if(!ye(Me.general))return[["interpreter","not ready"]];const R=await Et(Me.general),Q=[];for(const me of nl){const ve=pe(me),ke=performance.now();for(;!ye(ve)&&!ve.effect?.getCompilationError?.()&&performance.now()-ke<cp;)await new Promise(je=>setTimeout(je,50));const ze=ve.effect?.getCompilationError?.();Q.push([me.label,ye(ve)?`${fp(R,await Et(ve))} of ${Yo.width*Yo.height} pixels differ`:ze?`failed to compile: ${ze.slice(0,120)}`:"not made in time"]),et(ve)}return Q}async function Ea(R){R.checking=ce;const Q=ce,[me,ve]=await Promise.all([Et(R.general),Et(R.own)]);if(R.ownOf!==Q||!me||!_e())return;const ke=fp(me,ve),ze=ke>J3*Yo.width*Yo.height,je=ze&&le<nl.length-1;Gt=`${nl[le].label}: ${ke} of ${Yo.width*Yo.height} pixels differ${ze?je?`, trying ${nl[le+1].label}`:": the interpreter draws":""}`,je&&(le++,R.tried=R.checking=null),!ze&&(R.trusted=Q,en="")}function ua(R=!1){if(!he)return;os(o().selection??{}),Ho(bn.debug,Fo()),sa();const Q=Dn();Q!==ca&&uo++,ca=Q;const me=ra(),{width:ve,height:ke}=r(),ze=`${me}|${ve}|${ke}`;if(ze===en&&!R)return Nn&&la(),++qa>=Y3&&es();qa=0;const je=Bt();if(!je)return;Nn=je,la(),Ho(o().debug??"none",Fo());const nt={width:_.getRenderWidth(!0),height:_.getRenderHeight(!0)},bt=ve<nt.width||ke<nt.height,ln=l&&bt&&d()&&(o().debug??"none")==="none"&&Jn.effect.isReady(),Tn=me.slice(me.indexOf("|",me.indexOf("|")+1));(Tn!==Mt||!An)&&(In=!0),Mt=Tn,oo=ln&&!In,Tt=oo?Tt+1:0,rn=oo?[(2*Jl(1+Tt%16,2)-1)/ve,(2*Jl(1+Tt%16,3)-1)/ke]:[0,0],G(je.w,ge),X&&xe()&&(o().debug??"none")==="none"&&dt(je.w,pn??=ao());const xn=rn;rn=[0,0],l&&Ia(1),An=ln,ln&&ts(xn),Jt=l&&c()&&bt&&(o().debug??"none")==="none",Jt&&(K=!0,G(je.w,Ut,!0,nt),K=!1),pt=0,en=ze,En++}let qa=0;function es(){const R=o();if(!l||!Ze||pt>=(R.samples??0)||(R.debug??"none")!=="none")return;const Q=Bt();if(!Q)return;pt++;const{width:me,height:ve}=r();rn=[(2*Jl(pt,2)-1)/me,(2*Jl(pt,3)-1)/ve],On=!0,G(Q.w,rt),On=!1,Ia(1/(pt+1))}const wo=Z({name:"sdfAccumulate",fragmentShader:C.accumulate,uniformNames:["weight","region"],samplerNames:["sdfBase","sdfSample","sdfPrevious"]});let Pa=1;wo.onApplyObservable.add(()=>{const R=wo.effect;R.setFloat("weight",Pa),R.setFloat2("region",r().width,r().height),R._bindTexture("sdfBase",ge.texture),R._bindTexture("sdfSample",rt.texture),R._bindTexture("sdfPrevious",Dt[0].texture)});const Jn=Z({name:"sdfResolve",fragmentShader:C.resolve,uniformNames:[...j3],samplerNames:["sdfMarch","sdfHistory"]});let $a=null;Jn.onApplyObservable.add(()=>{const R=Jn.effect,Q=n.getTransformationMatrix();R.setFloat2("region",r().width,r().height),R.setFloat2("view",_.getRenderWidth(!0),_.getRenderHeight(!0)),R.setFloat2("jitter",...$a),R.setMatrix("eyeInverse",Q.clone().invert()),R.setVector3("eye",n.globalPosition),R.setVector3("eyeForward",A.TransformNormal(A.Forward(),n.getWorldMatrix()).normalize()),R.setMatrix("previous",_t??Q),R.setFloat("fresh",In||!_t?1:0),R._bindTexture("sdfMarch",ge.texture),R._bindTexture("sdfHistory",mn[0].texture)});function ts(R){$a=R,G(Jn,mn[1],!0,{width:_.getRenderWidth(!0),height:_.getRenderHeight(!0)}),mn.reverse(),_t=n.getTransformationMatrix().clone(),In=!1}function Ia(R){wo.effect.isReady()&&(Pa=R,G(wo,Dt[1]),Dt.reverse())}Y.sdfComposeFragmentShader=C.compose;const Da=({debug:R,over:Q})=>[Q?"#define SDF_OVER":"",R==="none"?"":"#define SDF_DEBUG"].join(`
+`),So=new b("sdfCompose","sdfCompose",{uniforms:[...W3],samplers:["sceneDepth","sdfMarch","sdfAccum","sdfEdges","sdfSelection","sdfHidden","sdfFrames"],size:1,camera:n,engine:_,shaderLanguage:M,defines:Da({debug:"none",over:!0})});let bn={debug:"none",over:!0};function Ho(R,Q){const me=No().length>0;(Q||me)&&!Lt&&(Lt=t.enableDepthRenderer(n,!1,!0,void 0,!0),Lt.getDepthMap().renderListPredicate=ve=>!ve.metadata?.sdfSurface),Lt&&(Lt.enabled=ho&&(Q||me)),!(R===bn.debug&&Q===!bn.over)&&(bn={debug:R,over:!Q},So.updateEffect(Da(bn)))}const Ba=()=>o().max_steps*(bn.debug==="nodes"?he.nodes:1);So.onApplyObservable.add(R=>{bn.debug!=="none"&&R.setFloat("debugScale",Ba()),R.setFloat("selected",o().selected??0),R.setFloat2("region",r().width,r().height),R.setFloat2("view",_.getRenderWidth(!0),_.getRenderHeight(!0)),R.setFloat2("accumRegion",...An?[_.getRenderWidth(!0),_.getRenderHeight(!0)]:[r().width,r().height]),R.setFloat("blank",xe()?1:0),R.setFloat("selectionShown",o().rendered_selection===!1?0:1),R.setFloat("edges",Jt&&Ze?1:0);const Q=n.getWorldMatrix();R.setMatrix("eyeInverse",n.getTransformationMatrix().clone().invert()),R.setVector3("eye",n.globalPosition),R.setVector3("eyeForward",A.TransformNormal(A.Forward(),Q).normalize()),R.setFloat("gridAxis",as(Q)),R.setFloat("gridBehind",Fa(Q)?1:0),R.setFloat("grid",o().grid===!1?0:1),R.setVector3("background",new A(...B3));const me=o().wireframe??{};R.setFloat4("wire",me.contour??.25,Math.cos((me.crease??30)*Math.PI/180),me.xray===!1?0:1,me.outlines===!1?0:1),da(R,gv),R.setFloat("hovered",yn),R.setFloat("outline",(o().outline??4)*r().width/_.getRenderingCanvas().clientWidth),bn.over||R.setTexture("sceneDepth",Lt.getDepthMap()),R._bindTexture("sdfMarch",ge?.texture),R._bindTexture("sdfAccum",(An?mn[0]:Dt[0])?.texture),R._bindTexture("sdfEdges",Ut?.texture),R._bindTexture("sdfSelection",zn),R._bindTexture("sdfFrames",fo);const ve=o().hidden?.();R.setFloat("hiddenOn",ve?1:0),R._bindTexture("sdfHidden",ve??ge?.texture)});let fo=null;const ns=[1,0,0,0,0,1,0,0,0,0,1,0];function fa({shapes:R,texels:Q}){const me=Math.max(1,Math.ceil((Math.max(0,...R.map(ke=>ke.id))+1)/wn)),ve=new Float32Array(12*wn*me);for(const{id:ke,affine:ze}of R)ve.set(ze>=0?Q.subarray(ze,ze+12):ns,12*ke);fo?.height===me?_.updateRawTexture(fo,ve,y.TEXTUREFORMAT_RGBA,!1,null,y.TEXTURETYPE_FLOAT):(fo?.dispose(),fo=_.createRawTexture(ve,3*wn,me,y.TEXTUREFORMAT_RGBA,!1,!1,y.TEXTURE_NEAREST_SAMPLINGMODE,null,y.TEXTURETYPE_FLOAT))}let zn=null,Xo="";function os({ids:R=[],active:Q=[]}){const me=`${R}|${Q}`;if(zn&&me===Xo)return zn;Xo=me;const ve=Math.max(1,Math.ceil((Math.max(0,...R,...Q)+1)/wn)),ke=new Float32Array(4*wn*ve);for(const ze of R)ke[4*ze]=1;for(const ze of Q)ke[4*ze]=2;return zn?.height===ve?_.updateRawTexture(zn,ke,y.TEXTUREFORMAT_RGBA,!1,null,y.TEXTURETYPE_FLOAT):(zn?.dispose(),zn=_.createRawTexture(ke,wn,ve,y.TEXTUREFORMAT_RGBA,!1,!1,y.TEXTURE_NEAREST_SAMPLINGMODE,null,y.TEXTURETYPE_FLOAT)),zn}function as(R){if(!Fa(R))return 1;const Q=A.TransformNormal(A.Forward(),R).normalize().asArray().map(Math.abs);return Q.indexOf(Math.max(...Q))}function Fa(R){return n.mode===T.ORTHOGRAPHIC_CAMERA&&Math.max(...A.TransformNormal(A.Forward(),R).normalize().asArray().map(Math.abs))>.999}let ho=!0;const ss=t.onBeforeRenderObservable.add(()=>ho&&ua()),rs=t.onAfterRenderTargetsRenderObservable.add(()=>{const R=No();if(!ho||!R.length||!Lt?.enabled||!Nn||!ge||!en)return;const Q=`${En}|${R.map(ve=>ve.getWorldMatrix().asArray().join()).join(";")}`;if(Q===$n)return;zt??=ao(),Ht=!0;const me=X?dt(Nn.w,zt):(G(Nn.w,zt),!0);Ht=!1,me&&($n=Q),t._bindFrameBuffer(n,!1)}),po=[];async function ha(R,Q,me,ve,ke){const ze=_._device,je=Math.ceil(16*ve/256)*256,nt=je*ke,bt=po.findIndex(_n=>_n.size>=nt),ln=bt>=0?po.splice(bt,1)[0]:ze.createBuffer({size:nt,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});_.flushFramebuffer();const Tn=ze.createCommandEncoder();Tn.copyTextureToBuffer({texture:R._hardwareTexture.underlyingResource,origin:{x:Q,y:me}},{buffer:ln,bytesPerRow:je},[ve,ke,1]),ze.queue.submit([Tn.finish()]);try{await ln.mapAsync(GPUMapMode.READ,0,nt)}catch{return ln.destroy(),null}const xn=new Float32Array(ln.getMappedRange(0,nt)),Vn=new Float32Array(4*ve*ke);for(let _n=0;_n<ke;_n++)Vn.set(xn.subarray(_n*je/4,_n*je/4+4*ve),4*ve*_n);return ln.unmap(),po.push(ln),Vn}async function Gn(R,Q,me,ve,ke){if(_.isWebGPU)return ha(R,Q,me,ve,ke);const ze=_._gl,je=ze.createFramebuffer();ze.bindFramebuffer(ze.FRAMEBUFFER,je),ze.framebufferTexture2D(ze.FRAMEBUFFER,ze.COLOR_ATTACHMENT0,ze.TEXTURE_2D,R._hardwareTexture.underlyingResource,0);const nt=new Uint32Array(4*ve*ke),bt=_._readPixelsAsync(Q,me,ve,ke,ze.RGBA_INTEGER,ze.UNSIGNED_INT,nt)?.then(()=>new Float32Array(nt.buffer));return ze.bindFramebuffer(ze.FRAMEBUFFER,_._currentFramebuffer),ze.deleteFramebuffer(je),bt}let mo=!1;async function Na(){if(o().transforming&&(yn=0),!(mo||!ge||o().transforming)){mo=!0;try{yn=await pa(t.pointerX,t.pointerY)??yn}finally{mo=!1}}}const pa=async(R,Q)=>(await Ga(R,Q))?.id;async function Ga(R,Q){if(!ge)return;const{width:me,height:ve}=r(),ke=_.getRenderingCanvas(),ze=Math.min(me-1,Math.max(0,Math.floor(R*me/ke.clientWidth))),je=Math.min(ve-1,Math.max(0,Math.floor(ve-1-Q*ve/ke.clientHeight))),nt=await Gn(ge.texture,ze,je,1,1);return nt&&{id:nt[2],depth:nt[3]}}const is=t.onPointerObservable.add(()=>Na());return{setTree:oa,march:ua,pickAt:pa,hitAt:Ga,setEnabled(R){R!==ho&&(ho=R,Lt&&(Lt.enabled=R&&!bn.over),R?n.attachPostProcess(So):n.detachPostProcess(So))},hovered:()=>yn,async idPicture(){if(!ge)return null;const{width:R,height:Q}=r(),me=await Gn(ge.texture,0,0,R,Q);if(!me)return null;const ve=new Uint32Array(R*Q);for(let ke=0;ke<Q;ke++)for(let ze=0;ze<R;ze++)ve[(Q-1-ke)*R+ze]=me[4*(ke*R+ze)+2];return{width:R,height:Q,ids:ve}},testVariants:Wo,marched:()=>ge?.texture??null,size:()=>r(),occluding:()=>!bn.over,drawing:()=>Ze?Ot(Me)&&_e()?"own":ye(Me.general)?"general":"none":"preparing",debugView:()=>({view:bn.debug,scale:bn.debug==="none"?0:Ba()}),compiled:()=>ye(Me.general)&&[Me.own,Me.bake].every(R=>!R||ye(R)||!!R.effect?.getCompilationError?.()),stats:()=>({marches:En,texels:he?.length??0,cells:Pe?Pe[7]-2:0,pool:Pe?Pe.length/4-Pe[7]:0,shader:Ot(Me)&&_e()?"own":ye(Me.general)?"interpreter":"compiling",check:Gt,error:[Me.own,Me.general].map(R=>R?.effect?.getCompilationError?.()).find(Boolean)??null,size:r(),edged:Jt,resolved:An,gpu:{march:ge?.gpuTimeInFrame?.counter.current,light:X&&xe()?pn?.gpuTimeInFrame?.counter.current:void 0,depth:Lt?.getDepthMap().renderTarget?.gpuTimeInFrame?.counter.current}}),program:()=>he,gpuTime(){const R=[ge?.gpuTimeInFrame,Jt&&Ut?.gpuTimeInFrame,X&&xe()&&pn?.gpuTimeInFrame,_.gpuTimeInFrameForMainPass].filter(Boolean).map(Q=>Q.counter.current);return R.length>1&&R.every(Number.isFinite)?R.reduce((Q,me)=>Q+me,0)/1e6:null},marches:()=>En,changes:()=>uo,surface:()=>{const{width:R,height:Q}=r(),[me,ve]=[_.getRenderWidth(!0),_.getRenderHeight(!0)];return{on:xe()&&!!ge?.textures&&(!X||!!pn),wanted:ho&&fe()&&!!ge?.textures,march:ge?.textures??[],shares:(X?pn?.textures:ge?.textures?.slice(2))??null,edges:Jt&&Ut?.textures?Ut.textures:null,scale:[R/me,Q/ve],view:[me,ve],slots:he?.slots??[],lights:Ne(),meshes:xe()&&$n&&zt?.textures?zt.textures[X?0:2]:null}},volume:()=>({texture:qn,box:yo,on:jo(),read:(R,Q,me,ve)=>qn&&Gn(qn.texture,R,Q,me,ve)}),refined:()=>pt,pixels:async()=>{const{width:R,height:Q}=r();return{width:R,height:Q,data:await Gn(ge.texture,0,0,R,Q)}},dispose(){t.onBeforeRenderObservable.remove(ss),t.onAfterRenderTargetsRenderObservable.remove(rs),t.onPointerObservable.remove(is),So.dispose(n),Lt&&(Lt.enabled=!1),L(Me),L(ae),ft=!0,qe?.terminate(),tt?.destroy(),Ee?.dispose(),Re?.dispose(),zn?.dispose(),fo?.dispose();for(const R of[ge,rt,Ut,...Dt,...mn,qn,Vo,lo])R?.dispose();ee(Jn);for(const R of po.splice(0))R.destroy();ee(wo),Oe?.dispose(),x.dispose()}}}const o_={Matrix:Zt,EffectRenderer:i0,EffectWrapper:l0,PostProcess:Sg,ShaderStore:Pf,ShaderLanguage:gl,Constants:jn,Camera:Ro,Vector3:ue,Viewport:wg},Hc=e=>n_({B:o_,...e}),{sqrt:a_,sin:Ke}=Math;function s_(e,t,n){if(e*e+t*t+n*n>1)return a_(e*e+t*t+n*n)-.8;const o=e,a=t,s=n,r=1,i=-3.02*o+3.08*a+-.29*s+-.71*r,l=1.95*o+.85*a+1.16*s+4.5*r,c=-3.42*o+-2.25*a+-3.74*s+-3.24*r,d=-.6*o+-.24*a+2.89*s+-3.5*r,u=Ke(i),p=Ke(l),f=Ke(c),h=Ke(d),v=u,m=p,g=f,b=h,w=-.4*o+-.36*a+2.9*s+7.02*r,z=-3.61*o+3.64*a+-.54*s+-5.41*r,y=3.23*o+-3.91*a+-2.75*s+-1.12*r,T=-.14*o+2.66*a+2.71*s+-7.41*r,A=Ke(w),P=Ke(z),_=Ke(y),C=Ke(T),M=A,x=P,E=_,S=C,$=-1.77*o+-3.49*a+3.15*s+-2.07*r,I=-1.28*o+-2.81*a+2.14*s+4.49*r,K=-4.29*o+-.64*a+-3.85*s+5.33*r,F=-3.2*o+2.79*a+1.83*s+-2.17*r,O=Ke($),G=Ke(I),Y=Ke(K),j=Ke(F),Z=O,ee=G,ie=Y,X=j,se=-.49*o+-2.87*a+-2.65*s+-3.24*r,ye=.68*o+.78*a+.33*s+-5.9*r,fe=3.05*o+3.78*a+.07*s+1.14*r,xe=.42*o+-3.41*a+-.64*s+-4.71*r,$e=Ke(se),Ne=Ke(ye),et=Ke(fe),at=Ke(xe),Ce=$e,L=Ne,le=et,pe=at,_e=-.34*v+.1*m+.64*g+-.16*b,Ue=.06*v+-.19*m+-.02*g+.21*b,Me=-.59*v+-.12*m+-.26*g+.91*b,ae=-.76*v+.44*m+.15*g+.15*b,ce=.01*M+.06*x+-.18*E+.33*S,he=.54*M+-.14*x+.08*E+-.49*S,Oe=-.77*M+.43*x+.39*E+-.1*S,Ee=.11*M+.51*x+.2*E+.19*S,Re=_e+ce,Pe=Ue+he,st=Me+Oe,ft=ae+Ee,Ze=.27*Z+.18*ee+-.14*ie+-.13*X,tt=.22*Z+-.17*ee+.02*ie+-.06*X,de=.43*Z+.23*ee+-.1*ie+-.04*X,Ae=.53*Z+-.64*ee+.16*ie+-.36*X,qe=Re+Ze,Qe=Pe+tt,it=st+de,ht=ft+Ae,It=-.13*Ce+1.13*L+-.32*le+.14*pe,U=.29*Ce+.02*L+.04*le+-.03*pe,W=-.29*Ce+-.83*L+-.31*le+-.2*pe,V=.08*Ce+.32*L+-.16*le+.39*pe,te=qe+It,ge=Qe+U,rt=it+W,Dt=ht+V,dt=te+.73,Ut=ge+-4.28,Jt=rt+-1.56,zt=Dt+-1.8,Ht=Ke(dt),pn=Ke(Ut),Rn=Ke(Jt),$n=Ke(zt),mn=Ht+v,An=pn+m,In=Rn+g,oo=$n+b,Tt=mn,_t=An,Mt=In,pt=oo,On=-1.11*v+.16*m+-.01*g+-.29*b,rn=.55*v+.15*m+.01*g+.38*b,En=-.12*v+-.3*m+.31*g+-.04*b,en=-1*v+.31*m+-.42*g+.71*b,yn=.96*M+-.14*x+.02*E+-.06*S,Lt=-.02*M+.6*x+-.15*E+-.25*S,Fo=.86*M+.44*x+-.49*E+-.03*S,No=.52*M+.43*x+-.05*E+-.22*S,Go=On+yn,oa=rn+Lt,aa=En+Fo,sa=en+No,ao=.52*Z+-.56*ee+-.04*ie+-.02*X,Qn=.44*Z+-.1*ee+.55*ie+.28*X,Dn=-.05*Z+-.61*ee+.32*ie+.26*X,ra=-.11*Z+-.4*ee+-.07*ie+-.49*X,qn=Go+ao,Vo=oa+Qn,yo=aa+Dn,so=sa+ra,ro=.02*Ce+-.59*L+-.06*le+-.12*pe,io=-.32*Ce+0*L+.13*le+-.14*pe,Nn=.06*Ce+-.24*L+-.21*le+.58*pe,bo=-.17*Ce+.6*L+-.27*le+-.55*pe,Uo=qn+ro,lo=Vo+io,Zn=yo+Nn,co=so+bo,xo=Uo+-2.24,_o=lo+-3.48,Lo=Zn+-.8,jo=co+1.41,Ra=Ke(xo),ia=Ke(_o),la=Ke(Lo),Aa=Ke(jo),ca=Ra+M,uo=ia+x,Oa=la+E,da=Aa+S,Bt=ca,Ot=uo,Gt=Oa,Et=da,Wo=.44*v+.05*m+.35*g+.4*b,Ea=-.06*v+-.6*m+.12*g+-.26*b,ua=-.79*v+.3*m+.02*g+.63*b,qa=-.46*v+.36*m+.12*g+-.21*b,es=-.48*M+.11*x+-.25*E+.32*S,wo=.43*M+-.01*x+.25*E+-.02*S,Pa=-.73*M+.71*x+-.28*E+-.84*S,Jn=-.4*M+.05*x+-.2*E+.16*S,$a=Wo+es,ts=Ea+wo,Ia=ua+Pa,Da=qa+Jn,So=.39*Z+-.38*ee+.48*ie+-0*X,bn=-.07*Z+-.27*ee+-.2*ie+-.21*X,Ho=.9*Z+-1.86*ee+-.05*ie+.29*X,Ba=.36*Z+-.39*ee+.1*ie+.63*X,fo=$a+So,ns=ts+bn,fa=Ia+Ho,zn=Da+Ba,Xo=.46*Ce+.72*L+.9*le+-.16*pe,os=-.32*Ce+-.47*L+.02*le+.22*pe,as=.06*Ce+.81*L+-.21*le+.32*pe,Fa=.09*Ce+.78*L+.08*le+-.13*pe,ho=fo+Xo,ss=ns+os,rs=fa+as,po=zn+Fa,ha=ho+3.38,Gn=ss+1.2,mo=rs+.84,Na=po+1.41,pa=Ke(ha),Ga=Ke(Gn),is=Ke(mo),R=Ke(Na),Q=pa+Z,me=Ga+ee,ve=is+ie,ke=R+X,ze=Q,je=me,nt=ve,bt=ke,ln=-.41*v+-.24*m+-.27*g+-.01*b,Tn=-.24*v+-.75*m+-.42*g+.51*b,xn=-.71*v+-.09*m+.02*g+-.12*b,Vn=-.25*v+.02*m+.03*g+-1.24*b,_n=.64*M+-.34*x+.22*E+.02*S,ko=.31*M+.11*x+-.16*E+-.37*S,ls=-1.36*M+.14*x+-.29*E+.49*S,Va=.61*M+.79*x+-.7*E+.39*S,or=ln+_n,ar=Tn+ko,sr=xn+ls,cs=Vn+Va,ds=.79*Z+-1.13*ee+-.67*ie+-.07*X,us=.47*Z+-.35*ee+-.26*ie+-.73*X,rr=.54*Z+-1.03*ee+.1*ie+-.11*X,fs=-.47*Z+-.22*ee+.21*ie+.72*X,hs=or+ds,ps=ar+us,ms=sr+rr,ir=cs+fs,lr=.43*Ce+1.38*L+.39*le+-.57*pe,cr=-.23*Ce+-.63*L+-.14*le+-.08*pe,dr=.13*Ce+1.57*L+.42*le+-.21*pe,ur=.09*Ce+-.2*L+.13*le+.21*pe,fr=hs+lr,hr=ps+cr,pr=ms+dr,mr=ir+ur,vr=fr+-.34,gr=hr+-3.28,fi=pr+.43,hi=mr+-.52,pi=Ke(vr),mi=Ke(gr),vi=Ke(fi),gi=Ke(hi),yi=pi+Ce,bi=mi+L,xi=vi+le,_i=gi+pe,tn=yi,nn=bi,on=xi,wt=_i,Ua=-.72*Tt+.38*_t+.26*Mt+.29*pt,vs=.23*Tt+.19*_t+-.37*Mt+-.72*pt,gs=-.89*Tt+-.16*_t+.09*Mt+.3*pt,ys=.52*Tt+-.88*_t+.63*Mt+-.95*pt,bs=-.22*Bt+-.32*Ot+-.2*Gt+-.41*Et,La=-.51*Bt+0*Ot+-.03*Gt+.09*Et,xs=-.42*Bt+-1.03*Ot+-.13*Gt+.36*Et,_s=-.73*Bt+1.17*Ot+-.16*Gt+-.84*Et,ws=Ua+bs,Ss=vs+La,Ko=gs+xs,ma=ys+_s,ks=-.21*ze+.05*je+.13*nt+.01*bt,zs=.01*ze+.2*je+.12*nt+-.34*bt,wi=.33*ze+-.44*je+-.13*nt+.41*bt,Ts=.47*ze+-1.04*je+.31*nt+-.34*bt,yr=ws+ks,br=Ss+zs,Si=Ko+wi,ki=ma+Ts,xr=-.13*tn+.48*nn+-.34*on+-.44*wt,zi=-.06*tn+.25*nn+.14*on+.05*wt,Ms=-.39*tn+.24*nn+.42*on+.09*wt,Cs=-.22*tn+-.97*nn+-0*on+-.95*wt,Rs=yr+xr,As=br+zi,Ti=Si+Ms,Mi=ki+Cs,Ci=Rs+.48,hd=As+.87,pd=Ti+-.87,md=Mi+-2.06,vd=Ke(Ci),gd=Ke(hd),Ri=Ke(pd),Ai=Ke(md),Oi=vd/1.4,Ei=gd/1.4,yd=Ri/1.4,bd=Ai/1.4,xd=Oi+Tt,_d=Ei+_t,qi=yd+Mt,Pi=bd+pt,$i=xd,Ii=_d,wd=qi,Sd=Pi,kd=-.27*Tt+.34*_t+-1.15*Mt+-.12*pt,zd=.29*Tt+-.23*_t+-.24*Mt+-.73*pt,Td=-.21*Tt+.85*_t+-.05*Mt+-.17*pt,Md=.15*Tt+-.09*_t+-.25*Mt+-.37*pt,Cd=-1.11*Bt+-.79*Ot+.6*Gt+-.03*Et,Rd=.35*Bt+-.03*Ot+-.37*Gt+-.21*Et,Ad=-.93*Bt+-.46*Ot+-.14*Gt+.02*Et,Od=-.06*Bt+-.37*Ot+.45*Gt+.59*Et,Ed=kd+Cd,qd=zd+Rd,Pd=Td+Ad,$d=Md+Od,Id=-.92*ze+.58*je+-.8*nt+.08*bt,Dd=-.17*ze+.6*je+-.16*nt+.16*bt,Bd=-.58*ze+.83*je+.23*nt+.76*bt,Fd=-.18*ze+-1.04*je+-.11*nt+.61*bt,Nd=Ed+Id,Gd=qd+Dd,Rl=Pd+Bd,Al=$d+Fd,Ol=.29*tn+-.91*nn+.21*on+1.1*wt,Vd=.45*tn+.66*nn+.16*on+-.38*wt,Ud=.3*tn+-.35*nn+-.54*on+.2*wt,Ld=.39*tn+-.35*nn+-.63*on+.15*wt,jd=Nd+Ol,Wd=Gd+Vd,Hd=Rl+Ud,Xd=Al+Ld,Kd=jd+-1.72,Yd=Wd+-.14,Qd=Hd+1.92,Zd=Xd+2.08,Jd=Ke(Kd),eu=Ke(Yd),Os=Ke(Qd),Di=Ke(Zd),Bi=Jd/1.4,Fi=eu/1.4,tu=Os/1.4,nu=Di/1.4,ou=Bi+Bt,au=Fi+Ot,su=tu+Gt,ru=nu+Et,iu=ou,lu=au,cu=su,du=ru,uu=1*Tt+.88*_t+-.68*Mt+.46*pt,fu=.66*Tt+.25*_t+-.08*Mt+1.15*pt,El=1.3*Tt+-.67*_t+-.12*Mt+.38*pt,ql=-.51*Tt+.03*_t+-.14*Mt+-.1*pt,Pl=.51*Bt+.68*Ot+.2*Gt+-.09*Et,hu=-.57*Bt+-.5*Ot+.44*Gt+-.37*Et,Ni=.41*Bt+-.04*Ot+-.6*Gt+-1.3*Et,Gi=-.09*Bt+-1.01*Ot+.46*Gt+.04*Et,Y0=uu+Pl,Q0=fu+hu,Z0=El+Ni,J0=ql+Gi,eh=.14*ze+-.65*je+.71*nt+-1.68*bt,th=.29*ze+.33*je+-.07*nt+-.2*bt,nh=-.45*ze+-.37*je+1*nt+-0*bt,oh=-.06*ze+-.95*je+-.6*nt+-.7*bt,ah=Y0+eh,pu=Q0+th,mu=Z0+nh,vu=J0+oh,gu=-.31*tn+.95*nn+-.63*on+1.23*wt,yu=.69*tn+.36*nn+.52*on+.72*wt,bu=.56*tn+.56*nn+-.3*on+.95*wt,xu=.13*tn+.59*nn+.17*on+.75*wt,Un=ah+gu,ja=pu+yu,Es=mu+bu,qs=vu+xu,Vi=Un+-.9,Ui=ja+-3.26,_r=Es+-.44,Li=qs+-3.11,ji=Ke(Vi),Wi=Ke(Ui),Hi=Ke(_r),wr=Ke(Li),Xi=ji/1.4,Ki=Wi/1.4,Yi=Hi/1.4,Qi=wr/1.4,Ps=Xi+ze,$l=Ki+je,Il=Yi+nt,_u=Qi+bt,wu=Ps,Dl=$l,Su=Il,ku=_u,zu=.51*Tt+-.22*_t+.7*Mt+.78*pt,Tu=-.98*Tt+-.17*_t+-.15*Mt+.67*pt,Mu=-.28*Tt+-1.03*_t+.12*Mt+-.85*pt,Cu=.16*Tt+.22*_t+.43*Mt+-.25*pt,Ru=.81*Bt+-1.03*Ot+-.06*Gt+.73*Et,Au=.6*Bt+-.33*Ot+.01*Gt+.69*Et,Ou=-.89*Bt+.6*Ot+-.02*Gt+1.02*Et,Eu=.61*Bt+-.11*Ot+-.44*Gt+.62*Et,qu=zu+Ru,Pu=Tu+Au,o1=Mu+Ou,a1=Cu+Eu,s1=-.1*ze+.4*je+.03*nt+-.03*bt,r1=.52*ze+-.75*je+.05*nt+.22*bt,i1=.8*ze+.47*je+.08*nt+-1.63*bt,l1=-.65*ze+1.56*je+.31*nt+.07*bt,c1=qu+s1,d1=Pu+r1,u1=o1+i1,f1=a1+l1,h1=-.18*tn+-.01*nn+.24*on+.23*wt,p1=-.07*tn+.56*nn+.25*on+-.08*wt,m1=-1.22*tn+.07*nn+-.09*on+.2*wt,v1=.48*tn+.15*nn+-.54*on+.36*wt,g1=c1+h1,y1=d1+p1,b1=u1+m1,x1=f1+v1,_1=g1+-1.11,w1=y1+-4.28,S1=b1+1.02,k1=x1+-.23,z1=Ke(_1),T1=Ke(w1),M1=Ke(S1),C1=Ke(k1),R1=z1/1.4,A1=T1/1.4,O1=M1/1.4,E1=C1/1.4,q1=R1+tn,P1=A1+nn,$1=O1+on,I1=E1+wt,D1=q1,B1=P1,F1=$1,N1=I1;return $i*.09+Ii*.12+wd*-.07+Sd*-.03+(iu*-.04+lu*.07+cu*-.08+du*.05)+(wu*-.01+Dl*.06+Su*-.02+ku*.07)+(D1*-.05+B1*.07+F1*.03+N1*.04)-.16}const r_=Object.freeze(Object.defineProperty({__proto__:null,sdBunny:s_},Symbol.toStringTag,{value:"Module"})),xv=(e,t,n)=>Math.min(Math.max(e,t),n),{abs:i_,min:Xc,max:na}=Math;function l_(e,t){return Xc(e,t)}function c_(e,t){return na(e,-t)}function d_(e,t){return na(e,t)}function u_(e,t,n){return Xc(Xc(e,t),(e-n+t)*.5)}function f_(e,t,n){return na(na(e,-t),(e+n-t)*.5)}function h_(e,t,n){return na(na(e,t),(e+n+t)*.5)}function cd(e,t){const n=na(t-i_(e),0);return n*n*.25/na(t,1e-30)}function p_(e,t,n){return Xc(e,t)-cd(e-t,n)}function m_(e,t,n){return na(e,-t)+cd(e+t,n)}function v_(e,t,n){return na(e,t)+cd(e-t,n)}function g_(e,t){return e+t}function y_(e,t,n){return e<t?1:0}function b_(e,t,n){return 1}function x_(e,t,n){return e>t?1:0}function __(e,t,n){return xv(.5+.5*(t-e)/n,0,1)}function w_(e,t,n){return 1}function S_(e,t,n){return xv(.5-.5*(t-e)/n,0,1)}function k_(e,t,n){return e<t?1:0}function z_(e,t,n){return 1}function T_(e,t,n){return e>t?1:0}function M_(e,t,n){return 1}const C_=Object.freeze(Object.defineProperty({__proto__:null,blend:cd,opChamferIntersect:h_,opChamferIntersectShare:T_,opChamferSubtract:f_,opChamferSubtractShare:z_,opChamferUnion:u_,opChamferUnionShare:k_,opDisplace:g_,opDisplaceShare:M_,opIntersect:d_,opIntersectShare:x_,opSmoothIntersect:v_,opSmoothIntersectShare:S_,opSmoothSubtract:m_,opSmoothSubtractShare:w_,opSmoothUnion:p_,opSmoothUnionShare:__,opSubtract:c_,opSubtractShare:b_,opUnion:l_,opUnionShare:y_},Symbol.toStringTag,{value:"Module"})),Ao=(e,t,n)=>Math.min(Math.max(e,t),n),{abs:ka,sqrt:fn,sin:B0,cos:R_,acos:A_,floor:O_,min:Ja,max:an}=Math,af=new Float64Array(2),sf=new Float64Array(2);function E_(e,t,n,o,a,s,r,i,l,c,d,u){const p=e>0,f=p?r:l,h=p?i:c,v=f,m=h,g=n>0?v:m,b=ka(e),w=ka(n),z=b-o,y=w-s,T=z+g,A=y+g,P=T,_=A,C=an(P,0),M=an(_,0),x=Ja(an(P,_),0)+fn(C*C+M*M)-g,E=t>0?d:u,S=x+E,$=ka(t)-(a-E),I=S,K=$,F=an(I,0),O=an(K,0);return Ja(an(I,K),0)+fn(F*F+O*O)-E}function q_(e,t,n,o,a){const s=fn(e*e+n*n)-o,r=t+a,i=s,l=r,c=-o,d=2*a,u=c,p=d,f=u*Ao((i*u+l*p)/(u*u+p*p),0,1),h=p*Ao((i*u+l*p)/(u*u+p*p),0,1),v=i-f,m=l-h,g=v,b=m,w=fn(g*g+b*b);return an(g,b)>0?w:-Ja(w,l)}function dd(e,t,n){const o=an(n-ka(e-t),0)/n;return(Ja(e,t)-o*o*o*n*(1/6))/an(1,n)}function P_(e,t,n){return-dd(-e,-t,n)}function $_(e,t,n){return-dd(-e,t,n)}function I_(e,t,n){return Ao(.5+.5*(t-e)/n,0,1)}function D_(e,t,n){return Ao(.5-.5*(t-e)/n,0,1)}function B_(e,t,n){return 1}function _v(e,t,n){const o=n>0?A_(Ao(e/n,-1,1)):0;return t<0?2*3.14159-o:o}function F0(e,t,n){const o=fn(t*t+n*n),a=_v(t,n,o),s=a-1.0472*O_(a/1.0472),r=s>.5*1.0472?1.0472-s:s,i=o*R_(r),l=o*B0(r);return e[0]=i,e[1]=l,e}function F_(e,t,n,o){F0(af,t,n);const a=af[0],s=af[1];return e[0]=a,e[1]=s,e[2]=o,e}function N_(e,t,n,o,a,s,r){const i=t,l=n,c=o-B0((n+a)*s)*r;return e[0]=i,e[1]=l,e[2]=c,e}function wv(e,t,n,o,a,s,r){return fn(e*e+n*n)-o-B0(t*s+r)*a}function G_(e,t,n,o,a,s,r,i){return ka(wv(e,t,n,o,a,s,r))-i}function Qf(e,t,n,o,a,s){const r=e-n,i=t-o,l=ka(r),c=ka(i),d=l-a,u=c-s,p=d,f=u,h=an(p,0),v=an(f,0);return fn(h*h+v*v)+Ja(an(p,f),0)}function V_(e,t,n,o,a,s,r,i,l,c,d,u,p){const f=e-o,h=t-a,v=n-s,m=f,g=h,b=v,w=ka(r*m+i*g+l*b),y=fn(m*m+g*g+b*b-w*w),T=w,A=0,P=c-p/2,_=u,C=p/2;return Ja(Qf(y,T,0,0,d,c),Qf(y,T,A,P,_,C))}function U_(e,t,n,o,a,s,r,i,l,c,d,u){const p=e-o,f=t-a,h=n-s,v=p,m=f,g=h,b=v*r+m*i+g*l,w=b>u/2?b-u:-b,z=r*b,y=i*b,T=l*b,A=v-z,P=m-y,_=g-T,C=ka(fn(A*A+P*P+_*_)-c)-d;return w>0?fn(w*w+an(C,0)*an(C,0)):an(C,w)}function N0(e,t,n,o){const a=t-n;if(a<=0){const s=a,r=an(e,0);return fn(s*s+r*r)}if(a>=o){const s=a-o,r=an(e,0);return fn(s*s+r*r)}return an(e,an(-a,a-o))}function L_(e,t,n,o,a,s,r,i,l,c){const d=e,u=t;F0(sf,d,u);const p=sf[0],f=sf[1],h=p-r,v=f-i,m=dd(fn(d*d+u*u)-s,fn(h*h+v*v)-l,c);return N0(m,n,o,a)}function Sv(e,t,n,o,a,s,r,i){const l=a-n,c=s-o,d=l,u=c,p=e-n,f=t-o,h=p,v=f,m=r-a,g=i-s,b=m,w=g,z=e-a,y=t-s,T=z,A=y,P=n-r,_=o-i,C=P,M=_,x=e-r,E=t-i,S=x,$=E,I=u*h+-d*v,K=w*T+-b*A,F=M*S+-C*$;if(I>0||K>0||F>0){const O=d*Ao((d*h+u*v)/(d*d+u*u),0,1),G=u*Ao((d*h+u*v)/(d*d+u*u),0,1),Y=fn((O-h)*(O-h)+(G-v)*(G-v)),j=b*Ao((b*T+w*A)/(b*b+w*w),0,1),Z=w*Ao((b*T+w*A)/(b*b+w*w),0,1),ee=fn((j-T)*(j-T)+(Z-A)*(Z-A)),ie=C*Ao((C*S+M*$)/(C*C+M*M),0,1),X=M*Ao((C*S+M*$)/(C*C+M*M),0,1),se=fn((ie-S)*(ie-S)+(X-$)*(X-$));return Ja(Ja(Y,ee),se)}return an(an(I/fn(d*d+u*u),K/fn(b*b+w*w)),F/fn(C*C+M*M))}function j_(e,t,n,o,a,s,r,i,l,c,d,u){return N0(Sv(e,t,o,a,s,r,i,l),n,c,d)-u}const W_=Object.freeze(Object.defineProperty({__proto__:null,box2:Qf,extrudeZ:N0,opScPolarFold:F_,opScSmoothIntersect:P_,opScSmoothIntersectShare:D_,opScSmoothSubtract:$_,opScSmoothSubtractShare:B_,opScSmoothUnion:dd,opScSmoothUnionShare:I_,opScWaveZ:N_,polarAngle:_v,polarFold:F0,sdLpBox:E_,sdLpCone:q_,sdScCylinders:V_,sdScHub:L_,sdScTriangleExtrusion:j_,sdScTubular:U_,sdScWave:wv,sdScWaveShell:G_,triangle2:Sv},Symbol.toStringTag,{value:"Module"})),Rt=(e,t,n)=>Math.min(Math.max(e,t),n),Zf=(e,t)=>t<e?0:1,{abs:gt,sign:Xn,sqrt:Ge,sin:kc,cos:zc,acos:H_,min:Pt,max:Be,pow:hp}=Math;function X_(e,t,n,o){return Ge(e*e+t*t+n*n)-o}function K_(e,t,n,o,a,s){const r=e/o,i=t/a,l=n/s,c=Ge(r*r+i*i+l*l),d=o*o,u=a*a,p=s*s,f=e/d,h=t/u,v=n/p,m=Ge(f*f+h*h+v*v);return c*(c-1)/m}function kv(e,t,n,o,a,s){const r=gt(e),i=gt(t),l=gt(n),c=r-o,d=i-a,u=l-s,p=c,f=d,h=u,v=Be(p,0),m=Be(f,0),g=Be(h,0);return Ge(v*v+m*m+g*g)+Pt(Be(p,Be(f,h)),0)}function Y_(e,t,n,o,a,s,r){return kv(e,t,n,o,a,s)-r}function Q_(e,t,n,o,a,s,r,i,l,c,d){const u=o,p=o,f=a,h=a,v=s+-i,m=s+i,g=r+-l,b=r+l,w=v-u,z=m-p,y=g-f,T=b-h,A=w/c,P=z/c,_=y/c,C=T/c,M=A,x=P,E=_,S=C,$=M*M,I=x*x,K=E*E,F=S*S,O=$,G=I,Y=K,j=F,Z=1+O,ee=1+G,ie=1+Y,X=1+j,se=Ge(Z),ye=Ge(ee),fe=Ge(ie),xe=Ge(X),$e=1/se,Ne=1/ye,et=1/fe,at=1/xe,Ce=$e,L=Ne,le=et,pe=at,_e=1+O,Ue=1+O,Me=1+G,ae=1+G,ce=_e+Y,he=Ue+j,Oe=Me+Y,Ee=ae+j,Re=1/ce,Pe=1/he,st=1/Oe,ft=1/Ee,Ze=Re,tt=Pe,de=st,Ae=ft,qe=-e-u,Qe=e-p,it=-n-f,ht=n-h,It=qe,U=Qe,W=it,V=ht,te=M*t,ge=x*t,rt=E*t,Dt=S*t,dt=It-te,Ut=U-ge,Jt=W-rt,zt=V-Dt,Ht=dt,pn=Ut,Rn=Jt,$n=zt,mn=Ht*Ce,An=pn*L,In=Rn*le,oo=$n*pe,Tt=mn,_t=An,Mt=In,pt=oo,On=Be(Tt,_t),rn=Be(Mt,pt),En=Be(On,rn),en=Be(-t,t-c),yn=Be(En,en);if(yn<=0)return yn-d;if(En>=en){const wt=On>=rn,Ua=wt,vs=Ua?Tt:Mt,gs=Ua?_t:pt,ys=vs,bs=gs,La=wt,xs=La?M:E,_s=La?x:S,ws=xs,Ss=_s,Ko=wt,ma=Ko?Ce:le,ks=Ko?L:pe,zs=ma,wi=ks,Ts=En*(ys>=bs?ws*zs:Ss*wi),yr=t+Ts,br=wt,Si=br?Rn:Ht,ki=br?$n:pn,xr=wt,zi=xr?E:M,Ms=xr?S:x,Cs=zi*Ts,Rs=Ms*Ts,As=Si-Cs,Ti=ki-Rs,Mi=As,Ci=Ti;if(yr>=0&&yr<=c&&Be(Mi,Ci)<=0)return yn-d}else{const wt=t<0?0:c,Ua=M*wt,vs=x*wt,gs=E*wt,ys=S*wt,bs=It-Ua,La=U-vs,xs=W-gs,_s=V-ys,ws=bs,Ss=La,Ko=xs,ma=_s;if(Be(Be(ws,Ss),Be(Ko,ma))<=0)return yn-d}const Lt=M*c,Fo=x*c,No=E*c,Go=S*c,oa=It-Lt,aa=U-Fo,sa=W-No,ao=V-Go,Qn=oa,Dn=aa,ra=sa,qn=ao,Vo=Be(It,U),yo=Be(W,V),so=Be(Vo,0),ro=Be(yo,0),io=so,Nn=ro,bo=Be(Qn,Dn),Uo=Be(ra,qn),lo=Be(bo,0),Zn=Be(Uo,0),co=lo,xo=Zn,_o=t-c,Lo=Pt(io*io+Nn*Nn+t*t,co*co+xo*xo+_o*_o),jo=M,Ra=M,ia=x,la=x,Aa=E,ca=S,uo=E,Oa=S,da=It,Bt=It,Ot=U,Gt=U,Et=W,Wo=V,Ea=W,ua=V,qa=da*jo,es=Bt*Ra,wo=Ot*ia,Pa=Gt*la,Jn=Et*Aa,$a=Wo*ca,ts=Ea*uo,Ia=ua*Oa,Da=qa+Jn,So=es+$a,bn=wo+ts,Ho=Pa+Ia,Ba=Da+t,fo=So+t,ns=bn+t,fa=Ho+t,zn=Ba*Ze,Xo=fo*tt,os=ns*de,as=fa*Ae,Fa=Rt(zn,0,c),ho=Rt(Xo,0,c),ss=Rt(os,0,c),rs=Rt(as,0,c),po=Fa,ha=ho,Gn=ss,mo=rs,Na=jo*po,pa=Ra*ha,Ga=ia*Gn,is=la*mo,R=da-Na,Q=Bt-pa,me=Ot-Ga,ve=Gt-is,ke=R,ze=Q,je=me,nt=ve,bt=Aa*po,ln=ca*ha,Tn=uo*Gn,xn=Oa*mo,Vn=Et-bt,_n=Wo-ln,ko=Ea-Tn,ls=ua-xn,Va=Vn,or=_n,ar=ko,sr=ls,cs=po-t,ds=ha-t,us=Gn-t,rr=mo-t,fs=cs,hs=ds,ps=us,ms=rr,ir=ke*ke,lr=ze*ze,cr=je*je,dr=nt*nt,ur=Va*Va,fr=or*or,hr=ar*ar,pr=sr*sr,mr=ir+ur,vr=lr+fr,gr=cr+hr,fi=dr+pr,hi=fs*fs,pi=hs*hs,mi=ps*ps,vi=ms*ms,gi=mr+hi,yi=vr+pi,bi=gr+mi,xi=fi+vi,_i=gi,tn=yi,nn=bi,on=xi;return Ge(Pt(Lo,Pt(Pt(_i,tn),Pt(nn,on))))-d}function Z_(e,t,n,o,a,s,r){const i=gt(e),l=gt(t),c=gt(n),d=i-o,u=l-a,p=c-s,f=d,h=u,v=p,m=f+r,g=h+r,b=v+r,w=gt(m),z=gt(g),y=gt(b),T=w-r,A=z-r,P=y-r,_=T,C=A,M=P,x=Be(f,0),E=Be(C,0),S=Be(M,0),$=Be(_,0),I=Be(h,0),K=Be(M,0),F=Be(_,0),O=Be(C,0),G=Be(v,0);return Pt(Pt(Ge(x*x+E*E+S*S)+Pt(Be(f,Be(C,M)),0),Ge($*$+I*I+K*K)+Pt(Be(_,Be(h,M)),0)),Ge(F*F+O*O+G*G)+Pt(Be(_,Be(C,v)),0))}function J_(e,t,n,o){const a=kc(e),s=kc(t),r=kc(n),i=zc(n),l=zc(e),c=zc(t);return gt(a*i+s*l+r*c)-o}function ew(e,t,n,o,a){const s=Ge(e*e+n*n)-o,r=t;return Ge(s*s+r*r)-a}function tw(e,t,n,o,a,s,r){const i=gt(e),l=t,c=n,d=i,u=l,p=c,f=r*d>s*u?d*s+u*r:Ge(d*d+u*u);return Ge(d*d+u*u+p*p+o*o-2*o*f)-a}function nw(e,t,n,o,a,s){const r=e,i=Be(gt(t)-s,0),l=n,c=r,d=i,u=l,p=Ge(c*c+d*d)-o,f=u;return Ge(p*p+f*f)-a}function ow(e,t,n,o,a,s,r,i,l,c){const d=e-o,u=t-a,p=n-s,f=d,h=u,v=p,m=r-o,g=i-a,b=l-s,w=m,z=g,y=b,T=Rt((f*w+h*z+v*y)/(w*w+z*z+y*y),0,1),A=w*T,P=z*T,_=y*T,C=f-A,M=h-P,x=v-_;return Ge(C*C+M*M+x*x)-c}function aw(e,t,n,o,a){const s=e,r=t-Rt(t,0,o),i=n;return Ge(s*s+r*r+i*i)-a}function sw(e,t,n,o,a,s,r,i,l,c){const d=r-o,u=i-a,p=l-s,f=d,h=u,v=p,m=e-o,g=t-a,b=n-s,w=m,z=g,y=b,T=f*f+h*h+v*v,A=w*f+z*h+y*v,P=w*T,_=z*T,C=y*T,M=f*A,x=h*A,E=v*A,S=P-M,$=_-x,I=C-E,K=Ge(S*S+$*$+I*I)-c*T,F=gt(A-T*.5)-T*.5,O=K*K,G=F*F*T,Y=Be(K,F)<0?-Pt(O,G):O*Zf(0,K)+G*Zf(0,F);return Xn(Y)*Ge(gt(Y))/T}function rw(e,t,n,o,a){const s=Ge(e*e+n*n),r=t,i=gt(s),l=gt(r),c=i-a,d=l-o,u=c,p=d,f=Be(u,0),h=Be(p,0);return Pt(Be(u,p),0)+Ge(f*f+h*h)}function iw(e,t,n,o,a,s){const r=Ge(e*e+n*n)-2*a+s,i=gt(t)-o,l=r,c=i,d=Be(l,0),u=Be(c,0);return Pt(Be(l,c),0)+Ge(d*d+u*u)-s}function lw(e,t,n,o,a,s){const r=e-o,i=n-a;return Ge(r*r+i*i)-s}function cw(e,t,n,o,a,s){const r=a/s,i=-1,l=r*o,c=i*o,d=l,u=c,p=Ge(e*e+n*n),f=t,h=p,v=f,m=d*Rt((h*d+v*u)/(d*d+u*u),0,1),g=u*Rt((h*d+v*u)/(d*d+u*u),0,1),b=h-m,w=v-g,z=b,y=w,T=Rt(h/d,0,1),A=1,P=d*T,_=u*A,C=h-P,M=v-_,x=C,E=M,S=Xn(u),$=Pt(z*z+y*y,x*x+E*E),I=Be(S*(h*u-v*d),S*(v-u));return Ge($)*Xn(I)}function dw(e,t,n,o,a,s){const r=Ge(e*e+n*n),i=t;return Be(s*r+a*i,-o-t)}function uw(e,t,n,o,a){const s=Ge(e*e+n*n),r=-t,i=s,l=r,c=o*Be(i*o+l*a,0),d=a*Be(i*o+l*a,0),u=i-c,p=l-d,f=Ge(u*u+p*p);return i*a-l*o>0?f:-f}function fw(e,t,n,o,a,s){const r=Ge(e*e+n*n),i=t,l=r,c=i,d=s,u=o,p=s-a,f=2*o,h=p,v=f,m=l-Pt(l,c<0?a:s),g=gt(c)-o,b=m,w=g,z=l-d,y=c-u,T=d-l,A=u-c,P=h*Rt((T*h+A*v)/(h*h+v*v),0,1),_=v*Rt((T*h+A*v)/(h*h+v*v),0,1),C=z+P,M=y+_,x=C,E=M;return(x<0&&w<0?-1:1)*Ge(Pt(b*b+w*w,x*x+E*E))}function hw(e,t,n,o,a,s,r,i,l,c,d){const u=d-c,p=r-o,f=i-a,h=l-s,v=r-o,m=i-a,g=l-s,b=p*v+f*m+h*g,w=e-o,z=t-a,y=n-s,T=e-o,A=t-a,P=n-s,_=w*T+z*A+y*P,C=e-o,M=t-a,x=n-s,E=r-o,S=i-a,$=l-s,I=(C*E+M*S+x*$)/b,K=Ge(_-I*I*b),F=Be(0,K-(I<.5?c:d)),O=gt(I-.5)-.5,G=u*u+b,Y=Rt((u*(K-c)+I*b)/G,0,1),j=K-c-Y*u,Z=I-Y;return(j<0&&O<0?-1:1)*Ge(Pt(F*F+O*O*b,j*j+Z*Z*b))}function pw(e,t,n,o,a,s){const r=Ge(e*e+n*n),i=t,l=r,c=i,d=(a-s)/o,u=Ge(1-d*d),p=l*-d+c*u;if(p<0)return Ge(l*l+c*c)-a;if(p>u*o){const f=l-0,h=c-o;return Ge(f*f+h*h)-s}return l*u+c*d-a}function mw(e,t,n,o,a,s,r,i,l,c,d){const u=r-o,p=i-a,f=l-s,h=u,v=p,m=f,g=h*h+v*v+m*m,b=c-d,w=g-b*b,z=e-o,y=t-a,T=n-s,A=z,P=y,_=T;if(w<=0){const fe=e-r,xe=t-i,$e=n-l;return Pt(Ge(A*A+P*P+_*_)-c,Ge(fe*fe+xe*xe+$e*$e)-d)}const C=1/g,M=A*h+P*v+_*m,x=M-g,E=A*g,S=P*g,$=_*g,I=h*M,K=v*M,F=m*M,O=E-I,G=S-K,Y=$-F,j=O,Z=G,ee=Y,ie=j*j+Z*Z+ee*ee,X=M*M*g,se=x*x*g,ye=Xn(b)*b*b*ie;return Xn(x)*w*se>ye?Ge(ie+se)*C-d:Xn(M)*w*X<ye?Ge(ie+X)*C-c:(Ge(ie*w*C)+M*b)*C-c}function vw(e,t,n,o,a,s){const r=Ge(e*e+n*n),i=t,l=r,c=i,d=Ge(l*l+c*c)-s,u=o*Rt(l*o+c*a,0,s),p=a*Rt(l*o+c*a,0,s),f=l-u,h=c-p,v=Ge(f*f+h*h);return Be(d,v*Xn(a*l-o*c))}function gw(e,t,n,o,a,s,r){return e*o+t*a+n*s+r}function yw(e,t,n,o){const a=gt(e),s=gt(t),r=gt(n);let i=a,l=s,c=r;const d=i+l+c-o;if(3*i<d){const v=i,m=l,g=c;i=v,l=m,c=g}else if(3*l<d){const v=l,m=c,g=i;i=v,l=m,c=g}else if(3*c<d){const v=c,m=i,g=l;i=v,l=m,c=g}else return d*.57735027;const u=Rt(.5*(c-l+o),0,o),p=i,f=l-o+u,h=c-u;return Ge(p*p+f*f+h*h)}function bw(e,t,n,o){const a=gt(e),s=gt(t),r=gt(n),i=a,l=s,c=r;return(i+l+c-o)*.57735027}function xw(e,t,n,o){const a=o*o+.25,s=gt(e),r=gt(n);let i=s,l=r;const c=l>i,d=c?l:i,u=c?i:l,p=d,f=u;i=p,l=f;const h=i-.5,v=l-.5,m=h,g=v;i=m,l=g;const b=l,w=o*t-.5*i,z=o*i+.5*t,y=b,T=w,A=z,P=Be(-y,0),_=Rt((T-.5*l)/(a+.25),0,1),C=a*(y+P)*(y+P)+T*T,M=a*(y+.5*_)*(y+.5*_)+(T-a*_)*(T-a*_),x=Pt(C,M)*Zf(Pt(T,-y*a-T*.5),0);return Ge((x+A*A)/a)*Xn(Be(A,-t))}function _w(e,t,n,o,a){const s=-.8660254,r=.5,i=.57735,l=gt(e),c=gt(t),d=gt(n),u=l,p=c,f=d,h=s*(2*Pt(s*u+r*p,0)),v=r*(2*Pt(s*u+r*p,0)),m=u-h,g=p-v,b=m,w=g,z=Rt(b,-.57735*o,i*o),y=o,T=b-z,A=w-y,P=Ge(T*T+A*A)*Xn(w-o),_=f-a,C=Be(P,0),M=Be(_,0);return Pt(Be(P,_),0)+Ge(C*C+M*M)}function ww(e,t,n,o,a){const s=gt(e),r=gt(n),i=s;return Be(r-a,Be(i*.866025+t*.5,-t)-o*.5)}function Sw(e,t,n,o,a,s,r,i,l,c,d,u){const p=r-o,f=i-a,h=l-s,v=p,m=f,g=h,b=r*2,w=i*2,z=l*2,y=o-b,T=a-w,A=s-z,P=y+c,_=T+d,C=A+u,M=P,x=_,E=C,S=v*2,$=m*2,I=g*2,K=S,F=$,O=I,G=o-e,Y=a-t,j=s-n,Z=G,ee=Y,ie=j,X=1/(M*M+x*x+E*E),se=X*(v*M+m*x+g*E),ye=X*(2*(v*v+m*m+g*g)+(Z*M+ee*x+ie*E))/3,fe=X*(Z*v+ee*m+ie*g),xe=ye-se*se,$e=xe*xe*xe,Ne=se*(2*se*se-3*ye)+fe,et=Ne*Ne+4*$e;if(et>=0){const oo=Ge(et),Tt=oo-Ne,_t=-oo-Ne,Mt=Tt/2,pt=_t/2,On=Mt,rn=pt,En=Xn(On),en=Xn(rn),yn=gt(On),Lt=gt(rn),Fo=1/3,No=1/3,Go=hp(yn,Fo),oa=hp(Lt,No),aa=En*Go,sa=en*oa,Dn=Rt(aa+sa-se,0,1),ra=M*Dn,qn=x*Dn,Vo=E*Dn,yo=K+ra,so=F+qn,ro=O+Vo,io=yo*Dn,Nn=so*Dn,bo=ro*Dn,Uo=Z+io,lo=ee+Nn,Zn=ie+bo,co=Uo,xo=lo,_o=Zn;return Ge(co*co+xo*xo+_o*_o)}const at=Ge(-xe),Ce=H_(Ne/(xe*at*2))/3,L=zc(Ce),le=kc(Ce)*1.732050808,pe=L+L,_e=-le-L,Ue=pe*at,Me=_e*at,ae=Ue-se,ce=Me-se,he=Rt(ae,0,1),Oe=Rt(ce,0,1),Ee=he,Re=Oe,Pe=M*Ee,st=x*Ee,ft=E*Ee,Ze=K+Pe,tt=F+st,de=O+ft,Ae=Ze*Ee,qe=tt*Ee,Qe=de*Ee,it=Z+Ae,ht=ee+qe,It=ie+Qe,U=it,W=ht,V=It,te=M*Re,ge=x*Re,rt=E*Re,Dt=K+te,dt=F+ge,Ut=O+rt,Jt=Dt*Re,zt=dt*Re,Ht=Ut*Re,pn=Z+Jt,Rn=ee+zt,$n=ie+Ht,mn=pn,An=Rn,In=$n;return Ge(Pt(U*U+W*W+V*V,mn*mn+An*An+In*In))}function kw(e,t,n,o,a,s,r,i,l,c,d,u){const p=r-o,f=i-a,h=l-s,v=p,m=f,g=h,b=e-o,w=t-a,z=n-s,y=b,T=w,A=z,P=c-r,_=d-i,C=u-l,M=P,x=_,E=C,S=e-r,$=t-i,I=n-l,K=S,F=$,O=I,G=o-c,Y=a-d,j=s-u,Z=G,ee=Y,ie=j,X=e-c,se=t-d,ye=n-u,fe=X,xe=se,$e=ye,Ne=m*ie-g*ee,et=g*Z-v*ie,at=v*ee-m*Z,Ce=Ne,L=et,le=at,pe=v*Rt((v*y+m*T+g*A)/(v*v+m*m+g*g),0,1),_e=m*Rt((v*y+m*T+g*A)/(v*v+m*m+g*g),0,1),Ue=g*Rt((v*y+m*T+g*A)/(v*v+m*m+g*g),0,1),Me=pe-y,ae=_e-T,ce=Ue-A,he=Me,Oe=ae,Ee=ce,Re=M*Rt((M*K+x*F+E*O)/(M*M+x*x+E*E),0,1),Pe=x*Rt((M*K+x*F+E*O)/(M*M+x*x+E*E),0,1),st=E*Rt((M*K+x*F+E*O)/(M*M+x*x+E*E),0,1),ft=Re-K,Ze=Pe-F,tt=st-O,de=ft,Ae=Ze,qe=tt,Qe=Z*Rt((Z*fe+ee*xe+ie*$e)/(Z*Z+ee*ee+ie*ie),0,1),it=ee*Rt((Z*fe+ee*xe+ie*$e)/(Z*Z+ee*ee+ie*ie),0,1),ht=ie*Rt((Z*fe+ee*xe+ie*$e)/(Z*Z+ee*ee+ie*ie),0,1),It=Qe-fe,U=it-xe,W=ht-$e,V=It,te=U,ge=W,rt=Pt(Pt(he*he+Oe*Oe+Ee*Ee,de*de+Ae*Ae+qe*qe),V*V+te*te+ge*ge),Dt=(Ce*y+L*T+le*A)*(Ce*y+L*T+le*A)/(Ce*Ce+L*L+le*le),dt=m*le-g*L,Ut=g*Ce-v*le,Jt=v*L-m*Ce,zt=x*le-E*L,Ht=E*Ce-M*le,pn=M*L-x*Ce,Rn=ee*le-ie*L,$n=ie*Ce-Z*le,mn=Z*L-ee*Ce,An=Xn(dt*y+Ut*T+Jt*A)+Xn(zt*K+Ht*F+pn*O)+Xn(Rn*fe+$n*xe+mn*$e);return Ge(An<2?rt:Dt)}const zw=Object.freeze(Object.defineProperty({__proto__:null,sdBezier:Sw,sdBox:kv,sdBoxFrame:Z_,sdCappedCone:hw,sdCappedTorus:tw,sdCappedVerticalCone:fw,sdCapsule:ow,sdCone:cw,sdConeBound:dw,sdCylinder:sw,sdEllipsoid:K_,sdGyroid:J_,sdHexPrism:_w,sdInfiniteCone:uw,sdInfiniteCylinder:lw,sdLink:nw,sdOctahedron:yw,sdOctahedronBound:bw,sdPlane:gw,sdPyramid:xw,sdRoundBox:Y_,sdRoundCone:mw,sdRoundVerticalCone:pw,sdRoundedCylinder:iw,sdSolidAngle:vw,sdSphere:X_,sdTaperedBox:Q_,sdTorus:ew,sdTriPrism:ww,sdVerticalCapsule:aw,sdVerticalCylinder:rw,udTriangle:kw},Symbol.toStringTag,{value:"Module"})),zv=(e,t,n)=>Math.min(Math.max(e,t),n),{abs:Tw,max:pp}=Math;function Mw(e,t,n,o){const a=t<n?1:0,s=a,r=1-a;return e[0]=s,e[1]=r,e}function Cw(e,t,n,o){const a=t>n?1:0,s=a,r=1-a;return e[0]=s,e[1]=r,e}function Rw(e,t,n,o){const a=t>-n,s=a?1:0,r=a?0:-1;return e[0]=s,e[1]=r,e}function Aw(e,t,n,o){const a=zv(.5+.5*(n-t)/o,0,1),s=a,r=1-a;return e[0]=s,e[1]=r,e}function Ow(e,t,n,o){const a=zv(.5-.5*(n-t)/o,0,1),s=a,r=1-a;return e[0]=s,e[1]=r,e}function Ew(e,t,n,o){const a=t+n,s=pp(o-Tw(a),0)*.5/pp(o,1e-30),r=a>0,i=1-s,l=-s,c=s,d=s-1,u=r?i:c,p=r?l:d;return e[0]=u,e[1]=p,e}const qw=Object.freeze(Object.defineProperty({__proto__:null,opIntersectWeights:Cw,opSmoothIntersectWeights:Ow,opSmoothSubtractWeights:Ew,opSmoothUnionWeights:Aw,opSubtractWeights:Rw,opUnionWeights:Mw},Symbol.toStringTag,{value:"Module"})),$r=(e,t,n)=>Math.min(Math.max(e,t),n),{abs:rf,sign:lf,sqrt:Cn,min:ol,max:Qt}=Math,ec=new Float64Array(3),tc=new Float64Array(3),al=new Float64Array(4),nc=new Float64Array(3),oc=new Float64Array(3),ac=new Float64Array(3),sc=new Float64Array(3),rc=new Float64Array(3),ic=new Float64Array(3);function za(e,t,n,o){const a=Cn(t*t+n*n+o*o),s=a>0,r=t/a,i=n/a,l=o/a,c=s?r:0,d=s?i:1,u=s?l:0;return e[0]=c,e[1]=d,e[2]=u,e}function Pw(e,t,n,o,a){za(ec,t,n,o);const s=ec[0],r=ec[1],i=ec[2],l=Cn(t*t+n*n+o*o)-a,c=s,d=r,u=i;return e[0]=l,e[1]=c,e[2]=d,e[3]=u,e}function Tv(e,t,n,o,a,s,r){const i=rf(t),l=rf(n),c=rf(o),d=i-a,u=l-s,p=c-r,f=d,h=u,v=p,m=t<0?-1:1,g=n<0?-1:1,b=o<0?-1:1,w=m,z=g,y=b,T=Qt(f,Qt(h,v));if(T>0){const F=Qt(f,0),O=Qt(h,0),G=Qt(v,0),Y=F,j=O,Z=G,ee=Y*w,ie=j*z,X=Z*y;za(tc,ee,ie,X);const se=tc[0],ye=tc[1],fe=tc[2],xe=Cn(Y*Y+j*j+Z*Z),$e=se,Ne=ye,et=fe;return e[0]=xe,e[1]=$e,e[2]=Ne,e[3]=et,e}const A=f>=T,P=h>=T,_=0,C=P?z:0,M=P?0:y,x=A?w:_,E=A?0:C,S=A?0:M,$=x,I=E,K=S;return e[0]=T,e[1]=$,e[2]=I,e[3]=K,e}function $w(e,t,n,o,a,s,r,i){Tv(al,t,n,o,a,s,r);const l=al[0],c=al[1],d=al[2],u=al[3],p=l,f=c,h=d,v=u,m=p-i,g=f,b=h,w=v;return e[0]=m,e[1]=g,e[2]=b,e[3]=w,e}function Iw(e,t,n,o,a,s,r,i,l,c,d){const u=t-a,p=n-s,f=o-r,h=u,v=p,m=f,g=i-a,b=l-s,w=c-r,z=g,y=b,T=w,A=$r((h*z+v*y+m*T)/(z*z+y*y+T*T),0,1),P=z*A,_=y*A,C=T*A,M=h-P,x=v-_,E=m-C,S=M,$=x,I=E;za(nc,S,$,I);const K=nc[0],F=nc[1],O=nc[2],G=Cn(S*S+$*$+I*I)-d,Y=K,j=F,Z=O;return e[0]=G,e[1]=Y,e[2]=j,e[3]=Z,e}function Dw(e,t,n,o,a,s){const r=t,i=n-$r(n,0,a),l=o,c=r,d=i,u=l;za(oc,c,d,u);const p=oc[0],f=oc[1],h=oc[2],v=Cn(c*c+d*d+u*u)-s,m=p,g=f,b=h;return e[0]=v,e[1]=m,e[2]=g,e[3]=b,e}function Bw(e,t,n,o,a,s,r,i,l,c,d,u){const p=i-a,f=l-s,h=c-r,v=p,m=f,g=h,b=v*v+m*m+g*g,w=d-u,z=b-w*w,y=1/b,T=t-a,A=n-s,P=o-r,_=T,C=A,M=P,x=_*v+C*m+M*g,E=x-b,S=_*b,$=C*b,I=M*b,K=v*x,F=m*x,O=g*x,G=S-K,Y=$-F,j=I-O,Z=G,ee=Y,ie=j,X=Z*Z+ee*ee+ie*ie,se=x*x*b,ye=E*E*b,fe=lf(w)*w*w*X;if(lf(E)*z*ye>fe){const Re=t-i,Pe=n-l,st=o-c;za(ac,Re,Pe,st);const ft=ac[0],Ze=ac[1],tt=ac[2],de=Cn(X+ye)*y-u,Ae=ft,qe=Ze,Qe=tt;return e[0]=de,e[1]=Ae,e[2]=qe,e[3]=Qe,e}if(lf(x)*z*se<fe){za(sc,_,C,M);const Re=sc[0],Pe=sc[1],st=sc[2],ft=Cn(X+se)*y-d,Ze=Re,tt=Pe,de=st;return e[0]=ft,e[1]=Ze,e[2]=tt,e[3]=de,e}const xe=Cn(b);za(rc,Z,ee,ie);const $e=rc[0],Ne=rc[1],et=rc[2],at=$e*(Cn(z)/xe),Ce=Ne*(Cn(z)/xe),L=et*(Cn(z)/xe),le=v*(w*y),pe=m*(w*y),_e=g*(w*y),Ue=at+le,Me=Ce+pe,ae=L+_e,ce=(Cn(X*z*y)+x*w)*y-d,he=Ue,Oe=Me,Ee=ae;return e[0]=ce,e[1]=he,e[2]=Oe,e[3]=Ee,e}function Fw(e,t,n,o,a,s,r,i){const l=t*a+n*s+o*r+i,c=a,d=s,u=r;return e[0]=l,e[1]=c,e[2]=d,e[3]=u,e}function Nw(e,t,n,o,a,s,r,i,l,c,d,u){const p=a,f=a,h=s,v=s,m=r+-l,g=r+l,b=i+-c,w=i+c,z=m-p,y=g-f,T=b-h,A=w-v,P=z/d,_=y/d,C=T/d,M=A/d,x=P,E=_,S=C,$=M,I=x*x,K=E*E,F=S*S,O=$*$,G=I,Y=K,j=F,Z=O,ee=1+G,ie=1+Y,X=1+j,se=1+Z,ye=Cn(ee),fe=Cn(ie),xe=Cn(X),$e=Cn(se),Ne=1/ye,et=1/fe,at=1/xe,Ce=1/$e,L=Ne,le=et,pe=at,_e=Ce,Ue=1+G,Me=1+G,ae=1+Y,ce=1+Y,he=Ue+j,Oe=Me+Z,Ee=ae+j,Re=ce+Z,Pe=1/he,st=1/Oe,ft=1/Ee,Ze=1/Re,tt=Pe,de=st,Ae=ft,qe=Ze,Qe=-t-p,it=t-f,ht=-o-h,It=o-v,U=Qe,W=it,V=ht,te=It,ge=x*n,rt=E*n,Dt=S*n,dt=$*n,Ut=U-ge,Jt=W-rt,zt=V-Dt,Ht=te-dt,pn=Ut,Rn=Jt,$n=zt,mn=Ht,An=pn*L,In=Rn*le,oo=$n*pe,Tt=mn*_e,_t=An,Mt=In,pt=oo,On=Tt,rn=Qt(_t,Mt),En=Qt(pt,On),en=Qt(rn,En),yn=Qt(-n,n-d),Lt=Qt(en,yn),Fo=-1*L,No=-x*L,Go=0*L,oa=Fo,aa=No,sa=Go,ao=1*le,Qn=-E*le,Dn=0*le,ra=ao,qn=Qn,Vo=Dn,yo=0*pe,so=-S*pe,ro=-1*pe,io=yo,Nn=so,bo=ro,Uo=0*_e,lo=-$*_e,Zn=1*_e,co=Uo,xo=lo,_o=Zn,Lo=_t>=Mt,jo=Lo?oa:ra,Ra=Lo?aa:qn,ia=Lo?sa:Vo,la=jo,Aa=Ra,ca=ia,uo=pt>=On,Oa=uo?io:co,da=uo?Nn:xo,Bt=uo?bo:_o,Ot=Oa,Gt=da,Et=Bt,Wo=rn>=En,Ea=Wo?la:Ot,ua=Wo?Aa:Gt,qa=Wo?ca:Et,es=Ea,wo=ua,Pa=qa,Jn=-n>=n-d,$a=0,ts=Jn?-1:1,Ia=0,Da=$a,So=ts,bn=Ia,Ho=en>=yn,Ba=Ho?es:Da,fo=Ho?wo:So,ns=Ho?Pa:bn,fa=Ba,zn=fo,Xo=ns;if(Lt<=0){const Un=Lt-u,ja=fa,Es=zn,qs=Xo;return e[0]=Un,e[1]=ja,e[2]=Es,e[3]=qs,e}if(en>=yn){const Un=rn>=En,ja=Un,Es=ja?_t:pt,qs=ja?Mt:On,Vi=Es,Ui=qs,_r=Un,Li=_r?x:S,ji=_r?E:$,Wi=Li,Hi=ji,wr=Un,Xi=wr?L:pe,Ki=wr?le:_e,Yi=Xi,Qi=Ki,Ps=en*(Vi>=Ui?Wi*Yi:Hi*Qi),$l=n+Ps,Il=Un,_u=Il?$n:pn,wu=Il?mn:Rn,Dl=Un,Su=Dl?S:x,ku=Dl?$:E,zu=Su*Ps,Tu=ku*Ps,Mu=_u-zu,Cu=wu-Tu,Ru=Mu,Au=Cu;if($l>=0&&$l<=d&&Qt(Ru,Au)<=0){const Ou=Lt-u,Eu=fa,qu=zn,Pu=Xo;return e[0]=Ou,e[1]=Eu,e[2]=qu,e[3]=Pu,e}}else{const Un=n<0?0:d,ja=x*Un,Es=E*Un,qs=S*Un,Vi=$*Un,Ui=U-ja,_r=W-Es,Li=V-qs,ji=te-Vi,Wi=Ui,Hi=_r,wr=Li,Xi=ji;if(Qt(Qt(Wi,Hi),Qt(wr,Xi))<=0){const Ki=Lt-u,Yi=fa,Qi=zn,Ps=Xo;return e[0]=Ki,e[1]=Yi,e[2]=Qi,e[3]=Ps,e}}const os=x*d,as=E*d,Fa=S*d,ho=$*d,ss=U-os,rs=W-as,po=V-Fa,ha=te-ho,Gn=ss,mo=rs,Na=po,pa=ha,Ga=Qt(U,W),is=Qt(V,te),R=Qt(Ga,0),Q=Qt(is,0),me=R,ve=Q,ke=Qt(Gn,mo),ze=Qt(Na,pa),je=Qt(ke,0),nt=Qt(ze,0),bt=je,ln=nt,Tn=n-d,xn=W>=U?me:-me,Vn=n,_n=te>=V?ve:-ve,ko=xn,ls=Vn,Va=_n,or=mo>=Gn?bt:-bt,ar=Tn,sr=pa>=Na?ln:-ln,cs=or,ds=ar,us=sr,rr=x,fs=x,hs=E,ps=E,ms=S,ir=$,lr=S,cr=$,dr=U,ur=U,fr=W,hr=W,pr=V,mr=te,vr=V,gr=te,fi=dr*rr,hi=ur*fs,pi=fr*hs,mi=hr*ps,vi=pr*ms,gi=mr*ir,yi=vr*lr,bi=gr*cr,xi=fi+vi,_i=hi+gi,tn=pi+yi,nn=mi+bi,on=xi+n,wt=_i+n,Ua=tn+n,vs=nn+n,gs=on*tt,ys=wt*de,bs=Ua*Ae,La=vs*qe,xs=$r(gs,0,d),_s=$r(ys,0,d),ws=$r(bs,0,d),Ss=$r(La,0,d),Ko=xs,ma=_s,ks=ws,zs=Ss,wi=rr*Ko,Ts=fs*ma,yr=hs*ks,br=ps*zs,Si=dr-wi,ki=ur-Ts,xr=fr-yr,zi=hr-br,Ms=Si,Cs=ki,Rs=xr,As=zi,Ti=ms*Ko,Mi=ir*ma,Ci=lr*ks,hd=cr*zs,pd=pr-Ti,md=mr-Mi,vd=vr-Ci,gd=gr-hd,Ri=pd,Ai=md,Oi=vd,Ei=gd,yd=Ko-n,bd=ma-n,xd=ks-n,_d=zs-n,qi=yd,Pi=bd,$i=xd,Ii=_d,wd=Ms*Ms,Sd=Cs*Cs,kd=Rs*Rs,zd=As*As,Td=Ri*Ri,Md=Ai*Ai,Cd=Oi*Oi,Rd=Ei*Ei,Ad=wd+Td,Od=Sd+Md,Ed=kd+Cd,qd=zd+Rd,Pd=qi*qi,$d=Pi*Pi,Id=$i*$i,Dd=Ii*Ii,Bd=Ad+Pd,Fd=Od+$d,Nd=Ed+Id,Gd=qd+Dd,Rl=Bd,Al=Fd,Ol=Nd,Vd=Gd,Ud=-Ms,Ld=-qi,jd=-Ri,Wd=-Cs,Hd=-Pi,Xd=Ai,Kd=Rs,Yd=-$i,Qd=-Oi,Zd=As,Jd=-Ii,eu=Ei,Os=ol(ol(Rl,Al),ol(Ol,Vd)),Di=Rl<=Os,Bi=Al<=Os,Fi=Ol<=Os,tu=Fi?Kd:Zd,nu=Fi?Yd:Jd,ou=Fi?Qd:eu,au=Bi?Wd:tu,su=Bi?Hd:nu,ru=Bi?Xd:ou,iu=Di?Ud:au,lu=Di?Ld:su,cu=Di?jd:ru,du=iu,uu=lu,fu=cu,El=ko*ko+ls*ls+Va*Va,ql=cs*cs+ds*ds+us*us,Pl=ol(El,ql),hu=ol(Pl,Os),Ni=Os<=Pl,Gi=El<=ql;za(ic,Ni?du:Gi?ko:cs,Ni?uu:Gi?ls:ds,Ni?fu:Gi?Va:us);const pu=ic[0],mu=ic[1],vu=ic[2],gu=Cn(hu)-u,yu=pu,bu=mu,xu=vu;return e[0]=gu,e[1]=yu,e[2]=bu,e[3]=xu,e}const Gw=Object.freeze(Object.defineProperty({__proto__:null,along:za,sdBoxGradient:Tv,sdCapsuleGradient:Iw,sdPlaneGradient:Fw,sdRoundBoxGradient:$w,sdRoundConeGradient:Bw,sdSphereGradient:Pw,sdTaperedBoxGradient:Nw,sdVerticalCapsuleGradient:Dw},Symbol.toStringTag,{value:"Module"})),{sin:Qr,cos:ud}=Math;function Vw(e,t,n,o,a,s,r,i,l,c){return e[0]=a,e[1]=s,e[2]=r,e}function Uw(e,t,n,o,a,s,r){return e[0]=a,e[1]=r,e[2]=-s,e}function Lw(e,t,n,o,a,s,r){return e[0]=-r,e[1]=s,e[2]=a,e}function jw(e,t,n,o,a,s,r){return e[0]=s,e[1]=-a,e[2]=r,e}function Ww(e,t,n,o,a,s,r,i){const l=Qr(i),c=ud(i),d=a,u=c*s+l*r,p=-l*s+c*r;return e[0]=d,e[1]=u,e[2]=p,e}function Hw(e,t,n,o,a,s,r,i){const l=Qr(i),c=ud(i),d=c*a-l*r,u=s,p=l*a+c*r;return e[0]=d,e[1]=u,e[2]=p,e}function Xw(e,t,n,o,a,s,r,i){const l=Qr(i),c=ud(i),d=c*a+l*s,u=-l*a+c*s,p=r;return e[0]=d,e[1]=u,e[2]=p,e}function Kw(e,t,n,o,a,s,r,i,l,c,d){const u=ud(d),p=i*((i*a+l*s+c*r)*(1-u)),f=l*((i*a+l*s+c*r)*(1-u)),h=c*((i*a+l*s+c*r)*(1-u)),v=l*r-c*s,m=c*a-i*r,g=i*s-l*a,b=v*Qr(d),w=m*Qr(d),z=g*Qr(d),y=p-b,T=f-w,A=h-z,P=a*u,_=s*u,C=r*u,M=y+P,x=T+_,E=A+C;return e[0]=M,e[1]=x,e[2]=E,e}function Yw(e,t,n,o,a,s,r,i){const l=a/i,c=s/i,d=r/i;return e[0]=l,e[1]=c,e[2]=d,e}function Qw(e,t,n,o,a,s,r,i,l,c,d,u,p,f,h,v,m,g,b,w,z,y,T){const A=i*a,P=l*a,_=c*a,C=u*s,M=p*s,x=f*s,E=A+C,S=P+M,$=_+x,I=v*r,K=m*r,F=g*r,O=E+I,G=S+K,Y=$+F;return e[0]=O,e[1]=G,e[2]=Y,e}function Zw(e,t,n,o,a,s,r){const i=t<0?-a:a,l=s,c=r;return e[0]=i,e[1]=l,e[2]=c,e}function Jw(e,t,n,o,a,s,r){const i=a,l=n<0?-s:s,c=r;return e[0]=i,e[1]=l,e[2]=c,e}function e4(e,t,n,o,a,s,r){const i=a,l=s,c=o<0?-r:r;return e[0]=i,e[1]=l,e[2]=c,e}function t4(e,t,n,o,a,s,r,i,l,c,d,u,p,f,h,v,m,g,b){const w=i*a+l*s+c*r,z=u*a+p*s+f*r,y=v*a+m*s+g*r;return e[0]=w,e[1]=z,e[2]=y,e}function n4(e,t){return 1}const o4=Object.freeze(Object.defineProperty({__proto__:null,op90RotateXAlong:Uw,op90RotateYAlong:Lw,op90RotateZAlong:jw,opAffineAlong:t4,opRotateEAlong:Kw,opRotateXAlong:Ww,opRotateYAlong:Hw,opRotateZAlong:Xw,opRoundWeight:n4,opScaleAlong:Yw,opSymmetryXAlong:Zw,opSymmetryYAlong:Jw,opSymmetryZAlong:e4,opTransformAlong:Qw,opTranslateAlong:Vw},Symbol.toStringTag,{value:"Module"})),Ar={...r_,...C_,...W_,...zw,...Fm,...qw,...Gw,...o4},a4=(e,{bounds:t=!0,cells:n=null}={})=>s4(e,{bounds:t,cells:n});function s4(e,{bounds:t=!0,colours:n=!1,cells:o=null,gradient:a=!1}){const s=r4(e),r=new Float64Array(3*vn),i=new Float64Array(9*vn);i.frames=new Int32Array(vn);const l=new Float64Array(3*vn),c=new Float64Array(vn),d=new Float64Array(5*vn),u=new Float64Array(4),p=e.texels,f=[0,e.length],h=(v,m,g,b=1/0)=>{r[0]=v,r[1]=m,r[2]=g,a&&(i.frames[0]=fd);let w=f;if(o){const y=Xb(o,v,m,g),[T,A]=Yb(o,y.record);if(!A)return Kb(o,y,v,m,g);w=o.subarray(4*o[7]+T,4*o[7]+T+A)}let z=0;for(let y=0;y<w.length;y+=2){const T=s.byTexel[w[y]];if(w[y+1]===0){T>=z&&(c[s[T].a]=id,z=s[T].past);continue}const A=s.byTexel[w[y+1]];for(z=Math.max(z,T);z<A;z++){const P=s[z],_=P.kind,C=P.a,M=P.b,x=P.k;if(_==="bound"){if(!t||P.first&&b===1/0)continue;const E=r[0]-p[x],S=r[1]-p[x+1],$=r[2]-p[x+2],I=Math.sqrt(E*E+S*S+$*$)-p[x+3]-P.c;P.first?I>=b&&(c[C]=I,l.fill(0,3*C,3*C+3),d[5*C+4]=0,z=P.past-1):I>=(P.sign>0?Math.min(c[C],b):-c[C])&&(z=P.past-1)}else if(_==="warp")a&&l4(P,p,r,i),P.call(u,r[3*M],r[3*M+1],r[3*M+2],p,x),r[3*C]=u[0],r[3*C+1]=u[1],r[3*C+2]=u[2];else if(_==="shape"){if(c[C]=a?c4(P,p,r,i,l):P.call(r[3*M],r[3*M+1],r[3*M+2],p,x)*p[P.scale],n){const E=4*P.c;for(let S=0;S<5;S++)d[5*C+S]=p[E+S]}}else if(_==="combine"){const E=c[C],S=c[M],$=p[4*P.texel+3];if(c[C]=P.fn(E,S,$),a&&d4(P,E,S,$,l),n){const I=P.share(E,S,$);for(let K=0;K<4;K++)d[5*C+K]=d[5*M+K]*(1-I)+d[5*C+K]*I;I<.5&&(d[5*C+4]=d[5*M+4])}}else a&&u4(P,p,c[C],l),c[C]=P.call(c[C],p,x)}}return c[0]};return h.colour=d.subarray(0,5),h.gradient=l.subarray(0,3),h}const cf=new Map;function lc(e,t){const n=`${e}|${t}`;if(!cf.has(n)){const o=Array.from({length:e},(s,r)=>`l${r}`),a=Array.from({length:t},(s,r)=>`t[k + ${r}]`);cf.set(n,new Function("fn",`return (${[...o,"t","k"].join(", ")}) => fn(${[...o,...a].join(", ")})`))}return cf.get(n)}const df=new Map;function r4(e){if(df.has(e.structure))return df.get(e.structure);const t=f4(e);for(const n of t){if(n.k=4*n.texel+4,n.kind==="bound")continue;const o=li(n.name)-(n.kind==="shape"?1:0);n.kind==="shape"&&(n.scale=n.k+o);const a={warp:4,shape:3,modify:1,combine:0}[n.kind];n.kind!=="combine"&&(n.call=lc(a,o)(n.fn)),n.along&&(n.along=lc(7,o)(n.along)),n.own&&(n.own=lc(4,o)(n.own)),n.weight&&(n.weight=lc(1,o)(n.weight))}return e.structure&&df.set(e.structure,t),t}const fd=-1,Jf=-2,i4=(e,t,n,o)=>e===fd?+(n===o):t[e+4*n+o],Nt=new Float64Array(4),cc=new Float64Array(9);function l4({name:e,along:t,a:n,b:o,k:a,call:s},r,i,l){const c=l.frames,d=c[o];if(e==="opAffine"&&d===fd)return void(c[n]=a);const u=i[3*o],p=i[3*o+1],f=i[3*o+2];for(let g=0;g<9;g++)cc[g]=d===Jf?l[9*o+g]:i4(d,r,g%3,Math.floor(g/3));c[n]=Jf,t||s(Nt,u,p,f,r,a);const h=Nt[0],v=Nt[1],m=Nt[2];for(let g=0;g<3;g++){const b=cc[3*g],w=cc[3*g+1],z=cc[3*g+2],y=9*n+3*g;t?(t(Nt,u,p,f,b,w,z,r,a),l[y]=Nt[0],l[y+1]=Nt[1],l[y+2]=Nt[2]):(s(Nt,u+kn*b,p+kn*w,f+kn*z,r,a),l[y]=(Nt[0]-h)/kn,l[y+1]=(Nt[1]-v)/kn,l[y+2]=(Nt[2]-m)/kn)}}function c4({own:e,call:t,a:n,b:o,k:a,scale:s},r,i,l,c){const d=i[3*o],u=i[3*o+1],p=i[3*o+2],f=r[s];let h;e?h=e(Nt,d,u,p,r,a)[0]:(h=t(d,u,p,r,a),Nt[1]=(t(d+kn,u,p,r,a)-h)/kn,Nt[2]=(t(d,u+kn,p,r,a)-h)/kn,Nt[3]=(t(d,u,p+kn,r,a)-h)/kn);const v=l.frames[o];for(let m=0;m<3;m++){const g=9*o+3*m;c[3*n+m]=v===Jf?f*(Nt[1]*l[g]+Nt[2]*l[g+1]+Nt[3]*l[g+2]):v===fd?f*Nt[1+m]:f*(Nt[1]*r[v+m]+Nt[2]*r[v+4+m]+Nt[3]*r[v+8+m])}return h*f}function d4({fn:e,weights:t,a:n,b:o},a,s,r,i){let l,c;if(t)t(Nt,a,s,r),l=Nt[0],c=Nt[1];else{const d=e(a,s,r);l=(e(a+kn,s,r)-d)/kn,c=(e(a,s+kn,r)-d)/kn}for(let d=0;d<3;d++)i[3*n+d]=l*i[3*n+d]+c*i[3*o+d]}function u4({call:e,weight:t,a:n,k:o},a,s,r){const i=t?t(s,a,o):(e(s+kn,a,o)-e(s,a,o))/kn;for(let l=0;l<3;l++)r[3*n+l]*=i}function f4({texels:e,length:t}){const n=[];n.byTexel=new Int32Array(t+1).fill(-1);for(let o=0;o<t;){if(n.byTexel[o]=n.length,e[4*o]===Za||e[4*o]===no||e[4*o]===Wn){const[u,p,f]=e.subarray(4*o+1,4*o+4),[h,v,m,g]=e.subarray(4*o+8,4*o+12);n.push({kind:"bound",texel:o,sign:e[4*o]===no?-1:1,a:u,c:f,args:Array.from(e.subarray(4*o+4,4*o+8)),past:o+Bn+p,index:h,lipschitz:v,soFar:m,union:g,first:e[4*o]===Wn}),o+=Bn;continue}const a=ld[e[4*o]],{kind:s}=Xe[a],[r,i,l]=e.subarray(4*o+1,4*o+4),c=Array.from(e.subarray(4*o+4,4*o+4+li(a))),d={kind:s,name:a,texel:o,fn:Ar[a],a:r,b:i,c:l,args:c};Object.assign(d,{along:Ar[`${a}Along`],own:Ar[`${a}Gradient`],weights:Ar[`${a}Weights`],weight:Ar[`${a}Weight`]}),s==="shape"&&(d.scale=c.pop()),s==="combine"&&Object.assign(d,{takesK:Xe[a].params.length>0,share:Ar[`${a}Share`]}),n.push(d),o+=1+ci(a)}n.byTexel[t]=n.length;for(const o of n)o.kind==="bound"&&([o.pastTexel,o.past]=[o.past,n.byTexel[o.past]]);return n}const kn=1e-6,Mv=[0,0,0,2],h4=16,p4=256,m4=2048,Ir=new Map,dc=new Map;let uf=null,v4=0;function G0(e,t){const n=S4(e);if(Ir.has(n))return Ir.get(n);const o=y4(e,n);return t&&o.then(t),e.length>m4?Cv(e):g4(e)}function g4(e){const{sdf:t,region:n}=x4(e),o=n&&w4(t,n.lo,n.hi,h4);return o?_4(o):Cv(e)}function y4(e,t){if(!dc.has(t)){uf??=b4();const n=++v4,o=Object.fromEntries(Object.entries(e).filter(([,a])=>typeof a!="function"));dc.set(t,new Promise(a=>uf.pending.set(n,a)).then(a=>(dc.delete(t),Ir.size>=p4&&Ir.delete(Ir.keys().next().value),Ir.set(t,a),a))),uf.postMessage({id:n,program:o})}return dc.get(t)}function b4(){const e=new Worker(new URL("/sdf-editor/assets/surface-box.worker-iwyBE5kA.js",import.meta.url),{type:"module"});return e.pending=new Map,e.onmessage=({data:{id:t,box:n}})=>{e.pending.get(t)?.(n),e.pending.delete(t)},e}function x4(e){const[t,n,o,a]=e.bound&&e.bound[3]<1e30?e.bound:Mv,s=a<1e-6?null:{lo:[t-a,n-a,o-a],hi:[t+a,n+a,o+a]};return{sdf:a4(e,{bounds:!1}),region:s}}const Cv=({bound:e})=>{const[t,n,o,a]=e&&e[3]<1e30?e:Mv;return{centre:[t,n,o],half:[a,a,a]}},_4=({lo:e,hi:t,points:n})=>({centre:e.map((o,a)=>(o+t[a])/2),half:e.map((o,a)=>(t[a]-o)/2),points:Float32Array.from(n)});function w4(e,t,n,o){const a=[],s=t.map((c,d)=>(n[d]-c)/o),r=.5*Math.hypot(...s),i=[1/0,1/0,1/0],l=[-1/0,-1/0,-1/0];for(let c=0;c<o;c++)for(let d=0;d<o;d++)for(let u=0;u<o;u++){const p=[t[0]+(c+.5)*s[0],t[1]+(d+.5)*s[1],t[2]+(u+.5)*s[2]];if(!(Math.abs(e(...p))>=r)){a.push(...p);for(let f=0;f<3;f++)i[f]=Math.min(i[f],p[f]-1.5*s[f]),l[f]=Math.max(l[f],p[f]+1.5*s[f])}}return i[0]<=l[0]?{lo:i,hi:l,points:a}:null}function S4(e){let t=2166136261;for(const n of new Uint32Array(e.texels.buffer,e.texels.byteOffset,e.texels.length))t=Math.imul(t^n,16777619);return`${e.structure}|${t>>>0}`}const Rv=.8;function mp(e,t,n,o=0){const a=r=>(e.setTarget(e.target.copyFromFloats(...r.centre)),e.radius=V0(e,r,n/(1-o),Rv*(1-o)),vp(e)),s=a(G0(di(t),r=>vp(e)===s&&a(r)))}function V0({alpha:e,beta:t,fov:n},{centre:o,half:a,points:s},r,i=Rv){const l=[Math.cos(e)*Math.sin(t),Math.cos(t),Math.sin(e)*Math.sin(t)],c=T4([l[2],0,-l[0]]),d=z4(l,c),u=i*Math.tan(n/2),p=u*r;let f=0;for(const h of k4(o,a,s)){const v=Math.max(Math.abs(ff(h,c))/p,Math.abs(ff(h,d))/u);f=Math.max(f,ff(h,l)+v)}return f}function*k4(e,t,n){if(n?.length)for(let o=0;o<n.length;o+=3)yield[n[o]-e[0],n[o+1]-e[1],n[o+2]-e[2]];else for(let o=0;o<8;o++)yield t.map((a,s)=>o&1<<s?a:-a)}const ff=(e,t)=>e[0]*t[0]+e[1]*t[1]+e[2]*t[2],z4=(e,t)=>[e[1]*t[2]-e[2]*t[1],e[2]*t[0]-e[0]*t[2],e[0]*t[1]-e[1]*t[0]],T4=e=>{const t=Math.hypot(...e)||1;return e.map(n=>n/t)},vp=e=>[e.alpha,e.beta,e.radius,...e.target.asArray()].join(),hf={x:[1,0,0],y:[0,1,0],z:[0,0,1]},M4={x:[0,Math.PI/2],y:[-Math.PI/2,.01],z:[-Math.PI/2,Math.PI/2]},gp=[32,32,36,255],pf=.8;function C4({engine:e,canvas:t,march:n}){const o=new tr(e,{virtual:!0}),a=new c0("preview",.8,1.1,5,ue.Zero(),o);a.minZ=.01;const s={mode:"shaded",axis:"z",offset:0};let r={centre:[0,0,0],half:[1,1,1]};const i=()=>[0,1,2].filter(x=>s.mode==="shaded"||hf[s.axis][x]===0),l=()=>Math.max(...i().map(x=>r.half[x])),c=()=>{const x=hf[s.axis];return[...x,x[0]*r.centre[0]+x[1]*r.centre[1]+x[2]*r.centre[2]+s.offset]},d=new ue(0,1,0),u=Hc({scene:o,camera:a,light:d,size:()=>({width:t.width,height:t.height}),own:!1,refines:!1,settings:()=>({...n(),occluded:!1,selected:0,debug:s.mode==="distance"?"slice":"none",slice:c()})}),p=t.getContext("2d");let f=!0,h=!1,v=null,m=0;function g(){const x=u.program();r=G0(x,$=>u.program()===x&&(r=$)),a.target.set(...r.centre);const E=e.scenes[0]?.activeCamera;s.mode==="distance"?[a.alpha,a.beta]=M4[s.axis]:E?.alpha!==void 0&&([a.alpha,a.beta]=[E.alpha,E.beta]);const S=t.width/t.height;s.mode==="distance"?a.radius=l()/(pf*Math.tan(a.fov/2)*Math.min(1,S)):a.radius=V0(a,r,S,pf),m=2}function b(x,E,S){const $=[E,S],I=[-1,-1];for(let G=0;G<S;G++)for(let Y=0;Y<E;Y++)x(G,Y)&&($[0]=Math.min($[0],Y),$[1]=Math.min($[1],G),I[0]=Math.max(I[0],Y+1),I[1]=Math.max(I[1],G+1));if(I[0]<0)return;const K=2*a.radius*Math.tan(a.fov/2)/S,F=a.getDirection(ue.Right()).scale(K*(($[0]+I[0]-E)/2)),O=a.getDirection(ue.Down()).scale(K*(($[1]+I[1]-S)/2));a.target.addInPlace(F).addInPlace(O),a.radius*=Math.max(I[0]-$[0],I[1]-$[1])/(pf*Math.min(E,S))}function w(){a.viewport.height=e.getRenderWidth()/e.getRenderHeight()/(t.width/t.height)}function z(){if(!f||h||!t.width||!t.height)return;if(w(),a.getDirection(ue.Backward()).add(a.getDirection(ue.Up()).scale(.7)).add(a.getDirection(ue.Right()).scale(.3)).normalizeToRef(d),u.drawing()==="preparing")return P();const x=u.marches();u.march(),u.marches()!==x&&(h=!0,u.pixels().then(_).finally(()=>h=!1))}const y=e.onBeginFrameObservable.add(z),T=e.scenes[0],A=T?.onDisposeObservable.add(()=>M());function P(){p.fillStyle=`rgb(${gp.slice(0,3).join()})`,p.fillRect(0,0,t.width,t.height),p.fillStyle="#bbb",p.font=`${Math.round(t.height/14)}px sans-serif`,p.textAlign="center",p.fillText("Preparing…",t.width/2,t.height/2)}function _({width:x,height:E,data:S}){if(!S||x!==t.width||E!==t.height)return;(v?.width!==x||v.height!==E)&&(v=p.createImageData(x,E));const $=2*a.radius*Math.tan(a.fov/2)/E,I=s.mode==="distance"?O4(l(),$):Av,K=v.data;for(let O=0;O<E;O++)for(let G=0;G<x;G++){const Y=4*((E-1-O)*x+G),j=4*(O*x+G);S[Y+1]>.5?I(S[Y],K,j):K.set(gp,j)}if(p.putImageData(v,0,0),!m)return;m--;const F=s.mode==="distance";b((O,G)=>{const Y=4*((E-1-O)*x+G);return S[Y+1]>.5&&(!F||S[Y]<=0)},x,E)}let C=!1;function M(){C||(C=!0,e.onBeginFrameObservable.remove(y),T?.onDisposeObservable.remove(A),u.dispose(),o.dispose())}return{view:s,raymarcher:u,setNode(x,{reframe:E=!1}={}){x&&(u.setTree(x),E&&g())},frame:g,reach:()=>1.2*r.half[hf[s.axis].indexOf(1)],orbit(x,E){a.alpha-=x,a.beta=Math.min(Math.PI-.01,Math.max(.01,a.beta-E))},zoom(x){a.radius*=x},setVisible(x){f=x},dispose:M}}function Av(e,t,n){t[n]=e%256,t[n+1]=Math.floor(e/256)%256,t[n+2]=Math.floor(e/65536),t[n+3]=255}const R4=[.9,.6,.3],A4=[.65,.85,1];function O4(e,t){const n=e/2;return(o,a,s)=>{const r=o/n,i=r>0?R4:A4,l=(1-Math.exp(-4*Math.abs(r)))*(.8+.2*Math.cos(4*Math.PI*r)),c=1-E4(.5*t,1.5*t,Math.abs(o));for(let d=0;d<3;d++)a[s+d]=255*(i[d]*l+(1-i[d]*l)*c);a[s+3]=255}}const E4=(e,t,n)=>{const o=Math.min(1,Math.max(0,(n-e)/(t-e)));return o*o*(3-2*o)},q4=20,Bs=2*q4,uc=2*Bs,P4=256,$4=3*Math.PI/4,I4=1.1,D4=.85,B4=.45,yp=300;function F4({engine:e,sdf:t,march:n}){const o=new tr(e,{virtual:!0}),a=new c0("icons",$4,I4,5,ue.Zero(),o);a.minZ=.01;const s=a.getDirection(ue.Backward()).add(new ue(0,.7,0)).normalize(),r=Hc({scene:o,camera:a,light:s,own:!1,size:()=>({width:uc,height:uc}),refines:!1,settings:()=>({...n(),max_steps:P4,samples:0,occluded:!1,selected:0,debug:"none",shading:"solid",grid:!1,rim:B4})}),i=document.createElement("canvas");i.width=i.height=Bs;const l=i.getContext("2d",{willReadFrequently:!0}),c=l.createImageData(Bs,Bs),d=new Uint8ClampedArray(4),u=new EventTarget,p=new Map,f=new Map,h=new Map;let v=[],m=null,g=0,b=!0;const w=S=>JSON.stringify(S.serialize(!0));function z(){b=!1,v=[],f.clear(),t.traverse($=>{const I=w($);f.set($.id,I),p.has(I)||v.push($.id)});const S=new Set(f.values());for(const $ of p.keys())S.has($)||p.delete($)}let y=null;function T(S){const $=t.findNodeById(S),I=f.get(S);if(!$||p.has(I))return null;if(y!==I&&r.setTree($),y=I,["none","preparing"].includes(r.drawing()))return v.unshift(S),null;const K=G0(r.program(),()=>{p.delete(I),v.push(S)});return a.target.set(...K.centre),a.radius=V0(a,K,1,D4),a.viewport.height=e.getRenderWidth()/e.getRenderHeight(),r.march(!0),r.pixels().then(({data:F})=>{if(!F)return;for(let G=0;G<Bs;G++)for(let Y=0;Y<Bs;Y++){const j=[0,0,0,0];for(const[ee,ie]of[[0,0],[0,1],[1,0],[1,1]]){const X=4*((uc-1-(2*G+ee))*uc+2*Y+ie);if(!(F[X+1]<=.5)){Av(F[X],d,0);for(let se=0;se<3;se++)j[se]+=d[se];j[3]++}}const Z=4*(G*Bs+Y);for(let ee=0;ee<3;ee++)c.data[Z+ee]=j[3]?j[ee]/j[3]:0;c.data[Z+3]=255*j[3]/4}l.putImageData(c,0,0);const O=i.toDataURL();p.set(I,O),h.set(S,O),u.dispatchEvent(new Event("icons"))})}const A=new Float32Array(16);function P(){const S=e.scenes[0]?.activeCamera?.getViewMatrix().m;S&&S.some(($,I)=>$!==A[I])&&(A.set(S),g=performance.now()+yp),!(m||performance.now()<g)&&(b&&z(),v.length&&(m=T(v.shift())?.finally(()=>m=null)??null))}const _=e.onBeginFrameObservable.add(P),C=t.onNeedsRedrawObservable.add(()=>{g=performance.now()+yp,b=!0}),M=e.scenes[0],x=M?.onDisposeObservable.add(()=>E());function E(){e.onBeginFrameObservable.remove(_),t.onNeedsRedrawObservable.remove(C),M?.onDisposeObservable.remove(x),r.dispose(),o.dispose()}return{iconFor(S){const $=p.get(f.get(S));return{url:$??h.get(S)??null,ready:!!$}},events:u,dispose:E}}const Ov={shape:{color:"#f2a65a"},combine:{color:"#6aa9ff"},warp:{color:"#b993f5"},modify:{color:"#5fd08f"}},Ev="/sdf-editor/op-icons/",mf=(e,t,n)=>`${Ev}${n?"small/":""}${e}${t>1?`@${t}x`:""}.png`,Kc=(e,t=!1)=>e?.startsWith("bjs")?{src:`${Ev}babylon.svg`}:{src:mf(e,1,t),srcset:`${mf(e,2,t)} 2x, ${mf(e,3,t)} 3x`};function ui(e,t){e.selection=t?[t]:[],e.selected_shape_id=t||0}function U0(e,t){if(t){if(e.selected_shape_id===t){e.selection=e.selection.filter(n=>n!==t),e.selected_shape_id=0;return}e.selection.includes(t)||(e.selection=[...e.selection,t]),e.selected_shape_id=t}}function N4(e,t){e.selection=[...new Set([...e.selection,...t])],e.selected_shape_id=t.at(-1)??e.selected_shape_id}function G4(e,t){const n=[];t.traverse(o=>o.parent&&n.push(o.id)),e.selection=n,n.includes(e.selected_shape_id)||(e.selected_shape_id=n.at(-1)??0)}function vf(e){ui(e,0)}function Dr(e,t){const n=new Set(e.selection);return[...n].map(a=>t.findNodeById(a)).filter(a=>a?.parent).filter(a=>{for(let s=a.parent;s;s=s.parent)if(n.has(s.id))return!1;return!0})}function V4(e,t){t&&!e.selection.includes(t)&&(e.selection=[t])}function U4(e,t,n){let o=null,a=[];const s=()=>Dr(t,n).map(c=>e.getMeshByName("node_"+c.id)).filter(Boolean);function r(){const c=s();return c.length<2?c[0]??null:(o??=Object.assign(yl.CreateBox("selection",{size:1},e),{isVisible:!1,isPickable:!1}),a.length||(o.rotationQuaternion=Yt.Identity(),o.scaling.setAll(1),o.position=c.reduce((d,u)=>d.addInPlace(u.getAbsolutePosition()),ue.Zero()).scaleInPlace(1/c.length),o.computeWorldMatrix(!0)),o)}function i(){if(!(a.length||r()!==o)){a=s();for(const c of a)c.setParent(o)}}function l(){for(const c of a)c.setParent(null);a=[]}return{handle:r,hold:i,release:l}}const L4={class:"outliner column no-wrap fit","data-outliner":""},j4={class:"outliner-head row items-center no-wrap"},W4=["aria-level","aria-selected","aria-expanded","data-id","onClick","onDblclick","onContextmenu","onDragstart","onDragover"],H4=["aria-label","onClick"],X4={key:1,class:"toggle"},K4=["src"],Y4={key:1,class:"mark"},Q4=["onBlur"],Z4={key:3,class:"name ellipsis"},J4={key:4,class:"badge"},eS=["aria-label","aria-pressed","onClick"],tS=["onPointerdown"],gf=14,nS="opTranslate",oS="opRotateY",aS="opScale",Is=24,bp=8,xp=48,sS={__name:"SceneOutliner",props:{root:{type:Object,required:!0}},setup(e){const t=[{kind:"viewport",label:"Show in viewport (H hides)",on:My,off:Ty},{kind:"render",label:"Show when Rendered",on:Rm,off:Cm}],n=e,o=qt("sdf_scene"),a=qt("state"),s=qt("doSelect"),r=qt("engine",null),i=re(null),l=qt("validateDrop"),c=qt("global_settings"),d=w0(),u=to(null),p=re(0),f=()=>p.value++;Te(o,U=>{u.value?.events.removeEventListener("icons",f),u.value?.dispose(),u.value=U&&r?.value&&!r.value.isDisposed?F4({engine:r.value,sdf:U,march:()=>c.value.display.raymarch}):null,u.value?.events.addEventListener("icons",f)},{immediate:!0,flush:"sync"}),At(()=>u.value?.dispose());const h=U=>p.value>=0&&u.value?.iconFor(U).url,v=U=>qr[U]?.kind??"shape",m=U=>/Smooth/.test(U)?"~":/Chamfer/.test(U)?"/":"",g=U=>Math.abs(U)>=100?U.toFixed(0):Number(U.toPrecision(2)).toString(),b=U=>{const[W]=qr[U.op]?.args?.[0]??[];return v(U.op)==="combine"&&typeof U.args?.[W]=="number"?`${W} ${g(U.args[W])}`:""},w=U=>{const W=U.material;return v(U.op)!=="shape"||typeof W?.r!="number"?"":`rgb(${[W.r,W.g,W.b].map(V=>Math.round(V*255)).join(",")})`},z=(U,W)=>Math.abs(U-W)<1e-5,y=(U,W)=>Array.isArray(U)?U.every((V,te)=>z(V,W[te])):z(U,W);function T(U){if(U.op==="opTransform"){const te=U.args.transform,ge=[0,4,8].map(dt=>[te[dt],te[dt+1],te[dt+2]]),rt=ge.map(dt=>Math.hypot(...dt)),Dt=ge.some((dt,Ut)=>dt.some((Jt,zt)=>!z(Jt/rt[Ut],Ut===zt?1:0)));return[[12,13,14].some(dt=>!z(te[dt],0))&&nS,Dt&&oS,rt.some(dt=>!z(dt,1))&&aS].filter(Boolean)}const W=qr[U.op]?.defaults??{};return/^op(Translate|Rotate[XYZE]|Scale)$/.test(U.op)&&Object.entries(W).every(([te,ge])=>y(U.args[te],ge))?[]:[U.op]}const A=U=>{const W=new Map;for(const V of U.modifiers)for(const te of T(V))(W.get(te)??W.set(te,{icon:te,kind:v(V.op),titles:[]}).get(te)).titles.push(qr[V.op]?.title??V.op);return[...W.values()].map(V=>({...V,titles:V.titles.join(", ")}))},P=U=>U?U.name||qr[U.op]?.title||U.def?.title||U.op:"",_=U=>!!U&&l(U.id),C=Gs(new Set),M=D(()=>{const U=[],W=(V,te,ge)=>{if(U.push({node:V,depth:te,ancestors:ge,kind:v(V.op),mark:m(V.op),badge:b(V),swatch:w(V),modifiers:A(V)}),!C.has(V.id))for(const rt of V.children)W(rt,te+1,[...ge,V.id])};return W(n.root,0,[]),U}),x=re(0),E=re(0);let S;Fn(()=>(S=new ResizeObserver(()=>E.value=j.value?.clientHeight??0)).observe(j.value)),At(()=>S?.disconnect());const $=D(()=>{const U=Math.max(0,Math.floor(x.value/Is)-bp)&-2,W=Math.min(M.value.length,Math.ceil((x.value+E.value)/Is)+bp);return{first:U,rows:M.value.slice(U,W)}}),I=D(()=>a.value.selected_shape_id),K=D(()=>new Set(a.value.selection));Te(I,U=>{const W=M.value.findIndex(te=>te.node.id===U)*Is,V=j.value;W<0||!V||(W<V.scrollTop?V.scrollTop=W:W+Is>V.scrollTop+V.clientHeight&&(V.scrollTop=W+Is-V.clientHeight))});const F=()=>M.value.find(U=>U.node.id===I.value)?.node??n.root,O=re(null),G=re(null);function Y({target:U,detail:{id:W,x:V,y:te}}){const ge=W&&o.value.findNodeById(W)||n.root;s(ge);const rt=U.getBoundingClientRect();gn(()=>G.value?.show({clientX:rt.left+V,clientY:rt.top+te,target:U}))}Fn(()=>addEventListener("node-menu",Y)),At(()=>removeEventListener("node-menu",Y));const j=re(null),Z=()=>j.value?.focus(),ee=(U,W={})=>{W.ctrlKey||W.metaKey?U0(a.value,U.id):W.shiftKey?N4(a.value,ie(U)):(ui(a.value,U.id),s(U)),j.value?.focus()},ie=U=>{const W=M.value.map(rt=>rt.node.id),V=W.indexOf(U.id),te=W.indexOf(I.value);if(te<0)return[U.id];const ge=W.slice(Math.min(te,V),Math.max(te,V)+1);return te>V?ge.reverse():ge},X=U=>K.value.has(U.id)?a.value.selected_shape_id=U.id:ee(U),se=U=>C.has(U.id)?C.delete(U.id):C.add(U.id),ye=()=>{const U=O.value??F();return _(U)?U:U.parent??n.root},fe=()=>{C.delete(ye().id),O.value=null,a.value.add=(a.value.add??0)+1};function xe(U){if(!U?.parent)return;const W=o.value.duplicateNode(U.id,!0);W&&ee(W)}function $e(U){if(!U?.parent)return;const W=U.parent.children,V=W.indexOf(U),te=W[V+1]??W[V-1]??U.parent;o.value.removeNodeById(U.id),ee(te)}const Ne=re(null);let et=null;const at=U=>et=U,Ce=()=>{et?.(),et=null},L=re(""),le=U=>(L.value=U?P(U):"",Ne.value=U?.id??null),pe=U=>{U&&document.activeElement!==U&&(U.focus(),U.select())};function _e(U,W){if(Ne.value!==U.id)return;Ne.value=null;const V=W.target.value.trim();V&&V!==P(U)&&(U.name=V),Z()}const Ue=()=>a.value.group=(a.value.group??0)+1;function Me(U){if(U.key.toLowerCase()==="g"&&(U.ctrlKey||U.metaKey))return U.preventDefault(),Ue();const W=F(),V=M.value.findIndex(dt=>dt.node===W),te=dt=>M.value[V+dt]&&ee(M.value[V+dt].node),ge=U.key,Dt={ArrowDown:()=>te(1),ArrowUp:()=>te(-1),ArrowRight:()=>W.children.length&&C.has(W.id)?se(W):te(1),ArrowLeft:()=>W.children.length&&!C.has(W.id)?se(W):W.parent&&ee(W.parent),F2:()=>le(W),Delete:()=>$e(W),x:()=>!U.shiftKey&&$e(W),D:()=>U.shiftKey&&xe(W),A:()=>U.shiftKey&&(O.value=null,fe())}[ge.length===1&&U.shiftKey?ge.toUpperCase():ge];!Dt||U.ctrlKey||U.metaKey||U.altKey||(U.preventDefault(),Dt())}const ae=re(null),ce=re(null),he=(U,W)=>{for(let V=U;V;V=V.parent)if(V===W)return!0;return!1};function Oe(U,W){ae.value=W,U.dataTransfer.effectAllowed="move",U.dataTransfer.setData("text/plain",String(W.id))}function Ee(U,W,V){const te=(W-U.top)/U.height,ge=_(V.node);return ge&&te>.25&&te<.75?"into":V.node.parent?te<.5?"before":"after":ge?"into":null}function Re(U,W,V){const te=ae.value,ge=te&&Ee(W,V,U),rt=ge==="into"?U.node:U.node.parent;return!ge||!te.parent||he(U.node,te)||!_(rt)?!!(ce.value=null):(ce.value={id:U.node.id,place:ge,node:U.node},!0)}function Pe(U,W){Re(W,U.currentTarget.getBoundingClientRect(),U.clientY)&&U.preventDefault()}function st(U){U.preventDefault(),de()}const ft=matchMedia("(pointer: coarse)").matches;function Ze(U,W){const V=document.elementFromPoint(U,W)?.closest("[role=treeitem]"),te=V&&M.value.find(ge=>ge.node.id===Number(V.dataset.id));te?Re(te,V.getBoundingClientRect(),W):ce.value=null}function tt(U,W){U.preventDefault();const V=U.currentTarget;V.setPointerCapture(U.pointerId),ae.value=W.node;let te=U.clientX,ge=U.clientY,rt=0;const Dt=zt=>{[te,ge]=[zt.clientX,zt.clientY],Ze(te,ge)},dt=()=>{const zt=j.value.getBoundingClientRect(),Ht=Math.min(0,ge-zt.top-xp)||Math.max(0,ge-zt.bottom+xp);Ht&&(j.value.scrollTop+=Ht*.25,Ze(te,ge)),rt=requestAnimationFrame(dt)},Ut=zt=>{cancelAnimationFrame(rt);for(const Ht of["pointermove","pointerup","pointercancel"])V.removeEventListener(Ht,Jt[Ht]);zt.type==="pointerup"?de():ae.value=ce.value=null},Jt={pointermove:Dt,pointerup:Ut,pointercancel:Ut};for(const[zt,Ht]of Object.entries(Jt))V.addEventListener(zt,Ht);rt=requestAnimationFrame(dt)}function de(){const U=ae.value,W=ce.value;if(ae.value=ce.value=null,!U||!W)return;const V=W.place==="into"?W.node:W.node.parent;let te=W.place==="into"?V.children.length:V.children.indexOf(W.node)+(W.place==="after"?1:0);U.parent===V&&V.children.indexOf(U)<te&&te--,C.delete(V.id),o.value.moveNode(U.id,V.id,te),ee(U)}const Ae=(U,W)=>{const V=U?.parent?.children??[],te=V.indexOf(U)+W;return V.includes(U)&&te>=0&&te<V.length};function qe(U,W){Ae(U,W)&&(o.value.moveNode(U.id,U.parent.id,U.parent.children.indexOf(U)+W),ee(U))}const Qe=U=>_(U?.parent?.parent);function it(U){if(!Qe(U))return;const W=U.parent,V=W.parent;o.value.moveNode(U.id,V.id,V.children.indexOf(W)+1),ee(U)}const ht=[{label:"Scene JSON at node",text:U=>JSON.stringify(U.serialize(!0),null,"  ")},{label:"Shadertoy (GLSL)",text:U=>Zh(U,"shadertoy",r?.value)},{label:"compute.toys (WGSL)",text:U=>Zh(U,"computetoys",r?.value)}];function It(U){try{_0(U.text(O.value??F())).then(()=>d.notify({message:`Copied ${U.label}`}),()=>{})}catch(W){d.notify({type:"negative",message:`Cannot export: ${W.message}`})}}return(U,W)=>(N(),ne("div",L4,[B("div",j4,[W[19]||(W[19]=B("span",{class:"col text-caption"},"Scene",-1)),k(Fe,{flat:"",dense:"",round:"",size:"sm",icon:"mdi-plus","aria-label":"Add",onClick:fe},{default:q(()=>[k(We,null,{default:q(()=>[J("Add to "+be(P(ye()))+" (Shift A)",1)]),_:1})]),_:1})]),B("div",{ref_key:"list",ref:j,class:"outliner-rows col",role:"tree","aria-label":"Scene",tabindex:"0",onKeydown:Me,onScroll:W[7]||(W[7]=V=>x.value=j.value.scrollTop)},[B("div",{style:un({height:`${M.value.length*Is}px`})},[B("div",{style:un({transform:`translateY(${$.value.first*Is}px)`})},[(N(!0),ne(Ve,null,Je($.value.rows,V=>(N(),ne("div",{key:V.node.id,role:"treeitem",class:vt(["row-item",{selected:K.value.has(V.node.id),active:V.node.id===I.value,dragging:ae.value===V.node,[`drop-${ce.value?.place}`]:ce.value?.id===V.node.id}]),"aria-level":V.depth+1,"aria-selected":K.value.has(V.node.id),"aria-expanded":V.node.children.length?!C.has(V.node.id):void 0,"data-id":V.node.id,style:un({paddingLeft:`${V.depth*gf+2}px`,"--drop-indent":`${V.depth*gf+20}px`}),draggable:"true",onClick:te=>ee(V.node,te),onDblclick:te=>le(V.node),onContextmenu:te=>X(V.node),onDragstart:te=>Oe(te,V.node),onDragover:te=>Pe(te,V),onDragend:W[5]||(W[5]=te=>ce.value=null),onDrop:W[6]||(W[6]=te=>st(te))},[(N(!0),ne(Ve,null,Je(V.ancestors,(te,ge)=>(N(),ne("span",{key:ge,class:vt(["guide",{tinted:te===I.value}]),style:un({left:`${ge*gf+10}px`})},null,6))),128)),V.node.children.length?(N(),ne("button",{key:0,type:"button",class:"toggle","aria-label":C.has(V.node.id)?"Open":"Close",onClick:Sn(te=>se(V.node),["stop"])},[k(Hn,{name:"mdi-menu-right",class:vt({open:!C.has(V.node.id)})},null,8,["class"])],8,H4)):(N(),ne("span",X4)),B("span",{class:"type",style:un({color:H(Ov)[V.kind]?.color})},[h(V.node.id)?(N(),ne("img",{key:0,class:"thumb",src:h(V.node.id),alt:""},null,8,K4)):Ie("",!0),B("img",Jr({class:"op",ref_for:!0},H(Kc)(V.node.op,!0),{alt:"",draggable:"false"}),null,16),V.mark?(N(),ne("span",Y4,be(V.mark),1)):Ie("",!0)],4),Ne.value===V.node.id?He((N(),ne("input",{key:2,ref_for:!0,ref:pe,class:"rename","onUpdate:modelValue":W[0]||(W[0]=te=>L.value=te),"aria-label":"Name",onClick:W[1]||(W[1]=Sn(()=>{},["stop"])),onKeydown:[W[2]||(W[2]=Ls(Sn(te=>te.target.blur(),["stop"]),["enter"])),W[3]||(W[3]=Ls(Sn(te=>Ne.value=null,["stop"]),["esc"]))],onBlur:te=>_e(V.node,te)},null,40,Q4)),[[dg,L.value]]):(N(),ne("span",Z4,be(P(V.node)),1)),(N(!0),ne(Ve,null,Je(V.modifiers,te=>(N(),ne("span",{key:te.icon,class:"modifier"},[B("img",Jr({class:"op",ref_for:!0},H(Kc)(te.icon,!0),{alt:"",draggable:"false"}),null,16),k(We,null,{default:q(()=>[J(be(te.titles),1)]),_:2},1024)]))),128)),W[20]||(W[20]=B("span",{class:"col"},null,-1)),V.badge?(N(),ne("span",J4,be(V.badge),1)):Ie("",!0),V.swatch?(N(),ne("span",{key:5,class:"swatch",style:un({background:V.swatch})},null,4)):Ie("",!0),V.node.parent?(N(),ne(Ve,{key:6},Je(t,te=>B("button",{key:te.kind,type:"button",class:vt(["visibility",{off:V.node.hidden?.[te.kind]}]),"aria-label":te.label,"aria-pressed":!V.node.hidden?.[te.kind],onClick:Sn(ge=>V.node.setHidden(te.kind,!V.node.hidden?.[te.kind]),["stop"])},[(N(),Se(Bo(V.node.hidden?.[te.kind]?te.off:te.on),{size:13})),k(We,null,{default:q(()=>[J(be(te.label),1)]),_:2},1024)],10,eS)),64)):Ie("",!0),H(ft)&&V.node.parent?(N(),ne("span",{key:7,class:"grip","aria-label":"Drag to move",onPointerdown:te=>tt(te,V),onClick:W[4]||(W[4]=Sn(()=>{},["stop"]))},[k(Hn,{name:"mdi-drag-horizontal-variant"})],40,tS)):Ie("",!0)],46,W4))),128))],4)],4)],544),k(Ca,{ref_key:"nodeMenu",ref:G,"context-menu":"","touch-position":"",target:U.$refs.list,onBeforeShow:W[16]||(W[16]=V=>O.value=F()),onHide:W[17]||(W[17]=V=>Ce())},{default:q(()=>[k(ni,{dense:"",style:{"min-width":"220px"}},{default:q(()=>[He((N(),Se(St,{clickable:"",disable:!_(O.value),onClick:fe},{default:q(()=>[k(De,null,{default:q(()=>W[21]||(W[21]=[J("Add")])),_:1}),k(De,{side:""},{default:q(()=>W[22]||(W[22]=[J("Shift A")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",disable:!O.value?.parent,onClick:W[8]||(W[8]=V=>H(a).modify=(H(a).modify??0)+1)},{default:q(()=>[k(De,null,{default:q(()=>W[23]||(W[23]=[J("Add Modifier…")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",disable:!O.value?.parent,onClick:Ue},{default:q(()=>[k(De,null,{default:q(()=>W[24]||(W[24]=[J("Group…")])),_:1}),k(De,{side:""},{default:q(()=>W[25]||(W[25]=[J("Ctrl G")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",disable:!O.value?.parent,onClick:W[9]||(W[9]=V=>xe(O.value))},{default:q(()=>[k(De,null,{default:q(()=>W[26]||(W[26]=[J("Duplicate")])),_:1}),k(De,{side:""},{default:q(()=>W[27]||(W[27]=[J("Shift D")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",onClick:W[10]||(W[10]=V=>at(()=>le(O.value)))},{default:q(()=>[k(De,null,{default:q(()=>W[28]||(W[28]=[J("Rename")])),_:1}),k(De,{side:""},{default:q(()=>W[29]||(W[29]=[J("F2")])),_:1})]),_:1})),[[ct]]),He((N(),Se(St,{clickable:"",disable:!O.value?.parent,onClick:W[11]||(W[11]=V=>$e(O.value))},{default:q(()=>[k(De,null,{default:q(()=>W[30]||(W[30]=[J("Delete")])),_:1}),k(De,{side:""},{default:q(()=>W[31]||(W[31]=[J("X")])),_:1})]),_:1},8,["disable"])),[[ct]]),k(Ma),He((N(),Se(St,{clickable:"",disable:!Ae(O.value,-1),onClick:W[12]||(W[12]=V=>qe(O.value,-1))},{default:q(()=>[k(De,null,{default:q(()=>W[32]||(W[32]=[J("Move Up")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",disable:!Ae(O.value,1),onClick:W[13]||(W[13]=V=>qe(O.value,1))},{default:q(()=>[k(De,null,{default:q(()=>W[33]||(W[33]=[J("Move Down")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",disable:!Qe(O.value),onClick:W[14]||(W[14]=V=>it(O.value))},{default:q(()=>[k(De,null,{default:q(()=>[J("Move Out of "+be(P(O.value?.parent)),1)]),_:1})]),_:1},8,["disable"])),[[ct]]),k(Ma),He((N(),Se(St,{clickable:"",onClick:W[15]||(W[15]=V=>i.value=O.value)},{default:q(()=>[k(De,null,{default:q(()=>W[34]||(W[34]=[J("Export code…")])),_:1})]),_:1})),[[ct]]),k(St,{clickable:""},{default:q(()=>[k(De,null,{default:q(()=>W[35]||(W[35]=[J("Copy as")])),_:1}),k(De,{side:""},{default:q(()=>[k(Hn,{name:"mdi-chevron-right"})]),_:1}),k(Ca,{anchor:"top end",self:"top start"},{default:q(()=>[k(ni,{dense:""},{default:q(()=>[(N(),ne(Ve,null,Je(ht,V=>He(k(St,{key:V.label,clickable:"",onClick:te=>It(V)},{default:q(()=>[k(De,null,{default:q(()=>[J(be(V.label),1)]),_:2},1024)]),_:2},1032,["onClick"]),[[ct]])),64))]),_:1})]),_:1})]),_:1})]),_:1})]),_:1},8,["target"]),k(vv,{node:i.value,onClose:W[18]||(W[18]=V=>i.value=null)},null,8,["node"])]))}},rS=xt(sS,[["__scopeId","data-v-cea26d60"]]);function Po(e,t,n){return n<=t?t:Math.min(n,Math.max(t,e))}const _p="q-slider__marker-labels",iS=e=>({value:e}),lS=({marker:e})=>oe("div",{key:e.value,style:e.style,class:e.classes},e.label),qv=[34,37,40,33,39,38],cS={...Kn,...Cl,min:{type:Number,default:0},max:{type:Number,default:100},innerMin:Number,innerMax:Number,step:{type:Number,default:1,validator:e=>e>=0},snap:Boolean,vertical:Boolean,reverse:Boolean,color:String,markerLabelsClass:String,label:Boolean,labelColor:String,labelTextColor:String,labelAlways:Boolean,switchLabelSide:Boolean,markers:[Boolean,Number],markerLabels:[Boolean,Array,Object,Function],switchMarkerLabelsSide:Boolean,trackImg:String,trackColor:String,innerTrackImg:String,innerTrackColor:String,selectionColor:String,selectionImg:String,thumbSize:{type:String,default:"20px"},trackSize:{type:String,default:"4px"},disable:Boolean,readonly:Boolean,dense:Boolean,tabindex:[String,Number],thumbColor:String,thumbPath:{type:String,default:"M 4, 10 a 6,6 0 1,0 12,0 a 6,6 0 1,0 -12,0"}},dS=["pan","update:modelValue","change"];function uS({updateValue:e,updatePosition:t,getDragging:n,formAttrs:o}){const{props:a,emit:s,slots:r,proxy:{$q:i}}=yt(),l=Yn(a,i),c=sd(o),d=re(!1),u=re(!1),p=re(!1),f=re(!1),h=D(()=>a.vertical===!0?"--v":"--h"),v=D(()=>"-"+(a.switchLabelSide===!0?"switched":"standard")),m=D(()=>a.vertical===!0?a.reverse===!0:a.reverse!==(i.lang.rtl===!0)),g=D(()=>isNaN(a.innerMin)===!0||a.innerMin<a.min?a.min:a.innerMin),b=D(()=>isNaN(a.innerMax)===!0||a.innerMax>a.max?a.max:a.innerMax),w=D(()=>a.disable!==!0&&a.readonly!==!0&&g.value<b.value),z=D(()=>{if(a.step===0)return Ae=>Ae;const de=(String(a.step).trim().split(".")[1]||"").length;return Ae=>parseFloat(Ae.toFixed(de))}),y=D(()=>a.step===0?1:a.step),T=D(()=>w.value===!0?a.tabindex||0:-1),A=D(()=>a.max-a.min),P=D(()=>b.value-g.value),_=D(()=>$e(g.value)),C=D(()=>$e(b.value)),M=D(()=>a.vertical===!0?m.value===!0?"bottom":"top":m.value===!0?"right":"left"),x=D(()=>a.vertical===!0?"height":"width"),E=D(()=>a.vertical===!0?"width":"height"),S=D(()=>a.vertical===!0?"vertical":"horizontal"),$=D(()=>{const de={role:"slider","aria-valuemin":g.value,"aria-valuemax":b.value,"aria-orientation":S.value,"data-step":a.step};return a.disable===!0?de["aria-disabled"]="true":a.readonly===!0&&(de["aria-readonly"]="true"),de}),I=D(()=>`q-slider q-slider${h.value} q-slider--${d.value===!0?"":"in"}active inline no-wrap `+(a.vertical===!0?"row":"column")+(a.disable===!0?" disabled":" q-slider--enabled"+(w.value===!0?" q-slider--editable":""))+(p.value==="both"?" q-slider--focus":"")+(a.label||a.labelAlways===!0?" q-slider--label":"")+(a.labelAlways===!0?" q-slider--label-always":"")+(l.value===!0?" q-slider--dark":"")+(a.dense===!0?" q-slider--dense q-slider--dense"+h.value:""));function K(de){const Ae="q-slider__"+de;return`${Ae} ${Ae}${h.value} ${Ae}${h.value}${v.value}`}function F(de){const Ae="q-slider__"+de;return`${Ae} ${Ae}${h.value}`}const O=D(()=>{const de=a.selectionColor||a.color;return"q-slider__selection absolute"+(de!==void 0?` text-${de}`:"")}),G=D(()=>F("markers")+" absolute overflow-hidden"),Y=D(()=>F("track-container")),j=D(()=>K("pin")),Z=D(()=>K("label")),ee=D(()=>K("text-container")),ie=D(()=>K("marker-labels-container")+(a.markerLabelsClass!==void 0?` ${a.markerLabelsClass}`:"")),X=D(()=>"q-slider__track relative-position no-outline"+(a.trackColor!==void 0?` bg-${a.trackColor}`:"")),se=D(()=>{const de={[E.value]:a.trackSize};return a.trackImg!==void 0&&(de.backgroundImage=`url(${a.trackImg}) !important`),de}),ye=D(()=>"q-slider__inner absolute"+(a.innerTrackColor!==void 0?` bg-${a.innerTrackColor}`:"")),fe=D(()=>{const de=C.value-_.value,Ae={[M.value]:`${100*_.value}%`,[x.value]:de===0?"2px":`${100*de}%`};return a.innerTrackImg!==void 0&&(Ae.backgroundImage=`url(${a.innerTrackImg}) !important`),Ae});function xe(de){const{min:Ae,max:qe,step:Qe}=a;let it=Ae+de*(qe-Ae);if(Qe>0){const ht=(it-g.value)%Qe;it+=(Math.abs(ht)>=Qe/2?(ht<0?-1:1)*Qe:0)-ht}return it=z.value(it),Po(it,g.value,b.value)}function $e(de){return A.value===0?0:(de-a.min)/A.value}function Ne(de,Ae){const qe=Js(de),Qe=a.vertical===!0?Po((qe.top-Ae.top)/Ae.height,0,1):Po((qe.left-Ae.left)/Ae.width,0,1);return Po(m.value===!0?1-Qe:Qe,_.value,C.value)}const et=D(()=>ug(a.markers)===!0?a.markers:y.value),at=D(()=>{const de=[],Ae=et.value,qe=a.max;let Qe=a.min;do de.push(Qe),Qe+=Ae;while(Qe<qe);return de.push(qe),de}),Ce=D(()=>{const de=` ${_p}${h.value}-`;return _p+`${de}${a.switchMarkerLabelsSide===!0?"switched":"standard"}${de}${m.value===!0?"rtl":"ltr"}`}),L=D(()=>a.markerLabels===!1?null:_e(a.markerLabels).map((de,Ae)=>({index:Ae,value:de.value,label:de.label||de.value,classes:Ce.value+(de.classes!==void 0?" "+de.classes:""),style:{...Ue(de.value),...de.style||{}}}))),le=D(()=>({markerList:L.value,markerMap:Me.value,classes:Ce.value,getStyle:Ue})),pe=D(()=>{const de=P.value===0?"2px":100*et.value/P.value;return{...fe.value,backgroundSize:a.vertical===!0?`2px ${de}%`:`${de}% 2px`}});function _e(de){if(de===!1)return null;if(de===!0)return at.value.map(iS);if(typeof de=="function")return at.value.map(qe=>{const Qe=de(qe);return vc(Qe)===!0?{...Qe,value:qe}:{value:qe,label:Qe}});const Ae=({value:qe})=>qe>=a.min&&qe<=a.max;return Array.isArray(de)===!0?de.map(qe=>vc(qe)===!0?qe:{value:qe}).filter(Ae):Object.keys(de).map(qe=>{const Qe=de[qe],it=Number(qe);return vc(Qe)===!0?{...Qe,value:it}:{value:it,label:Qe}}).filter(Ae)}function Ue(de){return{[M.value]:`${100*(de-a.min)/A.value}%`}}const Me=D(()=>{if(a.markerLabels===!1)return null;const de={};return L.value.forEach(Ae=>{de[Ae.value]=Ae}),de});function ae(){if(r["marker-label-group"]!==void 0)return r["marker-label-group"](le.value);const de=r["marker-label"]||lS;return L.value.map(Ae=>de({marker:Ae,...le.value}))}const ce=D(()=>[[Gc,he,void 0,{[S.value]:!0,prevent:!0,stop:!0,mouse:!0,mouseAllDir:!0}]]);function he(de){de.isFinal===!0?(f.value!==void 0&&(t(de.evt),de.touch===!0&&e(!0),f.value=void 0,s("pan","end")),d.value=!1,p.value=!1):de.isFirst===!0?(f.value=n(de.evt),t(de.evt),e(),d.value=!0,s("pan","start")):(t(de.evt),e())}function Oe(){p.value=!1}function Ee(de){t(de,n(de)),e(),u.value=!0,d.value=!0,document.addEventListener("mouseup",Re,!0)}function Re(){u.value=!1,d.value=!1,e(!0),Oe(),document.removeEventListener("mouseup",Re,!0)}function Pe(de){t(de,n(de)),e(!0)}function st(de){qv.includes(de.keyCode)&&e(!0)}function ft(de){if(a.vertical===!0)return null;const Ae=i.lang.rtl!==a.reverse?1-de:de;return{transform:`translateX(calc(${2*Ae-1} * ${a.thumbSize} / 2 + ${50-100*Ae}%))`}}function Ze(de){const Ae=D(()=>u.value===!1&&(p.value===de.focusValue||p.value==="both")?" q-slider--focus":""),qe=D(()=>`q-slider__thumb q-slider__thumb${h.value} q-slider__thumb${h.value}-${m.value===!0?"rtl":"ltr"} absolute non-selectable`+Ae.value+(de.thumbColor.value!==void 0?` text-${de.thumbColor.value}`:"")),Qe=D(()=>({width:a.thumbSize,height:a.thumbSize,[M.value]:`${100*de.ratio.value}%`,zIndex:p.value===de.focusValue?2:void 0})),it=D(()=>de.labelColor.value!==void 0?` text-${de.labelColor.value}`:""),ht=D(()=>ft(de.ratio.value)),It=D(()=>"q-slider__text"+(de.labelTextColor.value!==void 0?` text-${de.labelTextColor.value}`:""));return()=>{const U=[oe("svg",{class:"q-slider__thumb-shape absolute-full",viewBox:"0 0 20 20","aria-hidden":"true"},[oe("path",{d:a.thumbPath})]),oe("div",{class:"q-slider__focus-ring fit"})];return(a.label===!0||a.labelAlways===!0)&&(U.push(oe("div",{class:j.value+" absolute fit no-pointer-events"+it.value},[oe("div",{class:Z.value,style:{minWidth:a.thumbSize}},[oe("div",{class:ee.value,style:ht.value},[oe("span",{class:It.value},de.label.value)])])])),a.name!==void 0&&a.disable!==!0&&c(U,"push")),oe("div",{class:qe.value,style:Qe.value,...de.getNodeData()},U)}}function tt(de,Ae,qe,Qe){const it=[];a.innerTrackColor!=="transparent"&&it.push(oe("div",{key:"inner",class:ye.value,style:fe.value})),a.selectionColor!=="transparent"&&it.push(oe("div",{key:"selection",class:O.value,style:de.value})),a.markers!==!1&&it.push(oe("div",{key:"marker",class:G.value,style:pe.value})),Qe(it);const ht=[r0("div",{key:"trackC",class:Y.value,tabindex:Ae.value,...qe.value},[oe("div",{class:X.value,style:se.value},it)],"slide",w.value,()=>ce.value)];if(a.markerLabels!==!1){const It=a.switchMarkerLabelsSide===!0?"unshift":"push";ht[It](oe("div",{key:"markerL",class:ie.value},ae()))}return ht}return At(()=>{document.removeEventListener("mouseup",Re,!0)}),{state:{active:d,focus:p,preventFocus:u,dragging:f,editable:w,classes:I,tabindex:T,attributes:$,roundValueFn:z,keyStep:y,trackLen:A,innerMin:g,innerMinRatio:_,innerMax:b,innerMaxRatio:C,positionProp:M,sizeProp:x,isReversed:m},methods:{onActivate:Ee,onMobileClick:Pe,onBlur:Oe,onKeyup:st,getContent:tt,getThumbRenderFn:Ze,convertRatioToModel:xe,convertModelToRatio:$e,getDraggingRatio:Ne}}}const fS=()=>({}),Pv=kt({name:"QSlider",props:{...cS,modelValue:{required:!0,default:null,validator:e=>typeof e=="number"||e===null},labelValue:[String,Number]},emits:dS,setup(e,{emit:t}){const{proxy:{$q:n}}=yt(),{state:o,methods:a}=uS({updateValue:h,updatePosition:m,getDragging:v,formAttrs:U2(e)}),s=re(null),r=re(0),i=re(0);function l(){i.value=e.modelValue===null?o.innerMin.value:Po(e.modelValue,o.innerMin.value,o.innerMax.value)}Te(()=>`${e.modelValue}|${o.innerMin.value}|${o.innerMax.value}`,l),l();const c=D(()=>a.convertModelToRatio(i.value)),d=D(()=>o.active.value===!0?r.value:c.value),u=D(()=>{const w={[o.positionProp.value]:`${100*o.innerMinRatio.value}%`,[o.sizeProp.value]:`${100*(d.value-o.innerMinRatio.value)}%`};return e.selectionImg!==void 0&&(w.backgroundImage=`url(${e.selectionImg}) !important`),w}),p=a.getThumbRenderFn({focusValue:!0,getNodeData:fS,ratio:d,label:D(()=>e.labelValue!==void 0?e.labelValue:i.value),thumbColor:D(()=>e.thumbColor||e.color),labelColor:D(()=>e.labelColor),labelTextColor:D(()=>e.labelTextColor)}),f=D(()=>o.editable.value!==!0?{}:n.platform.is.mobile===!0?{onClick:a.onMobileClick}:{onMousedown:a.onActivate,onFocus:g,onBlur:a.onBlur,onKeydown:b,onKeyup:a.onKeyup});function h(w){i.value!==e.modelValue&&t("update:modelValue",i.value),w===!0&&t("change",i.value)}function v(){return s.value.getBoundingClientRect()}function m(w,z=o.dragging.value){const y=a.getDraggingRatio(w,z);i.value=a.convertRatioToModel(y),r.value=e.snap!==!0||e.step===0?y:a.convertModelToRatio(i.value)}function g(){o.focus.value=!0}function b(w){if(qv.includes(w.keyCode)===!1)return;Pn(w);const z=([34,33].includes(w.keyCode)?10:1)*o.keyStep.value,y=([34,37,40].includes(w.keyCode)?-1:1)*(o.isReversed.value===!0?-1:1)*(e.vertical===!0?-1:1)*z;i.value=Po(o.roundValueFn.value(i.value+y),o.innerMin.value,o.innerMax.value),h()}return()=>{const w=a.getContent(u,o.tabindex,f,z=>{z.push(p())});return oe("div",{ref:s,class:o.classes.value+(e.modelValue===null?" q-slider--no-value":""),...o.attributes.value,"aria-valuenow":e.modelValue},w)}}}),hS={class:"matrix-editor q-pa-sm bg-grey-9"},pS={key:1,class:"matrix-row row no-wrap items-center"},yf={__name:"VectorOrScalarEditor",props:{modelValue:{type:[Number,Array],required:!0},wgslType:{type:String,default:""},defaultValue:{type:[Number,Array],default:null}},emits:["update:modelValue"],setup(e,{emit:t}){const n=e,o=t,a=D(()=>Array.isArray(n.modelValue)?n.modelValue:[n.modelValue]),s=D(()=>Array.isArray(n.modelValue)),r=D(()=>{const b=n.wgslType.trim();let w;return w=/^mat(\d+)x(\d+)<.*>$/.exec(b),w?{cols:parseInt(w[1],10),rows:parseInt(w[2],10)}:(w=/^matrix<[^,]+,\s*(\d+),\s*(\d+)>$/.exec(b),w?{cols:parseInt(w[1],10),rows:parseInt(w[2],10)}:null)}),i=D(()=>r.value&&s.value&&r.value.cols>1?r.value.cols:0),l=D(()=>{if(!i.value)return[];const b=[],w=a.value;for(let z=0;z<w.length;z+=i.value)b.push(w.slice(z,z+i.value));return b});function c(b,w,z){const y=b===0&&w===0,T=i.value?b===l.value.length-1&&w===z-1:b===0&&w===z-1;return{"rounded-left":y,"rounded-right":T}}function d(b,w){const z=parseFloat(w),y=isNaN(z)?0:z;s.value?o("update:modelValue",n.modelValue.map((T,A)=>A===b?y:T)):o("update:modelValue",y)}function u(b,w){d(b,w)}const p=b=>String(Math.round(Number(b)*1e3)/1e3),f=b=>a.value.length>1&&b<3?`axis-${"xyz"[b]}`:"";function h(b,w){if(w.button!==0||document.activeElement===w.target)return;const z=Number(a.value[b])||0,y=Math.max(Math.abs(z),1)*.005;let T=!1;w.preventDefault();const A=_=>{const C=_.clientX-w.clientX;if(!T&&Math.abs(C)<3)return;T=!0,document.body.style.cursor="ew-resize";const M=z+C*y*(_.shiftKey?.1:1);d(b,_.ctrlKey?Math.round(M):Math.round(M*1e3)/1e3)},P=()=>{window.removeEventListener("pointermove",A),window.removeEventListener("pointerup",P),document.body.style.cursor="",T||(w.target.focus(),w.target.select?.())};window.addEventListener("pointermove",A),window.addEventListener("pointerup",P)}function v(b,w){if(!w.ctrlKey)return;w.preventDefault();const z=w.deltaY<0?1:-1,y=w.shiftKey?.1:1,T=Number(a.value[b])||0;d(b,T+z*y)}const m=re(null);function g(b){if(b.key!=="Backspace"||m.value===null||n.defaultValue===null||document.activeElement?.closest?.("input, textarea"))return;b.preventDefault();const w=Array.isArray(n.defaultValue)?n.defaultValue[m.value]:n.defaultValue;d(m.value,w)}return window.addEventListener("keydown",g),At(()=>window.removeEventListener("keydown",g)),(b,w)=>(N(),ne("div",hS,[s.value&&i.value>1?(N(!0),ne(Ve,{key:0},Je(l.value,(z,y)=>(N(),ne("div",{class:"matrix-row row no-wrap items-center q-mb-xs",key:y},[(N(!0),ne(Ve,null,Je(z,(T,A)=>(N(),Se(nr,{key:`r${y}c${A}`,dense:"",dark:"",outlined:"",class:vt(["vector-cell",c(y,A,z.length)]),"input-class":"vose-text-input-centered","model-value":p(T),"onUpdate:modelValue":P=>u(y*i.value+A,P),onWheel:P=>v(y*i.value+A,P),onPointerdown:P=>h(y*i.value+A,P),onPointerenter:P=>m.value=y*i.value+A,onPointerleave:w[0]||(w[0]=P=>m.value=null)},null,8,["model-value","onUpdate:modelValue","onWheel","onPointerdown","onPointerenter","class"]))),128))]))),128)):(N(),ne("div",pS,[(N(!0),ne(Ve,null,Je(a.value,(z,y)=>(N(),Se(nr,{key:y,dense:"",dark:"",outlined:"",class:vt(["vector-cell",[c(0,y,a.value.length),f(y)]]),"input-class":"vose-text-input-centered","model-value":p(z),"onUpdate:modelValue":T=>u(y,T),onWheel:T=>v(y,T),onPointerdown:T=>h(y,T),onPointerenter:T=>m.value=y,onPointerleave:w[1]||(w[1]=T=>m.value=null)},null,8,["model-value","onUpdate:modelValue","onWheel","onPointerdown","onPointerenter","class"]))),128))]))]))}},Ns=180/Math.PI,mS={r:"Radius",R:"Ring radius",h:"Height",b:"Half size",k:"Blend",s:"Scale",t:"Offset",a:"Angle",e:"Thickness",n:"Normal",c:"Spacing",d:"Thickness",sincos:"Angle",r1:"Bottom radius",r2:"Top radius",ra:"Bottom radius",rb:"Top radius",le:"Length",re:"Edge radius",lim:"Count",thickness:"Thickness",z:"Depth",o:"Offset",A:"Point A",B:"Point B",C:"Point C",transform:"Transform"},vS={sdEllipsoid:{r:"Radii"},sdTorus:{r:"Tube radius"},sdCappedTorus:{r:"Tube radius"},sdLink:{r:"Tube radius"},sdCapsule:{a:"Start",b:"End"},sdCylinder:{a:"Start",b:"End"},sdCappedCone:{a:"Start",b:"End"},sdRoundCone:{a:"Start",b:"End",r1:"Start radius",r2:"End radius"},sdHexPrism:{h:"Size"},sdTriPrism:{h:"Size"},sdInfiniteCylinder:{c:"Centre and radius"},sdBoxFrame:{e:"Frame thickness"},opRotateE:{e:"Axis"},opElongate:{h:"Stretch"},opElongateCorrect:{h:"Stretch"},udTriangle:{a:"Point A",b:"Point B",c:"Point C"}},gS=new Set(["opRotateX","opRotateY","opRotateZ","opRotateE","opTwist"]),bf={show:e=>e,store:e=>e};function yS(e,t,n=""){const o=vS[e]?.[t]??mS[t]??t;return n.startsWith("mat4")?{label:o,kind:"transform",show:_S,store:xS}:t==="sincos"?{label:o,kind:"angle",show:([a,s])=>Math.round(Math.atan2(a,s)*Ns*100)/100,store:a=>[Math.sin(a/Ns),Math.cos(a/Ns)]}:t==="a"&&gS.has(e)?{label:o,kind:"angle",show:a=>Math.round(a*Ns*100)/100,store:a=>a/Ns}:t==="k"?{label:o,kind:"blend",...bf}:t==="lim"?{label:o,kind:"count",...bf}:{label:o,kind:n.startsWith("vec")?"vector":"number",...bf}}function bS([e,t,n]){const[o,a,s,r,i,l]=[Math.cos(e),Math.sin(e),Math.cos(t),Math.sin(t),Math.cos(n),Math.sin(n)],c=[s*i+r*a*l,-s*l+r*a*i,r*o,o*l,o*i,-a,-r*i+s*a*l,r*l+s*a*i,s*o];return[c[0],c[3],c[6],0,c[1],c[4],c[7],0,c[2],c[5],c[8],0,0,0,0,1]}function xS({position:e,rotation:t,scale:n}){const a=bS(t.map(s=>s/Ns)).map((s,r)=>r<12&&r%4<3?s*n[Math.floor(r/4)]:s);return a[12]=e[0],a[13]=e[1],a[14]=e[2],$v(a)}function _S(e){const t=$v(e),n=[0,1,2].map(l=>Math.hypot(t[4*l],t[4*l+1],t[4*l+2])),o=[0,1,2].map(l=>[0,1,2].map(c=>t[4*l+c]/(n[l]||1))),a=Math.asin(Math.max(-1,Math.min(1,-o[2][1]))),s=Math.atan2(o[2][0],o[2][2]),r=Math.atan2(o[0][1],o[1][1]),i=l=>Math.round(l*1e3)/1e3;return{position:[t[12],t[13],t[14]].map(i),rotation:[a,s,r].map(l=>i(l*Ns)),scale:n.map(i)}}function $v(e){const t=new Array(16);t[0]=e[5]*e[10]*e[15]-e[5]*e[11]*e[14]-e[9]*e[6]*e[15]+e[9]*e[7]*e[14]+e[13]*e[6]*e[11]-e[13]*e[7]*e[10],t[4]=-e[4]*e[10]*e[15]+e[4]*e[11]*e[14]+e[8]*e[6]*e[15]-e[8]*e[7]*e[14]-e[12]*e[6]*e[11]+e[12]*e[7]*e[10],t[8]=e[4]*e[9]*e[15]-e[4]*e[11]*e[13]-e[8]*e[5]*e[15]+e[8]*e[7]*e[13]+e[12]*e[5]*e[11]-e[12]*e[7]*e[9],t[12]=-e[4]*e[9]*e[14]+e[4]*e[10]*e[13]+e[8]*e[5]*e[14]-e[8]*e[6]*e[13]-e[12]*e[5]*e[10]+e[12]*e[6]*e[9],t[1]=-e[1]*e[10]*e[15]+e[1]*e[11]*e[14]+e[9]*e[2]*e[15]-e[9]*e[3]*e[14]-e[13]*e[2]*e[11]+e[13]*e[3]*e[10],t[5]=e[0]*e[10]*e[15]-e[0]*e[11]*e[14]-e[8]*e[2]*e[15]+e[8]*e[3]*e[14]+e[12]*e[2]*e[11]-e[12]*e[3]*e[10],t[9]=-e[0]*e[9]*e[15]+e[0]*e[11]*e[13]+e[8]*e[1]*e[15]-e[8]*e[3]*e[13]-e[12]*e[1]*e[11]+e[12]*e[3]*e[9],t[13]=e[0]*e[9]*e[14]-e[0]*e[10]*e[13]-e[8]*e[1]*e[14]+e[8]*e[2]*e[13]+e[12]*e[1]*e[10]-e[12]*e[2]*e[9],t[2]=e[1]*e[6]*e[15]-e[1]*e[7]*e[14]-e[5]*e[2]*e[15]+e[5]*e[3]*e[14]+e[13]*e[2]*e[7]-e[13]*e[3]*e[6],t[6]=-e[0]*e[6]*e[15]+e[0]*e[7]*e[14]+e[4]*e[2]*e[15]-e[4]*e[3]*e[14]-e[12]*e[2]*e[7]+e[12]*e[3]*e[6],t[10]=e[0]*e[5]*e[15]-e[0]*e[7]*e[13]-e[4]*e[1]*e[15]+e[4]*e[3]*e[13]+e[12]*e[1]*e[7]-e[12]*e[3]*e[5],t[14]=-e[0]*e[5]*e[14]+e[0]*e[6]*e[13]+e[4]*e[1]*e[14]-e[4]*e[2]*e[13]-e[12]*e[1]*e[6]+e[12]*e[2]*e[5],t[3]=-e[1]*e[6]*e[11]+e[1]*e[7]*e[10]+e[5]*e[2]*e[11]-e[5]*e[3]*e[10]-e[9]*e[2]*e[7]+e[9]*e[3]*e[6],t[7]=e[0]*e[6]*e[11]-e[0]*e[7]*e[10]-e[4]*e[2]*e[11]+e[4]*e[3]*e[10]+e[8]*e[2]*e[7]-e[8]*e[3]*e[6],t[11]=-e[0]*e[5]*e[11]+e[0]*e[7]*e[9]+e[4]*e[1]*e[11]-e[4]*e[3]*e[9]-e[8]*e[1]*e[7]+e[8]*e[3]*e[5],t[15]=e[0]*e[5]*e[10]-e[0]*e[6]*e[9]-e[4]*e[1]*e[10]+e[4]*e[2]*e[9]+e[8]*e[1]*e[6]-e[8]*e[2]*e[5];const n=e[0]*t[0]+e[1]*t[4]+e[2]*t[8]+e[3]*t[12];return t.map(o=>o/n)}const wS={class:"property-field q-mb-sm"},SS={class:"text-caption text-grey-4"},kS={key:0},zS={class:"text-caption text-grey-5 part-label"},TS={key:1,class:"row items-center no-wrap q-gutter-sm"},MS={__name:"PropertyField",props:{modelValue:{type:[Number,Array,String],required:!0},op:String,name:String,type:String},emits:["update:modelValue"],setup(e,{emit:t}){const n=e,o=t,a=D(()=>yS(n.op,n.name,n.type)),s=qt("sdf_scene"),r=D(()=>{try{return s.value?._makeConfigFromLib(n.op).args?.[n.name]??null}catch{return null}}),i={Position:"position",Rotation:"rotation",Scale:"scale"},l=D(()=>{const d=a.value.show(n.modelValue);return Object.fromEntries(Object.entries(i).map(([u,p])=>[u,d[p]]))}),c=(d,u)=>o("update:modelValue",a.value.store({...a.value.show(n.modelValue),[i[d]]:u}));return(d,u)=>(N(),ne("div",wS,[B("div",SS,[J(be(a.value.label),1),a.value.kind==="angle"?(N(),ne("span",kS," (°)")):Ie("",!0)]),a.value.kind==="transform"?(N(),ne(Ve,{key:0},Je(i,(p,f)=>B("div",{key:f,class:"row items-center no-wrap"},[B("div",zS,be(f),1),k(yf,{"model-value":l.value[f],"onUpdate:modelValue":h=>c(f,h)},null,8,["model-value","onUpdate:modelValue"])])),64)):a.value.kind==="blend"?(N(),ne("div",TS,[k(Pv,{dark:"",dense:"","model-value":e.modelValue,min:0,max:2,step:.01,class:"col","onUpdate:modelValue":u[0]||(u[0]=p=>o("update:modelValue",p))},null,8,["model-value"]),k(yf,{"model-value":e.modelValue,"default-value":r.value,"onUpdate:modelValue":u[1]||(u[1]=p=>o("update:modelValue",p))},null,8,["model-value","default-value"])])):typeof e.modelValue=="string"?(N(),Se(nr,{key:2,dense:"",dark:"",outlined:"","model-value":e.modelValue,debounce:"400","onUpdate:modelValue":u[2]||(u[2]=p=>o("update:modelValue",p))},null,8,["model-value"])):(N(),Se(yf,{key:3,"model-value":a.value.show(e.modelValue),"default-value":r.value===null?null:a.value.show(r.value),"onUpdate:modelValue":u[3]||(u[3]=p=>o("update:modelValue",a.value.store(a.value.kind==="count"?p.map?.(Math.round)??Math.round(p):p)))},null,8,["model-value","default-value"]))]))}},CS=xt(MS,[["__scopeId","data-v-18c827a8"]]),RS={name:"CheatSheetOverlay",props:{modelValue:{type:Boolean,default:!1}},emits:["update:modelValue"],computed:{isOpen:{get(){return this.modelValue},set(e){this.$emit("update:modelValue",e)}}}};function AS(e,t,n,o,a,s){return N(),Se(Do,{modelValue:s.isOpen,"onUpdate:modelValue":t[1]||(t[1]=r=>s.isOpen=r),persistent:"",dark:""},{default:q(()=>[k(go,{class:"bg-dark text-white",style:{"min-width":"400px","max-width":"800px"}},{default:q(()=>[k(Wt,{class:"text-h6"},{default:q(()=>t[2]||(t[2]=[J("Controls Cheat Sheet")])),_:1}),k(Ma,{dark:""}),k(Wt,null,{default:q(()=>t[3]||(t[3]=[B("div",null,[B("strong",null,"General")],-1),B("ul",null,[B("li",null,"Click: Select (on empty space: deselect)"),B("li",null,[B("kbd",null,"Esc"),J(": Cancel transform")]),B("li",null,[B("kbd",null,"Shift+D"),J(": Duplicate selection")]),B("li",null,[B("kbd",null,"Delete"),J(": Delete selection")]),B("li",null,[B("kbd",null,"Ctrl+Z"),J(" / "),B("kbd",null,"Ctrl+Shift+Z"),J(" or "),B("kbd",null,"Ctrl+Y"),J(": Undo / Redo")]),B("li",null,[B("kbd",null,"Ctrl+S"),J(": Save ("),B("kbd",null,"Ctrl+Shift+S"),J(": Save as)")]),B("li",null,[B("kbd",null,"Ctrl+Alt+I"),J(": Toggle inspector")])],-1),B("div",null,[B("strong",null,"Transforms")],-1),B("ul",null,[B("li",null,[B("kbd",null,"G"),J(": Grab (Translate)")]),B("li",null,[B("kbd",null,"R"),J(": Rotate")]),B("li",null,[B("kbd",null,"S"),J(": Scale")]),B("li",null,"Then:"),B("ul",null,[B("li",null,[B("kbd",null,"X"),J("/"),B("kbd",null,"Y"),J("/"),B("kbd",null,"Z"),J(": Axis constrain")]),B("li",null,[J("Type "),B("kbd",null,"0–9"),J("/"),B("kbd",null,"."),J(": Numeric input")]),B("li",null,[B("kbd",null,"Backspace"),J(": Remove digit")])])],-1),B("div",null,[B("strong",null,"Viewport Navigation")],-1),B("ul",null,[B("li",null,[B("kbd",null,"1"),J(": Front ("),B("kbd",null,"Ctrl+1"),J(": Back)")]),B("li",null,[B("kbd",null,"3"),J(": Left ("),B("kbd",null,"Ctrl+3"),J(": Right)")]),B("li",null,[B("kbd",null,"7"),J(": Top ("),B("kbd",null,"Ctrl+7"),J(": Bottom)")]),B("li",null,[B("kbd",null,"5"),J(": Toggle orthographic")]),B("li",null,[B("kbd",null,"0"),J(": Camera view ("),B("kbd",null,"Ctrl+Alt+0"),J(": Reset)")]),B("li",null,[B("kbd",null,"2/4/6/8"),J(": Rotate/Pan view")]),B("li",null,[B("kbd",null,"."),J(": Zoom to selection")]),B("li",null,[B("kbd",null,"Home"),J(": Frame all")]),B("li",null,[B("kbd",null,"/"),J(": Local view (the selection alone)")]),B("li",null,[B("kbd",null,"Z"),J(": Shading pie (hold and release on one, or tap and click)")]),B("li",null,[B("kbd",null,"Shift+Z"),J(": Wireframe and back")]),B("li",null,[B("kbd",null,"Alt+Z"),J(": Toggle X-ray")]),B("li",null,"Scroll wheel: Zoom")],-1),B("div",null,[B("strong",null,"Property fields")],-1),B("ul",null,[B("li",null,[J("Drag sideways: Change ("),B("kbd",null,"Shift"),J(": finer, "),B("kbd",null,"Ctrl"),J(": whole steps)")]),B("li",null,[B("kbd",null,"Ctrl"),J("+wheel: Step the value ("),B("kbd",null,"Shift"),J(": finer)")]),B("li",null,[B("kbd",null,"Backspace"),J(" over a field: Reset to default")]),B("li",null,"Click: Type a value")],-1)])),_:1}),k(ta,{align:"right"},{default:q(()=>[k(Fe,{flat:"",dark:"",label:"Close",onClick:t[0]||(t[0]=r=>e.$emit("update:modelValue",!1))})]),_:1})]),_:1})]),_:1},8,["modelValue"])}const OS=xt(RS,[["render",AS],["__scopeId","data-v-6b689944"]]),ES=kt({props:["store","barStyle","verticalBarStyle","horizontalBarStyle"],setup(e){return()=>[oe("div",{class:e.store.scroll.vertical.barClass.value,style:[e.barStyle,e.verticalBarStyle],"aria-hidden":"true",onMousedown:e.store.onVerticalMousedown}),oe("div",{class:e.store.scroll.horizontal.barClass.value,style:[e.barStyle,e.horizontalBarStyle],"aria-hidden":"true",onMousedown:e.store.onHorizontalMousedown}),He(oe("div",{ref:e.store.scroll.vertical.ref,class:e.store.scroll.vertical.thumbClass.value,style:e.store.scroll.vertical.style.value,"aria-hidden":"true"}),e.store.thumbVertDir),He(oe("div",{ref:e.store.scroll.horizontal.ref,class:e.store.scroll.horizontal.thumbClass.value,style:e.store.scroll.horizontal.style.value,"aria-hidden":"true"}),e.store.thumbHorizDir)]}}),wp=["vertical","horizontal"],xf={vertical:{offset:"offsetY",scroll:"scrollTop",dir:"down",dist:"y"},horizontal:{offset:"offsetX",scroll:"scrollLeft",dir:"right",dist:"x"}},Sp={prevent:!0,mouse:!0,mouseAllDir:!0},kp=e=>e>=250?50:Math.ceil(e/5),qS=kt({name:"QScrollArea",props:{...Kn,thumbStyle:Object,verticalThumbStyle:Object,horizontalThumbStyle:Object,barStyle:[Array,String,Object],verticalBarStyle:[Array,String,Object],horizontalBarStyle:[Array,String,Object],verticalOffset:{type:Array,default:[0,0]},horizontalOffset:{type:Array,default:[0,0]},contentStyle:[Array,String,Object],contentActiveStyle:[Array,String,Object],delay:{type:[String,Number],default:1e3},visible:{type:Boolean,default:null},tabindex:[String,Number],onScroll:Function},setup(e,{slots:t,emit:n}){const o=re(!1),a=re(!1),s=re(!1),r={vertical:re(0),horizontal:re(0)},i={vertical:{ref:re(null),position:re(0),size:re(0)},horizontal:{ref:re(null),position:re(0),size:re(0)}},{proxy:l}=yt(),c=Yn(e,l.$q);let d=null,u;const p=re(null),f=D(()=>"q-scrollarea"+(c.value===!0?" q-scrollarea--dark":""));Object.assign(r,{verticalInner:D(()=>r.vertical.value-e.verticalOffset[0]-e.verticalOffset[1]),horizontalInner:D(()=>r.horizontal.value-e.horizontalOffset[0]-e.horizontalOffset[1])}),i.vertical.percentage=D(()=>{const S=i.vertical.size.value-r.vertical.value;if(S<=0)return 0;const $=Po(i.vertical.position.value/S,0,1);return Math.round($*1e4)/1e4}),i.vertical.thumbHidden=D(()=>(e.visible===null?s.value:e.visible)!==!0&&o.value===!1&&a.value===!1||i.vertical.size.value<=r.vertical.value+1),i.vertical.thumbStart=D(()=>e.verticalOffset[0]+i.vertical.percentage.value*(r.verticalInner.value-i.vertical.thumbSize.value)),i.vertical.thumbSize=D(()=>Math.round(Po(r.verticalInner.value*r.verticalInner.value/i.vertical.size.value,kp(r.verticalInner.value),r.verticalInner.value))),i.vertical.style=D(()=>({...e.thumbStyle,...e.verticalThumbStyle,top:`${i.vertical.thumbStart.value}px`,height:`${i.vertical.thumbSize.value}px`,right:`${e.horizontalOffset[1]}px`})),i.vertical.thumbClass=D(()=>"q-scrollarea__thumb q-scrollarea__thumb--v absolute-right"+(i.vertical.thumbHidden.value===!0?" q-scrollarea__thumb--invisible":"")),i.vertical.barClass=D(()=>"q-scrollarea__bar q-scrollarea__bar--v absolute-right"+(i.vertical.thumbHidden.value===!0?" q-scrollarea__bar--invisible":"")),i.horizontal.percentage=D(()=>{const S=i.horizontal.size.value-r.horizontal.value;if(S<=0)return 0;const $=Po(Math.abs(i.horizontal.position.value)/S,0,1);return Math.round($*1e4)/1e4}),i.horizontal.thumbHidden=D(()=>(e.visible===null?s.value:e.visible)!==!0&&o.value===!1&&a.value===!1||i.horizontal.size.value<=r.horizontal.value+1),i.horizontal.thumbStart=D(()=>e.horizontalOffset[0]+i.horizontal.percentage.value*(r.horizontalInner.value-i.horizontal.thumbSize.value)),i.horizontal.thumbSize=D(()=>Math.round(Po(r.horizontalInner.value*r.horizontalInner.value/i.horizontal.size.value,kp(r.horizontalInner.value),r.horizontalInner.value))),i.horizontal.style=D(()=>({...e.thumbStyle,...e.horizontalThumbStyle,[l.$q.lang.rtl===!0?"right":"left"]:`${i.horizontal.thumbStart.value}px`,width:`${i.horizontal.thumbSize.value}px`,bottom:`${e.verticalOffset[1]}px`})),i.horizontal.thumbClass=D(()=>"q-scrollarea__thumb q-scrollarea__thumb--h absolute-bottom"+(i.horizontal.thumbHidden.value===!0?" q-scrollarea__thumb--invisible":"")),i.horizontal.barClass=D(()=>"q-scrollarea__bar q-scrollarea__bar--h absolute-bottom"+(i.horizontal.thumbHidden.value===!0?" q-scrollarea__bar--invisible":""));const h=D(()=>i.vertical.thumbHidden.value===!0&&i.horizontal.thumbHidden.value===!0?e.contentStyle:e.contentActiveStyle);function v(){const S={};return wp.forEach($=>{const I=i[$];Object.assign(S,{[$+"Position"]:I.position.value,[$+"Percentage"]:I.percentage.value,[$+"Size"]:I.size.value,[$+"ContainerSize"]:r[$].value,[$+"ContainerInnerSize"]:r[$+"Inner"].value})}),S}const m=nm(()=>{const S=v();S.ref=l,n("scroll",S)},0);function g(S,$,I){if(wp.includes(S)===!1){console.error("[QScrollArea]: wrong first param of setScrollPosition (vertical/horizontal)");return}(S==="vertical"?sh:$u)(p.value,$,I)}function b({height:S,width:$}){let I=!1;r.vertical.value!==S&&(r.vertical.value=S,I=!0),r.horizontal.value!==$&&(r.horizontal.value=$,I=!0),I===!0&&A()}function w({position:S}){let $=!1;i.vertical.position.value!==S.top&&(i.vertical.position.value=S.top,$=!0),i.horizontal.position.value!==S.left&&(i.horizontal.position.value=S.left,$=!0),$===!0&&A()}function z({height:S,width:$}){i.horizontal.size.value!==$&&(i.horizontal.size.value=$,A()),i.vertical.size.value!==S&&(i.vertical.size.value=S,A())}function y(S,$){const I=i[$];if(S.isFirst===!0){if(I.thumbHidden.value===!0)return;u=I.position.value,a.value=!0}else if(a.value!==!0)return;S.isFinal===!0&&(a.value=!1);const K=xf[$],F=(I.size.value-r[$].value)/(r[$+"Inner"].value-I.thumbSize.value),O=S.distance[K.dist],G=u+(S.direction===K.dir?1:-1)*O*F;P(G,$)}function T(S,$){const I=i[$];if(I.thumbHidden.value!==!0){const K=$==="vertical"?e.verticalOffset[0]:e.horizontalOffset[0],F=S[xf[$].offset]-K,O=I.thumbStart.value-K;if(F<O||F>O+I.thumbSize.value){const G=F-I.thumbSize.value/2,Y=Po(G/(r[$+"Inner"].value-I.thumbSize.value),0,1);P(Y*Math.max(0,I.size.value-r[$].value),$)}I.ref.value!==null&&I.ref.value.dispatchEvent(new MouseEvent(S.type,S))}}function A(){o.value=!0,d!==null&&clearTimeout(d),d=setTimeout(()=>{d=null,o.value=!1},e.delay),e.onScroll!==void 0&&m()}function P(S,$){p.value[xf[$].scroll]=S}let _=null;function C(){_!==null&&clearTimeout(_),_=setTimeout(()=>{_=null,s.value=!0},l.$q.platform.is.ios?50:0)}function M(){_!==null&&(clearTimeout(_),_=null),s.value=!1}let x=null;Te(()=>l.$q.lang.rtl,S=>{p.value!==null&&$u(p.value,Math.abs(i.horizontal.position.value)*(S===!0?-1:1))}),si(()=>{x={top:i.vertical.position.value,left:i.horizontal.position.value}}),od(()=>{if(x===null)return;const S=p.value;S!==null&&($u(S,x.left),sh(S,x.top))}),At(m.cancel),Object.assign(l,{getScrollTarget:()=>p.value,getScroll:v,getScrollPosition:()=>({top:i.vertical.position.value,left:i.horizontal.position.value}),getScrollPercentage:()=>({top:i.vertical.percentage.value,left:i.horizontal.percentage.value}),setScrollPosition:g,setScrollPercentage(S,$,I){g(S,$*(i[S].size.value-r[S].value)*(S==="horizontal"&&l.$q.lang.rtl===!0?-1:1),I)}});const E={scroll:i,thumbVertDir:[[Gc,S=>{y(S,"vertical")},void 0,{vertical:!0,...Sp}]],thumbHorizDir:[[Gc,S=>{y(S,"horizontal")},void 0,{horizontal:!0,...Sp}]],onVerticalMousedown(S){T(S,"vertical")},onHorizontalMousedown(S){T(S,"horizontal")}};return()=>oe("div",{class:f.value,onMouseenter:C,onMouseleave:M},[oe("div",{ref:p,class:"q-scrollarea__container scroll relative-position fit hide-scrollbar",tabindex:e.tabindex!==void 0?e.tabindex:void 0},[oe("div",{class:"q-scrollarea__content absolute",style:h.value},ri(t.default,[oe(Cc,{debounce:0,onResize:z})])),oe(j1,{axis:"both",onScroll:w})]),oe(Cc,{debounce:0,onResize:b}),oe(ES,{store:E,barStyle:e.barStyle,verticalBarStyle:e.verticalBarStyle,horizontalBarStyle:e.horizontalBarStyle})])}}),Qs={poly:0,combined:1,raymarched:2},PS=["value"],$S=["aria-label","aria-valuenow"],IS={class:"label"},DS={class:"value"},BS={__name:"NumberField",props:{modelValue:{type:Number,required:!0},label:{type:String,default:""},unit:{type:String,default:""},min:{type:Number,default:-1/0},max:{type:Number,default:1/0},step:{type:Number,default:.01}},emits:["update:modelValue"],setup(e,{emit:t}){const n=e,o=t,a=D(()=>Math.max(0,Math.ceil(-Math.log10(n.step)))),s=D(()=>n.modelValue.toFixed(a.value)),r=D(()=>Number.isFinite(n.min)&&Number.isFinite(n.max)?(n.modelValue-n.min)/(n.max-n.min):0),i=h=>Math.min(n.max,Math.max(n.min,h)),l=h=>o("update:modelValue",i(Number(h.toFixed(a.value)))),c=re(!1),d=re(null);function u(){c.value=!0,gn(()=>d.value?.select())}function p(h){const v=parseFloat(h.target.value);c.value=!1,Number.isFinite(v)&&l(v)}function f(h){const v=n.modelValue,m=h.clientX;let g=!1;h.currentTarget.setPointerCapture(h.pointerId);const b=z=>{const y=z.clientX-m;!g&&Math.abs(y)<3||(g=!0,l(v+y*n.step*(z.shiftKey?.1:1)))},w=z=>{z.currentTarget.removeEventListener("pointermove",b),z.currentTarget.removeEventListener("pointerup",w),g||u()};h.currentTarget.addEventListener("pointermove",b),h.currentTarget.addEventListener("pointerup",w)}return(h,v)=>c.value?(N(),ne("input",{key:0,ref_key:"input",ref:d,class:"number typing",value:s.value,onKeydown:[Ls(p,["enter"]),v[0]||(v[0]=Ls(m=>c.value=!1,["esc"]))],onBlur:p},null,40,PS)):(N(),ne("div",{key:1,class:"number",style:un({"--fill":`${r.value*100}%`}),tabindex:"0",role:"slider","aria-label":e.label,"aria-valuenow":e.modelValue,onPointerdown:f,onKeydown:Ls(u,["enter"])},[B("span",IS,be(e.label),1),B("span",DS,be(s.value)+be(e.unit),1)],44,$S))}},xa=xt(BS,[["__scopeId","data-v-d2c2eaeb"]]),FS=["aria-label"],NS=["aria-checked","disabled","onClick"],GS={__name:"Segmented",props:{modelValue:{type:[String,Number,Boolean],default:null},options:{type:Array,required:!0},label:{type:String,default:""}},emits:["update:modelValue"],setup(e,{emit:t}){const n=t;return(o,a)=>(N(),ne("div",{class:"segmented",role:"radiogroup","aria-label":e.label},[(N(!0),ne(Ve,null,Je(e.options,s=>(N(),ne("button",{key:s.value,type:"button",class:vt({on:e.modelValue===s.value}),role:"radio","aria-checked":e.modelValue===s.value,disabled:s.disable,onClick:r=>n("update:modelValue",s.value)},be(s.label),11,NS))),128))],8,FS))}},Iv=xt(GS,[["__scopeId","data-v-1c27a27d"]]),VS=["data-panel"],US=["aria-expanded"],LS={class:"title"},jS={class:"body"},fc=Gs(ot.prefs.get("panels",{})??{}),WS={__name:"Panel",props:{title:{type:String,required:!0},id:{type:String,default:""},closed:Boolean,sub:Boolean},setup(e){const t=e,n=D(()=>t.id||t.title.toLowerCase()),o=D({get:()=>fc[n.value]??!t.closed,set:s=>{fc[n.value]=s,ot.prefs.set("panels",{...fc})}});function a(s){if(!(s.ctrlKey||s.metaKey))return o.value=!o.value;for(const r of s.currentTarget.closest(".panel").parentElement.querySelectorAll(":scope > .panel"))fc[r.dataset.panel]=!1;o.value=!0}return(s,r)=>(N(),ne("section",{class:vt(["panel",{sub:e.sub,closed:!o.value}]),"data-panel":n.value},[B("button",{type:"button",class:"head","aria-expanded":o.value,onClick:a},[k(H(Ff),{size:12,class:"chevron"}),B("span",LS,be(e.title),1),B("span",{class:"aside",onClick:r[0]||(r[0]=Sn(()=>{},["stop"]))},[er(s.$slots,"aside",{},void 0)])],8,US),He(B("div",jS,[er(s.$slots,"default",{},void 0)],512),[[ea,o.value]])],10,VS))}},Tc=xt(WS,[["__scopeId","data-v-be1b2e86"]]),HS={key:0,class:"note"},XS={class:"presets"},KS=["title","data-preset","onClick"],YS={class:"name"},QS={class:"row-field"},ZS={class:"swatches"},JS=["value"],ek=["value"],tk=["value"],nk={class:"row-field"},ok={class:"swatches"},ak=["value"],sk={class:"row-field"},rk={class:"swatches"},ik=["value"],lk={__name:"WorldPanel",setup(e){const t=qt("sdf_scene"),n=qt("global_settings"),o=to(null);let a=null;Te(t,(m,g)=>{g?.onWorldChangedObservable?.remove(a),o.value=m?.world??null,a=m?.onWorldChangedObservable?.add(b=>o.value=b)},{immediate:!0}),At(()=>t.value?.onWorldChangedObservable?.remove(a));const s=C0.map(m=>({label:m[0].toUpperCase()+m.slice(1),value:m})),r=[{key:"elevation",label:"Sun elevation",unit:"°",min:-10,max:90,step:1},{key:"azimuth",label:"Sun azimuth",unit:"°",min:0,max:360,step:1},{key:"strength",label:"Sun strength",min:0,max:20,step:.01},{key:"size",label:"Sun size",unit:"°",min:0,max:30,step:.1}],i=m=>t.value?.setWorld(JSON.parse(JSON.stringify(m))),l=(m,g)=>i({...o.value,[m]:{...o.value[m],...g}}),c=m=>JSON.stringify(m)===JSON.stringify(o.value),d=D(()=>n.value.display.shading==="rendered"),u=()=>n.value.display.shading="rendered",p=m=>Math.round(Math.min(1,Math.max(0,m))*255).toString(16).padStart(2,"0"),f=({r:m,g,b})=>`#${p(m)}${p(g)}${p(b)}`;function h(m){const g=parseInt(m.target.value.slice(1),16);return{r:(g>>16)/255,g:(g>>8&255)/255,b:(g&255)/255}}function v(m){const g=wl(m),b=y=>`rgb(${y.map(T=>Math.round(Math.min(1,T)*255)).join(",")})`,w=[1,.5,.15,0,-.3].map((y,T)=>`${b(Bm({...g,sunDisc:1},[0,y,Math.sqrt(1-y*y)]))} ${T*25}%`);return{background:`${m.sun.visible?`radial-gradient(circle at 70% ${Math.round(60-m.sun.elevation*.55)}%, ${b(g.sunColour)} 0 3px, transparent 4px), `:""}linear-gradient(${w.join(", ")})`}}return(m,g)=>o.value?(N(),Se(Tc,{key:0,title:"World",class:"world","data-world":""},{default:q(()=>[d.value?Ie("",!0):(N(),ne("div",HS,[g[9]||(g[9]=J(" The World shows in Rendered. ")),B("button",{class:"link","data-show-rendered":"",onClick:u},"Show in Rendered")])),B("div",XS,[(N(!0),ne(Ve,null,Je(H(ab),(b,w)=>(N(),ne("button",{key:w,class:vt(["preset",{on:c(b.world)}]),title:b.title,"data-preset":w,onClick:z=>i(b.world)},[B("span",{class:"swatch",style:un(v(b.world))},null,4),B("span",YS,be(b.title),1)],10,KS))),128))]),k(Iv,{"model-value":o.value.sky.kind,options:H(s),label:"Sky","onUpdate:modelValue":g[0]||(g[0]=b=>l("sky",{kind:b}))},null,8,["model-value","options"]),B("div",QS,[B("span",null,be(o.value.sky.kind==="solid"?"Colour":"Sky colours"),1),B("div",ZS,[o.value.sky.kind!=="solid"?(N(),ne("input",{key:0,type:"color",value:f(o.value.sky.zenith),title:"Zenith",onInput:g[1]||(g[1]=b=>l("sky",{zenith:h(b)}))},null,40,JS)):Ie("",!0),B("input",{type:"color",value:f(o.value.sky.horizon),title:"Horizon",onInput:g[2]||(g[2]=b=>l("sky",{horizon:h(b)}))},null,40,ek),o.value.sky.kind!=="solid"?(N(),ne("input",{key:1,type:"color",value:f(o.value.sky.ground),title:"Ground",onInput:g[3]||(g[3]=b=>l("sky",{ground:h(b)}))},null,40,tk)):Ie("",!0)])]),k(xa,{"model-value":o.value.ambient,label:"Ambient",min:0,max:2,step:.01,"onUpdate:modelValue":g[4]||(g[4]=b=>i({...o.value,ambient:b}))},null,8,["model-value"]),k(Tc,{title:"Sun",id:"world-sun",sub:""},{default:q(()=>[B("div",nk,[g[10]||(g[10]=B("span",null,"Sun colour",-1)),B("div",ok,[B("input",{type:"color",value:f(o.value.sun.colour),title:"Sun colour",onInput:g[5]||(g[5]=b=>l("sun",{colour:h(b)}))},null,40,ak),k(jt,{"model-value":o.value.sun.visible,dense:"",dark:"",size:"sm",label:"Disc in the sky","onUpdate:modelValue":g[6]||(g[6]=b=>l("sun",{visible:b}))},null,8,["model-value"])])]),(N(),ne(Ve,null,Je(r,b=>k(xa,Jr({key:b.key,"model-value":o.value.sun[b.key],ref_for:!0},b,{"onUpdate:modelValue":w=>l("sun",{[b.key]:w})}),null,16,["model-value","onUpdate:modelValue"])),64))]),_:1}),k(Tc,{title:"Fog",id:"world-fog",sub:"",closed:""},{default:q(()=>[B("div",sk,[g[11]||(g[11]=B("span",null,"Fog colour",-1)),B("div",rk,[B("input",{type:"color",value:f(o.value.fog.colour),title:"Fog colour",onInput:g[7]||(g[7]=b=>l("fog",{colour:h(b)}))},null,40,ik)])]),k(xa,{"model-value":o.value.fog.density,label:"Fog density",unit:" /m",min:0,max:1,step:.001,"onUpdate:modelValue":g[8]||(g[8]=b=>l("fog",{density:b}))},null,8,["model-value"])]),_:1})]),_:1})):Ie("",!0)}},ck=xt(lk,[["__scopeId","data-v-f7ea582f"]]),dk={name:"GlobalSettingsPane",components:{WorldPanel:ck,NumberField:xa,Segmented:Iv,Panel:Tc},inject:["global_settings"],data:()=>({droppedModel:ot.prefs.get("droppedModel","ask")}),created(){this.TIP={delay:400,anchor:"center right",self:"center left",offset:[8,0],maxWidth:"240px",class:"text-body2"}},computed:{HW_SCALING:{get(){return 1/this.global_settings.display.resolution_multiplier},set(e){this.global_settings.display.resolution_multiplier=1/e}},fpsOptions:()=>[30,60,90,120].map(e=>({label:String(e),value:e})).concat({label:"Display",value:"display"}),droppedOptions:()=>[{label:"Ask",value:"ask"},{label:"Add",value:"add"},{label:"New scene",value:"new"}],debugOptions:()=>[{label:"Off",value:"none"},{label:"Steps",value:"steps"},{label:"Nodes",value:"nodes"}],deviceOptions(){return[{label:"WebGPU",value:"webgpu",disable:!navigator.gpu},{label:"WebGL",value:"webgl"},{label:"CPU",value:"cpu"}]},modeOptions(){const e={poly:"Mesh",combined:"Both",raymarched:"Raymarch"};return Object.entries(Qs).map(([t,n])=>({label:e[t],value:n}))}},methods:{setDropped(e){this.droppedModel=e,ot.prefs.set("droppedModel",e)},setTransitionsEnabled(e){const t=e?"remove":"add";document.body.classList[t]("notransition")}},watch:{"global_settings.display.disable_animations":{handler(e,t){this.setTransitionsEnabled(!e)},immediate:!0}}},uk={class:"settings-pane"},fk={class:"stacked"},hk={class:"wires-row"},pk={class:"stacked"},mk={class:"stacked"},vk={class:"q-mt-sm"};function gk(e,t,n,o,a,s){const r=Vt("Segmented"),i=Vt("Panel"),l=Vt("WorldPanel"),c=Vt("NumberField");return N(),ne("div",uk,[t[72]||(t[72]=B("div",{class:"pane-title"},"Settings",-1)),k(qS,{class:"pane-body",dark:""},{default:q(()=>[k(i,{title:"Device"},{default:q(()=>[B("div",null,[k(r,{modelValue:s.global_settings.device,"onUpdate:modelValue":t[0]||(t[0]=d=>s.global_settings.device=d),options:s.deviceOptions,label:"Device"},null,8,["modelValue","options"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[33]||(t[33]=[J("WebGPU is fastest and meshes on the GPU. WebGL works in more browsers. CPU draws only the mesh, made on the CPU")])),_:1},16)]),k(jt,{modelValue:s.global_settings.display.stats,"onUpdate:modelValue":t[1]||(t[1]=d=>s.global_settings.display.stats=d),dense:"",dark:"",label:"Stats"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[34]||(t[34]=[J("Show the GPU, engine, frame rate and the time each enabled step takes")])),_:1},16)]),_:1},8,["modelValue"])]),_:1}),k(l),k(i,{title:"Viewport"},{default:q(()=>[B("div",fk,[B("span",null,[t[36]||(t[36]=J("Mode")),k(We,ut(mt(e.TIP)),{default:q(()=>t[35]||(t[35]=[J("What the viewport draws: the polygon mesh, the raymarched surface, or both")])),_:1},16)]),k(r,{modelValue:s.global_settings.display.mode,"onUpdate:modelValue":t[2]||(t[2]=d=>s.global_settings.display.mode=d),options:s.modeOptions,label:"Mode"},null,8,["modelValue","options"])]),B("div",null,[k(c,{modelValue:s.global_settings.display.outline,"onUpdate:modelValue":t[3]||(t[3]=d=>s.global_settings.display.outline=d),label:"Outline",min:1,max:8,step:.5},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[37]||(t[37]=[J("Width of the selection outline in screen pixels")])),_:1},16)]),k(jt,{modelValue:s.global_settings.display.show_world_grid,"onUpdate:modelValue":t[4]||(t[4]=d=>s.global_settings.display.show_world_grid=d),dense:"",dark:"",label:"World grid"},null,8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.rendered_grid,"onUpdate:modelValue":t[5]||(t[5]=d=>s.global_settings.display.rendered_grid=d),dense:"",dark:"",label:"Grid in Rendered"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[38]||(t[38]=[J("Draw the grid over Rendered too, which otherwise shows the World alone")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.rendered_selection,"onUpdate:modelValue":t[6]||(t[6]=d=>s.global_settings.display.rendered_selection=d),dense:"",dark:"",label:"Selection in Rendered"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[39]||(t[39]=[J("Outline the selected shapes in Rendered too")])),_:1},16)]),_:1},8,["modelValue"]),k(i,{title:"Wireframe",sub:""},{default:q(()=>[B("div",hk,[t[41]||(t[41]=B("span",null,"Wires",-1)),(N(),ne(Ve,null,Je(["sdf","meshes"],d=>k(Fe,{key:d,dense:"",flat:"","no-caps":"",size:"sm",label:d==="sdf"?"SDF":"Meshes",class:vt({on:s.global_settings.display.wireframe[d]!==!1}),onClick:u=>s.global_settings.display.wireframe[d]=s.global_settings.display.wireframe[d]===!1},null,8,["label","class","onClick"])),64)),k(We,ut(mt(e.TIP)),{default:q(()=>t[40]||(t[40]=[J("Which draw as wires in Wireframe; the others stay solid. Also in the shading pie (Z)")])),_:1},16)]),B("div",null,[k(c,{modelValue:s.global_settings.display.wireframe.contour,"onUpdate:modelValue":t[7]||(t[7]=d=>s.global_settings.display.wireframe.contour=d),label:"Contours",min:.05,max:2,step:.05},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[42]||(t[42]=[J("Spacing of the lines traced across the surface, in scene units")])),_:1},16)]),B("div",null,[k(c,{modelValue:s.global_settings.display.wireframe.crease,"onUpdate:modelValue":t[8]||(t[8]=d=>s.global_settings.display.wireframe.crease=d),label:"Crease angle",unit:"°",min:5,max:90,step:1},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[43]||(t[43]=[J("How sharply the surface must turn to draw a crease")])),_:1},16)]),k(jt,{modelValue:s.global_settings.display.wireframe.outlines,"onUpdate:modelValue":t[9]||(t[9]=d=>s.global_settings.display.wireframe.outlines=d),dense:"",dark:"",label:"Shape outlines"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[44]||(t[44]=[J("Draw where one shape meets another on the surface")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.wireframe.xray,"onUpdate:modelValue":t[10]||(t[10]=d=>s.global_settings.display.wireframe.xray=d),dense:"",dark:"",label:"X-ray"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[45]||(t[45]=[J("See the grid through the surfaces")])),_:1},16)]),_:1},8,["modelValue"])]),_:1}),k(i,{title:"Debug",sub:"",closed:""},{default:q(()=>[B("div",pk,[B("span",null,[t[47]||(t[47]=J("Debug view")),k(We,ut(mt(e.TIP)),{default:q(()=>t[46]||(t[46]=[J("Colour each pixel by how many march steps, or how many shapes and operations, it took to draw")])),_:1},16)]),k(r,{modelValue:s.global_settings.display.debug,"onUpdate:modelValue":t[11]||(t[11]=d=>s.global_settings.display.debug=d),options:s.debugOptions,label:"Debug view"},null,8,["modelValue","options"])])]),_:1})]),_:1}),k(i,{title:"Quality"},{default:q(()=>[B("div",null,[k(c,{"model-value":Math.round(s.HW_SCALING*100),label:"Resolution",unit:"%",min:10,max:100,step:1,"onUpdate:modelValue":t[12]||(t[12]=d=>s.HW_SCALING=d/100)},null,8,["model-value"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[48]||(t[48]=[J("The least share of the screen's pixels the raymarch draws while the view moves. It draws more as the frame rate allows, and every pixel once the view is still")])),_:1},16)]),B("div",mk,[B("span",null,[t[50]||(t[50]=J("Target frame rate")),k(We,ut(mt(e.TIP)),{default:q(()=>t[49]||(t[49]=[J("The frame rate the raymarch's resolution adapts to hold while the view moves")])),_:1},16)]),k(r,{modelValue:s.global_settings.display.target_fps,"onUpdate:modelValue":t[13]||(t[13]=d=>s.global_settings.display.target_fps=d),options:s.fpsOptions,label:"Target frame rate"},null,8,["modelValue","options"])]),B("div",null,[k(c,{modelValue:s.global_settings.extract.points,"onUpdate:modelValue":t[14]||(t[14]=d=>s.global_settings.extract.points=d),label:"Mesh grid",unit:"³",min:32,max:512,step:16},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[51]||(t[51]=[J("Cells a side of the grid the mesh is extracted on. Finer catches more detail but takes longer")])),_:1},16)]),k(i,{title:"Raymarch",sub:"",closed:""},{default:q(()=>[B("div",null,[k(c,{modelValue:s.global_settings.display.raymarch.epsilon,"onUpdate:modelValue":t[15]||(t[15]=d=>s.global_settings.display.raymarch.epsilon=d),label:"Epsilon",min:0,max:.1,step:1e-4},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[52]||(t[52]=[J("How close a ray must get to the surface to count as a hit. Smaller is sharper and slower")])),_:1},16)]),k(jt,{modelValue:s.global_settings.display.raymarch.adaptive_epsilon,"onUpdate:modelValue":t[16]||(t[16]=d=>s.global_settings.display.raymarch.adaptive_epsilon=d),dense:"",dark:"",label:"Adaptive epsilon"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[53]||(t[53]=[J("Grow the hit distance with distance from the camera, so each pixel stops at its own size. Faster, and looks the same")])),_:1},16)]),_:1},8,["modelValue"]),B("div",null,[k(c,{modelValue:s.global_settings.display.raymarch.max_steps,"onUpdate:modelValue":t[17]||(t[17]=d=>s.global_settings.display.raymarch.max_steps=d),label:"Max steps",min:1,max:500,step:1},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[54]||(t[54]=[J("Most steps a ray takes before giving up. Too few leaves holes near edges")])),_:1},16)]),B("div",null,[k(c,{modelValue:s.global_settings.display.raymarch.max_dist,"onUpdate:modelValue":t[18]||(t[18]=d=>s.global_settings.display.raymarch.max_dist=d),label:"Max distance",min:10,max:1e3,step:10},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[55]||(t[55]=[J("Farthest a ray travels before it counts as a miss")])),_:1},16)]),B("div",null,[k(c,{modelValue:s.global_settings.display.raymarch.relax,"onUpdate:modelValue":t[19]||(t[19]=d=>s.global_settings.display.raymarch.relax=d),label:"Over-relaxation",min:1,max:2,step:.05},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[56]||(t[56]=[J("Lengthens each march step by this factor, backing off when it overshoots. Above 1 takes fewer steps on smooth shapes")])),_:1},16)]),B("div",null,[k(c,{modelValue:s.global_settings.display.raymarch.ao_samples,"onUpdate:modelValue":t[20]||(t[20]=d=>s.global_settings.display.raymarch.ao_samples=d),label:"Occlusion",min:0,max:32,step:1},null,8,["modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[57]||(t[57]=[J("Samples used to shade creases darker (ambient occlusion). 0 turns it off")])),_:1},16)])]),_:1})]),_:1}),k(i,{title:"Performance",closed:""},{default:q(()=>[t[67]||(t[67]=B("p",{class:"hint"},"Each speed-up on its own, to see what it does. Stats shows the frame and GPU times.",-1)),k(jt,{modelValue:s.global_settings.display.optimise.prune,"onUpdate:modelValue":t[21]||(t[21]=d=>s.global_settings.display.optimise.prune=d),dense:"",dark:"",label:"Prune shapes"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[58]||(t[58]=[J("Divide space into cells, each holding only the shapes near it, so a step evaluates a few shapes rather than all")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.optimise.own,"onUpdate:modelValue":t[22]||(t[22]=d=>s.global_settings.display.optimise.own=d),dense:"",dark:"",label:"Scene shader"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[59]||(t[59]=[J("Compile a shader for this scene's structure, rather than interpreting the scene's program each step")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.optimise.dynamic,"onUpdate:modelValue":t[23]||(t[23]=d=>s.global_settings.display.optimise.dynamic=d),dense:"",dark:"",label:"Dynamic resolution"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[60]||(t[60]=[J("March fewer pixels while the view moves, as many as the target frame rate allows, and every pixel once it is still")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.optimise.temporal,"onUpdate:modelValue":t[24]||(t[24]=d=>s.global_settings.display.optimise.temporal=d),dense:"",dark:"",label:"Temporal upscaling",disable:!s.global_settings.display.optimise.dynamic},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[61]||(t[61]=[J("While the view moves, shift each frame's smaller march within its pixels and keep what earlier frames saw, moved to where it is now, so detail builds up over frames")])),_:1},16)]),_:1},8,["modelValue","disable"]),k(jt,{modelValue:s.global_settings.display.optimise.edges,"onUpdate:modelValue":t[25]||(t[25]=d=>s.global_settings.display.optimise.edges=d),dense:"",dark:"",label:"Sharp edges while moving",disable:!s.global_settings.display.optimise.dynamic},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[62]||(t[62]=[J("March the pixels along edges again at full resolution while the view moves, when the frame has room for it")])),_:1},16)]),_:1},8,["modelValue","disable"]),k(jt,{modelValue:s.global_settings.display.optimise.warm,"onUpdate:modelValue":t[26]||(t[26]=d=>s.global_settings.display.optimise.warm=d),dense:"",dark:"",label:"Warm-start edges"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[63]||(t[63]=[J("Start each edge ray just short of the nearest depth its neighbours found, not at the camera")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.optimise.ao,"onUpdate:modelValue":t[27]||(t[27]=d=>s.global_settings.display.optimise.ao=d),dense:"",dark:"",label:"Light occlusion while moving",disable:!s.global_settings.display.optimise.dynamic},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[64]||(t[64]=[J("While the view moves, take a quarter of the occlusion's samples, each standing for the four around it, and all of them once it is still")])),_:1},16)]),_:1},8,["modelValue","disable"]),k(jt,{modelValue:s.global_settings.display.optimise.volume,"onUpdate:modelValue":t[28]||(t[28]=d=>s.global_settings.display.optimise.volume=d),dense:"",dark:"",label:"Volume cache"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[65]||(t[65]=[J("Once an edit settles, bake the scene's distance into a grid and march the grid, keeping the scene's own normals and colours: a big scene costs nearly as a small one")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.optimise.refine,"onUpdate:modelValue":t[29]||(t[29]=d=>s.global_settings.display.optimise.refine=d),dense:"",dark:"",label:"Refine when still"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[66]||(t[66]=[J("Once the view is still, sample the edges again over a few frames, so they are smooth")])),_:1},16)]),_:1},8,["modelValue"])]),_:1}),k(i,{title:"Interface",closed:""},{default:q(()=>[k(jt,{modelValue:s.global_settings.display.low_latency,"onUpdate:modelValue":t[30]||(t[30]=d=>s.global_settings.display.low_latency=d),dense:"",dark:"",label:"Low latency (may tear)"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[68]||(t[68]=[J("Show each frame without the browser compositing it first: input shows sooner, but a frame can tear. WebGL only")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.render_only_on_change,"onUpdate:modelValue":t[31]||(t[31]=d=>s.global_settings.display.render_only_on_change=d),dense:"",dark:"",label:"Render only on change"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[69]||(t[69]=[J("Draw only after an edit or a camera move, saving power while nothing changes")])),_:1},16)]),_:1},8,["modelValue"]),k(jt,{modelValue:s.global_settings.display.disable_animations,"onUpdate:modelValue":t[32]||(t[32]=d=>s.global_settings.display.disable_animations=d),dense:"",dark:"",label:"No animations"},{default:q(()=>[k(We,ut(mt(e.TIP)),{default:q(()=>t[70]||(t[70]=[J("Turn off the interface's transitions")])),_:1},16)]),_:1},8,["modelValue"]),B("div",vk,[k(r,{"model-value":e.droppedModel,options:s.droppedOptions,label:"Dropped model","onUpdate:modelValue":s.setDropped},null,8,["model-value","options","onUpdate:modelValue"]),k(We,ut(mt(e.TIP)),{default:q(()=>t[71]||(t[71]=[J("Where a .glb or .gltf dropped on the editor goes: asked each time, added to this scene, or opened as a new scene")])),_:1},16)])]),_:1})]),_:1})])}const yk=xt(dk,[["render",gk],["__scopeId","data-v-89364959"]]),bk={class:"side-layout"},xk={class:"side-main"},_k={__name:"SidePane",props:{open:{type:Boolean,default:!0},storageKey:{type:String,default:"side-pane-width"},min:{type:Number,default:200},max:{type:Number,default:560}},setup(e){const t=e,n=r=>Math.min(t.max,Math.max(t.min,r)),o=re(n(ot.prefs.get(t.storageKey,Number(localStorage.getItem(t.storageKey)))||280)),a=re(!1);Te(o,r=>ot.prefs.set(t.storageKey,r));function s(r){const i=o.value-r.clientX;a.value=!0,r.target.setPointerCapture(r.pointerId);const l=d=>o.value=n(i+d.clientX),c=()=>{a.value=!1,r.target.removeEventListener("pointermove",l)};r.target.addEventListener("pointermove",l),r.target.addEventListener("pointerup",c,{once:!0})}return(r,i)=>(N(),ne("div",bk,[B("div",{class:vt(["side-pane",{dragging:a.value}]),style:un({width:`${e.open?o.value:0}px`})},[B("div",{class:"side-content",style:un({width:`${o.value}px`})},[er(r.$slots,"pane",{},void 0)],4)],6),He(B("div",{class:"side-handle",onPointerdown:s},null,544),[[ea,e.open]]),B("div",xk,[er(r.$slots,"default",{},void 0)])]))}},wk=xt(_k,[["__scopeId","data-v-7fc888f8"]]),Sk={class:"mobile-sheet column no-wrap","data-mobile-sheet":""},kk={class:"sheet-head row items-center no-wrap"},zk={class:"tab"},Tk={class:"tab"},Mk={class:"tab"},Ck={class:"sheet-body col"},Rk={id:"sheet-tree",class:"fit"},Ak={id:"sheet-props",class:"fit"},Ok={class:"fit"},Ek={__name:"MobileSheet",props:{open:Boolean,tab:{type:String,default:"tree"}},emits:["update:open","update:tab"],setup(e){return(t,n)=>He((N(),ne("div",Sk,[B("div",kk,[k(b0,{"model-value":e.tab,dense:"",dark:"","inline-label":"","no-caps":"",class:"col","active-color":"primary","indicator-color":"primary","onUpdate:modelValue":n[0]||(n[0]=o=>t.$emit("update:tab",o))},{default:q(()=>[k(Xs,{name:"tree","no-caps":""},{default:q(()=>[B("span",zk,[k(H(Om),{size:16}),n[2]||(n[2]=J("Scene"))])]),_:1}),k(Xs,{name:"props","no-caps":""},{default:q(()=>[B("span",Tk,[k(H($m),{size:16}),n[3]||(n[3]=J("Properties"))])]),_:1}),k(Xs,{name:"settings","no-caps":""},{default:q(()=>[B("span",Mk,[k(H(qm),{size:16}),n[4]||(n[4]=J("Settings"))])]),_:1})]),_:1},8,["model-value"]),k(Fe,{flat:"",round:"",dark:"","aria-label":"Close",onClick:n[1]||(n[1]=o=>t.$emit("update:open",!1))},{default:q(()=>[k(H(xy),{size:20})]),_:1})]),B("div",Ck,[He(B("div",Rk,null,512),[[ea,e.tab==="tree"]]),He(B("div",Ak,null,512),[[ea,e.tab==="props"]]),He(B("div",Ok,[er(t.$slots,"settings",{},void 0)],512),[[ea,e.tab==="settings"]])])],512)),[[ea,e.open]])}},qk=xt(Ek,[["__scopeId","data-v-691dfb00"]]);function Pk(e){return fg()?(hg(e),!0):!1}const _f=new WeakMap,$k=(...e)=>{var t;const n=e[0],o=(t=yt())==null?void 0:t.proxy;if(o==null&&!im())throw new Error("injectLocal must be called in setup");return o&&_f.has(o)&&n in _f.get(o)?_f.get(o)[n]:qt(...e)},Ik=typeof window<"u"&&typeof document<"u";typeof WorkerGlobalScope<"u"&&globalThis instanceof WorkerGlobalScope;const Dk=Object.prototype.toString,Bk=e=>Dk.call(e)==="[object Object]";function zp(e){return e.endsWith("rem")?Number.parseFloat(e)*16:Number.parseFloat(e)}function wf(e){return Array.isArray(e)?e:[e]}function Fk(e,t,n){return Te(e,t,{...n,immediate:!0})}const L0=Ik?window:void 0;function Nk(e){var t;const n=Nr(e);return(t=n?.$el)!=null?t:n}function Dv(...e){const t=[],n=()=>{t.forEach(i=>i()),t.length=0},o=(i,l,c,d)=>(i.addEventListener(l,c,d),()=>i.removeEventListener(l,c,d)),a=D(()=>{const i=wf(Nr(e[0])).filter(l=>l!=null);return i.every(l=>typeof l!="string")?i:void 0}),s=Fk(()=>{var i,l;return[(l=(i=a.value)==null?void 0:i.map(c=>Nk(c)))!=null?l:[L0].filter(c=>c!=null),wf(Nr(a.value?e[1]:e[0])),wf(H(a.value?e[2]:e[1])),Nr(a.value?e[3]:e[2])]},([i,l,c,d])=>{if(n(),!i?.length||!l?.length||!c?.length)return;const u=Bk(d)?{...d}:d;t.push(...i.flatMap(p=>l.flatMap(f=>c.map(h=>o(p,f,h,u)))))},{flush:"post"}),r=()=>{s(),n()};return Pk(n),r}function Gk(){const e=to(!1),t=yt();return t&&Fn(()=>{e.value=!0},t),e}function Bv(e){const t=Gk();return D(()=>(t.value,!!e()))}const Vk=Symbol("vueuse-ssr-width");function Uk(){const e=im()?$k(Vk,null):null;return typeof e=="number"?e:void 0}function Fv(e,t={}){const{window:n=L0,ssrWidth:o=Uk()}=t,a=Bv(()=>n&&"matchMedia"in n&&typeof n.matchMedia=="function"),s=to(typeof o=="number"),r=to(),i=to(!1),l=c=>{i.value=c.matches};return pg(()=>{if(s.value){s.value=!a.value;const c=Nr(e).split(",");i.value=c.some(d=>{const u=d.includes("not all"),p=d.match(/\(\s*min-width:\s*(-?\d+(?:\.\d*)?[a-z]+\s*)\)/),f=d.match(/\(\s*max-width:\s*(-?\d+(?:\.\d*)?[a-z]+\s*)\)/);let h=!!(p||f);return p&&h&&(h=o>=zp(p[1])),f&&h&&(h=o<=zp(f[1])),u?!h:h});return}a.value&&(r.value=n.matchMedia(Nr(e)),i.value=r.value.matches)}),Dv(r,"change",l,{passive:!0}),D(()=>i.value)}function Lk(e={}){const{window:t=L0}=e,n=Bv(()=>t&&"screen"in t&&"orientation"in t.screen),o=n.value?t.screen.orientation:{},a=re(o.type),s=to(o.angle||0);return n.value&&Dv(t,"orientationchange",()=>{a.value=o.type,s.value=o.angle},{passive:!0}),{isSupported:n,orientation:a,angle:s,lockOrientation:l=>n.value&&typeof o.lock=="function"?o.lock(l):Promise.reject(new Error("Not supported")),unlockOrientation:()=>{n.value&&typeof o.unlock=="function"&&o.unlock()}}}const jk=["data-example","onClick"],Wk=["src","onError"],Hk={key:1,class:"blank"},Xk={__name:"ExamplesGallery",props:{dense:Boolean},emits:["pick"],setup(e,{emit:t}){const n=t,o=Gs(new Set);return(a,s)=>(N(),ne("div",{class:vt(["gallery",{dense:e.dense}]),"data-examples":""},[(N(!0),ne(Ve,null,Je(H(kg),r=>(N(),ne("button",{key:r.key,class:"example","data-example":r.key,onClick:i=>n("pick",r.key)},[o.has(r.key)?(N(),ne("span",Hk,[k(H(Pm),{size:28})])):(N(),ne("img",{key:0,src:r.picture,alt:"",loading:"lazy",onError:i=>o.add(r.key)},null,40,Wk)),B("span",null,be(r.title),1)],8,jk))),128))],2))}},j0=xt(Xk,[["__scopeId","data-v-ce60b9b2"]]);function Ka(e){if(!e)return"never";const t=new Date(e);return new Date().toDateString()===t.toDateString()?t.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):t.toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}const Kk=[["year",31536e6],["month",2592e6],["week",6048e5],["day",864e5],["hour",36e5],["minute",6e4]],Yk=new Intl.RelativeTimeFormat([],{numeric:"auto"});function Yc(e){if(!e)return"never";const t=Date.now()-e,[n,o]=Kk.find(([,a])=>t>=a)??[];return n?Yk.format(-Math.floor(t/o),n):"just now"}const W0={"in-sync":{icon:_y,color:"var(--q-positive)",text:"Synced"},syncing:{icon:Oh,color:"var(--q-primary)",text:"Syncing",spin:!0},behind:{icon:Oh,color:"#9aa0a6",text:"Waiting to sync"},conflict:{icon:Jy,color:"var(--q-warning)",text:"Conflict"},"needs-permission":{icon:qy,color:"var(--q-warning)",text:"Needs permission"},unavailable:{icon:$y,color:"var(--q-negative)",text:"Unavailable"}},e0={browser:{icon:Am,label:"Browser storage"},folder:{icon:z0,label:"Folder on disk"},memory:{icon:Ny,label:"Memory only"}},Qk={saved:"Saved",unsaved:"Unsaved",saving:"Saving",error:"Not saved"},Zk={__name:"FileMenu",setup(e){const t=Fv("(max-width: 900px)"),n=re(null),o=D(()=>[...we.value.projects].sort((i,l)=>(l.saved??0)-(i.saved??0)).slice(0,10)),a=i=>Object.assign(Ct,{dialog:!0,tab:i}),s=i=>i().catch(()=>{});async function r(i){const l=i.target.files?.[0];i.target.value="";const c=l&&await cm(l);c&&await s(()=>Vr(c,l.name.replace(/(\.project)?\.json$/i,"")))}return(i,l)=>(N(),Se(ni,{dense:"",class:"file-menu","data-file-menu":""},{default:q(()=>[He((N(),Se(St,{clickable:"",onClick:l[0]||(l[0]=c=>s(()=>H(Vr)()))},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Cy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[10]||(l[10]=[J("New")])),_:1})]),_:1})),[[ct]]),H(t)?He((N(),Se(St,{key:0,clickable:"","data-new-from-example":"",onClick:l[1]||(l[1]=c=>H(Ct).examples=!0)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Ah),{size:16})]),_:1}),k(De,null,{default:q(()=>l[11]||(l[11]=[J("New from Example…")])),_:1})]),_:1})),[[ct]]):(N(),Se(St,{key:1,clickable:"","data-new-from-example":""},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Ah),{size:16})]),_:1}),k(De,null,{default:q(()=>l[12]||(l[12]=[J("New from Example")])),_:1}),k(De,{side:""},{default:q(()=>[k(H(Ff),{size:16})]),_:1}),k(Ca,{anchor:"top end",self:"top start",fit:!1},{default:q(()=>[He(k(j0,{dense:"",onPick:l[2]||(l[2]=c=>s(()=>H(Vr)(c)))},null,512),[[ct]])]),_:1})]),_:1})),He((N(),Se(St,{clickable:"",onClick:l[3]||(l[3]=c=>n.value.click())},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Py),{size:16})]),_:1}),k(De,null,{default:q(()=>l[13]||(l[13]=[J("Open File…")])),_:1})]),_:1})),[[ct]]),k(St,{clickable:"",disable:!H(we).projects.length},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Dy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[14]||(l[14]=[J("Open Project")])),_:1}),k(De,{side:""},{default:q(()=>[k(H(Ff),{size:16})]),_:1}),k(Ca,{anchor:"top end",self:"top start"},{default:q(()=>[k(ni,{dense:"",style:{"min-width":"200px"}},{default:q(()=>[(N(!0),ne(Ve,null,Je(o.value,c=>He((N(),Se(St,{key:c.id,clickable:"",active:c.id===H(we).project?.id,onClick:d=>s(()=>H(d0)(c.id))},{default:q(()=>[k(De,null,{default:q(()=>[J(be(c.name),1)]),_:2},1024),k(De,{side:"",class:"text-caption"},{default:q(()=>[J(be(H(Ka)(c.saved)),1)]),_:2},1024)]),_:2},1032,["active","onClick"])),[[ct]])),128))]),_:1})]),_:1})]),_:1},8,["disable"]),k(Ma),He((N(),Se(St,{clickable:"",disable:H(we).readOnly,onClick:l[4]||(l[4]=c=>s(H(u0)))},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Yy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[15]||(l[15]=[J("Save")])),_:1}),k(De,{side:"",class:"text-caption"},{default:q(()=>l[16]||(l[16]=[J("Ctrl S")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"",onClick:l[5]||(l[5]=c=>H(Ct).saveAs=!0)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Ky),{size:16})]),_:1}),k(De,null,{default:q(()=>l[17]||(l[17]=[J("Save As…")])),_:1}),k(De,{side:"",class:"text-caption"},{default:q(()=>l[18]||(l[18]=[J("Shift Ctrl S")])),_:1})]),_:1})),[[ct]]),He((N(),Se(St,{clickable:"",disable:H(we).untitled||H(we).save!=="unsaved",onClick:l[6]||(l[6]=c=>s(H(zg)))},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Xy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[19]||(l[19]=[J("Revert")])),_:1})]),_:1},8,["disable"])),[[ct]]),He((N(),Se(St,{clickable:"","data-export":"",onClick:l[7]||(l[7]=c=>H(Ct).exporting=!0)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Sy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[20]||(l[20]=[J("Export Code…")])),_:1})]),_:1})),[[ct]]),k(Ma),He((N(),Se(St,{clickable:"",onClick:l[8]||(l[8]=c=>a("projects"))},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(Oy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[21]||(l[21]=[J("Projects…")])),_:1})]),_:1})),[[ct]]),He((N(),Se(St,{clickable:"",onClick:l[9]||(l[9]=c=>a("storage"))},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(H(zy),{size:16})]),_:1}),k(De,null,{default:q(()=>l[22]||(l[22]=[J("Storage…")])),_:1})]),_:1})),[[ct]]),er(i.$slots,"default",{},void 0,!0),B("input",{ref_key:"picker",ref:n,type:"file",accept:".json,application/json",hidden:"",onChange:r},null,544)]),_:3}))}},Jk=xt(Zk,[["__scopeId","data-v-2a46e9a6"]]),ez={key:0,class:"label"},tz={__name:"ShadingSwitch",props:{labelled:Boolean},setup(e){const t=qt("global_settings"),n=D(()=>t.value.display),o=[{value:"wireframe",label:"Wireframe",hint:"contours",icon:S0},{value:"solid",label:"Solid",hint:"shapes on a neutral grid",icon:k0},{value:"rendered",label:"Rendered",hint:"lit by the World",icon:T0}];return(a,s)=>(N(),Se(dv,{flat:"",class:vt(["shading",{labelled:e.labelled}]),"data-shading":""},{default:q(()=>[(N(),ne(Ve,null,Je(o,r=>k(Fe,{key:r.value,flat:"",dense:"","no-caps":"",class:vt({on:(n.value.shading??"solid")===r.value}),"aria-label":r.label,"data-shading-mode":r.value,onClick:i=>n.value.shading=r.value},{default:q(()=>[(N(),Se(Bo(r.icon),{size:18})),e.labelled?(N(),ne("span",ez,be(r.label),1)):Ie("",!0),e.labelled?Ie("",!0):(N(),Se(We,{key:1,delay:400},{default:q(()=>[J(be(r.label)+": "+be(r.hint)+" (Z for the pie)",1)]),_:2},1024))]),_:2},1032,["class","aria-label","data-shading-mode","onClick"])),64))]),_:1},8,["class"]))}},nz=xt(tz,[["__scopeId","data-v-667c1fb3"]]),oz={class:"toolbar-room"},az={class:"viewport-toolbar","data-viewport-toolbar":""},sz={class:"group",role:"radiogroup","aria-label":"Tool"},rz={class:"group"},iz={class:"group"},lz={__name:"ViewportToolbar",setup(e){const t=qt("viewport"),n=qt("state"),o=()=>t.frame(n.value.selected_shape_id),a=qt("global_settings"),s=D(()=>({wireframe:S0,rendered:T0})[a.value.display.shading]??k0),r=[{value:"move",label:"Move",does:"moves it",icon:Uy},{value:"rotate",label:"Rotate",does:"turns it",icon:Hy},{value:"scale",label:"Scale",does:"scales it",icon:Qy}];return(i,l)=>(N(),ne("div",oz,[B("div",az,[B("div",sz,[(N(),ne(Ve,null,Je(r,c=>k(Fe,{key:c.value,flat:"",class:vt({on:H(t).tool===c.value}),role:"radio","aria-checked":H(t).tool===c.value,"aria-label":c.label,"data-tool":c.value,onClick:d=>H(t).tool=c.value},{default:q(()=>[(N(),Se(Bo(c.icon),{size:20})),k(We,{delay:400},{default:q(()=>[J(be(c.label)+": a drag on the selection "+be(c.does),1)]),_:2},1024)]),_:2},1032,["class","aria-checked","aria-label","data-tool","onClick"])),64))]),B("div",rz,[k(Fe,{flat:"","aria-label":"Frame","data-frame":"",onClick:o},{default:q(()=>[k(H(Ey),{size:20})]),_:1}),k(Fe,{flat:"","aria-label":"Undo","data-undo":"",onClick:l[0]||(l[0]=c=>H(t).undo())},{default:q(()=>[k(H(Dm),{size:20})]),_:1}),k(Fe,{flat:"","aria-label":"Redo","data-redo":"",onClick:l[1]||(l[1]=c=>H(t).redo())},{default:q(()=>[k(H(Em),{size:20})]),_:1})]),B("div",iz,[k(Fe,{flat:"","aria-label":"Shading","data-shading-menu":""},{default:q(()=>[(N(),Se(Bo(s.value),{size:20})),k(Ca,{anchor:"top right",self:"bottom right",offset:[0,8]},{default:q(()=>[He(k(nz,{labelled:""},null,512),[[ct]])]),_:1})]),_:1})])])]))}},cz=xt(lz,[["__scopeId","data-v-44b3a5b8"]]),dz={class:"text-subtitle2"},uz={class:"text-caption dim"},fz={key:0,class:"text-warning"},hz={key:1},pz={key:2,class:"text-warning q-mt-xs"},mz={key:3,class:"text-negative q-mt-xs"},vz={__name:"StorageDetails",setup(e){const t=D(()=>{const{backend:r,folder:i,untitled:l}=we.value;return l?"Not saved yet: edits are kept for recovery until Save asks where":r==="folder"?`In this browser's storage, synced with the folder "${i.name}"`:r==="memory"?"In memory only: lost when the tab closes":"In this browser's storage"}),n=D(()=>{const{save:r,savedAt:i,keptAt:l}=we.value;return we.value.untitled?l?`Recovery kept at ${Ka(l)}`:"No edits yet":r==="unsaved"?l?`Unsaved edits, kept for recovery at ${Ka(l)}`:"Unsaved edits":r==="saving"?"Saving":r==="error"?"The last save failed":`Saved at ${Ka(i)}`}),o=D(()=>{const{sync:r,syncedAt:i,folder:l}=we.value;return r==="needs-permission"?`The browser asks again before using "${l.name}"`:r==="conflict"?"Changed in both places: Storage shows the choices":`${W0[r]?.text??r}, last at ${Ka(i)}`}),a=r=>Object.assign(Ct,{dialog:!0,tab:r}),s=r=>r().catch(()=>{});return(r,i)=>(N(),Se(go,{class:"storage-details","data-storage-details":""},{default:q(()=>[k(Wt,{class:"q-pb-sm"},{default:q(()=>[B("div",dz,be(H(we).project?.name??(H(we).untitled?"Untitled":"No project open")),1),B("div",uz,be(t.value),1)]),_:1}),k(Wt,{class:"q-py-none text-body2"},{default:q(()=>[H(we).readOnly?(N(),ne("div",fz,"Open in another tab: changes here are not kept.")):Ie("",!0),B("div",null,be(n.value),1),H(we).folder?(N(),ne("div",hz,be(o.value),1)):Ie("",!0),H(we).warning?(N(),ne("div",pz,be(H(we).warning),1)):Ie("",!0),H(we).error?(N(),ne("div",mz,be(H(we).error),1)):Ie("",!0)]),_:1}),k(ta,{align:"right"},{default:q(()=>[H(we).sync==="needs-permission"?(N(),Se(Fe,{key:0,flat:"",dense:"","no-caps":"",color:"warning",label:"Allow folder",onClick:i[0]||(i[0]=l=>s(H(ot).allowFolder))})):Ie("",!0),H(we).folder&&H(we).sync!=="needs-permission"?(N(),Se(Fe,{key:1,flat:"",dense:"","no-caps":"",label:"Sync now",onClick:i[1]||(i[1]=l=>s(H(ot).syncNow))})):Ie("",!0),k(Fe,{flat:"",dense:"","no-caps":"",label:"Save",disable:H(we).save==="saved"&&!H(we).untitled||H(we).readOnly,onClick:i[2]||(i[2]=l=>s(H(u0)))},{default:q(()=>[k(We,null,{default:q(()=>i[5]||(i[5]=[J("Ctrl+S")])),_:1})]),_:1},8,["disable"]),He(k(Fe,{flat:"",dense:"","no-caps":"",label:"Projects",onClick:i[3]||(i[3]=l=>a("projects"))},null,512),[[ct]]),He(k(Fe,{flat:"",dense:"","no-caps":"",label:"Storage",onClick:i[4]||(i[4]=l=>a("storage"))},null,512),[[ct]])]),_:1})]),_:1}))}},Tp=xt(vz,[["__scopeId","data-v-0d8f4963"]]);function hl(e,t=new WeakMap){if(Object(e)!==e)return e;if(t.has(e))return t.get(e);const n=e instanceof Date?new Date(e):e instanceof RegExp?new RegExp(e.source,e.flags):e instanceof Set?new Set:e instanceof Map?new Map:typeof e.constructor!="function"?Object.create(null):e.prototype!==void 0&&typeof e.prototype.constructor=="function"?e:new e.constructor;if(typeof e.constructor=="function"&&typeof e.valueOf=="function"){const o=e.valueOf();if(Object(o)!==o){const a=new e.constructor(o);return t.set(e,a),a}}return t.set(e,n),e instanceof Set?e.forEach(o=>{n.add(hl(o,t))}):e instanceof Map&&e.forEach((o,a)=>{n.set(a,hl(o,t))}),Object.assign(n,...Object.keys(e).map(o=>({[o]:hl(e[o],t)})))}const gz=kt({name:"QPopupEdit",props:{modelValue:{required:!0},title:String,buttons:Boolean,labelSet:String,labelCancel:String,color:{type:String,default:"primary"},validate:{type:Function,default:()=>!0},autoSave:Boolean,cover:{type:Boolean,default:!0},disable:Boolean},emits:["update:modelValue","save","cancel","beforeShow","show","beforeHide","hide"],setup(e,{slots:t,emit:n}){const{proxy:o}=yt(),{$q:a}=o,s=re(null),r=re(""),i=re("");let l=!1;const c=D(()=>nd({initialValue:r.value,validate:e.validate,set:d,cancel:u,updatePosition:p},"value",()=>i.value,z=>{i.value=z}));function d(){e.validate(i.value)!==!1&&(f()===!0&&(n("save",i.value,r.value),n("update:modelValue",i.value)),h())}function u(){f()===!0&&n("cancel",i.value,r.value),h()}function p(){gn(()=>{s.value.updatePosition()})}function f(){return mg(i.value,r.value)===!1}function h(){l=!0,s.value.hide()}function v(){l=!1,r.value=hl(e.modelValue),i.value=hl(e.modelValue),n("beforeShow")}function m(){n("show")}function g(){l===!1&&f()===!0&&(e.autoSave===!0&&e.validate(i.value)===!0?(n("save",i.value,r.value),n("update:modelValue",i.value)):n("cancel",i.value,r.value)),n("beforeHide")}function b(){n("hide")}function w(){const z=t.default!==void 0?[].concat(t.default(c.value)):[];return e.title&&z.unshift(oe("div",{class:"q-dialog__title q-mt-sm q-mb-sm"},e.title)),e.buttons===!0&&z.push(oe("div",{class:"q-popup-edit__buttons row justify-center no-wrap"},[oe(Fe,{flat:!0,color:e.color,label:e.labelCancel||a.lang.label.cancel,onClick:u}),oe(Fe,{flat:!0,color:e.color,label:e.labelSet||a.lang.label.set,onClick:d})])),z}return Object.assign(o,{set:d,cancel:u,show(z){s.value?.show(z)},hide(z){s.value?.hide(z)},updatePosition:p}),()=>{if(e.disable!==!0)return oe(Ca,{ref:s,class:"q-popup-edit",cover:e.cover,onBeforeShow:v,onShow:m,onBeforeHide:g,onHide:b,onEscapeKey:u},w)}}}),yz=()=>oe("svg",{key:"svg",class:"q-radio__bg absolute non-selectable",viewBox:"0 0 24 24"},[oe("path",{d:"M12,22a10,10 0 0 1 -10,-10a10,10 0 0 1 10,-10a10,10 0 0 1 10,10a10,10 0 0 1 -10,10m0,-22a12,12 0 0 0 -12,12a12,12 0 0 0 12,12a12,12 0 0 0 12,-12a12,12 0 0 0 -12,-12"}),oe("path",{class:"q-radio__check",d:"M12,6a6,6 0 0 0 -6,6a6,6 0 0 0 6,6a6,6 0 0 0 6,-6a6,6 0 0 0 -6,-6"})]),bz=kt({name:"QRadio",props:{...Kn,...sm,...Cl,modelValue:{required:!0},val:{required:!0},label:String,leftLabel:Boolean,checkedIcon:String,uncheckedIcon:String,color:String,keepColor:Boolean,dense:Boolean,disable:Boolean,tabindex:[String,Number]},emits:["update:modelValue"],setup(e,{slots:t,emit:n}){const{proxy:o}=yt(),a=Yn(e,o.$q),s=rm(e,fv),r=re(null),{refocusTargetEl:i,refocusTarget:l}=uv(e,r),c=D(()=>Ha(e.modelValue)===Ha(e.val)),d=D(()=>"q-radio cursor-pointer no-outline row inline no-wrap items-center"+(e.disable===!0?" disabled":"")+(a.value===!0?" q-radio--dark":"")+(e.dense===!0?" q-radio--dense":"")+(e.leftLabel===!0?" reverse":"")),u=D(()=>{const z=e.color!==void 0&&(e.keepColor===!0||c.value===!0)?` text-${e.color}`:"";return`q-radio__inner relative-position q-radio__inner--${c.value===!0?"truthy":"falsy"}${z}`}),p=D(()=>(c.value===!0?e.checkedIcon:e.uncheckedIcon)||null),f=D(()=>e.disable===!0?-1:e.tabindex||0),h=D(()=>{const z={type:"radio"};return e.name!==void 0&&Object.assign(z,{".checked":c.value===!0,"^checked":c.value===!0?"checked":void 0,name:e.name,value:e.val}),z}),v=sd(h);function m(z){z!==void 0&&(Pn(z),l(z)),e.disable!==!0&&c.value!==!0&&n("update:modelValue",e.val,z)}function g(z){(z.keyCode===13||z.keyCode===32)&&Pn(z)}function b(z){(z.keyCode===13||z.keyCode===32)&&m(z)}Object.assign(o,{set:m});const w=yz();return()=>{const z=p.value!==null?[oe("div",{key:"icon",class:"q-radio__icon-container absolute-full flex flex-center no-wrap"},[oe(Hn,{class:"q-radio__icon",name:p.value})])]:[w];e.disable!==!0&&v(z,"unshift"," q-radio__native q-ma-none q-pa-none");const y=[oe("div",{class:u.value,style:s.value,"aria-hidden":"true"},z)];i.value!==null&&y.push(i.value);const T=e.label!==void 0?ri(t.default,[e.label]):$t(t.default);return T!==void 0&&y.push(oe("div",{class:"q-radio__label q-anchor--skip"},T)),oe("div",{ref:r,class:d.value,tabindex:f.value,role:"radio","aria-label":e.label,"aria-checked":c.value===!0?"true":"false","aria-disabled":e.disable===!0?"true":void 0,onClick:m,onKeydown:g,onKeyup:b},y)}}}),xz=()=>oe("div",{key:"svg",class:"q-checkbox__bg absolute"},[oe("svg",{class:"q-checkbox__svg fit absolute-full",viewBox:"0 0 24 24"},[oe("path",{class:"q-checkbox__truthy",fill:"none",d:"M1.73,12.91 8.1,19.28 22.79,4.59"}),oe("path",{class:"q-checkbox__indet",d:"M4,14H20V10H4"})])]),H0=kt({name:"QCheckbox",props:hv,emits:pv,setup(e){const t=xz();function n(o,a){const s=D(()=>(o.value===!0?e.checkedIcon:a.value===!0?e.indeterminateIcon:e.uncheckedIcon)||null);return()=>s.value!==null?[oe("div",{key:"icon",class:"q-checkbox__icon-container absolute-full flex flex-center no-wrap"},[oe(Hn,{class:"q-checkbox__icon",name:s.value})])]:[t]}return mv("checkbox",n)}}),Nv={radio:bz,checkbox:H0,toggle:jt},_z=Object.keys(Nv);function Sf(e,t){if(typeof e=="function")return e;const n=e!==void 0?e:t;return o=>o[n]}const wz=kt({name:"QOptionGroup",props:{...Kn,modelValue:{required:!0},options:{type:Array,validator:e=>e.every(vc),default:()=>[]},optionValue:[Function,String],optionLabel:[Function,String],optionDisable:[Function,String],name:String,type:{type:String,default:"radio",validator:e=>_z.includes(e)},color:String,keepColor:Boolean,dense:Boolean,size:String,leftLabel:Boolean,inline:Boolean,disable:Boolean},emits:["update:modelValue"],setup(e,{emit:t,slots:n}){const{proxy:{$q:o}}=yt(),a=Array.isArray(e.modelValue);e.type==="radio"?a===!0&&console.error("q-option-group: model should not be array"):a===!1&&console.error("q-option-group: model should be array in your case");const s=Yn(e,o),r=D(()=>Nv[e.type]),i=D(()=>Sf(e.optionValue,"value")),l=D(()=>Sf(e.optionLabel,"label")),c=D(()=>Sf(e.optionDisable,"disable")),d=D(()=>e.options.map(h=>({val:i.value(h),name:h.name===void 0?e.name:h.name,disable:e.disable||c.value(h),leftLabel:h.leftLabel===void 0?e.leftLabel:h.leftLabel,color:h.color===void 0?e.color:h.color,checkedIcon:h.checkedIcon,uncheckedIcon:h.uncheckedIcon,dark:h.dark===void 0?s.value:h.dark,size:h.size===void 0?e.size:h.size,dense:e.dense,keepColor:h.keepColor===void 0?e.keepColor:h.keepColor}))),u=D(()=>"q-option-group q-gutter-x-sm"+(e.inline===!0?" q-option-group--inline":"")),p=D(()=>{const h={role:"group"};return e.type==="radio"&&(h.role="radiogroup",e.disable===!0&&(h["aria-disabled"]="true")),h});function f(h){t("update:modelValue",h)}return()=>oe("div",{class:u.value,...p.value},e.options.map((h,v)=>{const m=n["label-"+v]!==void 0?()=>n["label-"+v](h):n.label!==void 0?()=>n.label(h):void 0;return oe("div",[oe(r.value,{label:m===void 0?l.value(h):null,modelValue:e.modelValue,"onUpdate:modelValue":f,...d.value[v]},m)])}))}}),Sz=kt({name:"QBanner",props:{...Kn,inlineActions:Boolean,dense:Boolean,rounded:Boolean},setup(e,{slots:t}){const{proxy:{$q:n}}=yt(),o=Yn(e,n),a=D(()=>"q-banner row items-center"+(e.dense===!0?" q-banner--dense":"")+(o.value===!0?" q-banner--dark q-dark":"")+(e.rounded===!0?" rounded-borders":"")),s=D(()=>`q-banner__actions row items-center justify-end col-${e.inlineActions===!0?"auto":"all"}`);return()=>{const r=[oe("div",{class:"q-banner__avatar col-auto row items-center self-start"},$t(t.avatar)),oe("div",{class:"q-banner__content col text-body2"},$t(t.default))],i=$t(t.action);return i!==void 0&&r.push(oe("div",{class:s.value},i)),oe("div",{class:a.value+(e.inlineActions===!1&&i!==void 0?" q-banner--top-padding":""),role:"alert"},r)}}}),kz={key:0,class:"text-caption dim q-mt-xs"},zz={class:"row no-wrap"},Tz={class:"text-caption dim"},Mz={key:0,class:"text-caption dim q-mt-sm"},Cz=["src"],Rz={key:0,class:"text-caption dim q-ml-lg"},Az={key:1,class:"text-caption text-warning q-mt-sm"},Oz={class:"q-ml-sm col"},Ez={class:"text-body2"},qz={class:"text-caption dim"},Pz={class:"col"},$z={key:3,class:"text-caption text-negative q-mt-sm"},Iz={class:"row items-center"},Dz={class:"q-my-sm"},Bz={key:0},Fz={__name:"ProjectsDialog",setup(e){const t=re(null),n=re(!1),o=d=>d().catch(()=>{}),a=[{label:`${e0.browser.label}: kept in this browser, offline`,value:"browser"},{label:`${e0.folder.label}: synced with a folder you pick`,value:"folder",disable:!we.value.folderSupported}],s=d=>o(d==="folder"?ot.linkFolder:ot.unlinkFolder),r=d=>{Ct.dialog=!1,o(()=>Vr(d))},i=re([]);Te(()=>Ct.dialog&&Ct.tab==="snapshots",async d=>d&&(i.value=await ot.snapshots().catch(()=>null)??[]));const l=d=>{Ct.dialog=!1,o(()=>Cg(d))},c=d=>{Ct.dialog=!1,d!==we.value.project?.id&&o(()=>d0(d))};return(d,u)=>(N(),ne(Ve,null,[k(Do,{modelValue:H(Ct).dialog,"onUpdate:modelValue":u[8]||(u[8]=p=>H(Ct).dialog=p)},{default:q(()=>[k(go,{style:{width:"560px","max-width":"95vw"},"data-projects-dialog":""},{default:q(()=>[k(b0,{modelValue:H(Ct).tab,"onUpdate:modelValue":u[0]||(u[0]=p=>H(Ct).tab=p),dense:"",align:"left","active-color":"primary","indicator-color":"primary"},{default:q(()=>[k(Xs,{name:"projects","no-caps":"",label:"Projects"}),k(Xs,{name:"snapshots","no-caps":"",label:"Snapshots"}),k(Xs,{name:"storage","no-caps":"",label:"Storage"})]),_:1},8,["modelValue"]),k(Ma),k(Mm,{modelValue:H(Ct).tab,"onUpdate:modelValue":u[7]||(u[7]=p=>H(Ct).tab=p),animated:""},{default:q(()=>[k(Wr,{name:"projects"},{default:q(()=>[u[16]||(u[16]=B("div",{class:"text-subtitle2 q-mb-xs"},"New from an example",-1)),k(j0,{class:"examples",onPick:r}),u[17]||(u[17]=B("div",{class:"text-subtitle2 q-mt-md"},"Saved projects",-1)),H(we).projects.length?Ie("",!0):(N(),ne("div",kz,"None yet: Save (Ctrl S) keeps the scene as a project.")),k(ni,{separator:"",class:"q-mt-xs project-list"},{default:q(()=>[(N(!0),ne(Ve,null,Je(H(we).projects,p=>(N(),Se(St,{key:p.id,clickable:"",active:p.id===H(we).project?.id,onClick:f=>c(p.id)},{default:q(()=>[k(De,null,{default:q(()=>[k(Iu,null,{default:q(()=>[J(be(p.name),1)]),_:2},1024),k(Iu,{caption:""},{default:q(()=>[J("Saved "+be(H(Yc)(p.saved)),1),k(We,null,{default:q(()=>[J(be(H(Ka)(p.saved)),1)]),_:2},1024)]),_:2},1024)]),_:2},1024),k(De,{side:""},{default:q(()=>[B("div",zz,[k(Fe,{flat:"",dense:"",round:"",size:"sm",onClick:u[1]||(u[1]=Sn(()=>{},["stop"]))},{default:q(()=>[k(H(Wy),{size:15}),k(We,null,{default:q(()=>u[13]||(u[13]=[J("Rename")])),_:1}),k(gz,{"model-value":p.name,"auto-save":"",onSave:f=>o(()=>H(ot).rename(p.id,f))},{default:q(f=>[k(nr,{modelValue:f.value,"onUpdate:modelValue":h=>f.value=h,dense:"",autofocus:"",label:"Name",onKeyup:Ls(f.set,["enter"])},null,8,["modelValue","onUpdate:modelValue","onKeyup"])]),_:2},1032,["model-value","onSave"])]),_:2},1024),k(Fe,{flat:"",dense:"",round:"",size:"sm",onClick:Sn(f=>o(()=>H(ot).duplicate(p.id)),["stop"])},{default:q(()=>[k(H(ky),{size:15}),k(We,null,{default:q(()=>u[14]||(u[14]=[J("Duplicate")])),_:1})]),_:2},1032,["onClick"]),k(Fe,{flat:"",dense:"",round:"",size:"sm",onClick:Sn(f=>t.value=p,["stop"])},{default:q(()=>[k(H(Im),{size:15}),k(We,null,{default:q(()=>u[15]||(u[15]=[J("Delete")])),_:1})]),_:2},1032,["onClick"])])]),_:2},1024)]),_:2},1032,["active","onClick"]))),128))]),_:1})]),_:1}),k(Wr,{name:"snapshots"},{default:q(()=>[B("div",Tz," Unsaved work on "+be(H(we).untitled?"the untitled scene":`"${H(we).project?.name}"`)+" is kept here each time it is let go, until Reset or the browser clears its storage"+be(H(we).persisted?"":" when space runs low")+". ",1),i.value.length?Ie("",!0):(N(),ne("div",Mz,"None yet.")),k(ni,{separator:"",class:"q-mt-xs project-list"},{default:q(()=>[(N(!0),ne(Ve,null,Je(i.value,p=>(N(),Se(St,{key:p.time,clickable:"",onClick:f=>l(p.time)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[p.thumbnail?(N(),ne("img",{key:0,src:p.thumbnail,class:"thumbnail",alt:""},null,8,Cz)):Ie("",!0)]),_:2},1024),k(De,null,{default:q(()=>[k(Iu,null,{default:q(()=>[J(be(H(Yc)(p.time)),1)]),_:2},1024),k(We,null,{default:q(()=>[J(be(H(Ka)(p.time)),1)]),_:2},1024)]),_:2},1024)]),_:2},1032,["onClick"]))),128))]),_:1})]),_:1}),k(Wr,{name:"storage"},{default:q(()=>[u[20]||(u[20]=B("div",{class:"text-subtitle2"},"Where projects are kept",-1)),k(wz,{"model-value":H(we).backend==="folder"?"folder":"browser",options:a,"onUpdate:modelValue":s},null,8,["model-value"]),H(we).folderSupported?Ie("",!0):(N(),ne("div",Rz,"This browser cannot link folders: use Chrome or Edge.")),H(we).warning?(N(),ne("div",Az,be(H(we).warning),1)):Ie("",!0),H(we).folder?(N(),Se(go,{key:2,flat:"",bordered:"",class:"q-mt-md"},{default:q(()=>[k(Wt,{class:"row items-center no-wrap"},{default:q(()=>[k(H(z0),{size:22}),B("div",Oz,[B("div",Ez,'"'+be(H(we).folder.name)+'"',1),B("div",qz,be(H(W0)[H(we).sync]?.text??H(we).sync)+", last synced "+be(H(Ka)(H(we).syncedAt)),1)])]),_:1}),H(we).sync==="needs-permission"?(N(),Se(Wt,{key:0,class:"q-pt-none"},{default:q(()=>[k(Sz,{dense:"",class:"warn"},{action:q(()=>[k(Fe,{unelevated:"","no-caps":"",color:"warning",label:"Allow folder",onClick:u[2]||(u[2]=p=>o(H(ot).allowFolder))})]),default:q(()=>[J(' The browser asks again before this page may use "'+be(H(we).folder.name)+'". Work goes on in browser storage meanwhile. ',1)]),_:1})]),_:1})):Ie("",!0),H(we).conflicts.length?(N(),Se(Wt,{key:1,class:"q-pt-none"},{default:q(()=>[u[18]||(u[18]=B("div",{class:"text-body2 text-warning"},"Changed both here and in the folder:",-1)),(N(!0),ne(Ve,null,Je(H(we).conflicts,p=>(N(),ne("div",{key:p.id,class:"row items-center q-mt-xs"},[B("div",Pz,be(p.name),1),k(Fe,{flat:"",dense:"",size:"sm",label:"Keep browser's",onClick:f=>o(()=>H(ot).resolve(p.id,"browser"))},null,8,["onClick"]),k(Fe,{flat:"",dense:"",size:"sm",label:"Keep folder's",onClick:f=>o(()=>H(ot).resolve(p.id,"folder"))},null,8,["onClick"]),k(Fe,{flat:"",dense:"",size:"sm",label:"Keep both",onClick:f=>o(()=>H(ot).resolve(p.id,"both"))},null,8,["onClick"])]))),128))]),_:1})):Ie("",!0),k(ta,null,{default:q(()=>[k(Fe,{flat:"",dense:"","no-caps":"",label:"Sync now",disable:H(we).sync==="needs-permission",onClick:u[3]||(u[3]=p=>o(H(ot).syncNow))},null,8,["disable"]),k(Fe,{flat:"",dense:"","no-caps":"",label:"Link another folder",onClick:u[4]||(u[4]=p=>o(H(ot).linkFolder))}),k(Fe,{flat:"",dense:"","no-caps":"",label:"Unlink",onClick:u[5]||(u[5]=p=>o(H(ot).unlinkFolder))})]),_:1})]),_:1})):Ie("",!0),H(we).error?(N(),ne("div",$z,be(H(we).error),1)):Ie("",!0),k(Ma,{class:"q-my-md"}),B("div",Iz,[u[19]||(u[19]=B("div",{class:"col text-caption dim"},"Clears this app's projects and settings in this browser. Other apps on this site are not touched.",-1)),k(Fe,{outline:"","no-caps":"",color:"negative",label:"Reset this app's data",onClick:u[6]||(u[6]=p=>n.value=!0)})])]),_:1})]),_:1},8,["modelValue"])]),_:1})]),_:1},8,["modelValue"]),k(Do,{"model-value":!!t.value,"onUpdate:modelValue":u[10]||(u[10]=p=>t.value=null)},{default:q(()=>[k(go,{style:{width:"380px"}},{default:q(()=>[k(Wt,{class:"text-body1"},{default:q(()=>[J('Delete "'+be(t.value?.name)+'"?',1)]),_:1}),k(Wt,{class:"q-pt-none text-body2"},{default:q(()=>[J(" It is removed from this browser"+be(H(we).folder?` and, at the next sync, from "${H(we).folder.name}"`:"")+". ",1)]),_:1}),k(ta,{align:"right"},{default:q(()=>[He(k(Fe,{flat:"","no-caps":"",label:"Cancel"},null,512),[[ct]]),He(k(Fe,{unelevated:"","no-caps":"",color:"negative",label:"Delete",onClick:u[9]||(u[9]=p=>o(()=>H(Tg)(t.value.id)))},null,512),[[ct]])]),_:1})]),_:1})]),_:1},8,["model-value"]),k(Do,{modelValue:n.value,"onUpdate:modelValue":u[12]||(u[12]=p=>n.value=p)},{default:q(()=>[k(go,{style:{width:"460px"},"data-reset-confirm":""},{default:q(()=>[k(Wt,{class:"text-h6"},{default:q(()=>u[21]||(u[21]=[J("Reset SDF Editor's data?")])),_:1}),k(Wt,{class:"q-pt-none text-body2"},{default:q(()=>[u[22]||(u[22]=J(" This clears, in this browser only: ")),B("ul",Dz,[(N(!0),ne(Ve,null,Je(H(ot).resetScope(),p=>(N(),ne("li",{key:p},be(p),1))),128))]),H(we).folder?(N(),ne("span",Bz,'The folder "'+be(H(we).folder.name)+'" on disk keeps its files. ',1)):Ie("",!0),u[23]||(u[23]=J(" Other apps on this site keep their data. The page then starts again. "))]),_:1}),k(ta,{align:"right"},{default:q(()=>[He(k(Fe,{flat:"","no-caps":"",label:"Cancel"},null,512),[[ct]]),k(Fe,{unelevated:"","no-caps":"",color:"negative",label:"Reset",onClick:u[11]||(u[11]=p=>o(H(Mg)))})]),_:1})]),_:1})]),_:1},8,["modelValue"])],64))}},Nz=xt(Fz,[["__scopeId","data-v-7d657603"]]),Gz=["src"],Vz={class:"text-body2 q-mt-sm"},Uz={__name:"RecoveryPrompt",setup(e){const t=n=>n().catch(()=>{});return(n,o)=>(N(),Se(Do,{"model-value":!!H(we).recovery,persistent:""},{default:q(()=>[k(go,{style:{width:"420px"},"data-recovery-prompt":""},{default:q(()=>[k(Wt,null,{default:q(()=>[o[2]||(o[2]=B("div",{class:"text-h6"},"Pick up where you left off?",-1)),H(we).recovery?.thumbnail?(N(),ne("img",{key:0,src:H(we).recovery.thumbnail,class:"q-mt-sm",style:{width:"128px","border-radius":"4px"},alt:""},null,8,Gz)):Ie("",!0),B("div",Vz,[H(we).untitled?(N(),ne(Ve,{key:0},[J("An untitled scene from "+be(H(Yc)(H(we).recovery?.time))+" was never saved.",1)],64)):(N(),ne(Ve,{key:1},[J('Unsaved work on "'+be(H(we).project?.name)+'" from '+be(H(Yc)(H(we).recovery?.time))+" is newer than the saved project.",1)],64))])]),_:1}),k(ta,{align:"right"},{default:q(()=>[k(Fe,{flat:"","no-caps":"",label:H(we).untitled?"Discard":"Open last save",onClick:o[0]||(o[0]=a=>t(H(ot).discardRecovery))},null,8,["label"]),k(Fe,{unelevated:"","no-caps":"",color:"primary",label:"Restore",onClick:o[1]||(o[1]=a=>t(H(Rg)))})]),_:1})]),_:1})]),_:1},8,["model-value"]))}},Lz={class:"places q-mt-md"},jz=["disabled","data-place","onClick"],Wz={class:"title"},Hz={class:"caption"},Xz={__name:"SaveAsDialog",setup(e){const t=re(""),n=re("browser"),o=()=>{t.value=we.value.project?`${we.value.project.name} copy`:Ct.suggested,n.value=we.value.folder?"folder":"browser"},a=D(()=>[{value:"browser",icon:Am,label:"Browser storage",caption:"In this browser, on this device",disable:!!we.value.folder},{value:"folder",icon:z0,label:"Folder on disk",caption:we.value.folder?`Synced with "${we.value.folder.name}"`:we.value.folderSupported?"Pick a folder to keep projects in":"Needs Chrome or Edge on a computer",disable:!we.value.folderSupported}]);async function s(){if(t.value.trim())try{await Ag(t.value.trim(),n.value),Ct.saveAs=!1}catch{}}return(r,i)=>(N(),Se(Do,{modelValue:H(Ct).saveAs,"onUpdate:modelValue":i[1]||(i[1]=l=>H(Ct).saveAs=l),onShow:o},{default:q(()=>[k(go,{class:"save-as","data-save-as":""},{default:q(()=>[k(Wt,{class:"text-h6"},{default:q(()=>[J("Save "+be(H(we).untitled?"":"a copy ")+"as",1)]),_:1}),k(Wt,{class:"q-pt-none"},{default:q(()=>[k(nr,{modelValue:t.value,"onUpdate:modelValue":i[0]||(i[0]=l=>t.value=l),dense:"",outlined:"",autofocus:"",label:"Name",onKeyup:Ls(s,["enter"])},null,8,["modelValue"]),B("div",Lz,[(N(!0),ne(Ve,null,Je(a.value,l=>(N(),ne("button",{key:l.value,class:vt(["place",{on:n.value===l.value}]),disabled:l.disable,"data-place":l.value,onClick:c=>n.value=l.value},[(N(),Se(Bo(l.icon),{size:22})),B("span",Wz,be(l.label),1),B("span",Hz,be(l.caption),1)],10,jz))),128))])]),_:1}),k(ta,{align:"right"},{default:q(()=>[He(k(Fe,{flat:"","no-caps":"",label:"Cancel"},null,512),[[ct]]),k(Fe,{unelevated:"","no-caps":"",color:"primary",label:"Save",disable:!t.value.trim(),"data-save-as-confirm":"",onClick:s},null,8,["disable"])]),_:1})]),_:1})]),_:1},8,["modelValue"]))}},Kz=xt(Xz,[["__scopeId","data-v-8fb67ab5"]]),Yz={__name:"DiscardPrompt",setup(e){function t(o){Ct.discard?.resolve(o),Ct.discard=null}function n(){t(!1),Ct.saveAs=!0}return(o,a)=>(N(),Se(Do,{"model-value":!!H(Ct).discard,"onUpdate:modelValue":a[2]||(a[2]=s=>s||t(!1))},{default:q(()=>[k(go,{class:"discard","data-discard-prompt":""},{default:q(()=>[k(Wt,null,{default:q(()=>a[3]||(a[3]=[B("div",{class:"text-h6"},"Discard the untitled scene?",-1),B("div",{class:"text-body2 q-mt-sm"},"Its edits were never saved. Save it first to keep them.",-1)])),_:1}),k(ta,{align:"right"},{default:q(()=>[k(Fe,{flat:"","no-caps":"",label:"Cancel",onClick:a[0]||(a[0]=s=>t(!1))}),k(Fe,{flat:"","no-caps":"",color:"negative",label:"Discard",onClick:a[1]||(a[1]=s=>t(!0))}),k(Fe,{unelevated:"","no-caps":"",color:"primary",label:"Save…",onClick:n})]),_:1})]),_:1})]),_:1},8,["model-value"]))}},Qz=xt(Yz,[["__scopeId","data-v-130ea532"]]),Zz={class:"row q-gutter-xs"},Jz={__name:"StartDialog",setup(e){const t=D(()=>[...we.value.projects].sort((s,r)=>(r.saved??0)-(s.saved??0)).slice(0,6)),n=re(ot.prefs.get("examplesAtStart")??!0);Te(n,s=>ot.prefs.set("examplesAtStart",s));const o=s=>s().catch(()=>{});function a(s){Ct.examples=!1,o(()=>Vr(s))}return(s,r)=>(N(),Se(Do,{modelValue:H(Ct).examples,"onUpdate:modelValue":r[1]||(r[1]=i=>H(Ct).examples=i)},{default:q(()=>[k(go,{class:"start","data-start":""},{default:q(()=>[k(Wt,{class:"row items-center q-pb-sm"},{default:q(()=>[r[2]||(r[2]=B("div",{class:"text-h6 col"},"Start from an example",-1)),He((N(),Se(Fe,{flat:"",round:"",dense:"","aria-label":"Close"},{default:q(()=>[k(H(eb),{size:18})]),_:1})),[[ct]])]),_:1}),k(Wt,{class:"q-pt-none"},{default:q(()=>[k(j0,{onPick:a})]),_:1}),t.value.length?(N(),Se(Wt,{key:0,class:"q-pt-none"},{default:q(()=>[r[3]||(r[3]=B("div",{class:"text-subtitle2 q-mb-xs"},"Recent projects",-1)),B("div",Zz,[(N(!0),ne(Ve,null,Je(t.value,i=>He((N(),Se(Fe,{key:i.id,outline:"",dense:"","no-caps":"",label:i.name,onClick:l=>o(()=>H(d0)(i.id))},null,8,["label","onClick"])),[[ct]])),128))])]),_:1})):Ie("",!0),k(Wt,{class:"row items-center q-pt-none text-caption"},{default:q(()=>[r[4]||(r[4]=B("div",{class:"col"},"Or drop a scene file anywhere in the editor.",-1)),k(H0,{modelValue:n.value,"onUpdate:modelValue":r[0]||(r[0]=i=>n.value=i),dense:"",label:"Show at start"},null,8,["modelValue"])]),_:1})]),_:1})]),_:1},8,["modelValue"]))}},e5=xt(Jz,[["__scopeId","data-v-f310a2ea"]]),t5={key:0,class:"drop","data-drop-overlay":""},n5={class:"text-h6 q-mt-sm"},o5={__name:"DropOverlay",setup(e){const t=re(!1),n=re("");let o=0;const a=h=>[...h.dataTransfer?.types??[]].includes("Files");function s(h){a(h)&&(o++,t.value=!0)}function r(h){a(h)&&(o=Math.max(0,o-1),t.value=o>0)}function i(h){a(h)&&h.preventDefault()}async function l(h){if(!a(h))return;h.preventDefault(),o=0,t.value=!1;const v=h.dataTransfer.files[0];if(v&&Og(v))return u(v);const m=v&&await cm(v);if(m)return Vr(m,v.name.replace(/(\.project)?\.json$/i,""));n.value=v?.name??"That",setTimeout(()=>n.value="",2500)}const c=re(null),d=re(!1);function u(h){const v=ot.prefs.get("droppedModel","ask");if(v!=="ask")return ch(h,v);d.value=!1,c.value=h}function p(h){d.value&&ot.prefs.set("droppedModel",h),ch(c.value,h),c.value=null}const f={dragenter:s,dragleave:r,dragover:i,drop:l};return Fn(()=>Object.entries(f).forEach(([h,v])=>addEventListener(h,v))),At(()=>Object.entries(f).forEach(([h,v])=>removeEventListener(h,v))),(h,v)=>(N(),ne(Ve,null,[(N(),Se(pl,{to:"body"},[t.value||n.value?(N(),ne("div",t5,[B("div",{class:vt(["card",{refused:n.value}])},[(N(),Se(Bo(n.value?H(Ay):H(Ry)),{size:40})),B("div",n5,be(n.value?`${n.value} is not a scene or a model`:"Drop to open"),1),v[4]||(v[4]=B("div",{class:"text-body2 q-mt-xs"},"A scene JSON or project.json opens as an untitled scene. A .glb or .gltf model joins this scene or opens as a new one.",-1))],2)])):Ie("",!0)])),k(Do,{"model-value":!!c.value,dark:"","onUpdate:modelValue":v[3]||(v[3]=m=>m||(c.value=null))},{default:q(()=>[k(go,{dark:"",class:"q-pa-sm","data-model-drop":""},{default:q(()=>[k(Wt,{class:"text-subtitle1"},{default:q(()=>[J(be(c.value?.name),1)]),_:1}),k(Wt,{class:"q-pt-none"},{default:q(()=>v[5]||(v[5]=[J("Add this model to the scene, or open it as a new scene?")])),_:1}),k(ta,{align:"between"},{default:q(()=>[k(H0,{modelValue:d.value,"onUpdate:modelValue":v[0]||(v[0]=m=>d.value=m),dense:"",dark:"",label:"Remember my choice"},null,8,["modelValue"]),B("div",null,[k(Fe,{flat:"","no-caps":"",label:"New scene",onClick:v[1]||(v[1]=m=>p("new"))}),k(Fe,{flat:"","no-caps":"",color:"primary",label:"Add to scene",onClick:v[2]||(v[2]=m=>p("add"))})])]),_:1})]),_:1})]),_:1},8,["model-value"])],64))}},a5=xt(o5,[["__scopeId","data-v-ba2a6215"]]),s5={key:0,class:"q-ml-xs text-caption"},r5={key:0,class:"q-ml-xs text-caption"},i5={__name:"StorageStatus",props:{compact:Boolean},setup(e){const t=re(!1),n=D(()=>we.value.readOnly?"Read only":we.value.untitled&&we.value.save==="saved"?"New":Qk[we.value.save]),o=D(()=>e0[we.value.backend]),a=D(()=>we.value.folder?W0[we.value.sync]??null:null),s=D(()=>we.value.sync==="conflict"?`${we.value.conflicts.length} conflict${we.value.conflicts.length===1?"":"s"}`:a.value?.text);return(r,i)=>(N(),ne(Ve,null,[B("div",{class:"storage-status row items-center no-wrap cursor-pointer q-px-sm","data-storage-status":"",onClick:i[0]||(i[0]=l=>t.value=e.compact)},[(N(),Se(Bo(o.value.icon),{size:15,color:H(we).persistent?void 0:"var(--q-warning)"},null,8,["color"])),B("span",{class:vt(["q-ml-xs ellipsis project-name",{compact:e.compact}])},be(H(we).project?.name??(H(we).untitled?"Untitled":"No project")),3),B("span",{class:vt(["save-dot q-ml-sm",`save-${H(we).untitled&&H(we).save==="saved"?"new":H(we).save}`])},null,2),e.compact?Ie("",!0):(N(),ne("span",s5,be(n.value),1)),a.value?(N(),ne(Ve,{key:1},[(N(),Se(Bo(a.value.icon),{class:vt(["q-ml-sm",{spin:a.value.spin}]),size:15,color:a.value.color},null,8,["color","class"])),e.compact?Ie("",!0):(N(),ne("span",r5,be(s.value),1))],64)):Ie("",!0),e.compact?Ie("",!0):(N(),Se(We,{key:2},{default:q(()=>[J(be(o.value.label)+be(H(we).folder?` "${H(we).folder.name}"`:"")+": click for details",1)]),_:1})),e.compact?Ie("",!0):(N(),Se(Ca,{key:3,anchor:"bottom right",self:"top right",offset:[0,4]},{default:q(()=>[k(Tp)]),_:1}))]),e.compact?(N(),Se(Do,{key:0,modelValue:t.value,"onUpdate:modelValue":i[1]||(i[1]=l=>t.value=l),position:"bottom"},{default:q(()=>[k(Tp)]),_:1},8,["modelValue"])):Ie("",!0),k(Nz),k(Kz),k(Qz),k(e5),k(a5),k(Uz)],64))}},l5=xt(i5,[["__scopeId","data-v-6fa66c0c"]]),c5={class:"node-preview"},d5={key:0,class:"slice-bar row items-center no-wrap q-gutter-x-sm"},u5=300,f5={__name:"NodePreview",setup(e){const t=[{label:"Shaded",value:"shaded"},{label:"Distance",value:"distance"}],n=["x","y","z"].map(x=>({label:x.toUpperCase(),value:x})),o=qt("engine"),a=qt("sdf_scene"),s=qt("state"),r=qt("global_settings"),i=(x,E)=>{const S=re(JSON.parse(localStorage.getItem(x)??JSON.stringify(E)));return Te(S,$=>localStorage.setItem(x,JSON.stringify($))),S},l=i("preview-open",!matchMedia("(max-width: 900px)").matches),c=i("preview-height",160),d=i("preview-mode","shaded"),u=re("z"),p=re(0),f=re(1),h=re(null),v=re(null),m=to(null),g=()=>a.value?.findNodeById(s.value.selected_shape_id)??a.value?.root;function b({reframe:x}){m.value?.setNode(g(),{reframe:x}),f.value=m.value?.reach()??1}function w(x){m.value?.dispose(),m.value=null,!(!x||x.isDisposed||!v.value)&&(m.value=C4({engine:x,canvas:v.value,march:()=>({...r.value.display.raymarch,resolution_multiplier:1,debug:"none"})}),Object.assign(m.value.view,{mode:d.value,axis:u.value,offset:p.value}),m.value.setVisible(l.value),b({reframe:!0}))}Te(()=>s.value.selected_shape_id,()=>{p.value=0,b({reframe:!0})});let z=null;const y=()=>{clearTimeout(z),z=setTimeout(()=>b({reframe:!1}),u5)};let T=null;Te(a,(x,E)=>{E?.onNeedsRedrawObservable.remove(T),T=x?.onNeedsRedrawObservable.add(y),x&&w(o.value)},{immediate:!0,flush:"sync"}),Te(d,x=>{m.value.view.mode=x,m.value.frame()}),Te(u,x=>{m.value.view.axis=x,p.value=0,m.value.frame(),f.value=m.value.reach()}),Te(p,x=>m.value.view.offset=x),Te(l,x=>m.value?.setVisible(x));const A=new ResizeObserver(([x])=>{const E=Math.min(1.5,devicePixelRatio);v.value.width=Math.max(1,Math.round(x.contentRect.width*E)),v.value.height=Math.max(1,Math.round(x.contentRect.height*E))});function P(x,E){x.target.setPointerCapture(x.pointerId);let S=x;const $=I=>{E(I.clientX-S.clientX,I.clientY-S.clientY),S=I};x.target.addEventListener("pointermove",$),x.target.addEventListener("pointerup",()=>x.target.removeEventListener("pointermove",$),{once:!0})}const _=x=>P(x,(E,S)=>m.value?.orbit(E*.01,S*.01)),C=x=>P(x,(E,S)=>c.value=Math.min(600,Math.max(80,c.value+S))),M=x=>m.value?.zoom(Math.pow(1.1,Math.sign(x.deltaY)));return Fn(()=>{A.observe(v.value),a.value&&w(o.value)}),At(()=>{A.disconnect(),clearTimeout(z),a.value?.onNeedsRedrawObservable.remove(T),m.value?.dispose()}),(x,E)=>(N(),ne("div",c5,[B("div",{class:"preview-header row items-center no-wrap",onClick:E[2]||(E[2]=S=>l.value=!H(l))},[k(Hn,{name:H(l)?"mdi-chevron-down":"mdi-chevron-right",size:"xs"},null,8,["name"]),E[6]||(E[6]=B("span",{class:"text-caption q-ml-xs"},"Preview",-1)),k(_l),He(k(Lf,{modelValue:H(d),"onUpdate:modelValue":E[0]||(E[0]=S=>vg(d)?d.value=S:null),dense:"",flat:"","no-caps":"",size:"sm","toggle-color":"amber",options:t,onClick:E[1]||(E[1]=Sn(()=>{},["stop"]))},null,8,["modelValue"]),[[ea,H(l)]])]),He(B("div",{ref_key:"stage",ref:h,class:"preview-stage",style:un({height:`${H(c)}px`})},[B("canvas",{ref_key:"canvas",ref:v,title:"Drag to orbit, wheel to zoom, double-click to frame",onPointerdown:_,onWheel:Sn(M,["prevent"]),onDblclick:E[3]||(E[3]=S=>m.value?.frame())},null,544),B("div",{class:"preview-resize",onPointerdown:C},null,32)],4),[[ea,H(l)]]),H(l)&&H(d)==="distance"?(N(),ne("div",d5,[k(Lf,{modelValue:u.value,"onUpdate:modelValue":E[4]||(E[4]=S=>u.value=S),dense:"",flat:"",size:"xs","toggle-color":"amber",options:H(n)},null,8,["modelValue","options"]),k(Pv,{modelValue:p.value,"onUpdate:modelValue":E[5]||(E[5]=S=>p.value=S),dark:"",dense:"",class:"col",min:-f.value,max:f.value,step:f.value/200},null,8,["modelValue","min","max","step"])])):Ie("",!0)]))}},h5=xt(f5,[["__scopeId","data-v-5b714e1f"]]),p5={class:"material"},m5={class:"colour"},v5=["value"],g5={class:"column"},y5={class:"code"},b5={class:"presets"},x5=["aria-label","onClick"],_5={key:1,class:"swatch"},w5=["value","onInput"],S5={__name:"MaterialPanel",props:{material:{type:Object,required:!0}},setup(e){const t=e,n=["#ffffff","#9e9e9e","#212121","#e53935","#fb8c00","#fdd835","#43a047","#1e88e5","#8e24aa","#f48fb1"],o=p=>Math.round(Math.min(1,Math.max(0,p??0))*255).toString(16).padStart(2,"0"),a=D(()=>u({r:t.material.r??1,g:t.material.g??1,b:t.material.b??1})),s=p=>({r:parseInt(p.slice(1,3),16)/255,g:parseInt(p.slice(3,5),16)/255,b:parseInt(p.slice(5,7),16)/255}),r=p=>Object.assign(t.material,p),i=D(()=>R0({...t.material})),l=Object.fromEntries(Object.entries(yc).filter(([,p])=>!("default"in p)).map(([p,f])=>{const h=Object.keys(f).find(v=>v.startsWith("is"));return[p,{on:h,rest:Object.keys(f).filter(v=>v!==h)}]})),c=(p,f,h)=>r({[p]:{...t.material[p]??{},[f]:h}}),d=p=>p.replace(/^is|Enabled$/g,"").replace(/([A-Z])/g," $1").replace(/^./,f=>f.toUpperCase()).trim(),u=p=>`#${o(p.r)}${o(p.g)}${o(p.b)}`;return(p,f)=>(N(),ne("div",p5,[B("div",m5,[B("label",{class:"pick",style:un({background:a.value})},[B("input",{type:"color",value:a.value,"aria-label":"Colour",onInput:f[0]||(f[0]=h=>r(s(h.target.value)))},null,40,v5)],4),B("div",g5,[f[4]||(f[4]=B("span",null,"Colour",-1)),B("span",y5,be(a.value),1)])]),B("div",b5,[(N(),ne(Ve,null,Je(n,h=>B("button",{key:h,type:"button",style:un({background:h}),"aria-label":h,class:vt({on:h===a.value}),onClick:v=>r(s(h))},null,14,x5)),64))]),k(xa,{"model-value":e.material.a??1,label:"Opacity",min:0,max:1,step:.01,"onUpdate:modelValue":f[1]||(f[1]=h=>r({a:h}))},null,8,["model-value"]),k(xa,{"model-value":i.value.metallic,label:"Metallic",min:0,max:1,step:.01,"onUpdate:modelValue":f[2]||(f[2]=h=>r({metallic:h}))},null,8,["model-value"]),k(xa,{"model-value":i.value.roughness,label:"Roughness",min:0,max:1,step:.01,"onUpdate:modelValue":f[3]||(f[3]=h=>r({roughness:h}))},null,8,["model-value"]),(N(!0),ne(Ve,null,Je(H(l),(h,v)=>(N(),ne("section",{key:v,class:"layer"},[k(jt,{"model-value":i.value[v][h.on],dense:"",dark:"",label:d(v),"onUpdate:modelValue":m=>c(v,h.on,m)},null,8,["model-value","label","onUpdate:modelValue"]),i.value[v][h.on]?(N(!0),ne(Ve,{key:0},Je(h.rest,m=>(N(),ne(Ve,{key:m},[typeof i.value[v][m]=="boolean"?(N(),Se(jt,{key:0,"model-value":i.value[v][m],dense:"",dark:"",label:d(m),"onUpdate:modelValue":g=>c(v,m,g)},null,8,["model-value","label","onUpdate:modelValue"])):"r"in Object(i.value[v][m])?(N(),ne("label",_5,[B("input",{type:"color",value:u(i.value[v][m]),onInput:g=>c(v,m,s(g.target.value))},null,40,w5),J(" "+be(d(m)),1)])):"x"in Object(i.value[v][m])?(N(),ne(Ve,{key:2},Je(["x","y"],g=>k(xa,{key:g,"model-value":i.value[v][m][g],label:`${d(m)} ${g}`,min:-1,max:1,step:.01,"onUpdate:modelValue":b=>c(v,m,{...i.value[v][m],[g]:b})},null,8,["model-value","label","onUpdate:modelValue"])),64)):(N(),Se(xa,{key:3,"model-value":i.value[v][m],label:d(m),min:H(yc)[v][m].min,max:H(yc)[v][m].max,step:.01,"onUpdate:modelValue":g=>c(v,m,g)},null,8,["model-value","label","min","max","onUpdate:modelValue"]))],64))),128)):Ie("",!0)]))),128))]))}},k5=xt(S5,[["__scopeId","data-v-17e06910"]]);function z5(e,t,n=!0){let o;Fn(()=>{n&&e(),o=setInterval(e,t)}),Qp(()=>{clearInterval(o)})}const T5={name:"EditorOverlay",components:{MobileSheet:qk,FileMenu:Jk,ViewportToolbar:cz,Menu:Fy,Settings:qm,CircleHelp:wy,ListTree:Om,SlidersHorizontal:$m,Undo2:Dm,Redo2:Em,GripVertical:Iy,Trash2:Im,StorageStatus:l5,SceneOutliner:rS,PropertyField:CS,CheatSheetOverlay:OS,GlobalSettingsPane:yk,SidePane:wk,NodePreview:h5,MaterialPanel:k5,ExportDialog:vv},inject:["sdf_scene","adapter","state","viewport"],setup(){const{orientation:e}=Lk(),t=re(new Date);z5(()=>{t.value=new Date},6e4);const n=D(()=>{const s=t.value,i=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][s.getDay()],l=String(s.getDate()).padStart(2,"0"),c=String(s.getHours()).padStart(2,"0"),d=String(s.getMinutes()).padStart(2,"0");return`${i} ${l}, ${c}:${d}`}),o=Fv("(max-width: 900px)"),a=D(()=>e.value?.startsWith("portrait")??!1);return{time:t,orientation:e,portrait:a,narrow:o,formattedTime:n,ui:Ct}},data(){return{PROPERTY_TABS:[{name:"object",icon:"mdi-cube-outline",label:"Node"},{name:"material",icon:"mdi-palette-outline",label:"Material"},{name:"modifiers",icon:"mdi-wrench-outline",label:"Modifiers"}],splitWidth:70,splitPanelHeight:35,selected:null,activeTab:"object",draggingId:null,fabPos:[18,18],draggingFab:!1,showSettings:ot.prefs.get("settings-pane-open",localStorage.getItem("settings-pane-open")!=="false"),showSide:ot.prefs.get("side-pane-open",!0),showHeader:ot.prefs.get("header-open",!0),movingModifier:null,dropAt:null,VISIBILITY:[{kind:"viewport",label:"Show in viewport",on:Co(Vy),off:Co(Gy)},{kind:"render",label:"Show when Rendered",on:Co(Rm),off:Co(Cm)}],PANE_TOGGLES:[{pane:"left",label:"Settings (T)",icon:Co(Ly)},{pane:"right",label:"Scene and properties (N)",icon:Co(jy)},{pane:"both",label:"Viewport only (Ctrl Space); Ctrl Alt Space hides this bar too",icon:Co(By)}],showCheatSheet:!1,sheet:{open:!1,tab:"tree"}}},watch:{showSettings(e){ot.prefs.set("settings-pane-open",e)},showSide(e){ot.prefs.set("side-pane-open",e)},showHeader(e){ot.prefs.set("header-open",e)},"sheet.open"(){this.coverViewport()},narrow(){this.coverViewport()},orientation(e,t){debugger},"state.selected_shape_id"(e){this.selected=this.sdf_scene.findNodeById(e)}},provide(){return{draggingId:()=>this.draggingId,startDrag:this.startDrag,validateDrop:this.validateDrop,doMove:this.doMove,doSelect:this.doSelect}},mounted(){window.addEventListener("keydown",this.paneKey)},beforeUnmount(){window.removeEventListener("keydown",this.paneKey)},methods:{opIcon:Kc,dropModifier(e){this.movingModifier!==null&&this.selected.moveModifier(this.movingModifier,e),this.movingModifier=this.dropAt=null},kindColour:e=>Ov[Xe[e]?.kind]?.color??"#888",pane(e){return{left:this.showSettings,right:this.showSide,both:!this.showSettings&&!this.showSide}[e]},togglePane(e,t=!1){if(e==="left")this.showSettings=!this.showSettings;else if(e==="right")this.showSide=!this.showSide;else{const n=t?!this.showHeader:this.pane("both");this.showSettings=this.showSide=n,(t||n)&&(this.showHeader=n)}},paneKey(e){if(this.narrow||e.target.closest?.("input, textarea, [contenteditable]"))return;const t=e.key.toLowerCase(),n=e.ctrlKey||e.metaKey,o=n&&t===" "?"both":!n&&!e.altKey&&!e.shiftKey&&{t:"left",n:"right"}[t];o&&(e.preventDefault(),this.togglePane(o,o==="both"&&e.altKey))},showSheet(e){this.sheet={open:!(this.sheet.open&&this.sheet.tab===e),tab:e}},coverViewport(){this.$nextTick(()=>{const e=this.narrow&&this.sheet.open&&document.querySelector("[data-mobile-sheet]");this.viewport.sheet=e?Co(e):null})},openSettings(){this.narrow?this.showSheet("settings"):this.showSettings=!this.showSettings},findById(e,t=this.sdf_scene.root){if(t.id===e)return t;for(const n of t.children||[]){const o=this.findById(e,n);if(o)return o}return null},isGroupOp(e){return Object.prototype.hasOwnProperty.call(eo.BOOLEAN_OPS,e)},validateDrop(e){const t=this.findById(e);return t&&this.isGroupOp(t.op)},startDrag(e){this.draggingId=e},doMove(e){const t=this.draggingId;if(!t||t===e){this.draggingId=null;return}const n=(r,i,l=null)=>{if(r.id===i)return{node:r,parent:l};for(const c of r.children||[]){const d=n(c,i,r);if(d)return d}},o=n(this.sdf_scene.root,t),a=this.findById(e);if(!o?.parent||!a){this.draggingId=null;return}const s=o.parent.children;s.splice(s.findIndex(r=>r.id===t),1),a.children=a.children||[],a.children.push(o.node),this.draggingId=null},doSelect(e){this.selected=e,this.state.selected_shape_id=e.id},addNode(e,t){const n=this.findById(e);if(!n)return console.warn("Parent not found:",e);const o=this.makeConfigFromLib(t);n.children=n.children||[],n.addChild(o)}}},M5={class:"shell-bar"},C5={class:"q-px-sm"},R5={class:"shell-body"},A5={class:"column no-wrap",style:{height:"100%"}},O5={class:"text-subtitle2 q-mb-sm"},E5={key:1,class:"hint"},q5={key:0},P5={key:1,class:"hint"},$5=["onDragover","onDragleave","onDrop"],I5=["onDragstart"],D5=["aria-label","aria-pressed","onClick"],B5=["onClick"];function F5(e,t,n,o,a,s){const r=Vt("Menu"),i=Vt("Settings"),l=Vt("CircleHelp"),c=Vt("FileMenu"),d=Vt("StorageStatus"),u=Vt("Undo2"),p=Vt("Redo2"),f=Vt("ListTree"),h=Vt("SlidersHorizontal"),v=Vt("GlobalSettingsPane"),m=Vt("CheatSheetOverlay"),g=Vt("ExportDialog"),b=Vt("MobileSheet"),w=Vt("ViewportToolbar"),z=Vt("SidePane"),y=Vt("SceneOutliner"),T=Vt("NodePreview"),A=Vt("property-field"),P=Vt("MaterialPanel"),_=Vt("GripVertical"),C=Vt("Trash2");return N(),ne("div",{class:vt(["shell absolute-full",{narrow:o.narrow,bare:!a.showHeader&&!o.narrow}])},[He(B("header",M5,[o.narrow?(N(),Se(mh,{key:0,class:"fit narrow-bar","data-narrow-bar":""},{default:q(()=>[k(Fe,{flat:"","aria-label":"Menu"},{default:q(()=>[k(r,{size:20}),k(Ca,null,{default:q(()=>[k(c,null,{default:q(()=>[k(Ma),He((N(),Se(St,{clickable:"",onClick:s.openSettings},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(i,{size:16})]),_:1}),k(De,null,{default:q(()=>t[17]||(t[17]=[J("Settings")])),_:1})]),_:1},8,["onClick"])),[[ct]]),He((N(),Se(St,{clickable:"",onClick:t[0]||(t[0]=M=>a.showCheatSheet=!0)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(l,{size:16})]),_:1}),k(De,null,{default:q(()=>t[18]||(t[18]=[J("Help")])),_:1})]),_:1})),[[ct]])]),_:1})]),_:1})]),_:1}),k(d,{compact:""}),k(_l),a.sheet.open?(N(),ne(Ve,{key:0},[k(Fe,{flat:"","aria-label":"Undo",onClick:t[1]||(t[1]=M=>s.viewport.undo())},{default:q(()=>[k(u,{size:20})]),_:1}),k(Fe,{flat:"","aria-label":"Redo",onClick:t[2]||(t[2]=M=>s.viewport.redo())},{default:q(()=>[k(p,{size:20})]),_:1})],64)):Ie("",!0),k(Fe,{flat:"","aria-label":"Scene",class:vt({on:a.sheet.open&&a.sheet.tab==="tree"}),onClick:t[3]||(t[3]=M=>s.showSheet("tree"))},{default:q(()=>[k(f,{size:20})]),_:1},8,["class"]),k(Fe,{flat:"","aria-label":"Properties",class:vt({on:a.sheet.open&&a.sheet.tab==="props"}),onClick:t[4]||(t[4]=M=>s.showSheet("props"))},{default:q(()=>[k(h,{size:20})]),_:1},8,["class"])]),_:1})):(N(),Se(mh,{key:1,class:"fit"},{default:q(()=>[t[20]||(t[20]=B("div",{class:"q-px-xs text-weight-medium"},"SDF Editor",-1)),k(Fe,{flat:"",dense:"","no-caps":"",label:"File",class:"q-ml-sm","data-file":""},{default:q(()=>[k(Ca,null,{default:q(()=>[k(c,null,{default:q(()=>[k(Ma),He((N(),Se(St,{clickable:"",onClick:s.openSettings},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(i,{size:16})]),_:1}),k(De,null,{default:q(()=>[J(be(a.showSettings?"Hide settings":"Settings"),1)]),_:1})]),_:1},8,["onClick"])),[[ct]]),He((N(),Se(St,{clickable:"",onClick:t[5]||(t[5]=M=>a.showCheatSheet=!0)},{default:q(()=>[k(De,{avatar:""},{default:q(()=>[k(l,{size:16})]),_:1}),k(De,null,{default:q(()=>t[19]||(t[19]=[J("Help")])),_:1})]),_:1})),[[ct]])]),_:1})]),_:1})]),_:1}),k(_l),(N(!0),ne(Ve,null,Je(a.PANE_TOGGLES,M=>(N(),Se(Fe,{key:M.pane,flat:"",dense:"","aria-label":M.label,class:vt({on:s.pane(M.pane)}),onClick:x=>s.togglePane(M.pane)},{default:q(()=>[(N(),Se(Bo(M.icon),{size:16})),k(We,null,{default:q(()=>[J(be(M.label),1)]),_:2},1024)]),_:2},1032,["aria-label","class","onClick"]))),128)),k(d),B("div",C5,be(o.formattedTime),1)]),_:1}))],512),[[ea,a.showHeader||o.narrow]]),B("div",R5,[k(zh,{"before-class":"sdfe-do-not-overflow","after-class":"se_column",class:vt(["fill",{"sheet-mode":o.narrow,"right-hidden":!a.showSide&&!o.narrow}]),horizontal:o.portrait,modelValue:a.splitWidth,"onUpdate:modelValue":t[16]||(t[16]=M=>a.splitWidth=M)},ih({before:q(()=>[k(z,{open:a.showSettings&&!o.narrow,"storage-key":"settings-pane-width"},{pane:q(()=>[o.narrow?Ie("",!0):(N(),Se(v,{key:0}))]),default:q(()=>[k(m,{modelValue:a.showCheatSheet,"onUpdate:modelValue":t[6]||(t[6]=M=>a.showCheatSheet=M)},null,8,["modelValue"]),k(g,{node:o.ui.exporting?s.sdf_scene.root:null,onClose:t[7]||(t[7]=M=>o.ui.exporting=!1)},null,8,["node"]),He(B("div",null,[k(b,{open:a.sheet.open,"onUpdate:open":t[8]||(t[8]=M=>a.sheet.open=M),tab:a.sheet.tab,"onUpdate:tab":t[9]||(t[9]=M=>a.sheet.tab=M)},ih({_:2},[o.narrow?{name:"settings",fn:q(()=>[k(v)]),key:"0"}:void 0]),1032,["open","tab"])],512),[[ea,o.narrow]]),er(e.$slots,"default",{},void 0,!0),o.narrow&&!a.sheet.open?(N(),Se(w,{key:0})):Ie("",!0)]),_:3},8,["open"])]),_:2},[s.sdf_scene?{name:"after",fn:q(()=>[k(zh,{"before-class":"se_panel","after-class":"se_panel",id:"splitter_view",modelValue:a.splitPanelHeight,"onUpdate:modelValue":t[15]||(t[15]=M=>a.splitPanelHeight=M),horizontal:!o.portrait,limits:[20,80]},{before:q(()=>[(N(),Se(pl,{defer:"",to:"#sheet-tree",disabled:!o.narrow},[k(y,{root:s.sdf_scene.root},null,8,["root"])],8,["disabled"]))]),after:q(()=>[(N(),Se(pl,{defer:"",to:"#sheet-props",disabled:!o.narrow},[B("div",A5,[k(T),B("div",{class:vt(["prop-container",{stacked:o.narrow}]),style:{"min-height":"0"}},[k(b0,{dark:"",vertical:!o.narrow,dense:"","inline-label":"","no-caps":"",class:"icon-tabs",modelValue:a.activeTab,"onUpdate:modelValue":t[10]||(t[10]=M=>a.activeTab=M)},{default:q(()=>[(N(!0),ne(Ve,null,Je(a.PROPERTY_TABS,M=>(N(),Se(Xs,{key:M.name,name:M.name,icon:M.icon,label:o.narrow?M.label:void 0},{default:q(()=>[o.narrow?Ie("",!0):(N(),Se(We,{key:0,anchor:"center right",self:"center left"},{default:q(()=>[J(be(M.label),1)]),_:2},1024))]),_:2},1032,["name","icon","label"]))),128))]),_:1},8,["vertical","modelValue"]),k(Mm,{dark:"",vertical:"",class:"bg-transparent tab-content",modelValue:a.activeTab,"onUpdate:modelValue":t[14]||(t[14]=M=>a.activeTab=M)},{default:q(()=>[k(Wr,{name:"object"},{default:q(()=>[a.selected?(N(),Se(Q2,{key:0,dense:"",dark:""},{default:q(()=>[k(nr,{dense:"",dark:"",modelValue:a.selected.name,"onUpdate:modelValue":t[11]||(t[11]=M=>a.selected.name=M),label:"Name",class:"q-mb-sm"},null,8,["modelValue"]),B("div",O5,be(a.selected.def?.title??a.selected.op),1),(N(!0),ne(Ve,null,Je(a.selected.args,(M,x)=>(N(),Se(A,{key:x,modelValue:a.selected.args[x],"onUpdate:modelValue":E=>a.selected.args[x]=E,op:a.selected.op,name:x,type:a.selected.def?.args?.[x]},null,8,["modelValue","onUpdate:modelValue","op","name","type"]))),128))]),_:1})):(N(),ne("div",E5,be(o.narrow?"Tap":"Click")+" a shape in the view, or a row in the Scene list, to edit it here.",1))]),_:1}),k(Wr,{name:"material"},{default:q(()=>[a.selected?.material?.r!==void 0?(N(),ne("div",q5,[k(P,{material:a.selected.material},null,8,["material"])])):(N(),ne("div",P5,be(a.selected?"A combine takes its children's colours.":"Select a shape to colour it."),1))]),_:1}),a.selected&&a.selected.modifiers?(N(),Se(Wr,{key:"selected.id",name:"modifiers"},{default:q(()=>[k(Fe,{dense:"",flat:"","no-caps":"",size:"sm",icon:"mdi-plus",label:"Add Modifier",style:{"pointer-events":"auto"},onClick:t[12]||(t[12]=M=>s.state.modify=(s.state.modify??0)+1)}),a.selected?.modifiers?.length?(N(!0),ne(Ve,{key:0},Je(a.selected.modifiers,(M,x)=>(N(),ne("div",{key:M.id??x,class:vt(["modifier-item q-mb-sm q-pa-sm bg-grey-8 rounded",{"drop-here":a.dropAt===x}]),style:un({borderLeft:`3px solid ${s.kindColour(M.op)}`}),onDragover:Sn(E=>a.dropAt=x,["prevent"]),onDragleave:E=>a.dropAt===x&&(a.dropAt=null),onDrop:Sn(E=>s.dropModifier(x),["prevent"])},[B("div",{class:"modifier-head",draggable:"true",onDragstart:E=>(a.movingModifier=x,E.dataTransfer.setData("text/plain","")),onDragend:t[13]||(t[13]=E=>a.movingModifier=a.dropAt=null)},[k(_,{size:14,class:"grip"}),B("img",Jr({class:"modifier-icon",ref_for:!0},s.opIcon(M.op,!0),{alt:"",draggable:"false"}),null,16),B("span",{class:vt(["modifier-title",{muted:M.hidden?.viewport}])},be(M.def?.title??M.op),3),(N(!0),ne(Ve,null,Je(a.VISIBILITY,E=>(N(),ne("button",{key:E.kind,type:"button",class:vt(["visibility",{off:M.hidden?.[E.kind]}]),"aria-label":E.label,"aria-pressed":!M.hidden?.[E.kind],onClick:Sn(S=>M.setHidden(E.kind,!M.hidden?.[E.kind]),["stop"])},[(N(),Se(Bo(M.hidden?.[E.kind]?E.off:E.on),{size:14})),k(We,null,{default:q(()=>[J(be(E.label),1)]),_:2},1024)],10,D5))),128)),B("button",{type:"button",class:"visibility","aria-label":"Remove",onClick:Sn(E=>a.selected.removeModifier(x),["stop"])},[k(C,{size:14}),k(We,null,{default:q(()=>t[21]||(t[21]=[J("Remove")])),_:1})],8,B5)],40,I5),(N(!0),ne(Ve,null,Je(M.args,(E,S)=>(N(),Se(A,{key:S,modelValue:M.args[S],"onUpdate:modelValue":$=>M.args[S]=$,op:M.op,name:S,type:M.def?.args?.[S]},null,8,["modelValue","onUpdate:modelValue","op","name","type"]))),128))],46,$5))),128)):(N(),ne(Ve,{key:1},[J(" No modifiers ")],64))]),_:1})):Ie("",!0)]),_:1},8,["modelValue"])],2)])],8,["disabled"]))]),_:1},8,["modelValue","horizontal"])]),key:"0"}:void 0]),1032,["class","horizontal","modelValue"])])],2)}const N5=xt(T5,[["render",F5],["__scopeId","data-v-9771c52b"]]);function G5(e,t="wgsl"){const n=t==="glsl"?e.GLSL:e,o=t==="glsl"?Object.entries(n.args).map(([a,s])=>`${s} ${a}`).join(", "):Object.entries(n.args).map(([a,s])=>`${a}: ${s}`).join(", ");return t==="glsl"?`${n.returns} ${e.fn_name}(${o}) {
+  ${n.body.replace(/\n/g,`
+  `)}
+}`:`fn ${n.fn_name}(${o}) -> ${n.returns} {
+  ${n.body.replace(/\n/g,`
+  `)}
+}`}function V5(e,t="wgsl",{include_referenced_fn_defs:n=!0,with_materials:o=!1}={}){const a=new Set(["opUnion","opSubtract","opIntersect","opChamferUnion","opChamferSubtract","opChamferIntersect","opSmoothUnion","opSmoothSubtract","opSmoothIntersect"]),i={wgsl:{header:`// Auto-generated scene (with materials)
+
+struct SdResult {
+  dist:    f32,
+  blend:   f32,
+  normal:  vec3f,
+  ao:      f32,
+  color:   vec4f,
+  shapeID: u32,
+};
+
+// Select between two SdResult values
+fn selectSdResult(a: SdResult, b: SdResult, cond: bool) -> SdResult {
+  if (cond) { return a; } else { return b; }
+}
+
+// UNION: pick the nearer
+fn opUnionMat(a: SdResult, b: SdResult) -> SdResult {
+  let closer = a.dist < b.dist;
+  var result: SdResult = selectSdResult(a, b, closer);
+  result.blend = select(0.0, 1.0, closer);
+  return result;
+}
+
+// SUBTRACT: keep a, cut away b
+fn opSubtractMat(a: SdResult, b: SdResult) -> SdResult {
+  var result: SdResult = a;
+  result.dist  = max(a.dist, -b.dist);
+  result.blend = 0.0;
+  return result;
+}
+
+// INTERSECT: pick the farther
+fn opIntersectMat(a: SdResult, b: SdResult) -> SdResult {
+  let farther = a.dist > b.dist;
+  var result: SdResult = selectSdResult(a, b, farther);
+  result.blend = select(0.0, 1.0, farther);
+  return result;
+}
+
+// CHAMFER-UNION
+fn opChamferUnionMat(a: SdResult, b: SdResult, r: f32) -> SdResult {
+  let baseWin = a.dist < b.dist;
+  let chamWin = min(a.dist, b.dist) < (a.dist - r + b.dist) * 0.5;
+  let base    = selectSdResult(a, b, baseWin);
+  let chamRes = SdResult(
+    (a.dist - r + b.dist) * 0.5,
+    0.5,
+    vec3f(0.0),
+    1.0,
+    mix(a.color, b.color, 0.5),
+    select(a.shapeID, b.shapeID, baseWin)
+  );
+  var result: SdResult = selectSdResult(base, chamRes, chamWin);
+  result.blend        = select(0.0, 1.0, chamWin);
+  return result;
+}
+
+// CHAMFER-SUBTRACT
+fn opChamferSubtractMat(a: SdResult, b: SdResult, r: f32) -> SdResult {
+  let baseWin = a.dist < b.dist;
+  let chamWin = min(a.dist, b.dist) < (a.dist + r - b.dist) * 0.5;
+  let base    = selectSdResult(a, b, baseWin);
+  let chamRes = SdResult(
+    (a.dist + r - b.dist) * 0.5,
+    0.5,
+    vec3f(0.0),
+    1.0,
+    mix(a.color, b.color, 0.5),
+    select(a.shapeID, b.shapeID, baseWin)
+  );
+  var result: SdResult = selectSdResult(base, chamRes, chamWin);
+  result.blend        = select(0.0, 1.0, chamWin);
+  return result;
+}
+
+// CHAMFER-INTERSECT
+fn opChamferIntersectMat(a: SdResult, b: SdResult, r: f32) -> SdResult {
+  let baseWin = a.dist < b.dist;
+  let chamWin = min(a.dist, b.dist) < (a.dist + r + b.dist) * 0.5;
+  let base    = selectSdResult(a, b, baseWin);
+  let chamRes = SdResult(
+    (a.dist + r + b.dist) * 0.5,
+    0.5,
+    vec3f(0.0),
+    1.0,
+    mix(a.color, b.color, 0.5),
+    select(a.shapeID, b.shapeID, baseWin)
+  );
+  var result: SdResult = selectSdResult(base, chamRes, chamWin);
+  result.blend        = select(0.0, 1.0, chamWin);
+  return result;
+}
+
+// SMOOTH-UNION
+fn opSmoothUnionMat(a: SdResult, b: SdResult, k: f32) -> SdResult {
+  let h = clamp(0.5 + 0.5 * (a.dist - b.dist) / k, 0.0, 1.0);
+  let dist    = mix(a.dist, b.dist, h) - k * h * (1.0 - h);
+  let color   = mix(a.color, b.color, h);
+  let shapeID = select(a.shapeID, b.shapeID, a.dist >= b.dist);
+  return SdResult(dist, h, vec3f(0.0), 1.0, color, shapeID);
+}
+
+// SMOOTH-SUBTRACT
+fn opSmoothSubtractMat(a: SdResult, b: SdResult, k: f32) -> SdResult {
+  let h = clamp(0.5 - 0.5 * (a.dist + b.dist) / k, 0.0, 1.0);
+  let dist    = mix(a.dist, -b.dist, h) + k * h * (1.0 - h);
+  let color   = mix(a.color, b.color, h);
+  let shapeID = select(a.shapeID, b.shapeID, a.dist <= -b.dist);
+  return SdResult(dist, h, vec3f(0.0), 1.0, color, shapeID);
+}
+
+// SMOOTH-INTERSECT
+fn opSmoothIntersectMat(a: SdResult, b: SdResult, k: f32) -> SdResult {
+  let h = clamp(0.5 - 0.5 * (b.dist - a.dist) / k, 0.0, 1.0);
+  let dist    = mix(b.dist, a.dist, h) + k * h * (1.0 - h);
+  let color   = mix(a.color, b.color, h);
+  let shapeID = select(a.shapeID, b.shapeID, b.dist >= a.dist);
+  return SdResult(dist, h, vec3f(0.0), 1.0, color, shapeID);
+}
+`,funcStart:()=>o?"fn sdScene(p: vec3f) -> SdResult {":"fn sdScene(p: vec3f) -> f32 {",varDecl:(m,g,b)=>{switch(m){case"vec3":return`  var ${g}: vec3f = ${b};`;case"vec4":return`  var ${g}: vec4f = ${b};`;case"f32":return`  var ${g}: f32       = ${b};`;case"u32":return`  var ${g}: u32       = ${b};`;case"SdResult":return`  var ${g}: SdResult  = ${b};`;default:throw new Error(`Unknown varDecl type: ${m}`)}},assign:(m,g)=>`  ${m} = ${g};`,ret:m=>`  return ${m};`,ternary:(m,g,b,w)=>w==="SdResult"?`selectSdResult(${b}, ${g}, ${m})`:`select(${b}, ${g}, ${m})`,fmtVal:m=>{if(typeof m=="number"){let g=m.toFixed(6);return g.includes(".")||(g+=".0"),g}if(Array.isArray(m)&&m.length===3)return`vec3f(${m.map(g=>g.toFixed(6)).join(", ")})`;if(Array.isArray(m)&&m.length===4)return`vec4f(${m.map(g=>g.toFixed(6)).join(", ")})`;if(Array.isArray(m)&&m.length===16)return`mat4x4f(${m.map(g=>g.toFixed(6)).join(", ")})`;throw new Error(`WGSL fmtVal can't handle ${JSON.stringify(m)}`)},call:(m,g)=>`${m}(${g.join(", ")})`},glsl:{header:`// Auto-generated scene (with materials)
+
+struct SdResult {
+  float dist;
+  float blend;
+  vec3  normal;
+  float ao;
+  vec4  color;
+  uint  shapeID;
+};
+
+// Select between two SdResult values
+SdResult selectSdResult(SdResult a, SdResult b, bool cond) {
+  if (cond) { return a; } else { return b; }
+}
+
+// UNION
+SdResult opUnionMat(SdResult a, SdResult b) {
+  bool closer = a.dist < b.dist;
+  SdResult result = selectSdResult(a, b, closer);
+  result.blend = closer ? 1.0 : 0.0;
+  return result;
+}
+
+// SUBTRACT
+SdResult opSubtractMat(SdResult a, SdResult b) {
+  SdResult result = a;
+  result.dist  = max(a.dist, -b.dist);
+  result.blend = 0.0;
+  return result;
+}
+
+// INTERSECT
+SdResult opIntersectMat(SdResult a, SdResult b) {
+  bool farther = a.dist > b.dist;
+  SdResult result = selectSdResult(a, b, farther);
+  result.blend = farther ? 1.0 : 0.0;
+  return result;
+}
+
+// CHAMFER-UNION
+SdResult opChamferUnionMat(SdResult a, SdResult b, float r) {
+  bool baseWin = a.dist < b.dist;
+  bool chamWin = min(a.dist, b.dist) < (a.dist - r + b.dist) * 0.5;
+  SdResult base    = selectSdResult(a, b, baseWin);
+  SdResult chamRes;
+  chamRes.dist    = (a.dist - r + b.dist) * 0.5;
+  chamRes.blend   = 0.5;
+  chamRes.normal  = vec3(0.0);
+  chamRes.ao      = 1.0;
+  chamRes.color   = mix(a.color, b.color, 0.5);
+  chamRes.shapeID = baseWin ? a.shapeID : b.shapeID;
+  SdResult result = chamWin ? chamRes : base;
+  result.blend    = chamWin ? 1.0 : 0.0;
+  return result;
+}
+
+// CHAMFER-SUBTRACT
+SdResult opChamferSubtractMat(SdResult a, SdResult b, float r) {
+  bool baseWin = a.dist < b.dist;
+  bool chamWin = min(a.dist, b.dist) < (a.dist + r - b.dist) * 0.5;
+  SdResult base    = selectSdResult(a, b, baseWin);
+  SdResult chamRes;
+  chamRes.dist    = (a.dist + r - b.dist) * 0.5;
+  chamRes.blend   = 0.5;
+  chamRes.normal  = vec3(0.0);
+  chamRes.ao      = 1.0;
+  chamRes.color   = mix(a.color, b.color, 0.5);
+  chamRes.shapeID = baseWin ? a.shapeID : b.shapeID;
+  SdResult result = chamWin ? chamRes : base;
+  result.blend    = chamWin ? 1.0 : 0.0;
+  return result;
+}
+
+// CHAMFER-INTERSECT
+SdResult opChamferIntersectMat(SdResult a, SdResult b, float r) {
+  bool baseWin = a.dist < b.dist;
+  bool chamWin = min(a.dist, b.dist) < (a.dist + r + b.dist) * 0.5;
+  SdResult base    = selectSdResult(a, b, baseWin);
+  SdResult chamRes;
+  chamRes.dist    = (a.dist + r + b.dist) * 0.5;
+  chamRes.blend   = 0.5;
+  chamRes.normal  = vec3(0.0);
+  chamRes.ao      = 1.0;
+  chamRes.color   = mix(a.color, b.color, 0.5);
+  chamRes.shapeID = baseWin ? a.shapeID : b.shapeID;
+  SdResult result = chamWin ? chamRes : base;
+  result.blend    = chamWin ? 1.0 : 0.0;
+  return result;
+}
+
+// SMOOTH-UNION
+SdResult opSmoothUnionMat(SdResult a, SdResult b, float k) {
+  float h      = clamp(0.5 + 0.5 * (a.dist - b.dist) / k, 0.0, 1.0);
+  float dist   = mix(a.dist, b.dist, h) - k * h * (1.0 - h);
+  vec4  color  = mix(a.color, b.color, h);
+  uint  shapeID = a.dist >= b.dist ? a.shapeID : b.shapeID;
+  return SdResult(dist, h, vec3(0.0), 1.0, color, shapeID);
+}
+
+// SMOOTH-SUBTRACT
+SdResult opSmoothSubtractMat(SdResult a, SdResult b, float k) {
+  float h      = clamp(0.5 - 0.5 * (a.dist + b.dist) / k, 0.0, 1.0);
+  float dist   = mix(a.dist, -b.dist, h) + k * h * (1.0 - h);
+  vec4  color  = mix(a.color, b.color, h);
+  uint  shapeID = a.dist <= -b.dist ? a.shapeID : b.shapeID;
+  return SdResult(dist, h, vec3(0.0), 1.0, color, shapeID);
+}
+
+// SMOOTH-INTERSECT
+SdResult opSmoothIntersectMat(SdResult a, SdResult b, float k) {
+  float h      = clamp(0.5 - 0.5 * (b.dist - a.dist) / k, 0.0, 1.0);
+  float dist   = mix(b.dist, a.dist, h) + k * h * (1.0 - h);
+  vec4  color  = mix(a.color, b.color, h);
+  uint  shapeID = b.dist >= a.dist ? b.shapeID : a.shapeID;
+  return SdResult(dist, h, vec3(0.0), 1.0, color, shapeID);
+}
+`,funcStart:()=>o?"SdResult sdScene(vec3 p) {":"float sdScene(vec3 p) {",varDecl:(m,g,b)=>{switch(m){case"vec3":return`  vec3  ${g} = ${b};`;case"vec4":return`  vec4  ${g} = ${b};`;case"f32":case"float":return`  float ${g} = ${b};`;case"u32":case"uint":return`  uint  ${g} = ${b};`;case"SdResult":return`  SdResult ${g} = ${b};`;default:throw new Error(`Unknown varDecl type: ${m}`)}},assign:(m,g)=>`  ${m} = ${g};`,ret:m=>`  return ${m};`,ternary:(m,g,b,w)=>w==="SdResult"?`selectSdResult(${g}, ${b}, ${m})`:`(${m} ? ${b} : ${g})`,fmtVal:m=>{if(typeof m=="number"){let g=m.toFixed(6);return g.includes(".")||(g+=".0"),g}if(Array.isArray(m)&&m.length===3)return`vec3(${m.map(g=>g.toFixed(6)).join(", ")})`;if(Array.isArray(m)&&m.length===4)return`vec4(${m.map(g=>g.toFixed(6)).join(", ")})`;if(Array.isArray(m)&&m.length===16)return`mat4(${m.map(g=>g.toFixed(6)).join(", ")})`;throw new Error(`GLSL fmtVal can't handle ${JSON.stringify(m)}`)},call:(m,g)=>`${m}(${g.join(", ")})`}},l=i[t]||i.wgsl;let c=0;function d(m){return`${m}_${c++}`}const u=new Set;function p(m){u.add(m.op),(m.modifiers||[]).forEach(g=>u.add(g.op)),(m.children||[]).forEach(p)}p(e);const f=[];if(n)for(let m of u){const g=eo[m];g&&f.push(G5(g,t),"")}f.push(l.header);function h(m,g){f.push(`  // node ${m.name||m.op}`);const b=d("scale_bak");f.push(`  let ${b}: f32 = scale;`);const w=d("p");f.push(l.varDecl("vec3",w,g));for(let y of m.modifiers||[]){const T=eo[y.op],A=Hr[T.category]||new Set;if(y.op==="opTranslate")f.push(l.assign(w,`opTranslate(${w}, ${l.fmtVal(y.args.t)})`));else if(y.op==="opScale")f.push(l.assign(w,`opScale(${w}, ${l.fmtVal(y.args.s)})`)),f.push(l.assign("scale",`scale * ${l.fmtVal(y.args.s)}`));else if(y.op==="opTransform"){const P=y.args.transform;f.push(l.assign(w,l.call("opTransform",[w,l.fmtVal(P)])));const _=P[0],C=P[5],M=P[10],x=1e-6;if(Math.abs(_-C)<x&&Math.abs(_-M)<x){const E=1/_;f.push(l.assign("scale",`scale * ${E.toFixed(6)}`))}else console.warn(`Non-uniform inverse matrix on node ${m.op}`)}else{const P=[w];for(let _ of Object.keys(T.args))A.has(_)||P.push(l.fmtVal(y.args[_]));f.push(l.assign(w,l.call(y.op,P)))}}if(m.op in eo.DISTANCE_FUNCTIONS){const y=eo[m.op],T=Hr[y.category]||new Set,A=[w];for(let E of Object.keys(y.args))T.has(E)||A.push(l.fmtVal(m.args[E]));const P=d("d");if(f.push(l.varDecl("f32",P,l.call(m.op,A))),!o){const E=d("d_scaled");return f.push(l.varDecl("f32",E,`${P} * scale`)),f.push(`  scale = ${b};`),E}const _=d("r"),C=m.material||{r:0,g:0,b:0,a:1},M=l.fmtVal([C.r,C.g,C.b,C.a]),x=m.id!=null?`${m.id}u`:"0u";return f.push(l.varDecl("SdResult",_,`SdResult(${P} * scale, 0.0, ${l.fmtVal([0,0,0])}, 1.0, ${M}, ${x})`)),f.push(`  scale = ${b};`),_}if(a.has(m.op)||eo[m.op].category==="DISPLACEMENT_OPS"){const y=(m.children||[]).map(T=>h(T,w));if(y.length===0)if(o){const T=d("r");return f.push(l.varDecl("SdResult",T,`SdResult(1e6 * scale, 0.0, ${l.fmtVal([0,0,0])}, 1.0, ${l.fmtVal([0,0,0,0])}, 0u)`)),f.push(`  scale = ${b};`),T}else{const T=d("d");return f.push(`  scale = ${b};`),f.push(l.varDecl("f32",T,"0.0")),T}if(o){const T=d("r");f.push(l.varDecl("SdResult",T,y[0]));for(let A=1;A<y.length;A++){const P=y[A];if(["opUnion","opSubtract","opIntersect"].includes(m.op))f.push(l.assign(T,`${m.op}Mat(${T}, ${P})`));else{const _=m.args.k!=null?m.args.k:0,C=`${b} * ${l.fmtVal(_)}`;f.push(l.assign(T,`${m.op}Mat(${T}, ${P}, ${C})`))}}return f.push(`  scale = ${b};`),T}else{if(y.length===1)return f.push(`  scale = ${b};`),y[0];const T=eo[m.op],A=Hr[T.category]||new Set,P=Object.keys(T.args).filter(M=>!A.has(M)).map(M=>l.fmtVal(m.args[M])),_=l.call(m.op,[y[0],y[1],...P]),C=d("d");f.push(l.varDecl("f32",C,_));for(let M=2;M<y.length;M++)f.push(l.assign(C,l.call(m.op,[C,y[M],...P])));return f.push(`  scale = ${b};`),C}}throw new Error(`Unsupported op: ${m.op}`)}f.push(i[t].funcStart()),f.push("  var scale: f32 = 1.0;");const v=h(e,"p");return f.push(`  return ${v};`),f.push("}"),f.join(`
+`)}const t0={};for(const e in eo)for(const t in eo[e])t0[t]={category:e,def:eo[e][t]};function Gv(e,t){return Array.isArray(e)&&Array.isArray(t)&&e.length===t.length?e.every((n,o)=>n===t[o]):e===t}const Mp={DISTANCE_FUNCTIONS:new Set(["p"]),BOOLEAN_OPS:new Set(["d1","d2"]),DISPLACEMENT_OPS:new Set(["p","d1","d2"]),POSITIONING_OPS:new Set(["p"]),PRIMITIVE_OPS:new Set(["p","d"])};class Vv{constructor({op:t,args:n={},name:o=null,id:a=null},s,r=null){a!=null?(this.id=Number(a),s.registerId(this.id,this)):this.id=s.allocateId(this),this.op=t,this.name=o,this.scene=s,this.parent=r,this.onChange=()=>{this.scene?.onNeedsRedrawObservable.notifyObservers(!0)},this.onChangeDepth=()=>{this.scene?.onNeedsRedrawDepthObservable.notifyObservers(!0)},this.def=eo?.[t]??ad[t],this.args=new Proxy({...n},{set:(i,l,c)=>{const d=i[l];return Gv(d,c)?(i[l]=c,!0):(i[l]=c,this.onChange&&this.onChange(l,c),!0)}})}patch(t,n){}}function U5(e,t){return new Proxy({...e},{set:(n,o,a)=>{const s=n[o];return Gv(s,a)||(n[o]=a,Array.isArray(t)?t.forEach(r=>r(o,a)):t(o,a)),!0}})}class zl extends Vv{constructor({op:t,args:n={},hidden:o={}},a,s=null){super(...arguments),this.hidden={viewport:!!o.viewport,render:!!o.render}}setHidden(t,n){this.hidden[t]!==n&&(this.hidden={...this.hidden,[t]:n},this.onChange())}config(){return{op:this.op,args:JSON.parse(JSON.stringify(this.args)),...this.hidden.viewport||this.hidden.render?{hidden:{...this.hidden}}:{}}}}class Tl extends Vv{constructor({material:t={},modifiers:n=[],children:o=[],hidden:a={}},s,r=null){super(...arguments),this.hidden={viewport:!!a.viewport,render:!!a.render},this.material=U5(t,()=>this.onChange()),this.modifiers=n?.length?n.map(i=>new zl(i,s,this)):[],this.children=[];for(const i of o)this.children.push(new Tl(i,s,this))}addModifier(t,n={}){const o=this.scene._makeConfigFromLib(t);o.args={...o.args,...n};const a=new zl(o,this.scene,this);return this.modifiers.push(a),this.scene.updateAdapters(),a}setHidden(t,n){this.hidden[t]!==n&&(this.hidden={...this.hidden,[t]:n},this.onChange())}removeModifier(t){this.modifiers.splice(t,1),this.scene.updateAdapters()}moveModifier(t,n){t===n||!this.modifiers[t]||(this.modifiers.splice(n,0,...this.modifiers.splice(t,1)),this.scene.updateAdapters(),this.onChange())}addChild(t){const n=new Tl(t,this.scene,this);return this.children.push(n),this.scene.updateAdapters(),n}removeChild(t){const n=typeof t=="number"?this.children.find(s=>s.id===t):t;if(!n)return!1;const o=s=>{for(const r of s.children)o(r);this.scene.releaseId(s.id)};o(n);const a=this.children.indexOf(n);return a!==-1&&this.children.splice(a,1),n.parent=null,this.scene.updateAdapters(),!0}snapshot(){return{...this.serialize(!1),id:this.id,modifiers:this.modifiers.map(t=>({...t.config(),id:t.id})),children:this.children.map(t=>t.snapshot())}}serialize(t=!1){let n={op:this.op,args:{...this.args},material:{...this.material},modifiers:this.modifiers.map(o=>o.config()),children:[]};return n=JSON.parse(JSON.stringify(n)),t&&(n.children=this.children.map(o=>o.serialize(!0))),this.name!=null&&(n.name=this.name),(this.hidden?.viewport||this.hidden?.render)&&(n.hidden={...this.hidden}),n}toGLSL(t){return this._generateShader("glsl",t)}toWGSL(t){return this._generateShader("wgsl",t)}_generateShader(t,n){return V5(this,t,n)}_safeName(t){return t.replace(/\W+/g,"_")}_safeTemp(t,n){return`${t}_${Math.random().toString(36).slice(2,5)} = ${n}`}_formatVal(t,n,o=s=>`vec${s}<f32>`,a="mat4x4<f32>"){if(Array.isArray(t))return`${n.startsWith("vec")?o(t.length):a}(${t.map(i=>i.toFixed(8)).join(", ")})`;let s=t.toFixed(8);return s.includes(".")||(s+=".0"),s}_emit(t,{vec:n,mat4:o}){const{category:a,def:s}=t0[this.op];let r=t;for(const c of this.modifiers){const d=t0[c.op],p=Object.keys(d.def.args).filter(f=>!Mp[d.category].has(f)).map(f=>{if(c.op==="opTransform"&&f==="transform"){const h=c.args[f].map(v=>this._fmtNum(v)).join(", ");return`${o}(${h})`}return this._lit(c.args[f],d.def.args[f],{vec:n,mat4:o})});r=`${c.op}(${r}${p.length?", "+p.join(", "):""})`}const i=(this.children||[]).map(c=>c._emit("p",{vec:n,mat4:o})),l=Object.keys(s.args).filter(c=>!Mp[a].has(c)).map(c=>this._lit(this.args[c],s.args[c],{vec:n,mat4:o}));if(a==="DISTANCE_FUNCTIONS"||a==="PRIMITIVE_OPS"){const c=`${this.op}(${[r,...l].join(", ")})`;let d=1;const u=this.modifiers.find(h=>h.op==="opScale"),p=this.modifiers.find(h=>h.op==="opTransform");if(u)d=u.args.s;else if(p){const h=p.args.transform;d=Math.hypot(h[0],h[1],h[2])}const f=this._fmtNum(d);return`(${c}) * ${f}`}if(a==="BOOLEAN_OPS"||a==="DISPLACEMENT_OPS"){let c=i[0];const d=i.slice(1),u=l.join(", ");for(const p of d)c=u?`${this.op}(${c}, ${p}, ${u})`:`${this.op}(${c}, ${p})`;return c}throw new Error(`Unsupported category "${a}" for "${this.op}"`)}_lit(t,n,{vec:o,mat4:a}){if(Array.isArray(t)&&n.startsWith("mat4")){const s=t.map(r=>this._fmtNum(r)).join(", ");return`${a}(${s})`}if(Array.isArray(t)){const s=(n.match(/^vec(\d+)/)||[])[1]||t.length,r=t.map(i=>this._fmtNum(i)).join(", ");return`${o(s)}(${r})`}return this._fmtNum(t)}_fmtNum(t){let n=t.toString();return!n.includes(".")&&!n.toLowerCase().includes("e")&&(n+=".0"),n}}class L5{constructor(t){if(!t)throw new Error("SDFScene requires a valid scene JSON");this.nextId=1,this.freeIds=[],this.usedIds=new Set,this.nodeMap=new Map,this.modifierMap=new Map,this.adapters=new Set,this._setRoot(t),this.world=Xa(t.world),this.meshes=t.meshes??[],this.onWorldChangedObservable=new sn,this.onNeedsRedrawObservable=new sn,this.onNeedsRedrawDepthObservable=new sn,this.selectedNodeId=0,this.onNodeSelectedObservable=new sn}_setRoot(t){this.root=new Tl(t,this,null)}restore(t){this.nextId=1,this.freeIds=[],this.usedIds=new Set,this.nodeMap=new Map,this.modifierMap=new Map,this._setRoot(t),this.setWorld(t.world,!1),this.meshes=t.meshes??[],this.updateAdapters()}snapshot(){return{...this.root.snapshot(),world:JSON.parse(JSON.stringify(this.world)),...this.meshes.length?{meshes:JSON.parse(JSON.stringify(this.meshes))}:{}}}setWorld(t,n=!0){this.world=Xa(t),this.onWorldChangedObservable.notifyObservers(this.world),n&&this.onNeedsRedrawObservable.notifyObservers(!0)}registerAdapter(t){this.adapters.add(t)}updateAdapters(){for(let t of this.adapters)t.sync();this.onNeedsRedrawObservable.notifyObservers(!0)}_reserveId(t,n){const o=Number(t);if(!Number.isInteger(o)||o<1)throw new Error(`Invalid ID: ${t}`);if(this.usedIds.has(o))throw new Error(`Duplicate ID: ${o}`);this.usedIds.add(o),o>=this.nextId&&(this.nextId=o+1),n instanceof zl?this.modifierMap.set(o,n):this.nodeMap.set(o,n)}_allocateId(t){let n;return this.freeIds.length?(this.freeIds.sort((o,a)=>o-a),n=this.freeIds.shift()):n=this.nextId++,this.usedIds.add(n),t instanceof zl?this.modifierMap.set(n,t):this.nodeMap.set(n,t),n}_freeId(t){const n=Number(t);this.usedIds.delete(n)&&(this.freeIds.push(n),this.nodeMap.delete(n),this.modifierMap.delete(n))}registerId(t,n){this._reserveId(t,n)}allocateId(t){return this._allocateId(t)}releaseId(t){this._freeId(t)}findNodeById(t){return this.nodeMap.get(Number(t))||null}findModifierById(t){return this.modifierMap.get(Number(t))||null}getDescendentById(t){const n=Number(t);return this.nodeMap.get(n)??this.modifierMap.get(n)??null}traverse(t){function n(o){t(o);for(let a of o.children)n(a)}n(this.root)}removeNodeById(t){const n=this.findNodeById(t);if(!n)throw new Error(`Node ${t} not found`);if(!n.parent)throw new Error("Cannot remove the root node");const o=n.parent.removeChild(n);if(o){const a=s=>{for(let r of s.children)a(r);for(let r of s.modifiers)this.releaseId(r.id);this.releaseId(s.id)};a(n)}return o}addNode(t,n){const o=typeof t=="number"?this.findNodeById(t):t;if(!o)throw new Error(`Parent node ${t} not found`);const a=this._makeConfigFromLib(n);return o.addChild(a)}duplicateNode(t,n=!1){const o=typeof t=="number"?this.findNodeById(t):t;if(!o)throw new Error(`Node ${t} not found`);if(!o.parent)throw new Error("Cannot duplicate the root node");const a=o.serialize(n);return o.parent.addChild(a)}moveNode(t,n,o){const a=this.findNodeById(t),s=this.findNodeById(n);if(!a?.parent||!s)return!1;for(let i=s;i;i=i.parent)if(i===a)return!1;const r=a.parent.children;return r.splice(r.indexOf(a),1),s.children.splice(Math.max(0,Math.min(o,s.children.length)),0,a),a.parent=s,this.updateAdapters(),!0}_makeConfigFromLib(t){let n=null;for(const o of Object.values(eo))if(o[t]){n=o[t];break}if(n??=ad[t],!n)throw new Error(`Unknown SD_LIB op "${t}"`);return n.getInstance()}_defaultValueForType(t){if(t==="f32")return 0;const n=t.match(/^vec(\d+)f$/);return n?Array(parseInt(n[1],10)).fill(0):null}}const j5=["opTranslate","opRotateX","opRotateY","opRotateZ","opScale"],Cp=(e,t)=>e.modifiers.filter(n=>!t.includes(n.op)||void e.scene.releaseId(n.id));class W5{constructor(t,n){this.sdfScene=t,this.babylonScene=n,this.nodeMap=new Map,this.sync()}sync(){this.sdfScene.traverse(t=>{this.nodeMap.has(t)||this.nodeMap.set(t,this._createMeshFromNode(t))});for(let[t,n]of this.nodeMap)this._nodeStillInScene(t)||(n.dispose(),this.nodeMap.delete(t))}_nodeStillInScene(t){let n=!1;return this.sdfScene.traverse(o=>{o===t&&(n=!0)}),n}_getNodeById(t){let n=null;return this.sdfScene.traverse(o=>{(o.id===t||o.name===t)&&(n=o)}),n}_createMeshFromNode(t){const n=yl.CreateBox(t.id||t.name||"bbox",{size:1},this.babylonScene);n.isVisible=!1,n.isPickable=!1,n.name=`node_${t.id}`,this._applyModifiersToMesh(t,n);for(let o of t.modifiers)o.onChange=()=>this._applyModifiersToMesh(t,n);return n.registerAfterWorldMatrixUpdate(()=>{if(this._applying)return;const o=new ue,a=new Yt,s=new ue;n.getWorldMatrix().decompose(o,a,s);const{x:r,y:i,z:l}=s,{x:c,y:d,z:u}=a.toEulerAngles(),{x:p}=o;function f(g,b,w=1e-5){return Math.abs(b-g)<w}const h={opTranslate:!f(r,0)||!f(i,0)||!f(l,0),opRotateX:!f(c,0),opRotateY:!f(d,0),opRotateZ:!f(u,0),opScale:!f(p,1)},v=g=>t.modifiers.some(b=>b.op===g);if(Object.entries(h).some(([g,b])=>b&&!v(g))||v("opTransform")){t.modifiers=Cp(t,j5);const w=[...n.getWorldMatrix().clone().invert().m];let z=t.modifiers.find(y=>y.op==="opTransform");z?z.args.transform=w:t.modifiers.push(new zl({op:"opTransform",args:{transform:w}},t.scene,t))}else this._writeBackModifier(t,"opTranslate",[r,i,l]),this._writeBackModifier(t,"opRotateX",c),this._writeBackModifier(t,"opRotateY",d),this._writeBackModifier(t,"opRotateZ",u),this._writeBackModifier(t,"opScale",p),v("opTransform")&&(t.modifiers=Cp(t,["opTransform"]))}),n}_applyModifiersToMesh(t,n){if(n.parent)return;const o=t.modifiers.find(u=>u.op==="opTransform");if(o){const p=Zt.FromArray(o.args.transform).clone().invert(),f=new ue,h=new Yt,v=new ue;return p.decompose(f,h,v),n.position.copyFrom(v),n.scaling.copyFrom(f),n.rotationQuaternion=h,this._follow(n)}const a=u=>t.modifiers.find(p=>p.op===u)?.args,s=a("opTranslate")?.t??[0,0,0],r=a("opRotateX")?.a??0,i=a("opRotateY")?.a??0,l=a("opRotateZ")?.a??0,c=a("opScale")?.s??1,d=c!=null?[c,c,c]:[1,1,1];n.position.set(...s),n.rotation.set(r,i,l),n.scaling.set(...d),this._follow(n)}_follow(t){this._applying=!0;try{t.computeWorldMatrix(!0)}finally{this._applying=!1}}_writeBackModifier(t,n,o){const a=t.modifiers.find(i=>i.op===n);if(!a)return;const s=(i,l)=>Array.isArray(i)?i.length===l.length&&i.every((c,d)=>c===l[d]):i===l;let r=n==="opTranslate"?a.args.t:n==="opScale"?a.args.s:a.args.a;s(r,o)||(n==="opTranslate"?a.args.t=o:n==="opScale"?a.args.s=o:a.args.a=o)}}function H5(e,t){const n=new W5(e,t);return{sdf:e,adapter:n}}const Rp={x:ue.Right(),y:ue.Up(),z:ue.Forward()},Uv=(e,t)=>e.getMeshByName("node_"+t.id);function Lv(e,t){let n=Zt.Identity();for(let o=t.parent;o;o=o.parent){const a=Uv(e,o);a&&(n=n.multiply(a.computeWorldMatrix(!0)))}return n}const Ap=(e,t)=>Zt.Translation(-e.x,-e.y,-e.z).multiply(t).multiply(Zt.Translation(e.x,e.y,e.z));function X5(e,t){const n=t-1;return Zt.FromValues(1+n*e.x*e.x,n*e.x*e.y,n*e.x*e.z,0,n*e.y*e.x,1+n*e.y*e.y,n*e.y*e.z,0,n*e.z*e.x,n*e.z*e.y,1+n*e.z*e.z,0,0,0,0,1)}function K5({scene:e,camera:t,nodes:n}){const o=e.getEngine(),a=n.map(v=>{const m=Uv(e,v);if(!m)return null;const g=m.computeWorldMatrix(!0).clone(),b=Lv(e,v);return{mesh:m,local:g,parentInverse:b.clone().invert(),world:g.multiply(b)}}).filter(Boolean),s=a.reduce((v,m)=>v.addInPlace(m.world.getTranslation()),ue.Zero()).scaleInPlace(1/Math.max(1,a.length)),r=()=>t.viewport.toGlobal(o.getRenderWidth(),o.getRenderHeight()),i=v=>{const m=ue.Project(v,Zt.Identity(),e.getTransformMatrix(),r());return new ue(m.x,m.y,m.z)},l=(v,m,g)=>ue.Unproject(new ue(v,m,g),o.getRenderWidth(),o.getRenderHeight(),Zt.Identity(),t.getViewMatrix(),t.getProjectionMatrix()),c=i(s),d=v=>new Ac(v.x,v.y),u=(v,m,g)=>m?g?ue.TransformNormal(Rp[m],v.world).normalize():Rp[m].clone():s.subtract(t.globalPosition).normalize();function p(v){const m=ue.Cross(v,Math.abs(v.y)<.9?ue.Up():ue.Right()).normalize(),g=d(i(s.add(m))).subtract(d(c)),b=d(i(s.add(ue.TransformNormal(m,Zt.RotationAxis(v,.01))))).subtract(d(c)),w=g.x*b.y-g.y*b.x;return Math.abs(w)<1e-9?1:Math.sign(w)}function f(v){for(const m of a){const g=m.world.multiply(v(m)).multiply(m.parentInverse),b=new ue,w=new Yt,z=new ue;g.decompose(b,w,z),m.mesh.scaling.copyFrom(b),m.mesh.rotationQuaternion=w,m.mesh.position.copyFrom(z)}}function h({mode:v,axis:m,local:g,amount:b,from:w,to:z}){const y=a[0];if(!y)return 0;const T=b!==void 0;if(v==="translate"){if(!m&&!T){const x=l(z.x,z.y,c.z).subtract(l(w.x,w.y,c.z));return f(()=>Zt.Translation(x.x,x.y,x.z)),x.asArray()}const P=m??"x",_=u(y,P,g),C=d(i(s.add(_))).subtract(d(c)),M=T?b:Ac.Dot(z.subtract(w),C)/Math.max(C.lengthSquared(),1e-9);return f(x=>{const E=u(x,P,g).scale(M);return Zt.Translation(E.x,E.y,E.z)}),M}if(v==="rotate"){const P=p(u(y,m,g)),_=T?b*Math.PI/180:Math.atan2(z.y-c.y,z.x-c.x)-Math.atan2(w.y-c.y,w.x-c.x);return f(C=>Ap(s,Zt.RotationAxis(u(C,m,g),P*_))),_*180/Math.PI}const A=T?b:z.subtract(d(c)).length()/Math.max(w.subtract(d(c)).length(),1);return f(P=>Ap(s,m?X5(u(P,m,g),A):Zt.Scaling(A,A,A))),A}return{pivot:d(c),set:h,cancel:()=>f(()=>Zt.Identity())}}function Y5(e,t,n,o,a,s,r,i){const l=e.getEngine();var c=null;const d=L=>`${L.toFixed(4)} m`;function u({mode:L,axis:le,local:pe,shown:_e,inputStr:Ue}){const Me=le?` along ${pe?"local":"global"} ${le.toUpperCase()}`:"",ae=Ue?`[${Ue}|] = `:"";return Array.isArray(_e)?`D: ${_e.map(d).join(" | ")} (${d(Math.hypot(..._e))})`:L==="translate"?`D: ${ae}${d(_e)} (${d(Math.abs(_e))})${Me}`:L==="rotate"?`Rot: ${ae}${_e.toFixed(2)}°${Me}`:le?`Scale: ${ae}${_e.toFixed(4)}${Me}`:`Scale X: ${ae}${_e.toFixed(4)}  Y: ${_e.toFixed(4)}  Z: ${_e.toFixed(4)}`}function p(){return r?.release(),o.transforming=!1,o.transform_header="",{mode:null,axis:null,amount:0,inputStr:"",local:!1,tool:null,from:null,current:null}}var f=p();const h=()=>o.trigger_redraw=Math.max(o.trigger_redraw,3);function v(L){f=p(),c=e.getMeshByName("node_"+L),h()}function m(){const L=f;if(!L.mode||!L.tool)return;const le=L.inputStr!=="";(le||L.current)&&(L.shown=L.tool.set({mode:L.mode,axis:L.axis,local:L.local,amount:le?L.amount:void 0,from:L.from,to:L.current})),o.transform_header=u({...L,shown:L.shown??(L.mode==="scale"?1:0)}),!(!le&&!L.current)&&a.onNeedsRedrawObservable.notifyObservers(!0)}let g=null;e.actionManager=new Fl(e),e.actionManager.registerAction(new Bu(Fl.OnKeyDownTrigger,function(L){var le=L.sourceEvent.key,pe=le.toLowerCase();if(pe==="delete"){f=p();for(const _e of Dr(o,a))a.removeNodeById(_e.id);vf(o);return}if(pe==="g"&&(L.sourceEvent.ctrlKey||L.sourceEvent.metaKey)&&!f.mode){L.sourceEvent.preventDefault(),o.group=(o.group??0)+1;return}if((pe==="b"||pe==="c")&&!f.mode&&!L.sourceEvent.ctrlKey&&!L.sourceEvent.metaKey&&!L.sourceEvent.altKey){i?.[pe==="b"?"box":"circle"]();return}if(pe==="h"&&!f.mode&&!L.sourceEvent.ctrlKey&&!L.sourceEvent.metaKey){b(L.sourceEvent);return}if(pe==="a"&&!f.mode&&!L.sourceEvent.ctrlKey&&!L.sourceEvent.metaKey){if(L.sourceEvent.shiftKey){L.sourceEvent.preventDefault(),o.add=(o.add??0)+1;return}L.sourceEvent.altKey?vf(o):G4(o,a);return}if(pe==="z"&&!f.mode&&!L.sourceEvent.ctrlKey&&!L.sourceEvent.metaKey&&!L.sourceEvent.repeat){const _e=n.display;if(L.sourceEvent.altKey)_e.wireframe.xray=_e.wireframe.xray===!1;else if(L.sourceEvent.shiftKey){const Ue=_e.shading==="wireframe"?g??"solid":"wireframe";g=_e.shading==="wireframe"?null:_e.shading,_e.shading=Ue}else o.pie=(o.pie??0)+1;L.sourceEvent.preventDefault();return}if(pe==="i"&&L.sourceEvent.ctrlKey&&L.sourceEvent.altKey&&(e.debugLayer.isVisible()?e.debugLayer.hide():gg(()=>import("./babylon.inspector.bundle.max-D8F4rlCY.js").then(_e=>_e.b),__vite__mapDeps([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15])).then(()=>e.debugLayer.show())),pe==="d"&&L.sourceEvent.shiftKey){const _e=Dr(o,a).map(Ue=>a.duplicateNode(Ue.id,!0));_e.length&&(f=p(),o.selection=_e.map(Ue=>Ue.id),o.selected_shape_id=_e.at(-1).id,gn(()=>z("g")))}}));function b(L){if(L.altKey){const _e=[];a.traverse(Ue=>Ue.hidden?.viewport&&(Ue.setHidden("viewport",!1),_e.push(Ue.id))),_e.length&&(o.selection=_e,o.selected_shape_id=_e.at(-1));return}const le=Dr(o,a),pe=L.shiftKey?w(le):le;for(const _e of pe)_e.setHidden("viewport",!0);L.shiftKey||vf(o)}function w(L){const le=new Set(L),pe=new Set;for(const Ue of L)for(let Me=Ue.parent;Me;Me=Me.parent)pe.add(Me);const _e=[];for(const Ue of pe)for(const Me of Ue.children)!pe.has(Me)&&!le.has(Me)&&_e.push(Me);return _e}function z(L,le){var pe=L.toLowerCase();if(["r","s","g"].includes(pe)&&!le?.ctrlKey&&!le?.metaKey&&!le?.altKey&&!le?.shiftKey){f=p();const _e=Dr(o,a);if(!_e.length)return;f.mode=pe==="r"?"rotate":pe==="s"?"scale":"translate",f.tool=K5({scene:e,camera:t,nodes:_e}),o.transforming=!0,f.from=M??f.tool.pivot,m()}else if(["x","y","z"].includes(pe)){const _e=f;_e.axis!==pe?Object.assign(_e,{axis:pe,local:!1}):_e.local?Object.assign(_e,{axis:null,local:!1}):_e.local=!0,m()}else pe==="backspace"?(f.inputStr.length>0&&(f.inputStr=f.inputStr.slice(0,-1)),f.amount=f.inputStr===""?void 0:parseFloat(f.inputStr),m()):pe==="enter"?f=p():pe==="-"&&f.mode?(f.inputStr=f.inputStr.startsWith("-")?f.inputStr.slice(1):"-"+f.inputStr,f.amount=parseFloat(f.inputStr)||void 0,m()):pe==="escape"?y():(!isNaN(parseInt(L))||pe===".")&&(f.inputStr+=L,f.amount=parseFloat(f.inputStr),m())}function y(){f.tool&&(f.tool.cancel(),a.onNeedsRedrawObservable.notifyObservers(!0)),f=p()}e.actionManager.registerAction(new Bu(Fl.OnKeyDownTrigger,function(L){var le=L.sourceEvent.key;z(le,L.sourceEvent)})),Te(Gr(o,"selected_shape_id"),(L,le)=>{a.onNodeSelectedObservable.notifyObservers([L,le]),v(L)},{immediate:!0});const T=l.getRenderingCanvas();let A=null;const P=L=>A=[L.clientX,L.clientY];async function _(L){const le=A&&Math.hypot(L.clientX-A[0],L.clientY-A[1])>4;if(!f.mode&&!le){const pe=await s(L.offsetX,L.offsetY);pe!==void 0&&(L.shiftKey?U0:ui)(o,pe)}f.mode&&(f=new p),h()}T.addEventListener("click",_),T.addEventListener("pointerdown",P);const C=()=>document.activeElement?.closest?.("input, textarea, [contenteditable]")||T.focus({preventScroll:!0});T.addEventListener("pointerenter",C),e.onDisposeObservable.add(()=>{T.removeEventListener("click",_),T.removeEventListener("pointerdown",P),T.removeEventListener("pointerenter",C)}),T.tabIndex=0;let M=null;e.onPointerMove=function(L){const le=T.getBoundingClientRect();M=new Ac((L.clientX-le.left)*l.getRenderWidth()/le.width,(L.clientY-le.top)*l.getRenderHeight()/le.height),f.mode&&(f.current=M,f.inputStr===""&&m())};const x={initial:{alpha:t.alpha,beta:t.beta,radius:t.radius,target:t.getTarget().clone(),mode:t.mode},backup:null,lastView:null};function E(){x.backup={alpha:t.alpha,beta:t.beta,radius:t.radius,target:t.getTarget().clone(),mode:t.mode}}function S(){x.backup&&(t.alpha=x.backup.alpha,t.beta=x.backup.beta,t.radius=x.backup.radius,t.setTarget(x.backup.target),I(x.backup.mode))}const $=()=>Math.min(Math.max(t.radius*.005,1e-4),1),I=L=>{t.mode=L,t.minZ=L===Ro.ORTHOGRAPHIC_CAMERA?-t.maxZ/2:$()};function K(L){x.lastView===L?(S(),x.lastView=null):(E(),F(L),x.lastView=L)}function F(L){switch(L){case"front":t.alpha=0,t.beta=Math.PI/2;break;case"back":t.alpha=Math.PI,t.beta=Math.PI/2;break;case"right":t.alpha=Math.PI/2,t.beta=Math.PI/2;break;case"left":t.alpha=-Math.PI/2,t.beta=Math.PI/2;break;case"top":t.alpha=0,t.beta=0;break;case"bottom":t.alpha=0,t.beta=Math.PI;break;case"camera":t.alpha=x.initial.alpha,t.beta=x.initial.beta,t.radius=x.initial.radius,t.setTarget(x.initial.target),I(x.initial.mode);break}}function O(){if(t.mode===Ro.PERSPECTIVE_CAMERA){const L=Math.tan(t.fov/2)*t.radius,le=e.getEngine().getAspectRatio(t,!0);I(Ro.ORTHOGRAPHIC_CAMERA),t.orthoLeft=-L*le,t.orthoRight=L*le,t.orthoTop=L,t.orthoBottom=-L}else{const L=t.orthoTop;t.radius=L/Math.tan(t.fov/2),I(Ro.PERSPECTIVE_CAMERA)}}function G(L){const le=dn.ToRadians(15);switch(L){case"left":t.alpha-=le;break;case"right":t.alpha+=le;break;case"up":t.beta=Math.max(.01,t.beta-le);break;case"down":t.beta=Math.min(Math.PI-.01,t.beta+le);break}}function Y(L){const le=t.radius*.1,pe=t.getTarget().clone(),_e=t.upVector.clone(),Ue=t.position.subtract(pe).normalize(),Me=ue.Cross(Ue,_e).normalize();switch(L){case"left":pe.addInPlace(Me.scale(-le));break;case"right":pe.addInPlace(Me.scale(le));break;case"up":pe.addInPlace(_e.scale(le));break;case"down":pe.addInPlace(_e.scale(-le));break}t.setTarget(pe)}function j(){if(!c)return;const L=c.getBoundingInfo(),le=L.boundingSphere.centerWorld.clone(),pe=L.boundingSphere.radiusWorld;E(),t.setTarget(le),t.radius=pe*3,x.lastView=null}function Z(){x.initial={alpha:t.alpha,beta:t.beta,radius:t.radius,target:t.getTarget().clone(),mode:t.mode}}e.actionManager.registerAction(new Bu(Fl.OnKeyUpTrigger,function(L){const le=L.sourceEvent.key.toLowerCase(),pe=L.sourceEvent.ctrlKey,_e=L.sourceEvent.altKey;if(!f.mode)switch(t.inertialAlphaOffset=0,t.inertialBetaOffset=0,le){case"1":K(pe?"back":"front");break;case"3":K(pe?"right":"left");break;case"7":K(pe?"bottom":"top");break;case"5":O();break;case"0":pe&&_e?Z():K("camera");break;case"2":pe?Y("up"):G("up");break;case"4":pe?Y("left"):G("left");break;case"6":pe?Y("right"):G("right");break;case"8":pe?Y("down"):G("down");break;case"/":break;case".":j();break;case"+":t.radius*=.8;break}})),t.inputs.removeByType("ArcRotateCameraMouseWheelInput");const ee=120,ie=50,X=1.2,se=.1,ye=40;let fe=0;const xe=(L,le)=>le===1?L/3:le===2?L*10:Math.abs(L)<ie?L/ee:Math.sign(L)*Math.max(1,Math.round(Math.abs(L)/ee)),$e=L=>L.ctrlKey&&L.deltaMode===0&&Math.abs(L.deltaY)<ie,Ne=()=>t.mode===Ro.ORTHOGRAPHIC_CAMERA?(t.orthoTop-t.orthoBottom)/2:t.radius*Math.tan(t.fov/2);function et(L){if(t.mode!==Ro.ORTHOGRAPHIC_CAMERA)return t.radius=Math.max(t.lowerRadiusLimit??0,t.radius*L);t.orthoLeft*=L,t.orthoRight*=L,t.orthoTop*=L,t.orthoBottom*=L}t.panningInertia=0,e.onBeforeRenderObservable.add(()=>{t.panningSensibility=T.clientHeight/(2*Ne()),t.mode!==Ro.ORTHOGRAPHIC_CAMERA&&(t.minZ=$())});function at(L,le){const pe=Ne()*se,_e=t.getDirection(ue.Right()),Ue=t.getDirection(ue.Up());t.target.addInPlace(_e.scale(L*pe).addInPlace(Ue.scale(le*pe)))}T.addEventListener("wheel",L=>{L.preventDefault();const le=xe(L.deltaY,L.deltaMode);o.trigger_redraw=Math.max(o.trigger_redraw,3),$e(L)||!(L.ctrlKey||L.shiftKey)?fe+=Math.log(X)*le:L.ctrlKey?at(le,0):at(0,-(L.deltaY?le:xe(L.deltaX,L.deltaMode)))},{passive:!1});let Ce=0;e.onBeforeRenderObservable.add(()=>{const L=performance.now(),le=Math.min(L-Ce,100);if(Ce=L,Math.abs(fe)<1e-4)return fe=0;const pe=fe*(1-Math.exp(-le/ye));et(Math.exp(pe)),fe-=pe})}const Zs=256,Q5=new URL("/sdf-editor/assets/brdf-SgUEGSKO.png",import.meta.url);let Z5=null;function jv(e){if(e.environmentBRDFTexture)return e.environmentBRDFTexture;const t=new dm(null,Zs,Zs,jn.TEXTUREFORMAT_RGBA,e,!1,!1,dh.BILINEAR_SAMPLINGMODE,jn.TEXTURETYPE_HALF_FLOAT);return t.name="EnvironmentBRDFTexture",t.wrapU=t.wrapV=dh.CLAMP_ADDRESSMODE,t.getInternalTexture().isReady=!1,e.environmentBRDFTexture=t,(Z5??=J5()).then(n=>e.isDisposed||t.update(n)),t}async function J5(){const e=await eT(new Uint8Array(await(await fetch(Q5)).arrayBuffer())),t=new Float16Array(Zs*Zs*4);for(let n=0;n<t.length;n+=4){const o=e[n+3]/255;for(let a=0;a<3;a++)t[n+a]=(e[n+a]/255)**2.2/o;t[n+3]=1}return t}async function eT(e){const t=new DataView(e.buffer),n=[];for(let r=8;r<e.length;){const i=t.getUint32(r);String.fromCharCode(...e.subarray(r+4,r+8))==="IDAT"&&n.push(e.subarray(r+8,r+8+i)),r+=12+i}const o=new Uint8Array(await new Response(new Blob(n).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer()),a=Zs*4,s=new Uint8Array(Zs*a);for(let r=0;r<Zs;r++){const i=o[r*(a+1)],l=o.subarray(r*(a+1)+1,(r+1)*(a+1));for(let c=0;c<a;c++){const d=r*a+c,u=c>=4?s[d-4]:0,p=r?s[d-a]:0,f=c>=4&&r?s[d-a-4]:0;s[d]=l[c]+[0,u,p,u+p>>1,tT(u,p,f)][i]&255}}return s}function tT(e,t,n){const o=e+t-n,a=Math.abs(o-e),s=Math.abs(o-t),r=Math.abs(o-n);return a<=s&&a<=r?e:s<=r?t:n}const Or=8,Br=256,Qc=32,Er=12,nT={wgsl:`varying vUV: vec2f;
+uniform size: f32;
+var sdfDepth: texture_2d<f32>;
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let at = vec2i(fragmentInputs.position.xy) * ${Or};
+  var least = 1e30;
+  for (var y = 0; y < ${Or}; y++) {
+    for (var x = 0; x < ${Or}; x++) {
+      least = min(least, textureLoad(sdfDepth, at + vec2i(x, y), 0).r);
+    }
+  }
+  var out: FragmentOutputs;
+  out.color = vec4f(least, 0.0, 0.0, 1.0);
+  return out;
+}`,glsl:`precision highp float;
+varying vec2 vUV;
+uniform float size;
+uniform highp sampler2D sdfDepth;
+void main(void) {
+  ivec2 at = ivec2(gl_FragCoord.xy) * ${Or};
+  float least = 1e30;
+  for (int y = 0; y < ${Or}; y++) {
+    for (int x = 0; x < ${Or}; x++) {
+      least = min(least, texelFetch(sdfDepth, at + ivec2(x, y), 0).r);
+    }
+  }
+  gl_FragColor = vec4(least, 0.0, 0.0, 1.0);
+}`},X0=["sdfLeastNear","sdfLeastFar"],oT={"!\\bshadow\\s*=\\s*computeShadowWithPCSS(16|32|64)\\(":"shadow = sdfSoftShadow("},aT={wgsl:`var sdfLeastNear: texture_2d<f32>;
+var sdfLeastFar: texture_2d<f32>;
+// the least depth in the box of the pyramid's texels around uv that reach holds, at most 4 by 4 of them
+fn sdfNearestCaster(uv: vec2f, reach: f32) -> f32 {
+  let near = reach * ${Br}.0 <= 1.5;
+  let size = select(${Qc}.0, ${Br}.0, near);
+  let low = vec2i(floor(uv * size - min(reach * size, 1.5)));
+  var least = 2.0;
+  for (var y = 0; y < 4; y++) {
+    for (var x = 0; x < 4; x++) {
+      let t = clamp(low + vec2i(x, y), vec2i(0), vec2i(i32(size) - 1));
+      if (near) { least = min(least, textureLoad(sdfLeastNear, t, 0).r); }
+      else { least = min(least, textureLoad(sdfLeastFar, t, 0).r); }
+    }
+  }
+  return least;
+}
+fn sdfSoftShadow(p: vec4f, depth: f32, depthTexture: texture_2d<f32>, depthSampler: sampler, shadowTexture: texture_depth_2d, shadowSampler: sampler_comparison, inverse: f32, lightSizeUV: f32, darkness: f32, falloff: f32) -> f32 {
+  if (depth > 1.0 || depth < 0.0) { return 1.0; }
+  let clip = p.xyz / p.w;
+  let uv = 0.5 * clip.xy + vec2f(0.5);
+#ifdef IS_NDC_HALF_ZRANGE
+  let z = clip.z;
+#else
+  let z = 0.5 * clip.z + 0.5;
+#endif
+  let ratio = lightSizeUV * inverse;
+  let direct = textureLoad(depthTexture, vec2i(uv / inverse), 0).r;
+  let caster = select(sdfNearestCaster(uv, depth * ratio), direct, direct < depth);
+  if (caster >= depth) { return 1.0; }
+  let radius = max(0.5 * (depth - caster) * ratio, 1.5 * inverse);
+  let turn = 6.2831853 * fract(52.9829189 * fract(dot(fragmentInputs.position.xy, vec2f(0.06711056, 0.00583715))));
+  var lit = 0.0;
+  for (var i = 0; i < ${Er}; i++) {
+    let a = f32(i) * 2.3999632 + turn;
+    let at = uv + sqrt((f32(i) + 0.5) / ${Er}.0) * radius * vec2f(cos(a), sin(a));
+    lit += textureSampleCompareLevel(shadowTexture, shadowSampler, at, z);
+  }
+  let shade = mix(darkness, 1.0, lit / ${Er}.0);
+  return mix(shade, 1.0, smoothstep(1.0 - falloff, 1.00000012, clamp(dot(clip.xy, clip.xy), 0.0, 1.0)));
+}`,glsl:`uniform highp sampler2D sdfLeastNear;
+uniform highp sampler2D sdfLeastFar;
+float sdfNearestCaster(vec2 uv, float reach) {
+  bool near = reach * ${Br}.0 <= 1.5;
+  float size = near ? ${Br}.0 : ${Qc}.0;
+  ivec2 low = ivec2(floor(uv * size - min(reach * size, 1.5)));
+  float least = 2.0;
+  for (int y = 0; y < 4; y++) {
+    for (int x = 0; x < 4; x++) {
+      ivec2 t = clamp(low + ivec2(x, y), ivec2(0), ivec2(int(size) - 1));
+      least = min(least, near ? texelFetch(sdfLeastNear, t, 0).r : texelFetch(sdfLeastFar, t, 0).r);
+    }
+  }
+  return least;
+}
+float sdfSoftShadow(vec4 p, float depth, sampler2D depthSampler, highp sampler2DShadow shadowSampler, float inverse, float lightSizeUV, float darkness, float falloff) {
+  if (depth > 1.0 || depth < 0.0) return 1.0;
+  vec3 clip = p.xyz / p.w;
+  vec2 uv = 0.5 * clip.xy + vec2(0.5);
+#ifdef IS_NDC_HALF_ZRANGE
+  float z = clip.z;
+#else
+  float z = 0.5 * clip.z + 0.5;
+#endif
+  float ratio = lightSizeUV * inverse;
+  float direct = texelFetch(depthSampler, ivec2(uv / inverse), 0).r;
+  float caster = direct < depth ? direct : sdfNearestCaster(uv, depth * ratio);
+  if (caster >= depth) return 1.0;
+  float radius = max(0.5 * (depth - caster) * ratio, 1.5 * inverse);
+  float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float lit = 0.0;
+  for (int i = 0; i < ${Er}; i++) {
+    float a = float(i) * 2.3999632 + turn;
+    vec2 at = uv + sqrt((float(i) + 0.5) / ${Er}.0) * radius * vec2(cos(a), sin(a));
+    lit += texture(shadowSampler, vec3(at, z));
+  }
+  float shade = mix(darkness, 1.0, lit / ${Er}.0);
+  return mix(shade, 1.0, smoothstep(1.0 - falloff, 1.00000012, clamp(dot(clip.xy, clip.xy), 0.0, 1.0)));
+}`},Mc=new WeakMap;function Wv(e){const t=Mc.get(e);if(t)return t.levels;const n=dm.CreateRTexture(new Float32Array([2]),1,1,e,!1,!1,jn.TEXTURE_NEAREST_SAMPLINGMODE,jn.TEXTURETYPE_FLOAT);return Mc.set(e,{levels:[n,n],none:n}),Mc.get(e).levels}function sT(e,t){const n=e.getEngine(),o=n.isWebGPU?gl.WGSL:gl.GLSL,a=new i0(n),s=new l0({engine:n,name:"sdfLeastDepth",fragmentShader:nT[n.isWebGPU?"wgsl":"glsl"],useShaderStore:!1,uniformNames:["size"],samplerNames:["sdfDepth"],shaderLanguage:o}),r=m=>n.createRenderTargetTexture(m,{type:jn.TEXTURETYPE_FLOAT,format:jn.TEXTUREFORMAT_R,samplingMode:jn.TEXTURE_NEAREST_SAMPLINGMODE,generateDepthBuffer:!1,generateMipMaps:!1}),i=r(Br),l=r(Qc),c=[i,l].map(m=>new um(m.texture));Wv(e);const d=Mc.get(e);let u=null,p=0;s.onApplyObservable.add(()=>{s.effect.setTexture("sdfDepth",u),s.effect.setFloat("size",p)});const f=t.getShadowMap(),h=()=>{s.effect.isReady()&&([[f,i,Br],[c[0],l,Qc]].forEach(([m,g,b])=>{u=m,p=b,a.render(s,g)}),d.levels=c)},v=f.onAfterRenderObservable.add(h);return{dispose(){f.onAfterRenderObservable.remove(v),d.levels=[d.none,d.none],s.dispose(),a.dispose(),i.dispose(),l.dispose()}}}const Op=new WeakMap,Fs=e=>Op.get(e)??Op.set(e,new um(e)).get(e),rT=[0,1,2,3,4,5,6,7].map(e=>`#if defined(SHADOW${e}) && !defined(SHADOWCSM${e}) && !defined(SHADOWCUBE${e})
+#define vPositionFromLight${e} (lightMatrix${e} * vec4(sdfPositionW, 1.0))
+#define vDepthMetric${e} sdfDepthMetric(lightMatrix${e} * vec4(sdfPositionW, 1.0), light${e}.depthValues)
+#endif`).join(`
+`),Hv=`fn sdfShade(light: i32) -> f32 {
+  let mine = abs(uniforms.sdfLights - vec4f(f32(light))) < vec4f(0.5);
+  let s = select(vec4f(1.0), sdfShares, mine);
+  return s.x * s.y * s.z * s.w;
+}`,Xv=`float sdfShade(int light) {
+  vec4 s = mix(vec4(1.0), sdfShares, vec4(lessThan(abs(sdfLights - vec4(float(light))), vec4(0.5))));
+  return s.x * s.y * s.z * s.w;
+}`,Zc={wgsl:{"!var diffuse(\\d+): vec4f=light((\\d+))\\.vLightDiffuse;":"var diffuse$1: vec4f=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);","!\\baggShadow\\+=shadow;":"shadow*=sdfLightShare;aggShadow+=shadow*1.0;"},glsl:{"!vec4 diffuse(\\d+)=light((\\d+))\\.vLightDiffuse;":"vec4 diffuse$1=light$2.vLightDiffuse;sdfLightShare=sdfShade($3);","!\\baggShadow\\+=shadow;":"shadow*=sdfLightShare;aggShadow+=shadow*1.0;"}},iT={CUSTOM_FRAGMENT_DEFINITIONS:`varying sdfNdc: vec2f;
+var sdfG0: texture_2d<f32>;
+var sdfG1: texture_2d<f32>;
+var sdfE0: texture_2d<f32>;
+var sdfE1: texture_2d<f32>;
+var sdfG2: texture_2d<f32>;
+var sdfG3: texture_2d<f32>;
+var<private> sdfPositionW: vec3f;
+var<private> sdfNormalW: vec3f;
+var<private> sdfAlbedo: vec3f;
+var<private> sdfMaterial: vec3f;
+var<private> sdfShares: vec4f;
+var<private> sdfLightShare: f32;
+// the light's path through the SDF where its material lets light through, measured by the march (0 elsewhere)
+var<private> sdfThickness: f32;
+var<private> sdfAxis: vec3f;
+var<private> sdfRound: f32 = 1.0;
+// the slot and the shape's own up axis (src/sdf/program.js slotWithAxis)
+fn sdfSlotOf(w: f32) -> f32 { return w - 64.0 * floor(w / 64.0); }
+fn sdfAxisOf(w: f32) -> vec3f {
+  let q = floor(w / 64.0);
+  let p = vec2f(q - 512.0 * floor(q / 512.0), floor(q / 512.0)) / 511.0 * 2.0 - 1.0;
+  var a = vec3f(p.x, 1.0 - abs(p.x) - abs(p.y), p.y);
+  if (a.y < 0.0) { a = vec3f((1.0 - abs(p.y)) * select(-1.0, 1.0, p.x >= 0.0), a.y, (1.0 - abs(p.x)) * select(-1.0, 1.0, p.y >= 0.0)); }
+  return normalize(a);
+}
+fn sdfDepthMetric(p: vec4f, d: vec2f) -> f32 {
+#ifdef USE_REVERSE_DEPTHBUFFER
+  return (-p.z + d.x) / d.y;
+#else
+  return (p.z + d.x) / d.y;
+#endif
+}
+${Hv}
+// a tangent frame from the normal alone, its tangent round the shape's axis, as a sphere's or a torus's run; where the
+// normal lies along the axis that way is undefined, so anisotropy fades there (sdfRound)
+fn sdfFrame(n: vec3f) -> mat3x3f {
+  let round = cross(sdfAxis, n);
+  sdfRound = smoothstep(0.05, 0.25, length(round));
+  let t = normalize(select(round, cross(sdfAxis.yzx, n), length(round) < 1e-4));
+  return mat3x3f(t, cross(n, t), n);
+}
+fn sdfUnpack8(v: f32) -> vec3f {
+  return vec3f(v % 256.0, floor(v / 256.0) % 256.0, floor(v / 65536.0)) / 255.0;
+}
+fn sdfOctahedral(v: f32) -> vec3f {
+  let e = vec2f(v % 4096.0, floor(v / 4096.0)) / 4095.0 * 2.0 - 1.0;
+  var n = vec3f(e, 1.0 - abs(e.x) - abs(e.y));
+  if (n.z < 0.0) { n = vec3f((1.0 - abs(n.yx)) * select(vec2f(-1.0), vec2f(1.0), n.xy >= vec2f(0.0)), n.z); }
+  return normalize(n);
+}`,CUSTOM_FRAGMENT_MAIN_BEGIN:`let sdfPixel = vec2i(fragmentInputs.position.xy * uniforms.sdfScale);
+var sdfA = textureLoad(sdfG0, sdfPixel, 0);
+var sdfB = textureLoad(sdfG1, sdfPixel, 0);
+// the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
+sdfShares = textureLoad(sdfG2, sdfPixel, 0);
+sdfThickness = textureLoad(sdfG3, sdfPixel, 0).x / 1000.0;
+// a pixel by an edge was marched at the view's own size
+if (uniforms.sdfEdged > 0.5) {
+  let sdfEdge = textureLoad(sdfE0, vec2i(fragmentInputs.position.xy), 0);
+  if (sdfEdge.y >= 0.0) {
+    sdfA = sdfEdge;
+    sdfB = textureLoad(sdfE1, vec2i(fragmentInputs.position.xy), 0);
+  }
+}
+if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - uniforms.sdfSlot) > 0.5) { discard; }
+sdfAxis = sdfAxisOf(sdfB.z);
+let sdfNdc = fragmentInputs.sdfNdc;
+var sdfView = uniforms.sdfInvProjection * vec4f(sdfNdc, 0.0, 1.0);
+sdfView = sdfView / sdfView.w;
+let sdfAt = select(vec3f(sdfView.xy / sdfView.z * sdfA.w, sdfA.w), vec3f(sdfView.xy, sdfA.w), uniforms.sdfOrtho > 0.5);
+sdfPositionW = (uniforms.sdfInvView * vec4f(sdfAt, 1.0)).xyz;
+sdfNormalW = sdfOctahedral(sdfB.x);
+sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3f(2.2));
+sdfMaterial = sdfUnpack8(sdfB.y);
+let sdfClip = scene.viewProjection * vec4f(sdfPositionW, 1.0);
+fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,CUSTOM_FRAGMENT_UPDATE_ALBEDO:"surfaceAlbedo = sdfAlbedo;",CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:"metallicRoughness = vec2f(sdfMaterial.x, sdfMaterial.y);","!cotangent_frame\\(normalW,(input|fragmentInputs)\\.vPositionW,TBNUV, vec2f\\(1\\.,1\\.\\)\\);":"sdfFrame(normalW);","!\\b(input|fragmentInputs)\\.vPositionW\\b":"sdfPositionW",...Zc.wgsl,"!var anisotropy: f32=vAnisotropy\\.b;":"var anisotropy: f32=vAnisotropy.b*sdfRound;","!var thickness: f32=vThicknessParam\\.y;":"var thickness: f32=select(vThicknessParam.y, sdfThickness, sdfThickness > 0.0);","!\\b(input|fragmentInputs)\\.vNormalW\\b":"sdfNormalW","!\\b(input|fragmentInputs)\\.vPositionFromLight(\\d+)\\b":"(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0))","!\\b(input|fragmentInputs)\\.vDepthMetric((\\d+))\\b":"sdfDepthMetric(uniforms.lightMatrix$2 * vec4f(sdfPositionW, 1.0), light$3.depthValues)","!outParams\\.ambientOcclusionColor=ambientOcclusionColor;":"outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;"},lT={CUSTOM_FRAGMENT_DEFINITIONS:`varying vec2 sdfNdcV;
+uniform highp usampler2D sdfG0;
+uniform highp usampler2D sdfG1;
+uniform highp usampler2D sdfE0;
+uniform highp usampler2D sdfE1;
+uniform highp usampler2D sdfG2;
+uniform highp usampler2D sdfG3;
+vec3 sdfPositionW;
+vec3 sdfNormalW;
+// every later use of the mesh's varyings reads the SDF's (a regex key would also rename their declarations)
+#define vPositionW sdfPositionW
+#define vNormalW sdfNormalW
+vec3 sdfAlbedo;
+vec3 sdfMaterial;
+vec4 sdfShares;
+float sdfLightShare;
+float sdfThickness;
+vec3 sdfAxis;
+float sdfRound = 1.0;
+// the slot and the shape's own up axis (src/sdf/program.js slotWithAxis)
+float sdfSlotOf(float w) { return w - 64.0 * floor(w / 64.0); }
+vec3 sdfAxisOf(float w) {
+  float q = floor(w / 64.0);
+  vec2 p = vec2(q - 512.0 * floor(q / 512.0), floor(q / 512.0)) / 511.0 * 2.0 - 1.0;
+  vec3 a = vec3(p.x, 1.0 - abs(p.x) - abs(p.y), p.y);
+  if (a.y < 0.0) a = vec3((1.0 - abs(p.y)) * (p.x >= 0.0 ? 1.0 : -1.0), a.y, (1.0 - abs(p.x)) * (p.y >= 0.0 ? 1.0 : -1.0));
+  return normalize(a);
+}
+float sdfDepthMetric(vec4 p, vec2 d) {
+#ifdef USE_REVERSE_DEPTHBUFFER
+  return (-p.z + d.x) / d.y;
+#else
+  return (p.z + d.x) / d.y;
+#endif
+}
+${rT}
+${Xv}
+// a tangent frame round the shape's axis (see the WGSL's sdfFrame)
+mat3 sdfFrame(vec3 n) {
+  vec3 round = cross(sdfAxis, n);
+  sdfRound = smoothstep(0.05, 0.25, length(round));
+  vec3 t = normalize(length(round) < 1e-4 ? cross(sdfAxis.yzx, n) : round);
+  return mat3(t, cross(n, t), n);
+}
+vec3 sdfUnpack8(float v) {
+  return vec3(mod(v, 256.0), mod(floor(v / 256.0), 256.0), floor(v / 65536.0)) / 255.0;
+}
+vec3 sdfOctahedral(float v) {
+  vec2 e = vec2(mod(v, 4096.0), floor(v / 4096.0)) / 4095.0 * 2.0 - 1.0;
+  vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
+  if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
+  return normalize(n);
+}`,CUSTOM_FRAGMENT_MAIN_BEGIN:`ivec2 sdfPixel = ivec2(gl_FragCoord.xy * sdfScale);
+vec4 sdfA = uintBitsToFloat(texelFetch(sdfG0, sdfPixel, 0));
+vec4 sdfB = uintBitsToFloat(texelFetch(sdfG1, sdfPixel, 0));
+// the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
+sdfShares = uintBitsToFloat(texelFetch(sdfG2, sdfPixel, 0));
+sdfThickness = uintBitsToFloat(texelFetch(sdfG3, sdfPixel, 0)).x / 1000.0;
+// a pixel by an edge was marched at the view's own size
+if (sdfEdged > 0.5) {
+  vec4 sdfEdge = uintBitsToFloat(texelFetch(sdfE0, ivec2(gl_FragCoord.xy), 0));
+  if (sdfEdge.y >= 0.0) {
+    sdfA = sdfEdge;
+    sdfB = uintBitsToFloat(texelFetch(sdfE1, ivec2(gl_FragCoord.xy), 0));
+  }
+}
+if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - sdfSlot) > 0.5) discard;
+sdfAxis = sdfAxisOf(sdfB.z);
+vec4 sdfViewAt = sdfInvProjection * vec4(sdfNdcV, 0.0, 1.0);
+sdfViewAt /= sdfViewAt.w;
+vec3 sdfAt = sdfOrtho > 0.5 ? vec3(sdfViewAt.xy, sdfA.w) : vec3(sdfViewAt.xy / sdfViewAt.z * sdfA.w, sdfA.w);
+sdfPositionW = (sdfInvView * vec4(sdfAt, 1.0)).xyz;
+sdfNormalW = sdfOctahedral(sdfB.x);
+sdfAlbedo = pow(sdfUnpack8(sdfA.x), vec3(2.2));
+sdfMaterial = sdfUnpack8(sdfB.y);
+vec4 sdfClip = viewProjection * vec4(sdfPositionW, 1.0);
+gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,CUSTOM_FRAGMENT_UPDATE_ALBEDO:"surfaceAlbedo = sdfAlbedo;",CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS:"metallicRoughness = vec2(sdfMaterial.x, sdfMaterial.y);","!cotangent_frame\\(normalW,\\s*vPositionW,\\s*TBNUV,\\s*vec2\\(1\\.,\\s*1\\.\\)\\);":"sdfFrame(normalW);",...Zc.glsl,"!float anisotropy=vAnisotropy\\.b;":"float anisotropy=vAnisotropy.b*sdfRound;","!float thickness=vThicknessParam\\.y;":"float thickness=sdfThickness > 0.0 ? sdfThickness : vThicknessParam.y;","!outParams\\.ambientOcclusionColor=ambientOcclusionColor;":"outParams.ambientOcclusionColor=ambientOcclusionColor*sdfMaterial.z;"},cT={wgsl:{CUSTOM_VERTEX_DEFINITIONS:"varying sdfNdc: vec2f;",CUSTOM_VERTEX_MAIN_END:`vertexOutputs.position = vec4f(vertexInputs.position.xy, 0.5, 1.0);
+vertexOutputs.sdfNdc = vertexInputs.position.xy;`},glsl:{CUSTOM_VERTEX_DEFINITIONS:"varying vec2 sdfNdcV;",CUSTOM_VERTEX_MAIN_END:`gl_Position = vec4(position.xy, 0.5, 1.0);
+sdfNdcV = position.xy;`}},Jc=(e,t,n=oT)=>({...e,CUSTOM_FRAGMENT_DEFINITIONS:`${e.CUSTOM_FRAGMENT_DEFINITIONS}
+${aT[t]}`,...n}),Kv=(e,t)=>X0.forEach((n,o)=>e.setTexture(n,Wv(t)[o])),dT={"!\\bshadow\\s*=\\s*computeShadowWithPCSS(16|32|64)\\(\\s*(input|fragmentInputs)\\.vPositionFromLight(\\d+)\\s*,\\s*(input|fragmentInputs)\\.vDepthMetric((\\d+))":"shadow = sdfSoftShadow((uniforms.lightMatrix$3 * vec4f(sdfPositionW, 1.0)), sdfDepthMetric(uniforms.lightMatrix$5 * vec4f(sdfPositionW, 1.0), light$6.depthValues)"},Ep={wgsl:Jc(iT,"wgsl",dT),glsl:Jc(lT,"glsl")};class uT extends hm{constructor(t,n,o){super(t,"SdfSurface",300,{SDF_SURFACE:!1},!0,!0),this.surface=n,this.slot=o,t.forceIrradianceInFragment=!0}getClassName(){return"SdfSurfacePlugin"}isCompatible(){return!0}prepareDefines(t){t.SDF_SURFACE=!0}getUniforms(){return{ubo:[{name:"sdfInvView",size:16,type:"mat4"},{name:"sdfInvProjection",size:16,type:"mat4"},{name:"sdfScale",size:2,type:"vec2"},{name:"sdfView",size:2,type:"vec2"},{name:"sdfSlot",size:1,type:"float"},{name:"sdfOrtho",size:1,type:"float"},{name:"sdfEdged",size:1,type:"float"},{name:"sdfLights",size:4,type:"vec4"}],fragment:`uniform mat4 sdfInvView;
+uniform mat4 sdfInvProjection;
+uniform vec2 sdfScale;
+uniform vec2 sdfView;
+uniform float sdfSlot;
+uniform float sdfOrtho;
+uniform float sdfEdged;
+uniform vec4 sdfLights;`}}getSamplers(t){t.push("sdfG0","sdfG1","sdfG2","sdfG3","sdfE0","sdfE1",...X0)}bindForSubMesh(t,n,o,a){const s=n.activeCamera,{march:r,shares:i,edges:l,scale:c,view:d,lights:u}=this.surface(),[p,f]=c,[h,v]=d;t.updateMatrix("sdfInvView",Zt.Invert(s.getViewMatrix())),t.updateMatrix("sdfInvProjection",Zt.Invert(s.getProjectionMatrix())),t.updateFloat2("sdfScale",p,f),t.updateFloat2("sdfView",h,v),t.updateFloat("sdfSlot",this.slot),t.updateFloat("sdfOrtho",s.mode===1?1:0),t.updateFloat("sdfEdged",l?1:0);const m=a.getMesh().lightSources,[g,b,w,z]=[0,1,2,3].map(y=>u[y]?m.indexOf(u[y]):-1);t.updateFloat4("sdfLights",g,b,w,z),t.setTexture("sdfG0",Fs(r[0])),t.setTexture("sdfG1",Fs(r[1])),t.setTexture("sdfE0",Fs((l??r)[0])),t.setTexture("sdfE1",Fs((l??r)[1])),t.setTexture("sdfG2",Fs((i??r)[0])),t.setTexture("sdfG3",Fs((i??r)[1])),Kv(t,n)}getCustomCode(t,n){const o=n===1;return t==="vertex"?cT[o?"wgsl":"glsl"]:o?Ep.wgsl:Ep.glsl}}let qp=null;const Pp={wgsl:{CUSTOM_FRAGMENT_DEFINITIONS:`var sdfMeshShares: texture_2d<f32>;
+var<private> sdfShares: vec4f = vec4f(1.0);
+var<private> sdfLightShare: f32 = 1.0;
+${Hv}`,CUSTOM_FRAGMENT_MAIN_BEGIN:"if (uniforms.sdfOn > 0.5) { sdfShares = textureLoad(sdfMeshShares, vec2i(fragmentInputs.position.xy * uniforms.sdfScale), 0); }",...Zc.wgsl},glsl:{CUSTOM_FRAGMENT_DEFINITIONS:`uniform highp usampler2D sdfMeshShares;
+vec4 sdfShares = vec4(1.0);
+float sdfLightShare = 1.0;
+${Xv}`,CUSTOM_FRAGMENT_MAIN_BEGIN:"if (sdfOn > 0.5) sdfShares = uintBitsToFloat(texelFetch(sdfMeshShares, ivec2(gl_FragCoord.xy * sdfScale), 0));",...Zc.glsl}};class fT extends hm{constructor(t,n){super(t,"SdfShadow",300,{SDF_SHADOW:!1},!0,!0),this.surface=n}getClassName(){return"SdfShadowPlugin"}isCompatible(){return!0}prepareDefines(t){t.SDF_SHADOW=!0}getUniforms(){return{ubo:[{name:"sdfScale",size:2,type:"vec2"},{name:"sdfOn",size:1,type:"float"},{name:"sdfLights",size:4,type:"vec4"}],fragment:`uniform vec2 sdfScale;
+uniform float sdfOn;
+uniform vec4 sdfLights;`}}getSamplers(t){t.push("sdfMeshShares",...X0)}bindForSubMesh(t,n,o,a){const{march:s,shares:r,meshes:i,scale:l,lights:c}=this.surface();t.updateFloat2("sdfScale",...l),t.updateFloat("sdfOn",i?1:0);const d=a.getMesh().lightSources;t.updateFloat4("sdfLights",...[0,1,2,3].map(u=>c[u]?d.indexOf(c[u]):-1)),t.setTexture("sdfMeshShares",Fs(i??(r??s)[0])),Kv(t,n)}getCustomCode(t,n){return t!=="fragment"?null:(qp??={wgsl:Jc(Pp.wgsl,"wgsl"),glsl:Jc(Pp.glsl,"glsl")},qp[n===1?"wgsl":"glsl"])}}const Yv=({r:e,g:t,b:n})=>new lt(e,t,n).toLinearSpace();function K0(e,t){for(const[n,o]of Object.entries(t))o&&typeof o=="object"&&"r"in o?e[n]=Yv(o):o&&typeof o=="object"&&"x"in o?e[n]=new Ac(o.x,o.y):o&&typeof o=="object"?K0(e[n],o):e[n]=o}function Qv(e,t,n){const o=R0(n);jv(e);const a=new fm(t,e),{r:s,g:r,b:i,a:l,metallic:c,roughness:d,...u}=o;return Object.assign(a,{albedoColor:Yv({r:s,g:r,b:i}),alpha:l,metallic:c,roughness:d}),K0(a,u),a}function hT({scene:e,raymarcher:t,settled:n=()=>!0}){const o=[];let a=0;const s=l=>{const c=new Rc(`sdfSurface${l}`,e),d=new Eg;d.positions=[-1,-1,0,1,-1,0,1,1,0,-1,1,0],d.normals=[0,0,-1,0,0,-1,0,0,-1,0,0,-1],d.indices=[0,2,1,0,3,2],d.applyToMesh(c),Object.assign(c,{alwaysSelectAsActiveMesh:!0,isPickable:!1,doNotSerialize:!0,receiveShadows:!0,metadata:{sdfSurface:!0}}),jv(e);const u=new fm(`sdfSurface${l}`,e);return Object.assign(u,{metallic:0,roughness:.5,backFaceCulling:!1}),new uT(u,t.surface,l),c.material=u,{mesh:c,material:u,key:null}},r=()=>{const{wanted:l,slots:c,march:d}=t.surface();if(a=c.length,l&&d.length)for(const u of e.meshes)u.receiveShadows&&u.material&&!u.metadata?.sdfSurface&&!u.material.pluginManager?.getPlugin("SdfShadow")&&new fT(u.material,t.surface);for(;o.length<c.length;)o.push(s(o.length));o.forEach((u,p)=>{u.mesh.setEnabled(l&&n()&&p<c.length);const f=p<c.length?JSON.stringify(c[p]):null;f&&f!==u.key&&(K0(u.material,c[p]),u.key=f)})},i=e.onBeforeRenderObservable.add(r);return{materials:()=>o.map(l=>l.material),ready:()=>a>0&&o.slice(0,a).every(l=>l.mesh.isEnabled()&&l.material.isReady(l.mesh)),dispose(){e.onBeforeRenderObservable.remove(i);for(const l of o)l.mesh.dispose(!1,!0)}}}const va=64,pT=[[[1,0,0],[0,0,-1],[0,-1,0]],[[-1,0,0],[0,0,1],[0,-1,0]],[[0,1,0],[1,0,0],[0,0,1]],[[0,-1,0],[1,0,0],[0,0,-1]],[[0,0,1],[1,0,0],[0,-1,0]],[[0,0,-1],[-1,0,0],[0,-1,0]]];function mT(e){return pT.map(([t,n,o])=>{const a=new Float32Array(va*va*4);for(let s=0;s<va;s++)for(let r=0;r<va;r++){const[i,l]=[(r+.5)/va*2-1,(s+.5)/va*2-1],c=[0,1,2].map(u=>t[u]+n[u]*i+o[u]*l),d=Math.hypot(...c);a.set([...Bm(e,c.map(u=>u/d),{disc:!1}),1],4*(s*va+r))}return a})}function vT({scene:e,world:t}){const n=e.getEngine(),o=new qg("sdfWorldSun",new ue(0,-1,0),e);o.radius=.125;let a=null,s=null,r=null;const i=()=>{const h=o.direction.normalizeToNew(),v=ue.Cross(Math.abs(h.y)>.999?ue.Forward():ue.Up(),h).normalize(),m=ue.Cross(h,v),g=[1/0,1/0,1/0],b=[-1/0,-1/0,-1/0];for(const T of a.getShadowMap().renderList)if(T.isEnabled())for(const A of T.getBoundingInfo().boundingBox.vectorsWorld){const P=A.subtract(o.position);[ue.Dot(P,v),ue.Dot(P,m),ue.Dot(P,h)].forEach((_,C)=>{g[C]=Math.min(g[C],_),b[C]=Math.max(b[C],_)})}if(g[2]===1/0)return;const w=Math.max(b[0]-g[0],b[1]-g[1],.01)*(1+2*o.shadowOrthoScale),z=Math.max(g[2]-.5,.1),y=b[2]+w;(o.shadowMinZ!==z||o.shadowMaxZ!==y)&&Object.assign(o,{shadowMinZ:z,shadowMaxZ:y}),a.contactHardeningLightSizeUVRatio=o.radius*(y-z)/w,a.bias=.01/(y-z)},l=()=>{const h=e.meshes.filter(v=>v.metadata?.sdfScene);h.length&&!a&&(a=new Pg(2048,o),Object.assign(a,{useContactHardeningShadow:!0,normalBias:.01}),s=sT(e,a),r=e.onBeforeRenderObservable.add(i)),!h.length&&a&&(e.onBeforeRenderObservable.remove(r),s.dispose(),a=void a.dispose()),a&&(a.getShadowMap().renderList=h)};let c=null,d=null,u=0;const p=h=>{const v=wl(h);o.direction=new ue(...v.sunDirection).negate(),o.position=o.direction.scale(-200),o.diffuse=new lt(...v.sunColour),o.specular=o.diffuse,o.intensity=1,e.environmentIntensity=v.ambient,e.fogMode=v.fogDensity>0?tr.FOGMODE_EXP:tr.FOGMODE_NONE,e.fogDensity=v.fogDensity,e.fogColor=new lt(...v.fogColour);const m=mT(v),g=new $g(e,m,va,jn.TEXTUREFORMAT_RGBA,jn.TEXTURETYPE_FLOAT,!0,!1,jn.TEXTURE_TRILINEAR_SAMPLINGMODE);g.gammaSpace=!1;const[b,w,z,y,T,A]=m;g.sphericalPolynomial=Ig.ConvertCubeMapToSphericalPolynomial({size:va,right:b,left:w,up:z,down:y,front:T,back:A,format:jn.TEXTUREFORMAT_RGBA,type:jn.TEXTURETYPE_FLOAT,gammaSpace:!1});const P=++u;new Dg(n).prefilter(g).then(()=>{if(P!==u)return g.dispose();d?.dispose(),d=g,e.environmentTexture=g})},f=e.onBeforeRenderObservable.add(()=>{l();const h=JSON.stringify(t());h!==c&&(c=h,p(t()))});return{sun:o,settled:()=>!!d&&e.environmentTexture===d,dispose(){e.onBeforeRenderObservable.remove(f),e.onBeforeRenderObservable.remove(r),s?.dispose(),a?.dispose(),o.dispose(),d?.dispose()}}}const gT={sphere:Gg,torus:Ng,box:Fg,cylinder:qf,capsule:Bg};function yT({scene:e,meshes:t,settled:n=()=>!0}){let o=[],a=null;const s=e.onBeforeRenderObservable.add(()=>{for(const l of o)l.setEnabled(n());const r=t()??[],i=JSON.stringify(r);if(i!==a){a=i;for(const l of o)l.dispose(!1,!0);o=r.map((l,c)=>{const d=gT[l.kind](`mesh${c}`,l.options??{},e);return d.position.set(...l.position??[0,0,0]),d.rotation.set(...l.rotation??[0,0,0]),d.material=Qv(e,`mesh${c}`,l.material),Object.assign(d,{isPickable:!1,receiveShadows:!0,metadata:{sdfScene:!0}}),d.setEnabled(n()),d})}});return{dispose(){e.onBeforeRenderObservable.remove(s);for(const r of o)r.dispose(!1,!0)}}}const $p=3,kf=5,bT=.08,xT=1.0005,zf=1.15,_T=.08;function wT({engine:e,floor:t,frameTime:n}){let o=null,a=t(),s=a,r=1,i=0,l=-1,c=performance.now();const d=[];let u=!0,p=0,f=null,h=0;const v=[];let m=1e3/60,g=null,b=requestAnimationFrame(function y(T){g!==null&&(v.push(T-g),v.length>120&&v.shift(),m=Math.max(4,[...v].sort((A,P)=>A-P)[Math.floor(v.length/10)])),g=T,b=requestAnimationFrame(y)});function w(y){const T=performance.now();d.push(T-c),d.length>kf&&d.shift(),c=T,i=y===l?i+1:0,l=y,r=Math.min(1,r*xT);const A=[...d].sort((C,M)=>C-M)[d.length>>1],P=o?.()??A;if(i)return;const _=n(m);if(!(h>0&&--h)){if(f!==null&&(p=Math.max(0,f-P),f=null),u&&P>zf*_){u=!1,f=P,h=kf;return}if(!u&&P+p<_/zf){u=!0,h=kf;return}P>zf*_?(r=Math.max(t(),a*.97),a*=Math.sqrt(_/P)):a+=(r-a)*bT,a=Math.min(1,Math.max(t(),a)),(a<s||a-s>=_T||a===1)&&(s=a)}}const z=()=>i>=$p?1:s;return{frame:w,measureBy(y){o=y},dispose:()=>cancelAnimationFrame(b),moving:()=>i<$p,edges:()=>u,share:z,size(){const y=z();return{width:Math.max(1,Math.round(e.getRenderWidth(!0)*y)),height:Math.max(1,Math.round(e.getRenderHeight(!0)*y))}}}}const Tf=new URLSearchParams(location.search),Zv=e=>e.shading==="wireframe"&&e.wireframe?.sdf===!1?"solid":e.shading,Us={prune:Tf.get("prune")!=="0",own:Tf.get("own")!=="0",share:Number(Tf.get("share"))||null},ST=16,kT=4,Jv=()=>Math.min(devicePixelRatio,2);function ed(e,t,n=null){const o=new Set([t].flat().filter(Boolean)),a=n&&e1(e.root,n)||(n?Object.create(e.root,{children:{value:[]}}):e.root);if(!o.size)return a;const s=r=>{if(o.has(r.id))return r;const i=(r.children??[]).map(s).filter(Boolean);return i.length?Object.create(r,{op:{value:"opUnion"},children:{value:i}}):null};return s(a)??a}function e1(e,t){const n=e.children??[],o=n.filter(r=>!r.hidden?.[t]).map(r=>e1(r,t)).filter(Boolean);if(n.length&&!o.length)return null;const a=e.modifiers?.filter(r=>!r.hidden?.[t]);return o.length===n.length&&o.every((r,i)=>r===n[i])&&a?.length===e.modifiers?.length?e:Object.create(e,{children:{value:o},modifiers:{value:a}})}function Ip(e,t=[]){const n=[],o=a=>{n.push(a.id);for(const s of a.children??[])o(s)};for(const a of t){const s=a&&e.findNodeById(a);s&&o(s)}return n}function zT(e,t,n,o,a,s){const r=e.getEngine(),i=wT({engine:r,floor:()=>Math.min(1,1/a.display.resolution_multiplier/Jv()),frameTime:C=>a.display.target_fps==="display"?C:1e3/a.display.target_fps});let l=wl(o.world);o.onWorldChangedObservable?.add(C=>l=wl(C));let c=()=>null,d=null,u="";const p=()=>{const C=`${s.selection}|${s.selected_shape_id}`;return(!d||C!==u)&&(d={ids:Ip(o,s.selection),active:Ip(o,[s.selected_shape_id])}),u=C,d},f=()=>a.display.optimise;let h=null;const v=()=>({width:r.getRenderWidth(!0),height:r.getRenderHeight(!0)}),m=Hc({size:Us.share?()=>({width:Math.ceil(r.getRenderWidth(!0)*Us.share),height:Math.ceil(r.getRenderHeight(!0)*Us.share)}):()=>f().dynamic?i.size():v(),edges:()=>f().edges&&(Us.share||i.edges()),temporal:()=>f().temporal,warm:()=>f().warm,volume:()=>f().volume,pbr:()=>f().pbr,pbrReady:()=>!!h?.ready(),scene:e,camera:t,light:n,own:()=>f().own,settings:()=>({...a.display.raymarch,ao_every:f().ao&&f().dynamic&&i.moving()?kT:1,resolution_multiplier:a.display.resolution_multiplier,outline:a.display.outline,rendered_selection:a.display.rendered_selection,transforming:!!s.transforming,grid:a.display.show_world_grid&&(a.display.shading!=="rendered"||a.display.rendered_grid),shading:Zv(a.display),wireframe:a.display.wireframe,world:l,samples:f().refine?ST:0,debug:a.display.debug,selected:s.selected_shape_id,selection:p(),hidden:()=>c()})}),g=()=>a.display.shading==="rendered"?"render":"viewport",b=()=>a.display.shading==="wireframe"&&a.display.wireframe?.xray!==!1&&s.selection?.length>0;let w=null;const z=()=>{const C=Hc({size:()=>m.size(),scene:e,camera:t,light:n,own:()=>f().own,refines:!1,settings:()=>({...a.display.raymarch,occluded:!1,selected:0,samples:0,debug:"none",shading:"solid",grid:!1})});return C.setEnabled(!1),C};let y=null;const T=()=>{const C=b()&&s.selection.join();C&&C!==y&&(w??=z(),w.setTree(ed(o,s.selection,g()),{prune:f().prune})),y=C};e.onBeforeRenderObservable.add(()=>{T(),y&&w.march()}),c=()=>y?w.marched():null;const A=()=>{d=null,m.setTree(s.preview_tree??ed(o,s.local_view,g()),{prune:f().prune}),y=null};A(),e.onAfterRenderObservable.add(()=>i.frame(m.changes())),m.adaptive=i,o.onNeedsRedrawObservable.add(A),Te(Gr(s,"local_view"),A),Te(()=>[s.preview_tree,g()],A),Te(()=>f().prune,A),e.onAfterRenderObservable.add(()=>{s.selected_shape_id_buffer=m.hovered()}),Te(Gr(a.display,"mode"),C=>{m.setEnabled(C!==Qs.poly),a.extract.enabled=C!==Qs.raymarched},{immediate:!0}),e.onDisposeObservable.add(()=>{m.dispose(),i.dispose(),w?.dispose()});const P=vT({scene:e,world:()=>o.world}),_=()=>P.settled()&&m.compiled();return h=hT({scene:e,raymarcher:m,settled:_}),yT({scene:e,meshes:()=>o.meshes,settled:_}),m}const TT={GLSL:{vertex:`precision highp float;
+attribute vec3 position;
+uniform mat4 world;
+uniform mat4 viewProjection;
+varying vec2 vPlane;
+void main(void) {
+  vPlane = position.xz;
+  gl_Position = viewProjection * world * vec4(position, 1.0);
+}`,fragment:`precision highp float;
+uniform vec3 mainColor;
+uniform vec3 lineColor;
+uniform float opacity;
+varying vec2 vPlane;
+float lines(vec2 p) {
+  vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+  return 1.0 - min(min(g.x, g.y), 1.0);
+}
+void main(void) {
+  float grid = max(lines(vPlane * 0.1), lines(vPlane) * 0.33);
+  gl_FragColor = vec4(mix(mainColor, lineColor, grid), opacity * mix(0.15, 1.0, grid));
+}`},WGSL:{vertex:`attribute position: vec3f;
+uniform world: mat4x4f;
+uniform viewProjection: mat4x4f;
+varying vPlane: vec2f;
+@vertex
+fn main(input: VertexInputs) -> FragmentInputs {
+  vertexOutputs.vPlane = vertexInputs.position.xz;
+  vertexOutputs.position = uniforms.viewProjection * uniforms.world * vec4f(vertexInputs.position, 1.0);
+}`,fragment:`uniform mainColor: vec3f;
+uniform lineColor: vec3f;
+uniform opacity: f32;
+varying vPlane: vec2f;
+fn lines(p: vec2f) -> f32 {
+  let g = abs(fract(p - 0.5) - 0.5) / fwidth(p);
+  return 1.0 - min(min(g.x, g.y), 1.0);
+}
+@fragment
+fn main(input: FragmentInputs) -> FragmentOutputs {
+  let grid = max(lines(fragmentInputs.vPlane * 0.1), lines(fragmentInputs.vPlane) * 0.33);
+  fragmentOutputs.color = vec4f(mix(uniforms.mainColor, uniforms.lineColor, grid), uniforms.opacity * mix(0.15, 1.0, grid));
+}`}};function MT(e,t){const n=t.getEngine().isWebGPU,o=TT[n?"WGSL":"GLSL"],a=n?Pf.ShadersStoreWGSL:Pf.ShadersStore;a.editorGridVertexShader=o.vertex,a.editorGridFragmentShader=o.fragment;const s=new Vg(e,t,"editorGrid",{attributes:["position"],uniforms:["world","viewProjection","mainColor","lineColor","opacity"],needAlphaBlending:!0,shaderLanguage:n?gl.WGSL:gl.GLSL});return s.backFaceCulling=!1,s.setColor3("mainColor",new lt(.18,.18,.27)),s.setColor3("lineColor",new lt(.3,.3,.3)),s}function CT(e,{global_settings:t}){const n=e.activeCamera,o=2e4;e.fogMode=tr.FOGMODE_LINEAR,e.fogStart=20,e.fogEnd=o,n.maxZ=o;const a=.25,r=[{name:"grid_Y+",normal:new ue(0,1,0),rotation:ue.Zero()},{name:"grid_Y-",normal:new ue(0,-1,0),rotation:new ue(Math.PI,0,0)},{name:"grid_X+",normal:new ue(1,0,0),rotation:new ue(0,0,-Math.PI/2)},{name:"grid_X-",normal:new ue(-1,0,0),rotation:new ue(0,0,Math.PI/2)},{name:"grid_Z+",normal:new ue(0,0,1),rotation:new ue(Math.PI/2,0,0)},{name:"grid_Z-",normal:new ue(0,0,-1),rotation:new ue(-Math.PI/2,0,0)}].map(u=>{const p=yl.CreateGround(u.name,{width:o,height:o},e);p.rotation=u.rotation,p.position=ue.Zero();const f=MT(u.name+"Mat",e);return f.setFloat("opacity",a),p.material=f,{normal:u.normal,mesh:p,material:f}}),l=[{name:"axisX",points:[new ue(-2e4/2,0,0),new ue(o/2,0,0)],color:new lt(1,0,0),dir:new ue(1,0,0)},{name:"axisY",points:[new ue(0,-2e4/2,0),new ue(0,o/2,0)],color:new lt(0,1,0),dir:new ue(0,1,0)},{name:"axisZ",points:[new ue(0,0,-2e4/2),new ue(0,0,o/2)],color:new lt(0,0,1),dir:new ue(0,0,1)}].map(u=>{const p=yl.CreateLines(u.name,{useVertexAlpha:!0,points:u.points},e);return p.color=u.color,p.alpha=a,{dir:u.dir,mesh:p}});function c(u){r.forEach(({mesh:p})=>p.setEnabled(u)),l.forEach(({mesh:p})=>p.setEnabled(u))}const d=()=>t.display.show_world_grid&&t.display.mode===Qs.poly;Te(d,c,{immediate:!0}),e.onBeforeRenderObservable.add(()=>{if(!d())return;const u=n.getTarget().subtract(n.position).normalize(),p=.99,f=2;r.forEach(({normal:v,material:m})=>{const b=(Math.abs(ue.Dot(u,v))-p)/(1-p),w=Math.max(0,Math.min(1,b));m.setFloat("opacity",a*Math.pow(w,f))});const h=.4;l.forEach(({dir:v,mesh:m})=>{const w=(1-Math.abs(ue.Dot(u,v))-h)/(1-h),z=Math.max(0,Math.min(1,w));m.alpha=.5*Math.pow(z,f)})})}class RT extends Tl{constructor(t,n,o){super(t,n,o),this.children=ml(this.children),this.modifiers=ml(this.modifiers)}addChild(t){const n=super.addChild(t);return this.scene._adoptRecursive(n),n}}class AT extends L5{_setRoot(t){super._setRoot(t),this._adoptRecursive(this.root)}_adoptRecursive(t){Object.setPrototypeOf(t,RT.prototype),t.children=ml(t.children),t.modifiers=ml(t.modifiers);for(const n of t.children)this._adoptRecursive(n)}addNode(t,n){const o=super.addNode(t,n);return this._adoptRecursive(o),o}duplicateNode(t,n=!1){const o=super.duplicateNode(t,n);return this._adoptRecursive(o),o}}function OT(e,{limit:t=200,settle:n=300}={}){const o=()=>JSON.stringify(e.snapshot()),a=[o()],s=[];let r=null,i=!1;function l(){clearTimeout(r),r=null;const u=o();u!==a.at(-1)&&(a.push(u),a.length>t&&a.shift(),s.length=0)}function c(u){i=!0,e.restore(JSON.parse(u)),i=!1}const d=e.onNeedsRedrawObservable.add(()=>{i||(clearTimeout(r),r=setTimeout(l,n))});return{undo(){return l(),a.length<2?!1:(s.push(a.pop()),c(a.at(-1)),!0)},redo(){return s.length?(a.push(s.pop()),c(a.at(-1)),!0):!1},dispose(){clearTimeout(r),e.onNeedsRedrawObservable.remove(d)}}}const t1=`
+const DISPATCH_ROW = 256u;
+fn dispatchedGroup(group: vec3u) -> u32 { return group.y * DISPATCH_ROW + group.x; }
+`,ET=`
+struct Grid {
+  origin: vec3f,
+  spacing: f32,
+  points: u32,
+  generation: u32,
+  lipschitz: f32,
+}
+
+struct DispatchArgs {
+  x: atomic<u32>,
+  y: atomic<u32>,
+  z: u32,
+}
+
+// Dispatches over the crossings and over the active cells: one buffer, as no pass both binds it and dispatches by it.
+struct ListArgs {
+  crossings: DispatchArgs,
+  cells: DispatchArgs,
+}
+
+struct Counts {
+  liveBricks: atomic<u32>,
+  crossings: atomic<u32>,
+  activeCells: atomic<u32>,
+}
+
+@group(0) @binding(0) var<uniform> grid: Grid;
+@group(0) @binding(1) var<storage, read_write> counts: Counts;
+@group(0) @binding(2) var<storage, read_write> scanArgs: DispatchArgs;
+@group(0) @binding(3) var<storage, read_write> listArgs: ListArgs;
+@group(0) @binding(4) var<storage, read_write> liveBricks: array<u32>;
+@group(0) @binding(5) var<storage, read_write> cellGeneration: array<atomic<u32>>;
+@group(0) @binding(6) var<storage, read_write> vertexOfCell: array<u32>;
+@group(0) @binding(7) var<storage, read_write> activeCells: array<u32>;
+@group(0) @binding(8) var<storage, read_write> crossings: array<u32>;
+@group(0) @binding(9) var<storage, read_write> positions: array<vec4f>;
+@group(0) @binding(10) var<storage, read_write> normals: array<vec4f>;
+@group(0) @binding(11) var<storage, read_write> indices: array<u32>;
+@group(0) @binding(12) var<storage, read_write> crossingSamples: array<vec2f>;
+@group(0) @binding(13) var<storage, read_write> crossingPoints: array<vec4f>;
+@group(0) @binding(14) var<storage, read_write> crossingNormals: array<vec4f>;
+@group(0) @binding(15) var<storage, read_write> cellEdgeMasks: array<atomic<u32>>;
+@group(0) @binding(16) var<storage, read_write> cellEdgeCrossings: array<u32>;
+
+const BRICK = 4;
+const WORKGROUP = 64u;
+const ZERO_STEPS = 4;
+const AXES = array<vec3i, 3>(vec3i(1, 0, 0), vec3i(0, 1, 0), vec3i(0, 0, 1));
+
+fn pointAt(g: vec3i) -> vec3f { return grid.origin + vec3f(g) * grid.spacing; }
+fn inGrid(g: vec3i, limit: i32) -> bool { return all(g >= vec3i(0)) && all(g < vec3i(limit)); }
+fn cellIndex(c: vec3i) -> u32 { let n = i32(grid.points); return u32(c.x + n * (c.y + n * c.z)); }
+fn cellAt(i: u32) -> vec3i { let n = grid.points; return vec3i(vec3u(i % n, (i / n) % n, i / (n * n))); }
+fn bricksPerAxis() -> u32 { return (grid.points + u32(BRICK) - 2u) / u32(BRICK); }
+fn brickAt(i: u32) -> vec3i { let b = bricksPerAxis(); return vec3i(vec3u(i % b, (i / b) % b, i / (b * b))); }
+fn groupsFor(count: u32) -> u32 { return (count + WORKGROUP - 1u) / WORKGROUP; }
+${t1}
+
+// A crossing is a grid edge whose ends differ in sign: its low end, its axis, and whether that end is inside.
+fn packCrossing(g: vec3i, axis: i32, lowInside: bool) -> u32 {
+  return u32(g.x) | (u32(g.y) << 9u) | (u32(g.z) << 18u) | (u32(axis) << 27u) | (select(0u, 1u, lowInside) << 29u);
+}
+fn crossingStart(packed: u32) -> vec3i {
+  return vec3i(vec3u(packed & 511u, (packed >> 9u) & 511u, (packed >> 18u) & 511u));
+}
+fn crossingAxis(packed: u32) -> i32 { return i32((packed >> 27u) & 3u); }
+fn crossingLowInside(packed: u32) -> bool { return (packed >> 29u) == 1u; }
+
+// The 4 cells around a crossing, in order around its axis.
+fn cellsAround(g: vec3i, axis: i32) -> array<vec3i, 4> {
+  let u = AXES[(axis + 1) % 3];
+  let v = AXES[(axis + 2) % 3];
+  return array<vec3i, 4>(g, g - u, g - u - v, g - v);
+}
+
+// A cell's 12 edges, numbered by axis and then by the corner they start from.
+fn cellEdge(axis: i32, start: vec3i) -> u32 {
+  let across = select(select(start.xy, start.xz, axis == 1), start.yz, axis == 0);
+  return u32(4 * axis + across.x + 2 * across.y);
+}
+
+// A brick of 4x4x4 cells holds surface only if its centre is within its half-diagonal of it, times the field's
+// Lipschitz bound: exact for a distance field.
+@compute @workgroup_size(64)
+fn findLiveBricks(@builtin(global_invocation_id) id: vec3u) {
+  let b = bricksPerAxis();
+  if (id.x >= b * b * b) { return; }
+  let halfDiagonal = 0.5 * sqrt(3.0) * f32(BRICK) * grid.spacing;
+  let centre = pointAt(brickAt(id.x) * BRICK) + vec3f(0.5 * f32(BRICK) * grid.spacing);
+  if (abs(sdf(centre)) <= halfDiagonal * grid.lipschitz) {
+    let slot = atomicAdd(&counts.liveBricks, 1u);
+    liveBricks[slot] = id.x;
+    atomicMax(&scanArgs.x, min(slot + 1u, DISPATCH_ROW));
+    atomicMax(&scanArgs.y, slot / DISPATCH_ROW + 1u);
+  }
+}
+
+var<workgroup> brickSamples: array<f32, 125>;
+var<workgroup> liveBrickCount: u32;
+fn brickSample(local: vec3i) -> f32 { return brickSamples[local.x + 5 * (local.y + 5 * local.z)]; }
+
+// The first crossing to claim a cell in this run lists it; the generation mark spares clearing marks between runs.
+fn claimCell(c: vec3i) {
+  if (!inGrid(c, i32(grid.points) - 1)) { return; }
+  let i = cellIndex(c);
+  if (atomicMax(&cellGeneration[i], grid.generation) == grid.generation) { return; }
+  let slot = atomicAdd(&counts.activeCells, 1u);
+  activeCells[slot] = i;
+  vertexOfCell[i] = slot;
+  atomicMax(&listArgs.cells.x, min(groupsFor(slot + 1u), DISPATCH_ROW));
+  atomicMax(&listArgs.cells.y, slot / (WORKGROUP * DISPATCH_ROW) + 1u);
+}
+
+@compute @workgroup_size(4, 4, 4)
+fn scanBricks(
+  @builtin(workgroup_id) brick: vec3u,
+  @builtin(local_invocation_id) local: vec3u,
+  @builtin(local_invocation_index) lane: u32,
+) {
+  if (lane == 0u) { liveBrickCount = atomicLoad(&counts.liveBricks); }
+  let live = dispatchedGroup(brick);
+  if (live >= workgroupUniformLoad(&liveBrickCount)) { return; }
+  let origin = brickAt(liveBricks[live]) * BRICK;
+  let n = i32(grid.points);
+  for (var t = lane; t < 125u; t += 64u) {
+    let g = origin + vec3i(vec3u(t % 5u, (t / 5u) % 5u, t / 25u));
+    brickSamples[t] = select(1e30, sdf(pointAt(g)), inGrid(g, n));
+  }
+  workgroupBarrier();
+
+  let here = vec3i(local);
+  let g = origin + here;
+  let d = brickSample(here);
+  for (var axis = 0; axis < 3; axis++) {
+    let next = brickSample(here + AXES[axis]);
+    if (!inGrid(g + AXES[axis], n) || (d < 0.0) == (next < 0.0)) { continue; }
+    let slot = atomicAdd(&counts.crossings, 1u);
+    crossings[slot] = packCrossing(g, axis, d < 0.0);
+    crossingSamples[slot] = vec2f(d, next);
+    atomicMax(&listArgs.crossings.x, min(groupsFor(slot + 1u), DISPATCH_ROW));
+    atomicMax(&listArgs.crossings.y, slot / (WORKGROUP * DISPATCH_ROW) + 1u);
+    for (var k = 0; k < 4; k++) { claimCell(cellsAround(g, axis)[k]); }
+  }
+}
+
+// The least-squares solution of the symmetric system a x = b, by Jacobi rotations; directions the planes barely
+// constrain (singular values under a tenth of the largest, so eigenvalues under a hundredth) are left at zero, so the
+// solution stays near the mean. Two directions kept are an edge, three a corner.
+struct LeastSquares {
+  x: vec3f,
+  kept: u32,
+}
+
+fn solveSymmetric(a: mat3x3f, b: vec3f) -> LeastSquares {
+  var d = a;
+  var basis = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+  let pairs = array<vec2i, 3>(vec2i(0, 1), vec2i(0, 2), vec2i(1, 2));
+  for (var sweep = 0; sweep < 4; sweep++) {
+    for (var k = 0; k < 3; k++) {
+      let p = pairs[k].x;
+      let q = pairs[k].y;
+      if (abs(d[p][q]) < 1e-12) { continue; }
+      let angle = 0.5 * atan2(2.0 * d[p][q], d[q][q] - d[p][p]);
+      var rotation = mat3x3f(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0);
+      rotation[p][p] = cos(angle);
+      rotation[q][q] = cos(angle);
+      rotation[q][p] = sin(angle);
+      rotation[p][q] = -sin(angle);
+      d = transpose(rotation) * d * rotation;
+      basis = basis * rotation;
+    }
+  }
+  let largest = max(abs(d[0][0]), max(abs(d[1][1]), abs(d[2][2])));
+  let projected = transpose(basis) * b;
+  var x = vec3f(0.0);
+  var kept = 0u;
+  for (var k = 0; k < 3; k++) {
+    if (abs(d[k][k]) > 0.01 * largest) {
+      x += basis[k] * (projected[k] / d[k][k]);
+      kept++;
+    }
+  }
+  return LeastSquares(x, kept);
+}
+
+// The least-squares solution with each axis whose held is 1 held at its value in at, the others free.
+fn solveHolding(a: mat3x3f, b: vec3f, held: vec3f, at: vec3f) -> vec3f {
+  let free = vec3f(1.0) - held;
+  let freeOnly = mat3x3f(a[0] * free * free.x, a[1] * free * free.y, a[2] * free * free.z);
+  return solveSymmetric(freeOnly, (b - a * (at * held)) * free).x * free + at * held;
+}
+
+// The summed squared distances of x from the planes, with x taken from the planes' mean as a, b and c are.
+fn quadricError(a: mat3x3f, b: vec3f, c: f32, x: vec3f) -> f32 { return dot(x, a * x) - 2.0 * dot(b, x) + c; }
+
+// The quadric's minimum over the box from low to high: its free minimum if that lies inside, else the least error
+// over the box's faces, edges and corners (Schaefer and Warren, "Dual Contouring: The Secret Sauce").
+// Errors within a thousandth of the box's side squared count as equal, and the one nearer the mean is taken, as the
+// free solution is the nearest of its equals.
+fn minimumInBox(a: mat3x3f, b: vec3f, c: f32, low: vec3f, high: vec3f, free: vec3f) -> vec3f {
+  var best = free;
+  if (all(best >= low) && all(best <= high)) { return best; }
+  let sameError = 1e-3 * (high.x - low.x) * (high.x - low.x);
+  var bestError = 3.4e38;
+  // each axis free (0), held at low (1) or held at high (2)
+  for (var holding = 1; holding < 27; holding++) {
+    let digits = vec3i(holding % 3, (holding / 3) % 3, holding / 9);
+    let held = select(vec3f(0.0), vec3f(1.0), digits != vec3i(0));
+    let x = clamp(solveHolding(a, b, held, select(low, high, digits == vec3i(2))), low, high);
+    let error = quadricError(a, b, c, x);
+    if (error < bestError - sameError || (error < bestError + sameError && dot(x, x) < dot(best, best))) {
+      best = x;
+      bestError = min(error, bestError);
+    }
+  }
+  return best;
+}
+
+// The zero of the field between a and b, whose samples differ in sign: bisected, then interpolated in the last step.
+// It stays on the grid edge, where a step along the normal near a sharp edge would land on the field's rounded side.
+fn zeroBetween(a: vec3f, b: vec3f, samples: vec2f) -> vec3f {
+  var low = vec2f(0.0, samples.x);
+  var high = vec2f(1.0, samples.y);
+  for (var step = 0; step < ZERO_STEPS; step++) {
+    let middle = 0.5 * (low.x + high.x);
+    let d = sdf(mix(a, b, middle));
+    if ((d < 0.0) == (low.y < 0.0)) { low = vec2f(middle, d); } else { high = vec2f(middle, d); }
+  }
+  return mix(a, b, low.x + (high.x - low.x) * low.y / (low.y - high.y));
+}
+
+// Each crossing's point is the field's zero on its edge, its normal the field's there, listed with its 4 cells.
+@compute @workgroup_size(64)
+fn placeCrossings(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let index = dispatchedGroup(group) * WORKGROUP + lane;
+  if (index >= atomicLoad(&counts.crossings)) { return; }
+  let crossing = crossings[index];
+  let g = crossingStart(crossing);
+  let axis = crossingAxis(crossing);
+  let p = zeroBetween(pointAt(g), pointAt(g + AXES[axis]), crossingSamples[index]);
+  let normal = sdfNormal(p, 0.05 * grid.spacing);
+  crossingPoints[index] = vec4f(p, 0.0);
+  crossingNormals[index] = vec4f(normal, 0.0);
+  let around = cellsAround(g, axis);
+  for (var k = 0; k < 4; k++) {
+    if (!inGrid(around[k], i32(grid.points) - 1)) { continue; }
+    let cell = vertexOfCell[cellIndex(around[k])];
+    let edge = cellEdge(axis, g - around[k]);
+    cellEdgeCrossings[12u * cell + edge] = index;
+    atomicOr(&cellEdgeMasks[cell], 1u << edge);
+  }
+}
+
+// A cell's vertex minimises the squared distance to the tangent planes at its edges' crossings, within the cell.
+@compute @workgroup_size(64)
+fn placeVertices(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let index = dispatchedGroup(group) * WORKGROUP + lane;
+  if (index >= atomicLoad(&counts.activeCells)) { return; }
+  let cell = cellAt(activeCells[index]);
+  // masks are left clear for the next run
+  let edges = atomicExchange(&cellEdgeMasks[index], 0u);
+  var points: array<vec3f, 12>;
+  var planeNormals: array<vec3f, 12>;
+  var count = 0;
+  var mean = vec3f(0.0);
+  var normalSum = vec3f(0.0);
+  for (var edge = 0u; edge < 12u; edge++) {
+    if ((edges & (1u << edge)) == 0u) { continue; }
+    let crossing = cellEdgeCrossings[12u * index + edge];
+    let p = crossingPoints[crossing].xyz;
+    let normal = crossingNormals[crossing].xyz;
+    points[count] = p;
+    planeNormals[count] = normal;
+    mean += p;
+    normalSum += normal;
+    count++;
+  }
+  mean /= f32(count);
+  var ata = mat3x3f(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+  var atb = vec3f(0.0);
+  var btb = 0.0;
+  for (var k = 0; k < count; k++) {
+    let n = planeNormals[k];
+    let along = dot(n, points[k] - mean);
+    ata += mat3x3f(n * n.x, n * n.y, n * n.z);
+    atb += n * along;
+    btb += along * along;
+  }
+  let low = pointAt(cell) - mean;
+  let high = low + vec3f(grid.spacing);
+  let solved = solveSymmetric(ata, atb);
+  let free = solved.x;
+  var vertex = mean + minimumInBox(ata, atb, btb, low, high, free);
+  // A ridge or corner thinner than a cell can stand out of it unsampled: the planes' free minimum is taken there,
+  // within the neighbouring cells, when the field finds it nearer the surface than the cell's own minimum by more
+  // than a thousandth of a cell.
+  let reach = vec3f(grid.spacing);
+  let outside = any(free < low) || any(free > high);
+  let nearer = abs(sdf(mean + free)) < abs(sdf(vertex)) - 1e-3 * grid.spacing;
+  if (outside && all(free >= low - reach) && all(free <= high + reach) && nearer) {
+    vertex = mean + free;
+  }
+  positions[index] = vec4f(vertex, 1.0);
+  // w marks a sharp edge or corner, where one normal cannot shade both sides
+  normals[index] = vec4f(normalize(normalSum), select(0.0, 1.0, solved.kept >= 2u));
+}
+
+// Each crossing joins the vertices of its 4 cells in a quad facing out, split along the diagonal whose midpoint
+// lies nearer the surface.
+@compute @workgroup_size(64)
+fn joinQuads(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let index = dispatchedGroup(group) * WORKGROUP + lane;
+  if (index >= atomicLoad(&counts.crossings)) { return; }
+  let crossing = crossings[index];
+  let g = crossingStart(crossing);
+  let axis = crossingAxis(crossing);
+  var cells = cellsAround(g, axis);
+  if (!crossingLowInside(crossing)) { cells = array<vec3i, 4>(cells[0], cells[3], cells[2], cells[1]); }
+
+  var corner: array<u32, 4>;
+  for (var k = 0; k < 4; k++) {
+    if (!inGrid(cells[k], i32(grid.points) - 1)) {
+      for (var j = 0u; j < 6u; j++) { indices[6u * index + j] = 0u; }
+      return;
+    }
+    corner[k] = vertexOfCell[cellIndex(cells[k])];
+  }
+  let gap02 = abs(sdf(0.5 * (positions[corner[0]].xyz + positions[corner[2]].xyz)));
+  let gap13 = abs(sdf(0.5 * (positions[corner[1]].xyz + positions[corner[3]].xyz)));
+  var triangles = array<u32, 6>(corner[0], corner[1], corner[2], corner[0], corner[2], corner[3]);
+  if (gap13 < gap02) {
+    triangles = array<u32, 6>(corner[0], corner[1], corner[3], corner[1], corner[2], corner[3]);
+  }
+  for (var j = 0u; j < 6u; j++) { indices[6u * index + j] = triangles[j]; }
+}
+`,qT=["grid","counts","scanArgs","listArgs","liveBricks","cellGeneration","vertexOfCell","activeCells","crossings","positions","normals","indices","crossingSamples","crossingPoints","crossingNormals","cellEdgeMasks","cellEdgeCrossings"],n0={findLiveBricks:["grid","counts","scanArgs","liveBricks"],scanBricks:["grid","counts","listArgs","liveBricks","cellGeneration","vertexOfCell","activeCells","crossings","crossingSamples"],placeCrossings:["grid","counts","vertexOfCell","crossings","crossingSamples","crossingPoints","crossingNormals","cellEdgeMasks","cellEdgeCrossings"],placeVertices:["grid","counts","activeCells","positions","normals","cellEdgeMasks","cellEdgeCrossings","crossingPoints","crossingNormals"],joinQuads:["grid","counts","vertexOfCell","crossings","positions","indices"]},Dp=Object.keys(n0),Mf={scanBricks:["scanArgs",0],placeCrossings:["listArgs",0],placeVertices:["listArgs",12],joinQuads:["listArgs",0]},Bp=512,hc=140,Fp=392;async function PT(e,{field:t,lipschitz:n=1}){const o=e.createShaderModule({code:`${t}
+${ET}`}),a=Object.fromEntries(await Promise.all(Object.keys(n0).map(async p=>[p,await e.createComputePipelineAsync({layout:"auto",compute:{module:o,entryPoint:p}})]))),s={},r=(p,f,h=hc)=>s[p]?.size>=f?s[p]:(s[p]?.destroy(),s[p]=e.createBuffer({size:Math.max(16,f),usage:h}));let i=0;function l(p,{origin:f,spacing:h,points:v,fieldEntries:m=[],timestamps:g}){if(v>Bp)throw new Error(`a grid of at most ${Bp} points a side`);const b=v**3,w=Math.floor((v+2)/4)**3,z=Math.min(e.limits.maxBufferSize,e.limits.maxStorageBufferBindingSize);if(4*b>z)throw new Error(`a grid of ${v} points a side needs buffers of ${4*b} bytes, over this device's ${z}`);const y=Math.min(b,8*3*v*v,Math.floor(z/48)),T=s.cellGeneration;r("cellGeneration",4*b),i=s.cellGeneration===T?i+1:1;const A=new ArrayBuffer(32);return new Float32Array(A,0,4).set([...f,h]),new Uint32Array(A,16,2).set([v,i]),new Float32Array(A,24,1).set([n]),e.queue.writeBuffer(r("grid",32,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST),0,A),e.queue.writeBuffer(r("counts",16),0,new Uint32Array(4)),e.queue.writeBuffer(r("scanArgs",12,Fp),0,new Uint32Array([0,0,1])),e.queue.writeBuffer(r("listArgs",24,Fp),0,new Uint32Array([0,0,1,0,0,1])),r("liveBricks",4*w),r("vertexOfCell",4*b),r("activeCells",4*y),r("crossings",4*y),r("positions",16*y,hc|GPUBufferUsage.VERTEX),r("normals",16*y,hc|GPUBufferUsage.VERTEX),r("indices",24*y,hc|GPUBufferUsage.INDEX),r("crossingSamples",8*y),r("crossingPoints",16*y),r("crossingNormals",16*y),r("cellEdgeMasks",4*y),r("cellEdgeCrossings",48*y),Object.entries(n0).forEach(([P,_],C)=>{const M=g&&{querySet:g,beginningOfPassWriteIndex:2*C,endOfPassWriteIndex:2*C+1},x=p.beginComputePass({timestampWrites:M}),E=a[P];x.setPipeline(E),x.setBindGroup(0,e.createBindGroup({layout:E.getBindGroupLayout(0),entries:_.map(S=>({binding:qT.indexOf(S),resource:{buffer:s[S]}}))})),m.length&&x.setBindGroup(1,e.createBindGroup({layout:E.getBindGroupLayout(1),entries:m})),Mf[P]?x.dispatchWorkgroupsIndirect(s[Mf[P][0]],Mf[P][1]):x.dispatchWorkgroups(Math.ceil(w/64)),x.end()}),{listed:y}}async function c(p){const f=e.createCommandEncoder(),{listed:h}=l(f,p);e.queue.submit([f.finish()]);const{vertices:v,triangles:m}=await d(h),g=m/2,[b,w,z,y]=await Promise.all([u("positions",16*v,Float32Array),u("normals",16*v,Float32Array),u("indices",24*g,Uint32Array),u("activeCells",4*v,Uint32Array)]);return{positions:b,normals:w,indices:z,cells:y,vertices:v,triangles:2*g}}async function d(p){const[,f,h]=await u("counts",12,Uint32Array);if(f>p||h>p)throw new Error("the surface is too detailed for this grid's lists");return{vertices:h,triangles:2*f}}async function u(p,f,h){const v=Math.max(16,Math.ceil(f/4)*4),m=e.createBuffer({size:v,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}),g=e.createCommandEncoder();g.copyBufferToBuffer(s[p],0,m,0,v),e.queue.submit([g.finish()]),await m.mapAsync(GPUMapMode.READ);const b=new h(m.getMappedRange().slice(0,f));return m.destroy(),b}return{encode:l,counted:d,mesh:c,buffers:s,dispose(){for(const p of Object.values(s))p.destroy()}}}const $T=2e3,IT=[0,0,0,5],n1="@group(1) @binding(0) var sdfProgram: texture_2d<f32>;",DT=e=>e.length<=$T?$0(oi,kl,e):P0(oi,kl,e.ops),BT=e=>`${n1}
+${e}
+fn sdfAt(p: vec3f, fine: f32) -> f32 { return sdfDistance(p); }
+${Wf}
+fn sdf(p: vec3f) -> f32 { return sdfDistance(p); }
+fn sdfNormal(p: vec3f, h: f32) -> vec3f {
+  let a = vec3f(1.0, -1.0, -1.0); let b = vec3f(-1.0, -1.0, 1.0); let c = vec3f(-1.0, 1.0, -1.0); let d = vec3f(1.0, 1.0, 1.0);
+  return normalize(a * sdfDistance(p + a * h) + b * sdfDistance(p + b * h) + c * sdfDistance(p + c * h) + d * sdfDistance(p + d * h));
+}
+`,FT=e=>`${n1}
+${e}
+@group(0) @binding(0) var<storage, read> positions: array<vec4f>;
+@group(0) @binding(1) var<storage, read_write> colours: array<vec4f>;
+@group(0) @binding(2) var<storage, read_write> ids: array<f32>;
+// [live bricks, crossings, active cells], as dual contouring counted them
+@group(0) @binding(3) var<storage, read> counts: array<u32, 3>;
+
+${t1}
+@compute @workgroup_size(64)
+fn paintVertices(@builtin(workgroup_id) group: vec3u, @builtin(local_invocation_index) lane: u32) {
+  let vertex = dispatchedGroup(group) * 64u + lane;
+  if (vertex >= counts[2]) { return; }
+  let surface = sdfSurface(positions[vertex].xyz);
+  colours[vertex] = surface.colour;
+  ids[vertex] = surface.id;
+}
+`;function NT(e,{lipschitz:t=1}={}){let n=null,o=null;const a={};async function s(f){const h=DT(f);if(n?.code===h)return n;n?.contouring.dispose();const[v,m]=await Promise.all([PT(e,{field:BT(h),lipschitz:t}),e.createComputePipelineAsync({layout:"auto",compute:{module:e.createShaderModule({code:FT(h)}),entryPoint:"paintVertices"}})]);return n={code:h,contouring:v,paint:m}}function r(f){const{width:h,height:v,data:m}=Lm(f);return(!o||o.height<v)&&(o?.destroy(),o=e.createTexture({size:[h,v],format:"rgba32float",usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST})),e.queue.writeTexture({texture:o},m,{bytesPerRow:16*h},[h,v]),o}function i(f,h){return a[f]?.size>=h?a[f]:(a[f]?.destroy(),a[f]=e.createBuffer({size:h,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_SRC}))}const l=[...Dp,"paintVertices"],c=e.features.has("timestamp-query")&&{queries:e.createQuerySet({type:"timestamp",count:2*l.length}),resolved:e.createBuffer({size:16*l.length,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC})};async function d(){const f=await Ds(e,c.resolved,BigUint64Array,4*l.length);return Object.fromEntries(l.map((h,v)=>[h,Number(f[2*v+1]-f[2*v])/1e6]))}async function u(f,{points:h=128,region:v=f.bound??IT,timed:m=!1}={}){const g=m&&c?c.queries:void 0,{contouring:b,paint:w}=await s(f),z=[{binding:0,resource:r(f).createView()}],[y,T,A,P]=v,_=2*P/(h-5),C=[y-P-2*_,T-P-2*_,A-P-2*_],M=e.createCommandEncoder(),{listed:x}=b.encode(M,{origin:C,spacing:_,points:h,fieldEntries:z,timestamps:g}),{buffers:E}=b,S=i("colours",16*x),$=i("ids",4*x),I=Dp.length,K=M.beginComputePass(g?{timestampWrites:{querySet:g,beginningOfPassWriteIndex:2*I,endOfPassWriteIndex:2*I+1}}:{});K.setPipeline(w),K.setBindGroup(0,e.createBindGroup({layout:w.getBindGroupLayout(0),entries:[E.positions,S,$,E.counts].map((Y,j)=>({binding:j,resource:{buffer:Y}}))})),K.setBindGroup(1,e.createBindGroup({layout:w.getBindGroupLayout(1),entries:z})),K.dispatchWorkgroupsIndirect(E.listArgs,12),K.end(),g&&M.resolveQuerySet(g,0,2*l.length,c.resolved,0),e.queue.submit([M.finish()]);const[{vertices:F,triangles:O},G]=await Promise.all([b.counted(x),g?d():null]);return{passes:G,vertices:F,triangles:O,origin:C,spacing:_,buffers:{positions:E.positions,normals:E.normals,colours:S,ids:$,indices:E.indices}}}async function p(f,h){const v=await u(f,h),{vertices:m,triangles:g,buffers:b}=v,[w,z,y,T,A,P]=await Promise.all([Ds(e,b.positions,Float32Array,4*m),Ds(e,b.normals,Float32Array,4*m),Ds(e,b.colours,Float32Array,4*m),Ds(e,b.ids,Float32Array,m),Ds(e,b.indices,Uint32Array,3*g),Ds(e,n.contouring.buffers.activeCells,Uint32Array,m)]);return{...v,positions:w,normals:z,colours:y,ids:T,indices:A,cells:P}}return{update:u,mesh:p,dispose(){n?.contouring.dispose(),o?.destroy();for(const f of Object.values(a))f.destroy()}}}async function Ds(e,t,n,o){const a=Math.max(16,4*o),s=e.createBuffer({size:a,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}),r=e.createCommandEncoder();r.copyBufferToBuffer(t,0,s,0,a),e.queue.submit([r.finish()]),await s.mapAsync(GPUMapMode.READ);const i=new n(s.getMappedRange().slice(0,4*o));return s.destroy(),i}const Np={size:3,stride:4},GT={positions:[gc.PositionKind,Np],normals:[gc.NormalKind,Np],colours:[gc.ColorKind,{size:4,stride:4}]};function VT(e,t){const n=new Uint32Array(6*t);for(let o=0;o<t;o++){const[a,s,r]=e.subarray(3*o,3*o+3);n.set([a,s,s,r,r,a],6*o)}return n}function UT(e){const t=e.createShaderModule({code:`
+@group(0) @binding(0) var<storage, read> triangles: array<u32>;
+@group(0) @binding(1) var<storage, read_write> lines: array<u32>;
+@group(0) @binding(2) var<uniform> count: u32;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) id: vec3u) {
+  let t = id.x + id.y * 65535u * 64u;
+  if (t >= count) { return; }
+  let a = triangles[3u * t];
+  let b = triangles[3u * t + 1u];
+  let c = triangles[3u * t + 2u];
+  lines[6u * t] = a; lines[6u * t + 1u] = b; lines[6u * t + 2u] = b;
+  lines[6u * t + 3u] = c; lines[6u * t + 4u] = c; lines[6u * t + 5u] = a;
+}`}),n=e.createComputePipeline({layout:"auto",compute:{module:t,entryPoint:"main"}}),o=e.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});let a=null,s=null;return{of(r,i){const l=Math.max(16,24*i);(!a||a.size<l)&&(a?.destroy(),a=e.createBuffer({size:Math.ceil(l*1.25/4)*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.INDEX}),s=new pm(a,a.size)),e.queue.writeBuffer(o,0,new Uint32Array([i]));const c=e.createCommandEncoder(),d=c.beginComputePass();d.setPipeline(n),d.setBindGroup(0,e.createBindGroup({layout:n.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:r}},{binding:1,resource:{buffer:a}},{binding:2,resource:{buffer:o}}]}));const u=Math.ceil(i/64);return d.dispatchWorkgroups(Math.min(u,65535),Math.ceil(u/65535)),d.end(),e.queue.submit([c.finish()]),s},dispose(){a?.destroy(),o.destroy()}}}function LT(){const e=new Worker(new URL("/sdf-editor/assets/program-mesh.worker-Cbe9a1QF.js",import.meta.url),{type:"module"});return{update:(t,n)=>new Promise(o=>{e.onmessage=({data:a})=>o(a),e.postMessage({program:t,options:n})}),dispose:()=>e.terminate()}}function jT({scene:e,points:t=()=>128,timed:n=()=>!1,shading:o=()=>({wireframe:!1,xray:!0})}){const a=e.getEngine(),s=a._device,r=s?NT(s):LT(),i=new Rc("sdf-surface",e),l=new $o("sdf-surface",e);l.backFaceCulling=!1,l.metadata={ownWireframe:!0},i.material=l;const c=new Rc("sdf-surface-wires",e);c.material=new $o("sdf-surface-wires",e),c.material.fillMode=Ug.LineListDrawMode,c.material.metadata={ownWireframe:!0},c.material.disableLighting=!0,c.material.emissiveColor=new lt(.85,.85,.9),c.material.zOffset=-1,c.isPickable=!1;const d=1;e.setRenderingAutoClearDepthStencil(d,!1),c.renderingGroupId=d;const u=s?UT(s):null;let p=0;const f=e.onBeforeRenderObservable.add(()=>{const{wireframe:T,xray:A}=o(),P=h&&p>0;c.setEnabled(P&&T),i.setEnabled(h&&!(T&&A)),l.disableColorWrite=T});let h=!0;const v=new Map;let m=null,g=!1,b=null;function w(T){return s?(v.has(T)||v.set(T,new pm(T,T.size)),v.get(T)):T}function z({vertices:T,triangles:A,origin:P,spacing:_,buffers:C=null,...M}){const x=C??M;for(const $ of v.keys())Object.values(x).includes($)||v.delete($);for(const[$,[I,{size:K,stride:F}]]of Object.entries(GT)){const O=w(x[$]);if(i.getVertexBuffer(I)?.getBuffer?.()===O)continue;const G=new gc(a,O,I,{updatable:!1,size:K,stride:F,takeBufferOwnership:!1});for(const Y of[i,c])Y.setVerticesBuffer(G,!1)}p=6*A,s?(i.setIndexBuffer(w(x.indices),T,3*A,!0),c.setIndexBuffer(u.of(x.indices,A),T,p,!0)):(i.setIndices(x.indices,T),c.setIndices(VT(x.indices,A),T));const E=new ue(...P),S=_*t();for(const $ of[i,c])$.setBoundingInfo(new Lg(E,E.add(new ue(S,S,S))))}async function y(){for(g=!0;m;){const T=performance.now(),A=di(m);m=null;const P=await r.update(A,{points:t(),timed:n()});z(P),b={vertices:P.vertices,triangles:P.triangles,points:t(),ms:performance.now()-T,passes:P.passes??null,on:s?"GPU":"CPU worker"}}g=!1}return{mesh:i,stats:()=>b,setEnabled(T){h=T},setTree(T){m=T,g||y()},dispose(){e.onBeforeRenderObservable.remove(f),u?.dispose(),c.dispose(),i.dispose(),r.dispose()}}}const pc=e=>e>0?e/1e6:void 0;function WT(e){if(e.isWebGPU){const n=e._adapterInfo??{};return{api:"WebGPU",vendor:n.vendor,device:n.description||n.device||n.architecture,"max buffer":e._adapterSupportedLimits?.maxStorageBufferBindingSize,"GPU timing":e._device.features.has("timestamp-query")?"timestamp queries":"unavailable"}}const t=e.getGlInfo();return{api:`WebGL ${e.webGLVersion}`,vendor:t.vendor,device:t.renderer,"GPU timing":e.getCaps().timerQuery?"timer queries":"unavailable"}}function HT({scene:e,raymarcher:t,surface:n,settings:o}){const a=e.getEngine();a.enableGPUTimingMeasurements=!0;const s=new s2(a);s.captureGPUFrameTime=!0;const r=new r2(e);r.captureFrameTime=!0,r.captureRenderTime=!0;let i={at:performance.now(),count:t.stats().marches,rate:0};function l(d){const u=performance.now();return u-i.at>1e3&&(i={at:u,count:d,rate:(d-i.count)*1e3/(u-i.at)}),i.rate}function c(){const d=o(),u={};if(d.marching){const f=t.stats();u.march={shader:f.shader,"program texels":f.texels,size:`${f.size.width} × ${f.size.height}`,"edge pass":f.edged?"on":"off","temporal upscaling":f.resolved?"on":"off","marches a second":l(f.marches).toFixed(1),"GPU ms":pc(f.gpu.march)},u["scene depth"]={"GPU ms":pc(f.gpu.depth)}}const p=d.meshing&&n()?.stats();return p&&(u.mesh={on:p.on,grid:`${p.points}³`,vertices:p.vertices,triangles:p.triangles,"edit to shown ms":p.ms,...Object.fromEntries(Object.entries(p.passes??{}).map(([f,h])=>[`${f} GPU ms`,h]))}),u["main pass"]={"GPU ms":pc(a.gpuTimeInFrameForMainPass?.counter.lastSecAverage)},u}return{sections:()=>({device:WT(a),engine:{Babylon:jg.Version,canvas:`${a.getRenderingCanvas().width} × ${a.getRenderingCanvas().height}`,"hardware scaling":a.getHardwareScalingLevel()},frame:{fps:a.getFps(),"CPU frame ms":r.frameTimeCounter.lastSecAverage,"CPU render ms":r.renderTimeCounter.lastSecAverage,"GPU frame ms":pc(s.gpuFrameTimeCounter.lastSecAverage)},steps:c()}),dispose(){s.dispose(),r.dispose(),a.enableGPUTimingMeasurements=!1}}}const XT={class:"stats"},KT={class:"section"},YT={key:0,class:"step"},QT={class:"name"},ZT={class:"value"},JT={__name:"StatsOverlay",props:{stats:{type:Object,required:!0}},setup(e){const t=e,n=re(t.stats.sections()),o=setInterval(()=>n.value=t.stats.sections(),250);At(()=>clearInterval(o));const a=(r,i)=>r==="steps"?i:{"":i},s=r=>r==null?"n/a":typeof r=="number"?Number.isInteger(r)?r.toLocaleString():r.toFixed(2):r;return(r,i)=>(N(),ne("div",XT,[(N(!0),ne(Ve,null,Je(n.value,(l,c)=>(N(),ne(Ve,{key:c},[B("div",KT,be(c),1),(N(!0),ne(Ve,null,Je(a(c,l),(d,u)=>(N(),ne(Ve,{key:u},[u?(N(),ne("div",YT,be(u),1)):Ie("",!0),(N(!0),ne(Ve,null,Je(d,(p,f)=>(N(),ne("div",{key:f,class:"row"},[B("span",QT,be(f),1),B("span",ZT,be(s(p)),1)]))),128))],64))),128))],64))),128))]))}},eM=xt(JT,[["__scopeId","data-v-e81726cc"]]),tM=["data-pie-item"],sl=110,nM=20,oM=250,aM={__name:"ShadingPie",props:{request:{type:Number,default:0}},setup(e){const t=e,n=qt("global_settings"),o=D(()=>n.value.display),a={W:Math.PI,E:0,S:Math.PI/2,N:-Math.PI/2,NW:-3*Math.PI/4,NE:-Math.PI/4,SW:3*Math.PI/4,SE:Math.PI/4},s=()=>o.value.wireframe.xray!==!1,r=_=>o.value.wireframe[_]!==!1,i=[{label:"Wireframe",at:"W",icon:S0,on:()=>o.value.shading==="wireframe",run:()=>o.value.shading="wireframe"},{label:"Solid",at:"E",icon:k0,on:()=>(o.value.shading??"solid")==="solid",run:()=>o.value.shading="solid"},{label:"Rendered",at:"N",icon:T0,on:()=>o.value.shading==="rendered",run:()=>o.value.shading="rendered"},{label:"Toggle X-Ray",at:"NW",icon:Zy,on:s,run:()=>o.value.wireframe.xray=!s()},{label:"SDF Wires",at:"SW",icon:Pm,on:()=>r("sdf"),run:()=>o.value.wireframe.sdf=!r("sdf")},{label:"Mesh Wires",at:"SE",icon:by,on:()=>r("meshes"),run:()=>o.value.wireframe.meshes=!r("meshes")}],l=re(!1),c=re({x:0,y:0}),d={x:0,y:0},u=re(0),p=re(null);let f=0,h=!1;const v=_=>({transform:`translate(-50%, -50%) translate(${Math.cos(a[_])*sl}px, ${Math.sin(a[_])*sl}px)`}),m=(_,C)=>Math.abs(Math.atan2(Math.sin(_-C),Math.cos(_-C)));function g(){const _=d.x-c.value.x,C=d.y-c.value.y;if(u.value=Math.atan2(C,_),Math.hypot(_,C)<nM)return p.value=null;let M=null;i.forEach((x,E)=>{(M===null||m(u.value,a[x.at])<m(u.value,a[i[M].at]))&&(M=E)}),p.value=M}function b(){l.value=!1,p.value=null}function w(_){_!==null&&i[_].run(),b()}function z(_){d.x=_.clientX,d.y=_.clientY,l.value&&g()}function y(_){!l.value||_.key.toLowerCase()!=="z"||!h||(h=!1,performance.now()-f>=oM&&p.value!==null&&w(p.value))}function T(_){l.value&&((_.key==="Escape"||_.key.toLowerCase()==="z"&&!_.repeat)&&b(),_.stopPropagation(),_.preventDefault())}function A(_){if(!l.value)return;_.stopPropagation(),_.preventDefault();const C=_.target.closest?.("[data-pie-item]");w(_.button!==0?null:C?i.findIndex(M=>M.label===C.dataset.pieItem):p.value)}Te(()=>t.request,()=>{if(l.value)return b();const _=document.querySelector("#canvas")?.getBoundingClientRect(),M=_&&d.x>=_.left&&d.x<=_.right&&d.y>=_.top&&d.y<=_.bottom?d:{x:_.left+_.width/2,y:_.top+_.height/2},x=sl+70;c.value={x:Math.min(Math.max(M.x,_.left+x),_.right-x),y:Math.min(Math.max(M.y,_.top+sl/2+30),_.bottom-sl/2-30)},f=performance.now(),h=!0,l.value=!0,g()});const P=[["pointermove",z],["keyup",y],["keydown",T],["pointerdown",A],["contextmenu",_=>l.value&&_.preventDefault()]];for(const[_,C]of P)window.addEventListener(_,C,!0);return At(()=>{for(const[_,C]of P)window.removeEventListener(_,C,!0)}),(_,C)=>l.value?(N(),ne("div",{key:0,class:"pie",style:un({left:`${c.value.x}px`,top:`${c.value.y}px`}),"data-shading-pie":""},[B("div",{class:vt(["hub",{aimed:p.value!==null}]),style:un({transform:`rotate(${u.value}rad)`})},C[0]||(C[0]=[B("div",{class:"pointer"},null,-1)]),6),(N(),ne(Ve,null,Je(i,(M,x)=>B("button",{key:M.label,class:vt(["item",{on:M.on(),hot:p.value===x}]),style:un(v(M.at)),"data-pie-item":M.label},[(N(),Se(Bo(M.icon),{size:16})),B("span",null,be(M.label),1)],14,tM)),64))],4)):Ie("",!0)}},sM=xt(aM,[["__scopeId","data-v-a4e900a9"]]);function o0(e,t){const n=new Set(Dr(e,t).map(a=>a.id)),o=[];return t.traverse(a=>n.has(a.id)&&o.push(a)),o}const rM=(e,t)=>({material:{},modifiers:[],...e._makeConfigFromLib(t),children:[]});function iM(e,t,n){const o=new Set(t.map(r=>r.id)),a=t[0].parent.id,s=r=>{if(!r.children?.length)return r;const i=r.children.filter(c=>!o.has(c.id)).map(s);return r.id===a&&i.splice(r.children.slice(0,r.children.findIndex(c=>c.id===t[0].id)).filter(c=>!o.has(c.id)).length,0,{...rM(e,n),children:t}),i.length===r.children.length&&i.every((c,d)=>c===r.children[d])?r:Object.create(r,{children:{value:i}})};return s(e.root)}function lM(e,t,n){const o=t[0].parent,a=o.children.findIndex(r=>r.id===t[0].id),s=e.addNode(o,n);e.moveNode(s.id,o.id,a);for(const r of t)e.moveNode(r.id,s.id,s.children.length);return s}function cM(e,t,n){const o=new Set(t.map(s=>s.id)),a=s=>{const r=(s.children??[]).map(a),i=o.has(s.id)?{modifiers:{value:[...s.modifiers,e._makeConfigFromLib(n)]}}:{};return r.every((c,d)=>c===s.children[d])&&!o.has(s.id)?s:Object.create(s,{children:{value:r},...i})};return a(e.root)}const dM={class:"head"},uM={class:"title"},fM={class:"groups"},hM={key:0,class:"section"},pM={class:"tiles"},mM=["title","data-add-op","onClick","onPointerenter"],vM={key:0,class:"none"},gM=560,yM=480,bM={__name:"AddMenu",props:{request:{type:Number,default:0},grouping:{type:Number,default:0},modifying:{type:Number,default:0}},setup(e){const t=e,n=qt("sdf_scene"),o=qt("state"),a=(F,O)=>O.title&&!O.title.includes(":")?O.title:F.replace(/^(sd|op|ud)/,"").replace(/([a-z])([A-Z0-9])/g,"$1 $2"),s=(F,O)=>Object.entries(eo.$categories[F]).filter(([G])=>Xe[G]?.kind===O).map(([G,Y])=>({value:G,title:a(G,Y)})).map((G,Y,j)=>j.filter(Z=>Z.title===G.title).length>1?{...G,title:a(G.value,{})}:G),r=s("DISTANCE_FUNCTIONS","shape"),i=Object.entries(ad).map(([F,O])=>({value:F,title:O.title,babylon:!0})),l=w0(),c=s("BOOLEAN_OPS","combine"),d=/^op(Translate|9?0?Rotate|Scale$|Transform|Affine)/,u=["POSITIONING_OPS","DISPLACEMENT_OPS","PRIMITIVE_OPS"].flatMap(F=>[...s(F,"warp"),...s(F,"modify")]).filter(F=>!d.test(F.value)),p=re(!1),f=re(null),h=re("add"),v=re(""),m=re(null),g=re({x:0,y:0}),b={x:0,y:0},w=()=>n.value?.findNodeById(o.value.selected_shape_id)??null,z=()=>{const F=w()??n.value?.root;return Xe[F?.op]?.kind==="combine"?F:F?.parent??n.value?.root},y=D(()=>{const F=v.value?.toLowerCase()??"";return{add:[...r,...i],group:c,modify:u}[h.value].filter(O=>!F||O.title.toLowerCase().includes(F)||O.value.toLowerCase().includes(F))}),T=F=>F.length===1?F[0].name||"the node":`${F.length} nodes`,A=D(()=>({add:()=>`Add to ${z()?.name||"the scene"}`,group:()=>`Group ${T(f.value)} in`,modify:()=>`Add a modifier to ${T(f.value)}`})[h.value]()),P=D(()=>[{title:h.value==="add"?"SDF":"",ops:y.value.filter(F=>!F.babylon)},{title:"Babylon",ops:y.value.filter(F=>F.babylon)}].filter(F=>F.ops.length)),_=D(()=>v.value?y.value[0]:null),C=D(()=>({left:`${Math.max(8,Math.min(g.value.x-40,innerWidth-gM-8))}px`,top:`${Math.max(8,Math.min(g.value.y-40,innerHeight-yM-8))}px`}));function M(F){const O=f.value,G=h.value;if(E(),G==="modify")return O.forEach(Z=>Z.addModifier(F.value));const Y=z(),j=Z=>{const ee=G==="group"?lM(n.value,O,F.value):n.value.addNode(Y.id,F.value);ee&&Z&&Object.assign(ee.args,Z),ee&&ui(o.value,ee.id)};if(F.value==="bjsGltf")return l.dialog({title:"glTF model",message:"The .glb or .gltf file's URL",prompt:{model:"",type:"url"},cancel:!0,dark:!0}).onOk(Z=>Z&&j({url:Z}));j()}function x(F){const O={group:iM,modify:cM}[h.value];o.value.preview_tree=F&&O?Co(O(n.value,f.value,F.value)):null}function E(){x(null),p.value=!1,f.value=null,h.value="add",v.value=""}function S(F){F.key==="Escape"?E():F.key==="Enter"&&_.value&&M(_.value)}const $=F=>(b.x=F.clientX,b.y=F.clientY),I=F=>p.value&&!F.target.closest?.("[data-add-menu]")&&E();function K(F,O="add"){g.value={...b},f.value=F,h.value=O,p.value=!0,gn(()=>m.value?.focus())}return Te(()=>t.request,()=>K(null)),Te(()=>t.grouping,()=>{const F=o0(o.value,n.value);F.length&&K(F,"group")}),Te(()=>t.modifying,()=>{const F=o0(o.value,n.value);F.length&&K(F,"modify")}),window.addEventListener("pointermove",$,!0),window.addEventListener("pointerdown",I,!0),At(()=>{window.removeEventListener("pointermove",$,!0),window.removeEventListener("pointerdown",I,!0)}),(F,O)=>(N(),Se(pl,{to:"body"},[p.value?(N(),ne("div",{key:0,class:"add-menu",style:un(C.value),"data-add-menu":"",onPointerdown:O[2]||(O[2]=Sn(()=>{},["stop"])),onKeydown:Sn(S,["stop"])},[B("div",dM,[B("span",uM,be(A.value),1),k(nr,{ref_key:"search",ref:m,modelValue:v.value,"onUpdate:modelValue":O[0]||(O[0]=G=>v.value=G),dense:"",dark:"",borderless:"",placeholder:"Search",class:"search"},{prepend:q(()=>[k(Hn,{name:"mdi-magnify",size:"xs"})]),_:1},8,["modelValue"])]),B("div",fM,[(N(!0),ne(Ve,null,Je(P.value,G=>(N(),ne(Ve,{key:G.title},[G.title?(N(),ne("div",hM,be(G.title),1)):Ie("",!0),B("div",pM,[(N(!0),ne(Ve,null,Je(G.ops,Y=>(N(),ne("button",{key:Y.value,class:vt(["tile",{first:Y===_.value}]),title:Y.title,"data-add-op":Y.value,onClick:j=>M(Y),onPointerenter:j=>x(Y),onPointerleave:O[1]||(O[1]=j=>x(null))},[B("img",Jr({ref_for:!0},H(Kc)(Y.value),{alt:"",loading:"lazy",draggable:"false"}),null,16),B("span",null,be(Y.title),1)],42,mM))),128))])],64))),128)),y.value.length?Ie("",!0):(N(),ne("div",vM,"No results"))])],36)):Ie("",!0)]))}},xM=xt(bM,[["__scopeId","data-v-eed2bec6"]]),Xt=to(null),Gp=(e,t)=>({x0:Math.min(e.x,t.x),y0:Math.min(e.y,t.y),x1:Math.max(e.x,t.x),y1:Math.max(e.y,t.y)}),Cf=(e,t,n)=>n==="subtract"?e.filter(o=>!t.has(o)):[...new Set([...n==="add"?e:[],...t])];function _M(e,t,n){let o=!1;for(let a=0,s=e.length-1;a<e.length;s=a++){const[r,i]=e[a],[l,c]=e[s];i>n!=c>n&&t<(l-r)*(n-i)/(c-i)+r&&(o=!o)}return o}function wM({canvas:e,state:t,picture:n}){let o={x:0,y:0},a=null;const s=h=>({x:h.clientX,y:h.clientY});function r(h,{x0:v,y0:m,x1:g,y1:b},w){const z=new Set;if(!h)return z;const y=e.getBoundingClientRect(),T=h.width/y.width,A=h.height/y.height,P=Math.max(0,Math.floor((v-y.left)*T)),_=Math.min(h.width,Math.ceil((g-y.left)*T)),C=Math.max(0,Math.floor((m-y.top)*A)),M=Math.min(h.height,Math.ceil((b-y.top)*A));for(let x=C;x<M;x++)for(let E=P;E<_;E++){const S=h.ids[x*h.width+E];S&&!z.has(S)&&w(y.left+(E+.5)/T,y.top+(x+.5)/A)&&z.add(S)}return z}const i=h=>{const v=e.getBoundingClientRect(),m=o.x>=v.left&&o.x<v.right&&o.y>=v.top&&o.y<v.bottom;Xt.value=m||h.kind==="box"||h.kind==="lasso"?{...h,area:[v.top,innerWidth-v.right,innerHeight-v.bottom,v.left]}:null},l=h=>{t.selection=h,h.includes(t.selected_shape_id)||(t.selected_shape_id=h.at(-1)??0)};function c(h){const v=w=>z=>{z.preventDefault(),z.stopPropagation(),z.clientX!==void 0&&(o=s(z)),w?.(z)},m={pointermove:v(h.move),pointerdown:v(w=>w.button===2&&!h.right?b(!0):h.down?.(w)),pointerup:v(h.up),wheel:v(h.wheel),contextmenu:v(),click:v(),keydown:w=>{w.key==="Escape"?v(()=>b(!0))(w):w.key==="Enter"&&v(()=>b(!1))(w)}},g={capture:!0,passive:!1};for(const[w,z]of Object.entries(m))window.addEventListener(w,z,g);const b=w=>{for(const[z,y]of Object.entries(m))z==="click"?setTimeout(()=>window.removeEventListener(z,y,g)):window.removeEventListener(z,y,g);Xt.value=null,a=null,h.end?.(w)};return a=b,b}function d(){if(a)return;const h=t.selection.slice();let v=null,m="add",g=null,b=null;const w=()=>i(v?{kind:"box",...Gp(v,o),subtract:m==="subtract"}:{kind:"cross",...o}),z=()=>v&&l(Cf(h,r(g,Gp(v,o),()=>!0),m));c({async down(y){v||(m=y.button===1||y.shiftKey?"subtract":"add",v=o,w(),g=await(b=n()))},move:()=>(w(),z()),async up(){v&&(g=await b,z(),a(!1))},end:y=>y&&l(h)}),w()}function u(){if(a)return;let h=25,v=null,m=null;n().then(w=>m=w);const g=()=>i({kind:"circle",...o,radius:h,subtract:v==="subtract"}),b=()=>{if(g(),!v||!m)return;const{x:w,y:z}=o;l(Cf(t.selection,r(m,{x0:w-h,y0:z-h,x1:w+h,y1:z+h},(y,T)=>Math.hypot(y-w,T-z)<=h),v))};c({down:w=>(v=w.button===1||w.shiftKey?"subtract":"add",b()),move:b,up:()=>v=null,wheel:w=>(h=Math.max(4,h-Math.sign(w.deltaY)*(2+h/10)),g())}),g()}async function p(h){if(a||h.button!==2||!(h.ctrlKey||h.metaKey)||h.target!==e)return;h.preventDefault(),h.stopPropagation(),o=s(h);const v=t.selection.slice(),m=h.shiftKey?"subtract":"add",g=[[o.x,o.y]],b=n();window.addEventListener("contextmenu",z=>z.preventDefault(),{capture:!0,once:!0});const w=()=>i({kind:"lasso",points:g.slice(),subtract:m==="subtract"});c({move:()=>(g.push([o.x,o.y]),w()),async up(){if(a(!1),g.length<3)return;const z=g.map(A=>A[0]),y=g.map(A=>A[1]),T={x0:Math.min(...z),y0:Math.min(...y),x1:Math.max(...z),y1:Math.max(...y)};l(Cf(v,r(await b,T,(A,P)=>_M(g,A,P)),m))},right:!0}),w()}const f=h=>o=s(h);return window.addEventListener("pointerdown",p,{capture:!0}),window.addEventListener("pointermove",f,{passive:!0}),{box:d,circle:u,stop(){a?.(!0),window.removeEventListener("pointerdown",p,{capture:!0}),window.removeEventListener("pointermove",f)}}}const SM=["x","y","width","height"],kM=["cx","cy","r"],zM=["points"],TM={key:3,fill:"none"},MM=["y1","y2"],CM=["x1","x2"],RM={__name:"SelectGesture",setup(e){return(t,n)=>H(Xt)?(N(),ne("svg",{key:0,class:vt(["select-gesture",{subtract:H(Xt).subtract}]),style:un({clipPath:`inset(${H(Xt).area.map(o=>`${o}px`).join(" ")})`})},[H(Xt).kind==="box"?(N(),ne("rect",{key:0,x:H(Xt).x0+.5,y:H(Xt).y0+.5,width:H(Xt).x1-H(Xt).x0,height:H(Xt).y1-H(Xt).y0},null,8,SM)):H(Xt).kind==="circle"?(N(),ne("circle",{key:1,cx:H(Xt).x,cy:H(Xt).y,r:H(Xt).radius},null,8,kM)):H(Xt).kind==="lasso"?(N(),ne("polygon",{key:2,points:H(Xt).points.map(o=>o.join(",")).join(" ")},null,8,zM)):H(Xt).kind==="cross"?(N(),ne("g",TM,[B("line",{x1:"0",y1:H(Xt).y+.5,x2:"100%",y2:H(Xt).y+.5},null,8,MM),B("line",{x1:H(Xt).x+.5,y1:"0",x2:H(Xt).x+.5,y2:"100%"},null,8,CM)])):Ie("",!0)],6)):Ie("",!0)}},AM=xt(RM,[["__scopeId","data-v-22f90a53"]]),Rf=new lt(1,.667,.251),Vp=new lt(.945,.345,0),OM=new lt(0,0,0);function EM({scene:e,sdf:t,hiddenIn:n,selected:o,active:a,outline:s}){const r=new Map;let i=[];function l(f,h){const m=e.getMeshByName("node_"+f.id)?.computeWorldMatrix(!0).multiply(Lv(e,f)),g=m?.m.join();if(!m||g===h.world)return;h.root.freezeWorldMatrix(m),h.world=g;const b=h.root.getChildMeshes(!0).find(w=>w.metadata?.ground);if(b){const w=m.getTranslation(),z=Zt.Invert(m),y=ue.TransformCoordinates(new ue(w.x,Math.min(0,w.y),w.z),z);b.dispose();const T=yl.CreateDashedLines(h.root.name+"_ground",{points:[ue.Zero(),y],dashNb:24},e);Object.assign(T,{parent:h.root,isPickable:!1,color:b.color,alpha:.5}).metadata={ground:!0}}}function c(){const f=new Set,h=new Set(o());i=[];const v=(m,g,b)=>{g||=!!m.hidden?.[n()],h.has(m.id)&&(b=m.id===a()||b===Rf?Rf:Vp);const w=ad[m.op];if(w){f.add(m.id);const z=JSON.stringify([m.args,m.material]);let y=r.get(m.id);if(y&&y.key!==z&&w.update&&(w.update(y.object,m.args),y.key=z),!y||y.key!==z){y?.root.dispose();const T=new Ya("bjs_"+m.id,e);if(T.metadata={sdfNode:m.id},y={key:z,root:T,object:w.create(e,m.args,T),world:null},r.set(m.id,y),m.material?.r!==void 0)for(const A of T.getChildMeshes())A.material=Qv(e,T.name,m.material)}l(m,y),y.root.setEnabled(!g);for(const T of y.root.getChildMeshes()){if(T instanceof $f){T.color=b||OM;continue}Object.assign(T,{renderOutline:!!b&&T.isVisible,outlineColor:b||Vp,isPickable:!0}),b&&T.isVisible&&i.push(T)}}for(const z of m.children??[])v(z,g,b)};v(t.root,!1,null);for(const[m,g]of r)f.has(m)||(g.root.dispose(),r.delete(m))}const d=e.onBeforeRenderObservable.add(()=>{const f=e.activeCamera;if(!f)return;const h=2*Math.tan(f.fov/2)/e.getEngine().getRenderHeight();for(const v of r.values())for(const m of v.root.getChildTransformNodes(!0)){if(!m.metadata?.screen)continue;const g=v.root.getWorldMatrix().getRow(0).toVector3().length()||1;m.scaling.setAll(m.metadata.screen*h*ue.Distance(f.globalPosition,v.root.getAbsolutePosition())/g)}for(const v of i){const m=v.getWorldMatrix().getRow(0).toVector3().length()||1;v.outlineWidth=s()*h*ue.Distance(f.globalPosition,v.getBoundingInfo().boundingSphere.centerWorld)/m/2}});function u(f){if(!f)return f;const{width:h,height:v,ids:m}=f,g=e.getTransformMatrix(),b={x:0,y:0,width:h,height:v},w=new ue;for(const z of r.values()){if(!z.root.isEnabled())continue;const y=z.root.metadata.sdfNode;for(const T of z.root.getChildMeshes()){const A=T.getVerticesData("position"),P=T.getIndices();if(!A||!P||T instanceof $f)continue;const _=T.computeWorldMatrix(!0),C=[];for(let M=0;M<A.length;M+=3)ue.ProjectToRef(w.set(A[M],A[M+1],A[M+2]),_,g,b,w),C.push(w.x,w.y,w.z);for(let M=0;M<P.length;M+=3)qM(C,P[M],P[M+1],P[M+2],h,v,m,y)}}return f}const p=t.onNeedsRedrawObservable.add(c);return c(),{nodeAt:f=>{for(let h=f;h;h=h.parent)if(h.metadata?.sdfNode)return h.metadata.sdfNode;return 0},paint:u,sync:c,dispose(){t.onNeedsRedrawObservable.remove(p),e.onBeforeRenderObservable.remove(d);for(const f of r.values())f.root.dispose()}}}function qM(e,t,n,o,a,s,r,i){const[l,c,d,u,p,f,h,v,m]=[t,n,o].flatMap(T=>[e[3*T],e[3*T+1],e[3*T+2]]);if([d,f,m].some(T=>T<0||T>1))return;const g=(u-l)*(v-c)-(p-c)*(h-l);if(!g)return;const b=Math.max(0,Math.floor(Math.min(l,u,h))),w=Math.min(a-1,Math.ceil(Math.max(l,u,h))),z=Math.max(0,Math.floor(Math.min(c,p,v))),y=Math.min(s-1,Math.ceil(Math.max(c,p,v)));for(let T=z;T<=y;T++)for(let A=b;A<=w;A++){const P=A+.5,_=T+.5,C=((u-P)*(v-_)-(p-_)*(h-P))/g,M=((h-P)*(c-_)-(v-_)*(l-P))/g;C>=0&&M>=0&&C+M<=1&&(r[T*a+A]=i)}}const PM={class:"diagnostics"},$M={class:"row items-center no-wrap q-mb-xs"},IM={class:"name"},DM={class:"value"},BM={__name:"DiagnosticsOverlay",props:{diagnose:{type:Function,required:!0},testVariants:{type:Function,default:null}},emits:["close"],setup(e,{emit:t}){const n=e,o=t,a=re({}),s=re(!1),r=re(n.diagnose()),i=setInterval(()=>r.value={...n.diagnose(),...a.value},1e3);async function l(){s.value=!0;try{a.value=Object.fromEntries((await n.testVariants()).map(([d,u])=>[`variant ${d}`,u])),r.value={...n.diagnose(),...a.value}}finally{s.value=!1}}At(()=>clearInterval(i));const c=()=>_0(Object.entries(r.value).map(([d,u])=>`${d}: ${u}`).join(`
+`));return(d,u)=>(N(),ne("div",PM,[B("div",$M,[u[1]||(u[1]=B("span",{class:"title"},"Diagnostics",-1)),k(_l),e.testVariants?(N(),Se(Fe,{key:0,dense:"",flat:"","no-caps":"",size:"sm",label:"Test shader variants",loading:s.value,onClick:l},null,8,["loading"])):Ie("",!0),k(Fe,{dense:"",flat:"","no-caps":"",size:"sm",label:"Copy",onClick:c}),k(Fe,{dense:"",flat:"",round:"",size:"sm",icon:"mdi-close",onClick:u[0]||(u[0]=p=>o("close"))})]),(N(!0),ne(Ve,null,Je(r.value,(p,f)=>(N(),ne("div",{key:f,class:"entry"},[B("span",IM,be(f),1),B("span",DM,be(p),1)]))),128))]))}},FM=xt(BM,[["__scopeId","data-v-3c739160"]]),NM=["HIGH_FLOAT","MEDIUM_FLOAT","HIGH_INT","MEDIUM_INT"];function GM(e){const t=e.getExtension("WEBGL_debug_renderer_info"),n=o=>NM.map(a=>{const s=e.getShaderPrecisionFormat(e[o],e[a]);return`${a.toLowerCase()} ${s.rangeMin}/${s.rangeMax}/${s.precision}`}).join(", ");return{renderer:t?e.getParameter(t.UNMASKED_RENDERER_WEBGL):e.getParameter(e.RENDERER),vendor:t?e.getParameter(t.UNMASKED_VENDOR_WEBGL):e.getParameter(e.VENDOR),version:e.getParameter(e.VERSION),glsl:e.getParameter(e.SHADING_LANGUAGE_VERSION),"max texture":e.getParameter(e.MAX_TEXTURE_SIZE),"fragment precision (min/max/bits)":n("FRAGMENT_SHADER"),"vertex precision (min/max/bits)":n("VERTEX_SHADER"),extensions:e.getSupportedExtensions().join(" ")}}function VM(e){const t=e._adapterInfo??{},n=e._device?.limits??{};return{renderer:[t.vendor,t.architecture,t.device,t.description].filter(Boolean).join(" "),"max texture":n.maxTextureDimension2D,"max storage buffer":n.maxStorageBufferBindingSize,features:[...e._device?.features??[]].join(" ")}}function UM({engine:e,raymarcher:t,paths:n}){const o=e.getCaps()??{},a=t?.stats();return{device:e.isWebGPU?"WebGPU":`WebGL ${e.webGLVersion}`,...e.isWebGPU?VM(e):GM(e._gl),"float render targets":o.textureFloatRender,"half float render targets":o.textureHalfFloatRender,"march target":e.isWebGPU?"rgba32float":"RGBA32UI (float bits)","meshes hide the SDF":t?.occluding?.()??"n/a","canvas (CSS px)":`${e.getRenderingCanvas().clientWidth} x ${e.getRenderingCanvas().clientHeight}, device pixel ratio ${devicePixelRatio}`,"render size":`${e.getRenderWidth()} x ${e.getRenderHeight()}, hardware scaling ${e.getHardwareScalingLevel()}`,"march size":a?`${a.size.width} x ${a.size.height}`:"n/a",shader:a?.shader??"n/a","own shader check":a?.check??"n/a","shader error":a?.error??"none","program texels":a?.texels??"n/a",cells:a?.cells??"n/a",...Object.fromEntries(Object.entries(n).map(([s,r])=>[s,String(r)])),"user agent":navigator.userAgent}}const LM=30,jM=3;function WM(e){const t=e.isWebGPU?null:e._gl;let n=null,o=null,a=0,s=0;const r=[],i=[],l=d=>[...d].sort((u,p)=>u-p)[d.length>>1]??null;function c(d){i.push(performance.now()-n.at),i.length>5&&i.shift(),n=null,d!==null&&(r.push(performance.now()-d),r.length>LM&&r.shift())}return{input(d){o??=d},submitted(){if(n)return;const d=o;if(o=null,t){const u=t.fenceSync(t.SYNC_GPU_COMMANDS_COMPLETE,0);t.flush(),n={sync:u,inputAt:d,at:performance.now()}}else{const u={inputAt:d,at:performance.now()};n=u,e._device.queue.onSubmittedWorkDone().then(()=>n===u&&c(d))}},busy(){return n?!(!!n.sync&&t.getSyncParameter(n.sync,t.SYNC_STATUS)===t.SIGNALED)&&s<jM?(s++,a++,!0):(s=0,n.sync&&t.deleteSync(n.sync),c(n.inputAt),!1):!1},waited:()=>a,latency:()=>l(r),gpuTime:()=>l(i)}}const Up=8,HM=500,XM=300,Lp={ms:300,px:30},Af=.008,jp=.9,KM=1e-4,YM=Math.PI/12,QM=3*Math.PI/180,ZM=.25,JM=.03,Of=.25,Ef=.02,rl=(e,t,n)=>{const o=Math.round(e/t)*t;return Math.abs(e-o)<n?o:e};function eC({canvas:e,scene:t,camera:n,pick:o,state:a,holder:s,redraw:r,frame:i,tool:l=()=>"move",onHandle:c=()=>!1}){e.style.touchAction="none";const d=new Map;let u=null,p=null,f=null;const h=O=>{const G=e.getBoundingClientRect();return{x:O.clientX-G.left,y:O.clientY-G.top}},v=()=>{const O=[...d.values()];return{x:O.reduce((G,Y)=>G+Y.x,0)/O.length,y:O.reduce((G,Y)=>G+Y.y,0)/O.length}},m=()=>{const[O,G]=[...d.values()];return{length:Math.hypot(G.x-O.x,G.y-O.y),angle:Math.atan2(G.y-O.y,G.x-O.x)}},g=()=>2*n.radius*Math.tan(n.fov/2)/e.clientHeight;function b(O,G){const Y=n.getDirection(ue.Right()),j=n.getDirection(ue.Up());n.target.addInPlace(Y.scale(-O*g())).addInPlace(j.scale(G*g()))}function w(O,G){n.alpha-=O*Af,n.beta=Math.min(Math.PI-.01,Math.max(.01,n.beta-G*Af))}function z(O,G,Y){const j=n.getDirection(ue.Right()).scale((G-e.clientWidth/2)*g());j.addInPlace(n.getDirection(ue.Up()).scale(-(Y-e.clientHeight/2)*g())),n.target.addInPlace(j.scale(1-1/O)),n.radius=Math.max(n.lowerRadiusLimit??.01,n.radius/O)}function y(){const O=s.handle();if(!O)return null;s.hold();const G=new ue,Y=new Yt,j=new ue;O.getWorldMatrix().decompose(G,Y,j);const Z=ue.Project(j,Zt.Identity(),t.getTransformMatrix(),n.viewport.toGlobal(e.clientWidth,e.clientHeight));return{mesh:O,scale:G,rotation:Y,position:j,screen:Z}}function T(O,{dx:G=0,dy:Y=0,angle:j=0,factor:Z=1}){const{mesh:ee}=O,ie=O.position.subtract(n.position).length()/n.radius,X=n.getDirection(ue.Right()).scale(G*g()*ie).add(n.getDirection(ue.Up()).scale(-Y*g()*ie)),se=O.position.add(X);(G||Y)&&se.set(rl(se.x,Of,Ef),rl(se.y,Of,Ef),rl(se.z,Of,Ef));const ye=Yt.RotationAxis(n.getDirection(ue.Forward()),-rl(j,YM,QM));ee.rotationQuaternion??=Yt.FromEulerVector(ee.rotation),ee.rotationQuaternion.copyFrom(ye.multiply(O.rotation)),ee.scaling.copyFrom(O.scale.scale(rl(Z,ZM,JM))),ee.position.copyFrom(se),r()}function A(O){if(O.pointerType!=="touch"||O.target!==e||!d.size&&c(h(O).x,h(O).y))return;O.preventDefault(),O.stopPropagation();try{e.setPointerCapture?.(O.pointerId)}catch{}f=null;const G=h(O);if(d.set(O.pointerId,{...G,start:G,time:O.timeStamp}),d.size===1){const Y=o(G.x,G.y),j={kind:"pending",hit:Y,hitId:void 0,moved:!1,last:G,velocity:[0,0],pressing:setTimeout(()=>P(G,Y),HM)};Y.then(Z=>j.hitId=Z??0),u=j}else if(d.size===2){clearTimeout(u?.pressing);const Y=u?.hit??Promise.resolve(0),j={kind:"two",start:m(),centre:v(),last:{...m(),...v()},velocity:[0,0],time:O.timeStamp,travel:0,hit:Y};u=j,Y.then(Z=>{if(u!==j)return;const ee=!!Z&&a.selection.includes(Z);j.kind=ee?"transform":"camera",j.held=ee?y():null,Object.assign(j,{start:m(),centre:v(),last:{...m(),...v()}})})}}async function P(O,G){if(!u||u.moved)return;const Y=await G;u={kind:"done"},U0(a,Y),navigator.vibrate?.(10)}const _=(O,G)=>e.dispatchEvent(new CustomEvent("node-menu",{bubbles:!0,detail:{id:O,x:G.x,y:G.y}}));function C(O){if(O.pointerType!=="touch"||!d.has(O.pointerId))return;O.preventDefault(),O.stopPropagation();const G=d.get(O.pointerId);Object.assign(G,h(O)),u&&(d.size===1?M(G):d.size===2&&x())}function M(O){if(u.kind==="pending"){if(Math.hypot(O.x-O.start.x,O.y-O.start.y)<Up||u.hitId===void 0)return;clearTimeout(u.pressing),u.moved=!0,u.hitId&&a.selection.includes(u.hitId)?u={kind:"selection",held:y(),start:O.start,last:O}:u.kind="orbit"}const G=O.x-u.last.x,Y=O.y-u.last.y;if(u.kind==="orbit")w(G,Y),u.velocity=[G,Y];else if(u.kind==="selection"&&u.held){const{held:j,start:Z}=u,ee={x:Z.x-j.screen.x,y:Z.y-j.screen.y},ie={x:O.x-j.screen.x,y:O.y-j.screen.y},X=l();X==="rotate"?T(j,{angle:Math.atan2(ie.y,ie.x)-Math.atan2(ee.y,ee.x)}):X==="scale"?T(j,{factor:Math.hypot(ie.x,ie.y)/Math.max(1,Math.hypot(ee.x,ee.y))}):T(j,{dx:O.x-Z.x,dy:O.y-Z.y})}u.last={x:O.x,y:O.y}}function x(){const O={...m(),...v()};if(u.travel=Math.max(u.travel??0,Math.hypot(O.x-u.centre.x,O.y-u.centre.y),Math.abs(O.length-u.start.length)),u.kind==="transform"&&u.held)T(u.held,{dx:O.x-u.centre.x,dy:O.y-u.centre.y,angle:O.angle-u.start.angle,factor:O.length/Math.max(1,u.start.length)});else if(u.kind==="camera"){const G=O.x-u.last.x,Y=O.y-u.last.y;b(G,Y),z(O.length/Math.max(1,u.last.length),O.x,O.y),u.velocity=[G,Y]}u.last=O}async function E(O){if(O.pointerType!=="touch"||!d.has(O.pointerId))return;O.preventDefault(),O.stopPropagation();const G=d.get(O.pointerId);if(d.delete(O.pointerId),!u)return;if(clearTimeout(u.pressing),d.size===1&&u.hit&&u.travel<Up&&O.timeStamp-u.time<XM){u.held&&s.release(),u.held=null;const ee=u.centre;u.hit.then(ie=>_(ie??0,ee)),u={kind:"done"};return}if(d.size===1){const[ee]=d.values();ee.start={x:ee.x,y:ee.y},u={kind:u.kind==="camera"?"orbit":"done",last:{...ee},velocity:[0,0]};return}if(d.size)return;const Y=u;if(u=null,Y.held&&s.release(),(Y.kind==="orbit"||Y.kind==="camera")&&(f={kind:Y.kind,velocity:Y.velocity}),Y.kind!=="pending"||O.type==="pointercancel")return;const j=await Y.hit,Z=p&&O.timeStamp-p.time<Lp.ms&&Math.hypot(G.x-p.x,G.y-p.y)<Lp.px;ui(a,j??0),Z?(i(j??0),p=null):p={time:O.timeStamp,x:G.x,y:G.y}}const S=t.onBeforeRenderObservable.add(()=>{if(!f)return;const[O,G]=f.velocity;f.kind==="orbit"?w(O,G):b(O,G),f.velocity=[O*jp,G*jp],Math.hypot(O,G)*Af<KM&&(f=null)}),$=e.parentElement,I={pointerdown:A,pointermove:C,pointerup:E,pointercancel:E},K={capture:!0,passive:!1};for(const[O,G]of Object.entries(I))$.addEventListener(O,G,K);const F=O=>O.target===e&&O.preventDefault();return $.addEventListener("touchstart",F,K),{dispose(){for(const[O,G]of Object.entries(I))$.removeEventListener(O,G,K);$.removeEventListener("touchstart",F,K),t.onBeforeRenderObservable.remove(S)}}}const tC=1.8;function nC({scene:e,holder:t,tool:n,redraw:o}){const a=new a2(e);a.usePointerToAttachGizmos=!1;const s={move:"positionGizmo",rotate:"rotationGizmo",scale:"scaleGizmo"};function r(){a.positionGizmoEnabled=n()==="move",a.rotationGizmoEnabled=n()==="rotate",a.scaleGizmoEnabled=n()==="scale";const i=a.gizmos[s[n()]];i&&!i.__wired&&(i.__wired=!0,i.scaleRatio=tC,i.onDragObservable.add(o),i.onDragStartObservable.add(()=>t.hold()),i.onDragEndObservable.add(()=>t.release())),a.attachToMesh(t.handle())}return{update:r,hit(i,l){return!!a.utilityLayer.utilityLayerScene.pick(i,l,d=>d.isPickable&&d.isEnabled()).hit},dispose:()=>a.dispose()}}const oC=`varying vec2 vUV;
+uniform sampler2D frame;
+void main(void) {
+  gl_FragColor = texture2D(frame, vUV);
+}`;function aC(e,t){const n=e.getEngine();let o=null;const a=()=>{const c=n.getRenderWidth(),d=n.getRenderHeight();o?.getSize().width===c&&o.getSize().height===d||(o?.dispose(),o=new Wg("present",{width:c,height:d},e,{generateMipMaps:!1,samplingMode:jn.TEXTURE_NEAREST_SAMPLINGMODE}),t.outputRenderTarget=o)};a();const s=new i0(n),r=new l0({engine:n,name:"present",fragmentShader:oC,samplerNames:["frame"]});r.onApplyObservable.add(()=>r.effect.setTexture("frame",o));const i=e.onBeforeRenderObservable.add(a),l=e.onAfterRenderObservable.add(()=>{r.effect.isReady()&&(n.restoreDefaultFramebuffer(),s.render(r))});return{dispose(){e.onBeforeRenderObservable.remove(i),e.onAfterRenderObservable.remove(l),t.outputRenderTarget=null,o?.dispose(),r.dispose(),s.dispose()}}}const Wp=64;function sC(e,{wait:t=500}={}){return new Promise(n=>{const o=e.getRenderingCanvas(),a=i=>{clearTimeout(s),e.onEndFrameObservable.remove(r),n(i)},s=setTimeout(()=>a(null),t),r=e.onEndFrameObservable.add(()=>{if(!o?.width)return a(null);const i=document.createElement("canvas");i.width=Wp,i.height=Math.max(1,Math.round(Wp*o.height/o.width)),i.getContext("2d").drawImage(o,0,0,i.width,i.height),a(i.toDataURL("image/webp",.5))})})}const Hp="sdf-editor/nodes",Xp=e=>e.target?.closest?.("input, textarea, [contenteditable]")||getSelection()?.toString();function rC(e,t){return Xe[t?.op]?.kind==="combine"?[t,t.children.length]:t?.parent?[t.parent,t.parent.children.findIndex(n=>n.id===t.id)+1]:[e.root,e.root.children.length]}function iC(e,t){const n=a=>{const s=Xp(a)?[]:o0(e,t());s.length&&(a.clipboardData.setData("text/plain",JSON.stringify({kind:Hp,nodes:s.map(r=>r.serialize(!0))})),a.preventDefault())},o=a=>{if(Xp(a))return;let s=null;try{s=JSON.parse(a.clipboardData.getData("text/plain"))}catch{return}if(s?.kind!==Hp||!Array.isArray(s.nodes)||!s.nodes.length)return;a.preventDefault();const r=t();let[i,l]=rC(r,r.findNodeById(e.selected_shape_id));const c=s.nodes.map(d=>{const u=i.addChild(d);return r.moveNode(u.id,i.id,l++),u});e.selection=c.map(d=>d.id),e.selected_shape_id=c.at(-1).id};return document.addEventListener("copy",n),document.addEventListener("paste",o),()=>{document.removeEventListener("copy",n),document.removeEventListener("paste",o)}}const lC=e=>Math.min(1,Math.max(0,e));function cC(e){const t=Math.min(1,4*e);return[4*e-2,2-Math.abs(4*e-2),2-4*e].map(n=>lC(n)*t)}const dC=(e,t)=>Math.pow(1+t,e)-1,uC={class:"legend"},fC={class:"title"},hC={class:"ticks"},pC={__name:"DebugLegend",props:{view:{type:String,required:!0},scale:{type:Number,required:!0}},setup(e){const t=[0,.25,.5,.75,1],n={steps:"March steps",nodes:"Nodes evaluated"},o=D(()=>{const s=Array.from({length:17},(i,l)=>l/16),r=i=>`rgb(${cC(i).map(l=>Math.round(255*l)).join(",")}) ${100*i}%`;return`linear-gradient(to right, ${s.map(r).join(", ")})`}),a=s=>s>=1e6?`${(s/1e6).toFixed(1)}M`:s>=1e3?`${(s/1e3).toFixed(1)}k`:Math.round(s);return(s,r)=>(N(),ne("div",uC,[B("div",fC,be(n[e.view])+" a pixel",1),B("div",{class:"bar",style:un({background:o.value})},null,4),B("div",hC,[(N(),ne(Ve,null,Je(t,i=>B("span",{key:i},be(a(H(dC)(i,e.scale))),1)),64))]),r[0]||(r[0]=B("div",{class:"note"},"log scale",-1))]))}},mC=xt(pC,[["__scopeId","data-v-1202ecdd"]]),vC={key:3,class:"view-notice"},gC={key:4,class:"transform-header","data-transform-header":""},yC=90,bC={__name:"EditorPage",setup(e){const t=re(null),n=re(null),o=to(null),a=to(null),s=re(null),r=re(null),i=["webgpu","webgl","cpu"],l=new URLSearchParams(location.search).get("engine"),c=Gs({device:i.includes(l)?l:navigator.gpu?"webgpu":"webgl",display:{mode:Qs.raymarched,raymarch:{epsilon:.005,adaptive_epsilon:!0,max_steps:70,max_dist:300,relax:1,ao_samples:16},resolution_multiplier:3,target_fps:ot.prefs.get("target-fps")??60,low_latency:ot.prefs.get("low-latency")??!0,outline:4,shading:ot.prefs.get("shading")??"solid",wireframe:{contour:.25,crease:30,xray:!0,outlines:!0,sdf:!0,meshes:!0},show_world_grid:!0,rendered_grid:!1,rendered_selection:!0,disable_animations:!1,render_only_on_change:!1,stats:!1,debug:"none",optimise:{prune:Us.prune,own:Us.own,dynamic:!0,temporal:!0,edges:!0,warm:!0,ao:!0,volume:!0,pbr:!0,refine:!0,...ot.prefs.get("optimise")}},extract:{enabled:!1,points:128}}),d=to(null);Te(()=>c.display.target_fps,X=>ot.prefs.set("target-fps",X)),Te(()=>c.display.low_latency,X=>ot.prefs.set("low-latency",X)),Te(()=>c.display.shading,X=>ot.prefs.set("shading",X)),Te(()=>({...c.display.optimise}),X=>ot.prefs.set("optimise",X));const u=re(new URLSearchParams(location.search).has("diag"));let p=null,f=0,h=0;const v=Gs({tool:"move",frame:()=>{},undo:()=>{},redo:()=>{},sheet:null}),m=()=>window.__editor?.raymarcher?.testVariants()??Promise.resolve([]),g=()=>({...UM({engine:o.value,raymarcher:window.__editor?.raymarcher,paths:Us}),"input to frame done (ms, median)":p?.latency()?.toFixed(1)??"no input yet","textures made":f,"canvas resizes":h,"frames waiting on the GPU":p?.waited()??0}),b=to(null),w=re(0),z=Gs({selected_shape_id:0,selected_shape_id_buffer:0,selection:[],local_view:0,pie:0,add:0,trigger_redraw:1});Te(Gr(z,"selected_shape_id"),X=>V4(z,X)),Te(Gr(z,"selected_shape_id"),()=>{document.activeElement?.closest("[data-outliner]")||t.value?.focus()});let y=0,T=0;function A(){const X=t.value?.getBoundingClientRect(),se=v.sheet?.getBoundingClientRect().top;y=se!==void 0&&X?.height?Math.min(.8,Math.max(0,(X.bottom-se)/X.height)):0}Te(()=>v.sheet,A);function P(X){T!==y&&(z.trigger_redraw=Math.max(z.trigger_redraw,1),T+=(y-T)*(1-Math.exp(-X/yC)),Math.abs(y-T)<1e-4&&(T=y))}function _(X){const se=X.getProjectionMatrix.bind(X);X.getProjectionMatrix=ye=>{const fe=se(ye),xe=fe.m,[$e,Ne]=X.mode===Ro.PERSPECTIVE_CAMERA?[2,T*xe[11]]:[3,T];return xe[$e*4+1]!==Ne&&fe.setRowFromFloats($e,xe[$e*4],Ne,xe[$e*4+2],xe[$e*4+3]),fe}}function C(){A();const X=o.value,se=X?.getRenderingCanvas();if(!se)return;const ye=1/X.getHardwareScalingLevel();Math.round(se.clientWidth*ye)===se.width&&Math.round(se.clientHeight*ye)===se.height||(h++,X.resize())}const M=re(""),x=X=>{M.value=X,setTimeout(()=>M.value===X&&(M.value=""),5e3)};function E(X){const se=()=>{X.isDisposed||X!==o.value||(x("The graphics device was lost: starting the view again"),Y())};X.isWebGPU?X._device.lost.then(ye=>ye.reason!=="destroyed"&&se()):X.getRenderingCanvas().addEventListener("webglcontextlost",se,{once:!0})}async function S(X,se){X?.dispose(),se?.dispose()}async function $(){if(G&&(F={alpha:G.alpha,beta:G.beta,radius:G.radius,target:G.target.clone()}),await S(a.value,o.value),w.value++,await gn(),c.device!=="webgpu"||!navigator.gpu)o.value=new Xg(t.value,!0,{alpha:!1,premultipliedAlpha:!1,desynchronized:c.display.low_latency,doNotHandleContextLost:!0});else if(o.value=new Kg(t.value,{antialias:!0,setMaximumLimits:!0,enableAllFeatures:!0,premultipliedAlpha:!1,doNotHandleContextLost:!0}),await(ie=o.value.initAsync()),ee)return;E(o.value),a.value=new tr(o.value)}function I(X,se){const ye=new c0("camera1",dn.ToRadians(-55),dn.ToRadians(65),2,ue.Zero(),X);return _(ye),ye.attachControl(se,!0),ye.useNaturalPinchZoom=!0,ye.lowerRadiusLimit=.1,ye.onViewMatrixChangedObservable.add(()=>{z.trigger_redraw=3}),ye.onProjectionMatrixChangedObservable.add(()=>{z.trigger_redraw=3}),ye}let K=Promise.resolve(),F=null,O=null,G=null;function Y(){K=K.then(j,j)}async function j(){const X=Sr.value&&structuredClone(Sr.value.doc);if(!X||(await $(),ee))return;const se=yg();a.value.onDisposeObservable.add(()=>se.stop()),se.run(()=>Z(X))}function Z(X){const se=a.value;o.value.setHardwareScalingLevel(1/Jv()),a.value.clearColor=new Yg(57/255,57/255,57/255,0),t.value.style.background=a.value.clearColor.toHexString().slice(0,7);let ye=I(a.value,t.value);CT(a.value,{global_settings:c});const fe=new AT(X);function xe(V){V.children=ml(V.children);for(const te of V.children)xe(te)}xe(fe.root);const $e=Gs(fe);s.value=$e;const Ne=OT($e),et=()=>$e.snapshot();let at=JSON.stringify(et()),Ce=null;const L=()=>{clearTimeout(Ce),Ce=null;const V=et(),te=JSON.stringify(V);te!==at&&(at=te,ot.change(V))};fe.onNeedsRedrawObservable.add(()=>{clearTimeout(Ce),Ce=setTimeout(L,300)});const le=iC(z,()=>$e);se.onDisposeObservable.add(le);const _e=Qg({snapshot:et,addModel:(V,te)=>{const ge=ae.addNode(ae.root.id,"bjsGltf");Object.assign(ge.args,{url:V}),ge.name=te,ui(z,ge.id)},flush:L,thumbnail:()=>sC(se.getEngine())});se.onDisposeObservable.add(()=>{clearTimeout(Ce),_e()});const Ue=V=>{const te=V.target.closest?.("input, textarea, [contenteditable]");if(V.key==="Home"&&!te)return qe(0);if(V.key==="/"&&!te&&!V.ctrlKey)return Ae();if(!(V.ctrlKey||V.metaKey))return;const ge=V.key.toLowerCase();if(ge==="s"){V.preventDefault(),V.shiftKey?Ct.saveAs=!0:u0().catch(()=>{});return}if(te)return;const rt=ge==="y"||ge==="z"&&V.shiftKey;ge!=="z"&&!rt||(V.preventDefault(),rt?Ne.redo():Ne.undo())};window.addEventListener("keydown",Ue),se.onDisposeObservable.add(()=>{window.removeEventListener("keydown",Ue),Ne.dispose()});const{adapter:Me,sdf:ae}=H5(fe,a.value);r.value=Co(Me),ae.registerAdapter(Me);const ce=zT(a.value,ye,new ue(0,1,0),ae,c,z),he=U4(a.value,z,ae),Oe=wM({canvas:o.value.getRenderingCanvas(),state:z,picture:async()=>Ee.paint(await ce.idPicture())});a.value.onDisposeObservable.add(Oe.stop);const Ee=EM({scene:a.value,sdf:ae,hiddenIn:()=>c.display.shading==="rendered"?"render":"viewport",selected:()=>z.selection,active:()=>z.selected_shape_id,outline:()=>c.display.outline});a.value.onDisposeObservable.add(Ee.dispose);let Re=!1;const Pe=a.value.onBeforeRenderObservable.add(()=>{const V=c.display.shading==="wireframe"&&c.display.wireframe.meshes!==!1;if(!(!V&&!Re)){for(const te of a.value.meshes){const ge=te.material;ge&&!(te instanceof $f)&&!ge.metadata?.ownWireframe&&(ge.wireframe=V)}Re=V}});a.value.onDisposeObservable.add(()=>a.value.onBeforeRenderObservable.remove(Pe));const st=Te(()=>[z.selection,z.selected_shape_id,c.display.shading],Ee.sync);a.value.onDisposeObservable.add(st);const ft=async(V,te)=>{const ge=await ce.hitAt(V,te),rt=a.value.pick(V,te,dt=>dt.isEnabled()&&!!Ee.nodeAt(dt));if(!rt?.hit)return ge?.id;const Dt=ue.Dot(rt.pickedPoint.subtract(ye.globalPosition),ye.getDirection(ue.Forward()));return ge?.id&&ge.depth<Dt?ge.id:Ee.nodeAt(rt.pickedMesh)};Y5(a.value,ye,c,z,ae,ft,he,Oe);let Ze=null;const tt=()=>Ze?.setTree(ed(ae,null,c.display.shading==="rendered"?"render":"viewport"));Te(Gr(c.extract,"enabled"),V=>{V&&!Ze&&(Ze=jT({scene:se,points:()=>c.extract.points,timed:()=>c.display.stats,shading:()=>({wireframe:Zv(c.display)==="wireframe",xray:c.display.wireframe.xray!==!1})})),Ze?.setEnabled(V),V&&tt()},{immediate:!0}),se.onDisposeObservable.add(()=>Ze?.dispose()),fe.onNeedsRedrawObservable.add(()=>{z.trigger_redraw=1,c.extract.enabled&&tt()}),ye.beta=1.3,ye.alpha=dn.ToRadians(135),ye.radius=11,Te(()=>c.extract.points,()=>c.extract.enabled&&tt()),c.device==="cpu"&&(c.display.mode=Qs.poly),se.onAfterRenderObservable.add(()=>{const V=c.display.debug==="none"?null:ce.debugView(),te=V?.view==="none"?null:V;(te?.view!==b.value?.view||te?.scale!==b.value?.scale)&&(b.value=te)}),se.onDisposeObservable.add(()=>b.value=null),Te(()=>c.display.stats,V=>{d.value?.dispose(),d.value=V?Co(HT({scene:se,raymarcher:ce,surface:()=>Ze,settings:()=>({marching:c.display.mode!==Qs.poly,meshing:c.extract.enabled})})):null},{immediate:!0}),se.onDisposeObservable.add(()=>{d.value?.dispose(),d.value=null});let de=null;const Ae=()=>{if(z.local_view||!z.selected_shape_id){z.local_view=0,de&&(ye.setTarget(de.target),Object.assign(ye,{alpha:de.alpha,beta:de.beta,radius:de.radius})),de=null;return}de={alpha:ye.alpha,beta:ye.beta,radius:ye.radius,target:ye.target.clone()},z.local_view=z.selected_shape_id,mp(ye,ed(ae,z.local_view),t.value.clientWidth/t.value.clientHeight,y)},qe=V=>{const te=V&&se.getMeshByName("node_"+V);if(!te)return mp(ye,ae.root,t.value.clientWidth/t.value.clientHeight,y);const ge=te.getBoundingInfo().boundingSphere;ye.setTarget(ge.centerWorld.clone()),ye.radius=ge.radiusWorld*3},Qe=eC({canvas:t.value,scene:se,camera:ye,pick:(V,te)=>ce.pickAt(V,te),state:z,holder:he,redraw:()=>ae.onNeedsRedrawObservable.notifyObservers(!0),frame:qe,tool:()=>v.tool,onHandle:(V,te)=>it.hit(V,te)}),it=nC({scene:se,holder:he,tool:()=>v.tool,redraw:()=>ae.onNeedsRedrawObservable.notifyObservers(!0)});matchMedia("(pointer: coarse)").matches&&Te(()=>[z.selected_shape_id,z.selection,v.tool],it.update,{immediate:!0}),Object.assign(v,{frame:qe,undo:()=>Ne.undo(),redo:()=>Ne.redo()}),Sr.value.opened&&Sr.value!==O?qe(0):F&&(ye.setTarget(F.target),Object.assign(ye,{alpha:F.alpha,beta:F.beta,radius:F.radius})),O=Sr.value,G=ye,se.onDisposeObservable.add(()=>{Qe.dispose(),it.dispose()});const ht=o.value,It=ht._createHardwareTexture.bind(ht);if(ht._createHardwareTexture=(...V)=>(f++,It(...V)),p=WM(ht),ht.isWebGPU&&ht.getCaps().timerQuery&&(ht.enableGPUTimingMeasurements=!0),ce.adaptive.measureBy(()=>ce.gpuTime()??p.gpuTime()),!ht.isWebGPU&&c.display.low_latency){const V=aC(se,ye);se.onDisposeObservable.add(()=>V.dispose())}const U=V=>p.input(V.timeStamp);for(const V of["pointermove","pointerdown","wheel"])window.addEventListener(V,U,!0);se.onDisposeObservable.add(()=>{for(const V of["pointermove","pointerdown","wheel"])window.removeEventListener(V,U,!0)}),window.__editor={scene:a.value,camera:ye,global_settings:c,raymarcher:ce,surface:()=>Ze,sdf:()=>s.value,frame:qe,pacing:p,state:z};const W=p;ht.runRenderLoop(()=>{W.busy()||(P(ht.getDeltaTime()),ye.update(),(!c.display.render_only_on_change||z.trigger_redraw>=0)&&(se.render(!1,!0),W.submitted()),z.trigger_redraw--)})}Fn(()=>{window.addEventListener("resize",C),requestAnimationFrame(()=>requestAnimationFrame(()=>Hg().catch(X=>Zg(`Storage did not start: ${X.message}`,X)))),Te(Sr,Y),Te(()=>[c.device,c.display.low_latency],Y)});let ee=!1,ie=null;return At(()=>{ee=!0,window.removeEventListener("resize",C),o.value?.stopRenderLoop();const[X,se]=[a.value,o.value];Promise.resolve(ie).then(()=>S(X,se),()=>{}),a.value=null,o.value=null}),Wa("global_settings",D(()=>c)),Wa("sdf_scene",D(()=>s.value)),Wa("engine",D(()=>o.value)),Wa("adapter",D(()=>r.value)),Wa("state",D(()=>z)),Wa("viewport",v),(X,se)=>(N(),Se(Jg,{class:"relative"},{default:q(()=>[k(W1,{class:"fill"},{default:q(()=>[k(N5,{ref_key:"vue_overlay",ref:n,id:"vue_overlay"},{default:q(()=>[(N(),ne("canvas",{id:"canvas",ref_key:"canvas",ref:t,key:w.value,class:"fit viewport-canvas"})),d.value?(N(),Se(eM,{key:0,stats:d.value},null,8,["stats"])):Ie("",!0),u.value&&o.value?(N(),Se(FM,{key:1,diagnose:g,"test-variants":m,onClose:se[0]||(se[0]=ye=>u.value=!1)})):Ie("",!0),b.value?(N(),Se(mC,ut(Jr({key:2},b.value)),null,16)):Ie("",!0),k(sM,{request:z.pie??0},null,8,["request"]),k(xM,{request:z.add??0,grouping:z.group??0,modifying:z.modify??0},null,8,["request","grouping","modifying"]),k(AM),M.value?(N(),ne("div",vC,be(M.value),1)):Ie("",!0),z.transform_header?(N(),ne("div",gC,be(z.transform_header),1)):Ie("",!0),k(Cc,{debounce:0,onResize:C})]),_:1},512)]),_:1})]),_:1}))}},xC=xt(bC,[["__scopeId","data-v-bb91b679"]]),zC=Object.freeze(Object.defineProperty({__proto__:null,default:xC},Symbol.toStringTag,{value:"Module"}));export{Ur as A,ya as B,s2 as E,a2 as G,ul as P,t2 as R,r2 as S,n2 as a,o2 as b,e2 as c,zC as d};
