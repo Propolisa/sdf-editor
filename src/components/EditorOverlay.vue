@@ -133,26 +133,24 @@
                 <template v-if="selected?.modifiers?.length">
                   <div
                     v-for="(m, i) in selected.modifiers"
-                    :key="i"
-                    class="modifier-item q-mb-md q-pa-sm bg-grey-8 rounded"
+                    :key="m.id ?? i"
+                    class="modifier-item q-mb-sm q-pa-sm bg-grey-8 rounded"
+                    :class="{ 'drop-here': dropAt === i }"
                     :style="{ borderLeft: `3px solid ${kindColour(m.op)}` }"
+                    @dragover.prevent="dropAt = i"
+                    @dragleave="dropAt === i && (dropAt = null)"
+                    @drop.prevent="dropModifier(i)"
                   >
-                    <img class="modifier-icon" v-bind="opIcon(m.op, true)" alt="" draggable="false" />
-                    <!-- Op field -->
-                    <span class="text-subtitle2" :class="{ muted: m.hidden?.viewport }">{{ m.def?.title ?? m.op }}</span>
-                    <button v-for="v in VISIBILITY" :key="v.kind" type="button" class="visibility" :class="{ off: m.hidden?.[v.kind] }" :aria-label="v.label" :aria-pressed="!m.hidden?.[v.kind]" @click.stop="m.setHidden(v.kind, !m.hidden?.[v.kind])">
-                      <component :is="m.hidden?.[v.kind] ? v.off : v.on" :size="13" /><q-tooltip>{{ v.label }}</q-tooltip>
-                    </button>
-                    <q-btn
-                      text-color="white"
-                      size="xs"
-                      dense
-                      flat
-                      round
-                      icon="mdi-delete-outline"
-                      @click.stop="selected.removeModifier(i)"
-                      style="pointer-events: auto"
-                    />
+                    <!-- dragged by its header to reorder the stack, as Blender's -->
+                    <div class="modifier-head" draggable="true" @dragstart="(e) => ((movingModifier = i), e.dataTransfer.setData('text/plain', ''))" @dragend="movingModifier = dropAt = null">
+                      <GripVertical :size="14" class="grip" />
+                      <img class="modifier-icon" v-bind="opIcon(m.op, true)" alt="" draggable="false" />
+                      <span class="modifier-title" :class="{ muted: m.hidden?.viewport }">{{ m.def?.title ?? m.op }}</span>
+                      <button v-for="v in VISIBILITY" :key="v.kind" type="button" class="visibility" :class="{ off: m.hidden?.[v.kind] }" :aria-label="v.label" :aria-pressed="!m.hidden?.[v.kind]" @click.stop="m.setHidden(v.kind, !m.hidden?.[v.kind])">
+                        <component :is="m.hidden?.[v.kind] ? v.off : v.on" :size="14" /><q-tooltip>{{ v.label }}</q-tooltip>
+                      </button>
+                      <button type="button" class="visibility" aria-label="Remove" @click.stop="selected.removeModifier(i)"><Trash2 :size="14" /><q-tooltip>Remove</q-tooltip></button>
+                    </div>
 
                     <property-field
                       v-for="(val, key) in m.args"
@@ -191,7 +189,7 @@ import FileMenu from "./storage/FileMenu.vue"
 import ViewportToolbar from "./ViewportToolbar.vue"
 import { KINDS, opIcon } from "src/lib/op-icons.js"
 import { OPS } from "src/sdf/gen/table.js"
-import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2, Monitor, MonitorOff, Camera, CameraOff } from "lucide-vue-next"
+import { Menu, Settings, CircleHelp, ListTree, SlidersHorizontal, Undo2, Redo2, PanelLeft, PanelRight, Maximize2, Monitor, MonitorOff, Camera, CameraOff, GripVertical, Trash2 } from "lucide-vue-next"
 import StorageStatus from "./storage/StorageStatus.vue"
 import { storage, ui } from "src/stores/scenes"
 import ExportDialog from "./ExportDialog.vue"
@@ -213,6 +211,8 @@ export default {
     SlidersHorizontal,
     Undo2,
     Redo2,
+    GripVertical,
+    Trash2,
     StorageStatus,
     SceneOutliner,
     PropertyField,
@@ -277,6 +277,9 @@ export default {
       // the right side (tree, preview, properties) and the header, as the settings, Blender's N and Ctrl Alt Space
       showSide: storage.prefs.get("side-pane-open", true),
       showHeader: storage.prefs.get("header-open", true),
+      // the modifier being dragged and the one it would drop on
+      movingModifier: null,
+      dropAt: null,
       // a modifier's toggles, as Blender's: shown in the viewport, shown when Rendered
       VISIBILITY: [
         { kind: "viewport", label: "Show in viewport", on: markRaw(Monitor), off: markRaw(MonitorOff) },
@@ -334,6 +337,10 @@ export default {
 
   methods: {
     opIcon,
+    dropModifier(to) {
+      if (this.movingModifier !== null) this.selected.moveModifier(this.movingModifier, to)
+      this.movingModifier = this.dropAt = null
+    },
     // a modifier's kind's hue, as the Scene list and Add menu colour it
     kindColour: (op) => KINDS[OPS[op]?.kind]?.color ?? "#888",
     pane(which) {
@@ -468,11 +475,32 @@ export default {
 .right-hidden > :deep(.q-splitter__after) {
   display: none;
 }
+.modifier-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  cursor: grab;
+}
+.grip {
+  flex: none;
+  color: #888;
+}
 .modifier-icon {
+  flex: none;
   width: 18px;
   height: 18px;
-  margin-right: 6px;
-  vertical-align: middle;
+}
+.modifier-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.drop-here {
+  outline: 1px solid #4772b3;
 }
 .visibility {
   display: inline-grid;

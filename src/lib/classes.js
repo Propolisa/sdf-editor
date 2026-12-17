@@ -418,6 +418,14 @@ export class SDFNode extends SDFLibraryFunctionRepr {
     this.scene.updateAdapters()
   }
 
+  /** moves the modifier at from to to, as Blender's stack reorders: one undo step */
+  moveModifier(from, to) {
+    if (from === to || !this.modifiers[from]) return
+    this.modifiers.splice(to, 0, ...this.modifiers.splice(from, 1))
+    this.scene.updateAdapters()
+    this.onChange()
+  }
+
   /**
    * Add a new child from a config object, auto-assigning its IDs
    * @returns {SDFNode} the newly created child
