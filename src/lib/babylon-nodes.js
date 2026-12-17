@@ -90,7 +90,8 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline, 
     for (const m of outlined) {
       // a mesh drawn as wires (Wireframe) draws lines, which WebGPU cannot offset in depth as the outline does
       m.renderOutline = !wires()
-      const scale = m.getWorldMatrix().getRow(0).toVector3().length() || 1
+      // a skinned mesh's outline lies in the world's units, as its bones place it, not its own transform's
+      const scale = m.skeleton ? 1 : m.getWorldMatrix().getRow(0).toVector3().length() || 1
       m.outlineWidth = (outline() * pixel * Vector3.Distance(camera.globalPosition, m.getBoundingInfo().boundingSphere.centerWorld)) / scale / 2
     }
   })
