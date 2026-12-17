@@ -16,8 +16,8 @@ export const PATHS = { prune: query.get('prune') !== '0', own: query.get('own') 
 
 // jittered samples each edge pixel of a still view takes
 const SAMPLES = 16
-// while the view moves a march takes one occlusion sample of every MOVING_AO, a different one each march, which the
-// view's history averages; once the view is still it takes them all
+// while the view moves a march takes one occlusion sample for every MOVING_AO, standing for them; once the view is
+// still it takes them all
 const MOVING_AO = 4
 // the view's pixels for each CSS pixel: the device's, at most 2
 export const nativeRatio = () => Math.min(devicePixelRatio, 2)

@@ -7,6 +7,16 @@ export function when(ms) {
   return today ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })
 }
 
+const UNITS = [["year", 31536e6], ["month", 2592e6], ["week", 6048e5], ["day", 864e5], ["hour", 36e5], ["minute", 6e4]]
+const relative = new Intl.RelativeTimeFormat([], { numeric: "auto" })
+// a time as how long ago: "just now", "5 minutes ago", "yesterday"
+export function ago(ms) {
+  if (!ms) return "never"
+  const past = Date.now() - ms
+  const [unit, size] = UNITS.find(([, size]) => past >= size) ?? []
+  return unit ? relative.format(-Math.floor(past / size), unit) : "just now"
+}
+
 export const SYNC = {
   "in-sync": { icon: CircleCheck, color: "var(--q-positive)", text: "Synced" },
   syncing: { icon: RefreshCw, color: "var(--q-primary)", text: "Syncing", spin: true },

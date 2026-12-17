@@ -119,6 +119,24 @@ fns.forEach(([name, fn], j) => {
 })
 
 const scenes = { ...SCENES, ...IMPORTED, TAPERED }
+// whether two shapes (by id) are as near p as float rounding can tell: the branches holding them at their nearest
+// common node, each alone with its ancestors, give distances within rounding (a sculpted body's sections nearly meet)
+function tiesOf(scene) {
+  const paths = []
+  const walk = (n, path) => (n.children?.length ? n.children.forEach((c, i) => walk(c, [...path, i])) : paths[n.id ?? paths.length] = path)
+  walk(scene, [])
+  const alone = (n, path) => (path.length ? { ...n, children: [alone(n.children[path[0]], path.slice(1))] } : n)
+  const branches = new Map()
+  const branch = (path) => branches.get(String(path)) ?? branches.set(String(path), distanceOf(compile(alone(scene, path)))).get(String(path))
+  return (a, b, x, y, z) => {
+    const [pa, pb] = [paths[a], paths[b]]
+    if (!pa || !pb) return false
+    let k = 0
+    while (pa[k] === pb[k]) k++
+    const [da, db] = [branch(pa.slice(0, k + 1))(x, y, z), branch(pb.slice(0, k + 1))(x, y, z)]
+    return Math.abs(da - db) <= 1e-5 * Math.max(1, Math.abs(da))
+  }
+}
 Object.entries(scenes).forEach(([name, scene], j) => {
   const program = compile(scene)
   const points = pointsFor(program, COUNT)
@@ -130,19 +148,20 @@ Object.entries(scenes).forEach(([name, scene], j) => {
   checks.push({ name, file: `i${j}`, want, kind: 'interpreter', length: program.length })
   if (safe(program)) {
     const near = specialisedEvaluator(program, { colours: 'id', gradient: true })
+    const tied = tiesOf(scene)
     const gradients = new Float64Array(6 * COUNT)
     for (let i = 0; i < COUNT; i++) {
       const [x, y, z] = [points[3 * i], points[3 * i + 1], points[3 * i + 2]]
       gradients.set([near(x, y, z), ...near.gradient, near.colour[4], sdf(Math.fround(x + OTHER), y, z)], 6 * i)
     }
     main.push(`Write("n${j}", RunNear(${near5('Interpreter')}, Read("x${j}")));`)
-    nears.push({ name, file: `n${j}`, want: gradients, length: program.length })
+    nears.push({ name, file: `n${j}`, want: gradients, tied, points, length: program.length })
   }
   if (program.length > SPECIALISE_UP_TO) return
   classes.push(`public static class Specialised${j} {\n${specialised(cs, LIBRARY, program, { gradient: safe(program) })}\n}`)
   if (safe(program)) {
     main.push(`Specialised${j}.sdfProgram = Read("p${j}"); Write("m${j}", RunNear(${near5(`Specialised${j}`)}, Read("x${j}")));`)
-    nears.push({ name: `${name} specialised`, file: `m${j}`, want: nears.at(-1).want, length: program.length })
+    nears.push({ name: `${name} specialised`, file: `m${j}`, want: nears.at(-1).want, tied: nears.at(-1).tied, points, length: program.length })
   }
   main.push(`Specialised${j}.sdfProgram = Read("p${j}"); Write("s${j}", Run(Specialised${j}.sdfDistance, Read("x${j}")));`)
   checks.push({ name, file: `s${j}`, want, kind: 'specialised', length: program.length })
@@ -217,7 +236,7 @@ for (const c of nears) {
   for (let i = 0; i < COUNT; i++) {
     const [d, gx, gy, gz, id, o] = got.subarray(6 * i, 6 * i + 6), w = c.want.subarray(6 * i, 6 * i + 6)
     distance = Math.max(distance, Math.abs(d - w[0]) / Math.max(1, Math.abs(w[0])), Math.abs(o - w[5]) / Math.max(1, Math.abs(w[5])))
-    if (id !== w[4]) ids++
+    if (id !== w[4] && !c.tied(w[4], id, c.points[3 * i], c.points[3 * i + 1], c.points[3 * i + 2])) ids++
     const unit = Math.hypot(w[1], w[2], w[3])
     if (Math.abs(unit - 1) > 1e-3) continue
     angle = Math.max(angle, (Math.acos(Math.min(1, (gx * w[1] + gy * w[2] + gz * w[3]) / (Math.hypot(gx, gy, gz) * unit))) * 180) / Math.PI)

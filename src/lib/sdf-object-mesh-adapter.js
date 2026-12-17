@@ -151,8 +151,7 @@ export class SDFBabylonAdapter {
       mesh.position.copyFrom(translation)
       mesh.scaling.copyFrom(scaling)
       mesh.rotationQuaternion = rotationQuaternion
-      mesh.computeWorldMatrix(true)
-      return
+      return this._follow(mesh)
     }
     const get = (op) => node.modifiers.find((m) => m.op === op)?.args
     const t = get('opTranslate')?.t ?? [0, 0, 0]
@@ -164,6 +163,11 @@ export class SDFBabylonAdapter {
     mesh.position.set(...t)
     mesh.rotation.set(rx, ry, rz)
     mesh.scaling.set(...s)
+    this._follow(mesh)
+  }
+
+  // the mesh takes its node's place, which is no move to write back
+  _follow(mesh) {
     this._applying = true
     try {
       mesh.computeWorldMatrix(true)

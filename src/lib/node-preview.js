@@ -121,7 +121,7 @@ export function createNodePreview({ engine, canvas, march }) {
       for (let col = 0; col < width; col++) {
         const from = 4 * ((height - 1 - row) * width + col)
         const to = 4 * (row * width + col)
-        if (data[from + 2] > 0.5) colour(data[from], out, to)
+        if (data[from + 1] > 0.5) colour(data[from], out, to)
         else out.set(BACKGROUND, to)
       }
     }
@@ -131,7 +131,7 @@ export function createNodePreview({ engine, canvas, march }) {
     const distance = view.mode === 'distance'
     fit((row, col) => {
       const at = 4 * ((height - 1 - row) * width + col)
-      return data[at + 2] > 0.5 && (!distance || data[at] <= 0)
+      return data[at + 1] > 0.5 && (!distance || data[at] <= 0)
     }, width, height)
   }
 
@@ -147,6 +147,7 @@ export function createNodePreview({ engine, canvas, march }) {
 
   return {
     view,
+    raymarcher,
     /** shows a node's subtree, framed on its surface when reframe */
     setNode(node, { reframe = false } = {}) {
       if (!node) return

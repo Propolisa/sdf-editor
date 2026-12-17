@@ -15,7 +15,7 @@ import {
 } from '@babylonjs/core'
 import { selectOnly, toggle, selectAll, deselectAll, roots } from './selection.js'
 import { HW_SCALING } from './defaults'
-import { toRef, watch } from 'vue'
+import { nextTick, toRef, watch } from 'vue'
 
 /** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise; holder: the selection's
  * handle (selection.js createHandle) */
@@ -288,7 +288,8 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
           transformState = TransformState()
           state.selection = copies.map((c) => c.id)
           state.selected_shape_id = copies.at(-1).id
-          handleKey('g')
+          // as Blender's, the copies move with the mouse: once the selection has followed them, which ends a transform
+          nextTick(() => handleKey('g'))
         }
       }
     }),
@@ -610,9 +611,15 @@ scene.onDisposeObservable.add(() => {
     camera.beta = cameraState.backup.beta
     camera.radius = cameraState.backup.radius
     camera.setTarget(cameraState.backup.target)
-    camera.mode = cameraState.backup.mode
+    setMode(cameraState.backup.mode)
   }
 
+  const perspectiveNear = camera.minZ
+  // as Blender's, an orthographic view clips as far before the eye as half its reach beyond
+  const setMode = (mode) => {
+    camera.mode = mode
+    camera.minZ = mode === Camera.ORTHOGRAPHIC_CAMERA ? -camera.maxZ / 2 : perspectiveNear
+  }
   function toggleView(view) {
     if (cameraState.lastView === view) {
       restoreCamera()
@@ -658,7 +665,7 @@ scene.onDisposeObservable.add(() => {
         camera.beta = cameraState.initial.beta
         camera.radius = cameraState.initial.radius
         camera.setTarget(cameraState.initial.target)
-        camera.mode = cameraState.initial.mode
+        setMode(cameraState.initial.mode)
         break
     }
   }
@@ -667,7 +674,7 @@ scene.onDisposeObservable.add(() => {
     if (camera.mode === Camera.PERSPECTIVE_CAMERA) {
       const H = Math.tan(camera.fov / 2) * camera.radius
       const aspect = scene.getEngine().getAspectRatio(camera, true)
-      camera.mode = Camera.ORTHOGRAPHIC_CAMERA
+      setMode(Camera.ORTHOGRAPHIC_CAMERA)
       camera.orthoLeft = -H * aspect
       camera.orthoRight = H * aspect
       camera.orthoTop = H
@@ -675,7 +682,7 @@ scene.onDisposeObservable.add(() => {
     } else {
       const H = camera.orthoTop
       camera.radius = H / Math.tan(camera.fov / 2)
-      camera.mode = Camera.PERSPECTIVE_CAMERA
+      setMode(Camera.PERSPECTIVE_CAMERA)
     }
   }
 

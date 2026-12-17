@@ -71,11 +71,18 @@ watch(() => state.value.selected_shape_id, () => {
   offset.value = 0
   show({ reframe: true })
 })
+// an edit shows once it has stood SETTLE ms, as the volume cache bakes: a drag never rebuilds the preview each move
+const SETTLE = 300
+let settling = null
+const settled = () => {
+  clearTimeout(settling)
+  settling = setTimeout(() => show({ reframe: false }), SETTLE)
+}
 // a new scene comes on a new engine, ready once the scene is set
 let observer = null
 watch(sdf_scene, (scene, old) => {
   old?.onNeedsRedrawObservable.remove(observer)
-  observer = scene?.onNeedsRedrawObservable.add(() => show({ reframe: false }))
+  observer = scene?.onNeedsRedrawObservable.add(settled)
   if (scene) build(engine.value)
 }, { immediate: true, flush: 'sync' })
 watch(mode, (m) => {
@@ -118,6 +125,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   sizes.disconnect()
+  clearTimeout(settling)
   sdf_scene.value?.onNeedsRedrawObservable.remove(observer)
   preview.value?.dispose()
 })

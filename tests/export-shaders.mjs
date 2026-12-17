@@ -62,7 +62,7 @@ const ALL = {
   'Showcase ring': SHOWCASE.children[2],
   ScCad2: imported('ScCad2'),
   ScTeapot: imported('ScTeapot'),
-  AkaiBody: imported('AkaiBody'),
+  SophieSculpted: imported('SophieSculpted'),
 }
 const scenes = Object.entries(ALL).filter(([name]) => (quick ? name === 'Showcase' : !only.length || only.includes(name)))
 const forms = quick ? ['colours', 'interpreter'] : Object.keys(FORMS)
@@ -176,7 +176,7 @@ for (const c of cases) {
 }
 
 if (sheetFile) {
-  const shown = scenes.map(([name]) => name).filter((n) => ['Tricolor', 'FISH', 'Showcase', 'FISH tail', 'ScTeapot', 'AkaiBody', ...only].includes(n))
+  const shown = scenes.map(([name]) => name).filter((n) => ['Tricolor', 'FISH', 'Showcase', 'FISH tail', 'ScTeapot', 'SophieSculpted', ...only].includes(n))
   const columns = ['editor', 'Shadertoy', 'compute.toys', 'normals', 'distance', 'steps', 'specialised', 'interpreter']
   const rows = shown.map((n) => [n, [`${n} editor shaded`, `${n} shadertoy colours shaded`, `${n} computetoys colours shaded`, `${n} shadertoy colours normals`, `${n} computetoys colours distance`, `${n} shadertoy colours steps`, `${n} computetoys specialised shaded`, `${n} shadertoy interpreter shaded`]])
   await page.evaluate(async ([rows, columns, p]) => (await import(p)).sheet('Exports as their platforms draw them, beside the editor', rows, columns), [rows, columns, page_])

@@ -3,6 +3,7 @@
     <q-card style="width: 560px; max-width: 95vw" data-projects-dialog>
       <q-tabs v-model="ui.tab" dense align="left" active-color="primary" indicator-color="primary">
         <q-tab name="projects" no-caps label="Projects" />
+        <q-tab name="snapshots" no-caps label="Snapshots" />
         <q-tab name="storage" no-caps label="Storage" />
       </q-tabs>
       <q-separator />
@@ -18,7 +19,7 @@
             <q-item v-for="p in s.projects" :key="p.id" clickable :active="p.id === s.project?.id" @click="open(p.id)">
               <q-item-section>
                 <q-item-label>{{ p.name }}</q-item-label>
-                <q-item-label caption>Saved {{ when(p.saved) }}</q-item-label>
+                <q-item-label caption>Saved {{ ago(p.saved) }}<q-tooltip>{{ when(p.saved) }}</q-tooltip></q-item-label>
               </q-item-section>
               <q-item-section side>
                 <div class="row no-wrap">
@@ -32,6 +33,20 @@
                   <q-btn flat dense round size="sm" @click.stop="doomed = p"><Trash2 :size="15" /><q-tooltip>Delete</q-tooltip></q-btn>
                 </div>
               </q-item-section>
+            </q-item>
+          </q-list>
+        </q-tab-panel>
+
+        <q-tab-panel name="snapshots">
+          <div class="text-caption dim">
+            Unsaved work on {{ s.untitled ? "the untitled scene" : `"${s.project?.name}"` }} is kept here each time it is let go, until Reset or
+            the browser clears its storage{{ s.persisted ? "" : " when space runs low" }}.
+          </div>
+          <div v-if="!snapshots.length" class="text-caption dim q-mt-sm">None yet.</div>
+          <q-list separator class="q-mt-xs project-list">
+            <q-item v-for="k in snapshots" :key="k.time" clickable @click="restore(k.time)">
+              <q-item-section avatar><img v-if="k.thumbnail" :src="k.thumbnail" class="thumbnail" alt="" /></q-item-section>
+              <q-item-section><q-item-label>{{ ago(k.time) }}</q-item-label><q-tooltip>{{ when(k.time) }}</q-tooltip></q-item-section>
             </q-item>
           </q-list>
         </q-tab-panel>
@@ -116,10 +131,10 @@
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { ref, watch } from "vue"
 import { Pencil, Copy, Trash2, FolderSync } from "lucide-vue-next"
-import { status as s, storage, ui, newScene, openProject, removeProject, resetApp } from "src/stores/scenes"
-import { when, SYNC, BACKENDS } from "./when.js"
+import { status as s, storage, ui, newScene, openProject, removeProject, resetApp, restoreSnapshot } from "src/stores/scenes"
+import { ago, when, SYNC, BACKENDS } from "./when.js"
 import ExamplesGallery from "./ExamplesGallery.vue"
 
 const doomed = ref(null)
@@ -135,6 +150,12 @@ const choose = (place) => act(place === "folder" ? storage.linkFolder : storage.
 const fromExample = (key) => {
   ui.dialog = false
   act(() => newScene(key))
+}
+const snapshots = ref([])
+watch(() => ui.dialog && ui.tab === "snapshots", async (shown) => shown && (snapshots.value = (await storage.snapshots().catch(() => null)) ?? []))
+const restore = (time) => {
+  ui.dialog = false
+  act(() => restoreSnapshot(time))
 }
 const open = (id) => {
   ui.dialog = false
@@ -154,6 +175,10 @@ const open = (id) => {
 .examples {
   max-height: 34vh;
   overflow: auto;
+}
+.thumbnail {
+  width: 64px;
+  border-radius: 3px;
 }
 .project-list {
   max-height: 30vh;

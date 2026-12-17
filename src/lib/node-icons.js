@@ -103,7 +103,7 @@ export function createNodeIcons({ engine, sdf, march }) {
           const sum = [0, 0, 0, 0]
           for (const [dy, dx] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
             const from = 4 * ((MARCHED - 1 - (2 * row + dy)) * MARCHED + 2 * col + dx)
-            if (data[from + 2] <= 0.5) continue
+            if (data[from + 1] <= 0.5) continue
             shadedColour(data[from], texel, 0)
             for (let k = 0; k < 3; k++) sum[k] += texel[k]
             sum[3]++

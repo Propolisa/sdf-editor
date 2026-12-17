@@ -81,6 +81,8 @@ function changedTexels(a, b) {
 // ms a shared shader no raymarcher uses stays compiled
 const LINGER = 10000
 const OWN_BUDGET = 5000
+// a far cell's floor at p, in a program that reads cells
+const floors = (sdf, floor) => (sdf.includes('sdfFloor') ? `  sdfFloor = ${floor};` : '')
 // texels of program past which a march waits for the program's cells, as every point running all of it would outlast
 // the GPU's watchdog, and no own shader is made, as compiling one would stall the device
 const LONG = 2048
@@ -133,6 +135,8 @@ const DEBUG_VALUE = { steps: 'm.z', nodes: 'sdfNodes' }
 // program has stood VOLUME_SETTLE ms, so an edit marches the program as before, and is drawn a row of tiles a frame, so
 // no frame takes it whole. Its slices are tiled VOLUME_TILES a row
 const VOLUME_SETTLE = 300
+// frames unchanged before a view counts as still and refines its edges
+const STILL_FRAMES = 3
 const VOLUME_N = 256
 const VOLUME_TILES = 16
 const VOLUME_ROWS = VOLUME_N / VOLUME_TILES
@@ -190,9 +194,13 @@ var sdfVolumeSampler: sampler;
 // the view depth of Babylon's meshes, for the SDF's shadows on them (meshShadow)
 var meshDepth: texture_2d<f32>;
 ${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
+// the pixel's ray from origin and its cone (radius, spread): a far cell answers its bound only beyond the hit tolerance
+var<private> sdfRay: vec3f;
+var<private> sdfCone: vec2f;
 // the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
 // program's own
 fn sdfAt(p: vec3f, fine: f32) -> f32 {
+${floors(sdf, 'max(uniforms.eps, sdfCone.x + sdfCone.y * length(p - sdfRay))')}
   let g = (p - uniforms.volumeBox.xyz) / uniforms.volumeBox.w;
   let n = f32(${VOLUME_N} - 1);
   if (fine > 0.5 || uniforms.volume < 0.5 || any(g < vec3f(0.0)) || any(g > vec3f(n))) { return sdfExact(p); }
@@ -208,6 +216,12 @@ fn baked(at: vec2f) -> vec4f {
   return vec4f(sdfExact(uniforms.volumeBox.xyz + vec3f(f32(px.x % ${VOLUME_N}), f32(px.y % ${VOLUME_N}), f32(z)) * uniforms.volumeBox.w), 0.0, 0.0, 0.0);
 }` : ''}
 ${raymarchW.CODE}
+// where a ray enters a bound's sphere, behind its origin too
+fn entering(origin: vec3f, dir: vec3f, bound: vec4f) -> f32 {
+  let oc = origin - bound.xyz;
+  let b = dot(oc, dir);
+  return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
 // a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
 // angle at the view's centre, which narrows by cos² off axis
 fn pixelCone(dir: vec3f) -> vec2f {
@@ -365,7 +379,7 @@ ${bake ? `  return sdfOut(baked(input.position.xy), vec4f(0.0));
   var origin = uniforms.camPosition;
   var dir = uniforms.camForward;
   if (uniforms.ortho > 0.5) {
-    origin = origin + uniforms.camForward * uniforms.near + uniforms.camRight * (ns.x * uniforms.orthoHalf.x) + uniforms.camUp * (ns.y * uniforms.orthoHalf.y);
+    origin = origin + uniforms.camRight * (ns.x * uniforms.orthoHalf.x) + uniforms.camUp * (ns.y * uniforms.orthoHalf.y);
   } else {
     let a = uniforms.camInverse * vec4f(ns, -1.0, 1.0);
     let b = uniforms.camInverse * vec4f(ns, 1.0, 1.0);
@@ -386,10 +400,15 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
     meshAt = (z - dot(origin - uniforms.camPosition, uniforms.camForward)) / dot(dir, uniforms.camForward);
   }
   var span = clipped(origin, dir, uniforms.bound, uniforms.far);
+  // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
+  if (uniforms.ortho > 0.5 && span.x < span.y) { span.x = max(entering(origin, dir, uniforms.bound), uniforms.near); }
   if (uniforms.refine > 0.5 && uniforms.warm > 0.5) {
-    span.x = max(span.x, 0.95 * nearestAround(vec2i(input.vUV * uniforms.baseRegion)) / dot(dir, uniforms.camForward));
+    let nearest = nearestAround(vec2i(input.vUV * uniforms.baseRegion));
+    span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, uniforms.camForward));
   }
   let cone = pixelCone(dir);
+  sdfRay = origin;
+  sdfCone = cone;
   var r = mat4x4f();
   if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
   let m = r[0];
@@ -777,6 +796,15 @@ uniform highp usampler2D sdfHit;
 uniform highp usampler2D sdfHitSurface;
 uniform highp sampler2D meshDepth;
 ` : ''}${sdf.replace(/\bsdfDistance\b/g, 'sdfExact')}
+// the pixel's ray from origin and its cone (radius, spread): a far cell answers its bound only beyond the hit tolerance
+vec3 sdfRay;
+vec2 sdfCone;
+// where a ray enters a bound's sphere, behind its origin too
+float entering(vec3 origin, vec3 dir, vec4 bound) {
+  vec3 oc = origin - bound.xyz;
+  float b = dot(oc, dir);
+  return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
 // the volume's distance at a voxel: four of a row a texel, its slices tiled VOLUME_TILES a row
 float voxel(ivec3 i) {
   int x = (i.z % ${VOLUME_TILES}) * ${VOLUME_N} + i.x;
@@ -786,6 +814,7 @@ float voxel(ivec3 i) {
 // the scene's distance: within the volume (volume > 0.5), unless asked fine, its voxels' trilinear blend, else the
 // program's own
 float sdfAt(vec3 p, float fine) {
+${floors(sdf, 'max(eps, sdfCone.x + sdfCone.y * length(p - sdfRay))')}
   vec3 g = (p - volumeBox.xyz) / volumeBox.w;
   float n = float(${VOLUME_N} - 1);
   if (fine > 0.5 || volume < 0.5 || any(lessThan(g, vec3(0.0))) || any(greaterThan(g, vec3(n)))) return sdfExact(p);
@@ -957,7 +986,7 @@ ${bake ? `  SDF_OUT(baked(gl_FragCoord.xy));
   vec3 origin = camPosition;
   vec3 dir = camForward;
   if (ortho > 0.5) {
-    origin += camForward * near + camRight * (ns.x * orthoHalf.x) + camUp * (ns.y * orthoHalf.y);
+    origin += camRight * (ns.x * orthoHalf.x) + camUp * (ns.y * orthoHalf.y);
   } else {
     vec4 a = camInverse * vec4(ns, -1.0, 1.0);
     vec4 b = camInverse * vec4(ns, 1.0, 1.0);
@@ -995,9 +1024,16 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
   sdfOut = floatBitsToUint(secondary(origin + dir * at, n, slotAxis, thickness));
   sdfSurfaceOut = floatBitsToUint(vec4(thickness, 0.0, 0.0, 0.0));
 }` : `  vec2 span = clipped(origin, dir, bound, far);
-  if (refine > 0.5 && warm > 0.5) span.x = max(span.x, 0.95 * nearestAround(ivec2(vUV * baseRegion)) / dot(dir, camForward));
+  // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
+  if (ortho > 0.5 && span.x < span.y) span.x = max(entering(origin, dir, bound), near);
+  if (refine > 0.5 && warm > 0.5) {
+    float nearest = nearestAround(ivec2(vUV * baseRegion));
+    span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, camForward));
+  }
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
+  sdfRay = origin;
+  sdfCone = cone;
   mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
@@ -1635,6 +1671,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   let histories = []
   let resolved = false
   let fresh = true
+  // whether this march's picture is averaged into the history's
+  let blends = false
   let resolves = 0
   let before = null
   let unmoved = ''
@@ -1674,6 +1712,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     prune(program, pruning)
     fresh = true
     drawn = ''
+    changes++
   }
 
   size ??= () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
@@ -1754,8 +1793,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     (volumeEmpty ??= engine.isWebGPU
       ? engine.createRawTexture3D(new Uint16Array(1), 1, 1, 1, Constants.TEXTUREFORMAT_R, false, false, Constants.TEXTURE_BILINEAR_SAMPLINGMODE, null, Constants.TEXTURETYPE_HALF_FLOAT)
       : engine.createRenderTargetTexture({ width: 1, height: 1 }, targetOptions()).texture)
-  // only a program the interpreter draws: one with a shader of its own is exact and fast already
-  const wantsVolume = () => !!(volume() && program?.bound && !(trusted(plain) && owns()))
+  // only a program the interpreter draws: one with a shader of its own is exact and fast already. A debug view counts
+  // the program's own work, which the volume's reads would hide
+  const wantsVolume = () => !!(volume() && program?.bound && !(trusted(plain) && owns()) && (settings().debug ?? 'none') === 'none')
   const volumed = () => wantsVolume() && bakedFor === program
   const bakeOptions = () =>
     engine.isWebGPU
@@ -1822,9 +1862,11 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
-    // one occlusion sample of every ao_every a march, from a phase that turns with each march
-    e.setFloat('aoEvery', s.ao_every ?? 1)
-    e.setFloat('aoPhase', marches % (s.ao_every ?? 1))
+    // one occlusion sample for each ao_every, at the middle of the ones it stands for and with their weight: the same
+    // samples every march, so nothing flickers, and near what all of them give
+    const every = s.ao_every ?? 1
+    e.setFloat('aoEvery', every)
+    e.setFloat('aoPhase', (every - 1) / 2)
     e.setVector3('light', light)
     e.setFloat4('slice', ...(s.slice ?? NO_SLICE))
     e.setFloat2('jitter', ...jitter)
@@ -1959,8 +2001,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // a still view goes on baking, a row a frame
     if (key === drawn && !force) {
       if (marched) bake()
-      return refine()
+      return ++unchanged >= STILL_FRAMES && refine()
     }
+    unchanged = 0
     const made = drawer()
     if (!made) return
     marched = made
@@ -1973,8 +2016,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const others = view.slice(view.indexOf('|', view.indexOf('|') + 1))
     if (others !== unmoved || !resolved) fresh = true
     unmoved = others
-    resolves = upscaling ? resolves + 1 : 0
-    jitter = upscaling ? [(2 * halton(1 + (resolves % 16), 2) - 1) / width, (2 * halton(1 + (resolves % 16), 3) - 1) / height] : [0, 0]
+    // a march the history averages is jittered; one shown alone holds still
+    blends = upscaling && !fresh
+    resolves = blends ? resolves + 1 : 0
+    jitter = blends ? [(2 * halton(1 + (resolves % 16), 2) - 1) / width, (2 * halton(1 + (resolves % 16), 3) - 1) / height] : [0, 0]
     drawInto(made.w, target)
     if (split && lit() && (settings().debug ?? 'none') === 'none') lightInto(made.w, (lightTarget ??= withSurface()))
     const jittered = jitter
@@ -1993,6 +2038,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     marches++
   }
 
+  // frames drawn with nothing changed: a drag pauses for a frame or two, and a sample then would flicker at the next move
+  let unchanged = 0
   // while the view stands still, the pixels by an edge take another sample, jittered within the pixel, into the
   // running average, up to settings().samples
   function refine() {
@@ -2304,7 +2351,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       const [w, h] = [engine.getRenderWidth(true), engine.getRenderHeight(true)]
       return {
         on: lit() && !!target?.textures && (!split || !!lightTarget),
-        wanted: wantsPbr() && !!target?.textures,
+        wanted: enabled && wantsPbr() && !!target?.textures,
         march: target?.textures ?? [],
         // the lights' shares and the thickness at the march's hits
         shares: (split ? lightTarget?.textures : target?.textures?.slice(2)) ?? null,

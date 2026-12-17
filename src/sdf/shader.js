@@ -160,13 +160,15 @@ function registers(target, surface) {
     ...(near ? XYZ.map((e) => `j${e}[0] = ${target.construct('vec3', XYZ.map((f) => (f === e ? '1.0' : '0.0')))};`) : []),
   ]
 }
-// a far cell's bound for p (cell: its SdfCell)
+// a far cell's bound for p (cell: its SdfCell), where it is at least sdfFloor: the view's hit tolerance there, which a
+// cell as small as a pixel's cone falls within. Nearer, and for a surface, p takes the whole program, as outside the cells
 const farCell = (target, surface) => [
-  target.declare(false, 'cell', 'SdfCell', 'sdfCellAt(p)'),
-  target.declare(false, 'count', 'i32', `${target.pick('cell.record < 0', '2', target.int('sdfCellTexel(max(cell.record, 0)).z'))}`),
-  'if (count == 0) {',
-  `  return ${surface ? target.construct('SdfSurface', [target.construct('vec4', ['0.0']), '0.0', target.construct('vec4', ['0.0'])]) : 'sdfFarBound(cell, p)'};`,
+  target.declare(true, 'cell', 'SdfCell', 'sdfCellAt(p)'),
+  `if (cell.record >= 0 && ${target.int('sdfCellTexel(cell.record).z')} == 0) {`,
+  ...(surface ? [] : [`  ${target.declare(false, 'bound', 'f32', 'sdfFarBound(cell, p)')}`, '  if (abs(bound) >= sdfFloor) { return bound; }']),
+  '  cell.record = -1;',
   '}',
+  target.declare(false, 'count', 'i32', `${target.pick('cell.record < 0', '2', target.int('sdfCellTexel(max(cell.record, 0)).z'))}`),
 ]
 // whether the world point lies beyond a bound's sphere by more than the margin and the distance it is against (the
 // result so far, negated for a cutter): its skip
@@ -217,7 +219,7 @@ function preamble(target, library, names, { cells, count, gradient }) {
   const helpers = [...names].flatMap((n) => helpersOf(n, gradient))
   return [
     ...target.texels('sdfProgram', WIDTH),
-    ...(cells ? [cellReads(target.language)] : []),
+    ...(cells ? [cellReads(target.language), target.global('f32', 'sdfFloor')] : []),
     target.struct('SdfSurface', [['colour', 'vec4'], ['id', 'f32'], ['props', 'vec4']]),
     ...(gradient ? [target.struct('SdfNear', [['near', 'vec4'], ['id', 'f32'], ['other', 'f32']])] : []),
     ...(count ? [target.global('f32', 'sdfNodes')] : []),

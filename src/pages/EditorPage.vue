@@ -65,6 +65,7 @@ import { setupTouch } from "src/lib/touch-controls.js"
 import { frameTree } from "src/lib/framing.js"
 import { createTouchGizmo } from "src/lib/touch-gizmo.js"
 import { presentOnce } from "src/lib/present.js"
+import { nextFrameThumbnail } from "src/lib/thumbnail.js"
 import DebugLegend from "src/components/DebugLegend.vue"
 
 // 1) ALL REFS & STORE
@@ -216,10 +217,18 @@ function watchLoss(eng) {
   else eng.getRenderingCanvas().addEventListener("webglcontextlost", lost, { once: true })
 }
 
+// Babylon expands a scene's BRDF texture once a shader compiles, reading the scene: a scene goes once that has ended
+// (or after a while), then its engine
+async function release(oldScene, oldEngine) {
+  const brdf = oldScene?._environmentBRDFTexture
+  for (let waited = 0; brdf && !brdf.isReady() && waited < 2000; waited += 50) await new Promise((r) => setTimeout(r, 50))
+  oldScene?.dispose()
+  oldEngine?.dispose()
+}
+
 async function resetBabylon() {
   if (viewed) view = { alpha: viewed.alpha, beta: viewed.beta, radius: viewed.radius, target: viewed.target.clone() }
-  if (scene.value) await scene.value.dispose()
-  if (engine.value) engine.value?.dispose()
+  await release(scene.value, engine.value)
   // a canvas keeps the first kind of context it gave, so each engine takes a new one
   canvasKey.value++
   await nextTick()
@@ -230,7 +239,8 @@ async function resetBabylon() {
   if (webgl) engine.value = new Engine(canvas.value, true, { alpha: false, premultipliedAlpha: false, desynchronized: global_settings.display.low_latency, doNotHandleContextLost: true })
   else {
     engine.value = new WebGPUEngine(canvas.value, { antialias: true, setMaximumLimits: true, enableAllFeatures: true, premultipliedAlpha: false, doNotHandleContextLost: true })
-    await engine.value.initAsync()
+    await (engineStart = engine.value.initAsync())
+    if (unmounted) return
   }
   watchLoss(engine.value)
 
@@ -283,6 +293,7 @@ async function initializeScene() {
 
   // tear down & rebuild; the watchers a scene's setup makes stop with it, so a later scene's don't run them too
   await resetBabylon()
+  if (unmounted) return
   const watchers = effectScope()
   scene.value.onDisposeObservable.add(() => watchers.stop())
   watchers.run(() => setupScene(sceneData))
@@ -349,7 +360,7 @@ function setupScene(sceneData) {
     clearTimeout(settling)
     settling = setTimeout(flushEdit, 300)
   })
-  const detach = attachEditor({ snapshot, flush: flushEdit })
+  const detach = attachEditor({ snapshot, flush: flushEdit, thumbnail: () => nextFrameThumbnail(thisScene.getEngine()) })
   thisScene.onDisposeObservable.add(() => {
     clearTimeout(settling)
     detach()
@@ -541,11 +552,16 @@ onMounted(() => {
   watch(() => [global_settings.device, global_settings.display.low_latency], restartScene)
 })
 
+// a scene still loading when the page goes is never set up: its canvas is gone
+let unmounted = false
+// the WebGPU engine's start, which its disposal waits for
+let engineStart = null
 onBeforeUnmount(() => {
+  unmounted = true
   window.removeEventListener("resize", onResize)
   engine.value?.stopRenderLoop()
-  scene.value?.dispose()
-  engine.value?.dispose()
+  const [leaving, left] = [scene.value, engine.value]
+  Promise.resolve(engineStart).then(() => release(leaving, left), () => {})
   scene.value = null
   engine.value = null
 })

@@ -16,7 +16,8 @@ export const FIRST = "BLOBBY"
 const TITLES = {
   Axis3D: "Axes", FishBase2: "Fish body", LpTest: "Blob", LpTrees: "Trees", LpMonument: "Monument", LpMolecule: "Molecule",
   ScSphere: "Sphere", ScSpheres: "Spheres", ScBox: "Box", ScCylinder: "Cylinder", ScCad1: "Bracket", ScCad2: "Flange",
-  ScTeapot: "Teapot", AkaiBody: "Akai", AkaiSkeleton: "Akai's skeleton", AkaiBones: "Akai on bones",
+  ScTeapot: "Teapot", AkaiSkeleton: "Akai's skeleton", AkaiBones: "Akai on bones",
+  SophieSculpted: "Sophie sculpted",
 }
 const titled = (key) => TITLES[key] ?? TEMPLATES[key].name ?? key.charAt(0) + key.slice(1).replace(/[A-Z]{2,}/, (w) => w.toLowerCase())
 export const EXAMPLES = Object.keys(TEMPLATES)
@@ -45,7 +46,7 @@ function known(doc) {
   return doc
 }
 
-export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: (doc) => load(doc, false) })
+export const storage = createProjectStorage({ app: "sdf-editor", schema: 1, received: (doc) => load(doc, false), thumbnail: () => editor?.thumbnail() ?? null })
 export const status = shallowRef(storage.getState())
 storage.subscribe((s) => (status.value = s))
 
@@ -58,7 +59,7 @@ export const ui = reactive({ dialog: false, tab: "projects", saveAs: false, exam
 const mayReplace = () =>
   !status.value.untitled || status.value.save !== "unsaved" || new Promise((resolve) => (ui.discard = { resolve }))
 
-// the editor's live scene: snapshot() for Save, flush() to hand over an edit still settling
+// the editor's live scene: snapshot() for Save, flush() to hand over an edit still settling, thumbnail() for recovery
 let editor = null
 export const attachEditor = (live) => {
   editor = live
@@ -131,6 +132,7 @@ export async function saveProjectAs(name, place) {
 }
 export const revertProject = async () => load(await storage.revert())
 export const restoreRecovery = async () => load(await storage.restoreRecovery())
+export const restoreSnapshot = async (time) => load(await storage.restoreSnapshot(time))
 
 export async function removeProject(id) {
   const wasOpen = status.value.project?.id === id

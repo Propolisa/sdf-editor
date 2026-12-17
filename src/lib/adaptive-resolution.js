@@ -12,6 +12,8 @@ const WINDOW = 5
 const EASE = 0.08
 const RECOVERY = 1.0005
 const SLOW = 1.15
+// the least rise of the share drawn: each new size resamples every pixel, so a moving view keeps one for many frames
+const STEP = 0.08
 
 /** engine: the Babylon engine; floor(): the least share of the view's pixels on a side; frameTime(refresh): the target
  * in ms, given the display's refresh interval. Call frame(changes) once a frame with the raymarcher's count of view
@@ -19,6 +21,8 @@ const SLOW = 1.15
 export function createAdaptiveResolution({ engine, floor, frameTime }) {
   let measure = null
   let share = floor()
+  // the share drawn: it falls with share at once and rises a STEP at a time
+  let drawn = share
   let ceiling = 1
   let idle = 0
   let seen = -1
@@ -79,9 +83,10 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
       share *= Math.sqrt(target / took)
     } else share += (ceiling - share) * EASE
     share = Math.min(1, Math.max(floor(), share))
+    if (share < drawn || share - drawn >= STEP || share === 1) drawn = share
   }
 
-  const current = () => (idle >= IDLE_FRAMES ? 1 : share)
+  const current = () => (idle >= IDLE_FRAMES ? 1 : drawn)
   return {
     frame,
     /** gives the GPU's frame time in ms (null until known), to drive on in place of the gaps between frames */

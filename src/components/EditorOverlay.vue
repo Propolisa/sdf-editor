@@ -54,9 +54,12 @@
       <template #pane><GlobalSettingsPane v-if="!narrow" /></template>
       <CheatSheetOverlay v-model="showCheatSheet" />
       <ExportDialog :node="ui.exporting ? sdf_scene.root : null" @close="ui.exporting = false" />
-      <MobileSheet v-if="narrow" v-model:open="sheet.open" v-model:tab="sheet.tab">
-        <template #settings><GlobalSettingsPane /></template>
-      </MobileSheet>
+      <!-- kept mounted: the tree and properties teleport into it as the view turns narrow, in the same update -->
+      <div v-show="narrow">
+        <MobileSheet v-model:open="sheet.open" v-model:tab="sheet.tab">
+          <template v-if="narrow" #settings><GlobalSettingsPane /></template>
+        </MobileSheet>
+      </div>
 
       <slot />
       <ViewportToolbar v-if="narrow && !sheet.open" />
