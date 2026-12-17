@@ -12,7 +12,6 @@
         <SelectGroupedMenu :request="state.selectGrouped ?? 0" />
         <div v-if="notice" class="view-notice">{{ notice }}</div>
         <div v-if="state.transform_header" class="transform-header" data-transform-header>{{ state.transform_header }}</div>
-        <q-resize-observer :debounce="0" @resize="onResize" />
       </EditorOverlay>
     </q-layout>
   </q-page>
@@ -199,11 +198,14 @@ function shiftLens(camera) {
 
 // the canvas takes its size from its box only when the box or the device's pixels change, so the drawing buffer is
 // never cleared by a resize that changes nothing
+// engines past their start, which a resize may size
+const started = new WeakSet()
 function onResize() {
   measureInset()
   const eng = engine.value
   const canvas = eng?.getRenderingCanvas()
-  if (!canvas) return
+  // (an engine still starting has nothing to size)
+  if (!canvas || !started.has(eng)) return
   const scale = 1 / eng.getHardwareScalingLevel()
   if (Math.round(canvas.clientWidth * scale) === canvas.width && Math.round(canvas.clientHeight * scale) === canvas.height) return
   canvasResizes++
@@ -250,6 +252,7 @@ async function resetBabylon() {
     await (engineStart = engine.value.initAsync())
     if (unmounted) return
   }
+  started.add(engine.value)
   watchLoss(engine.value)
 
   scene.value = new Scene(engine.value)
@@ -364,10 +367,17 @@ function setupScene(sceneData) {
     kept = json
     storage.change(now)
   }
-  sdfObj.onNeedsRedrawObservable.add(() => {
+  // any edit: one through the reactive tree (a typed name, a restored view) changes its watched snapshot; an undo
+  // step and the store's copy follow once it settles
+  const edited = () => {
+    history.edited()
     clearTimeout(settling)
     settling = setTimeout(flushEdit, 300)
-  })
+  }
+  const stopEdits = watch(() => JSON.stringify(reactiveScene.snapshot()), edited)
+  thisScene.onDisposeObservable.add(stopEdits)
+  // the view's own writes (a move's, from its meshes) reach the tree past Vue, and say so by asking for a redraw
+  sdfObj.onNeedsRedrawObservable.add(edited)
   const stopClipboard = nodesClipboard(state, () => reactiveScene)
   thisScene.onDisposeObservable.add(stopClipboard)
   // a model added at the root, selected
@@ -604,8 +614,14 @@ function setupScene(sceneData) {
 }
 
 // 3) LIFECYCLE
+// the canvas's own box, whatever changes it: the window, a pane's splitter, a pane shown or hidden
+const sized = new ResizeObserver(() => onResize())
 onMounted(() => {
   window.addEventListener("resize", onResize)
+  watch(canvas, (el) => {
+    sized.disconnect()
+    if (el) sized.observe(el)
+  }, { immediate: true })
 
   // the open project, once the page has painted so it shows styled while Babylon starts
   requestAnimationFrame(() => requestAnimationFrame(() => startStorage().catch((e) => reportError(`Storage did not start: ${e.message}`, e))))
@@ -622,6 +638,7 @@ let engineStart = null
 onBeforeUnmount(() => {
   unmounted = true
   window.removeEventListener("resize", onResize)
+  sized.disconnect()
   engine.value?.stopRenderLoop()
   const [leaving, left] = [scene.value, engine.value]
   Promise.resolve(engineStart).then(() => release(leaving, left), () => {})

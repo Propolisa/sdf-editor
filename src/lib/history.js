@@ -1,5 +1,5 @@
 // Undo and redo for an SDF scene. A step is the scene as it settles after an edit, so a drag or a typed value is
-// one step; notifications that leave the tree as it was (selection, hover) make none.
+// one step; edited() after any change, and changes that leave the tree as it was (selection, hover) make none.
 export function createHistory(scene, { limit = 200, settle = 300 } = {}) {
   const snapshot = () => JSON.stringify(scene.snapshot())
   const past = [snapshot()]
@@ -23,13 +23,14 @@ export function createHistory(scene, { limit = 200, settle = 300 } = {}) {
     restoring = false
   }
 
-  const observer = scene.onNeedsRedrawObservable.add(() => {
+  function edited() {
     if (restoring) return
     clearTimeout(pending)
     pending = setTimeout(commit, settle)
-  })
+  }
 
   return {
+    edited,
     undo() {
       commit()
       if (past.length < 2) return false
@@ -45,7 +46,6 @@ export function createHistory(scene, { limit = 200, settle = 300 } = {}) {
     },
     dispose() {
       clearTimeout(pending)
-      scene.onNeedsRedrawObservable.remove(observer)
     },
   }
 }
