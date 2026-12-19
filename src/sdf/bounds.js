@@ -42,7 +42,14 @@ export const BOUNDS = {
 
 // each shape's Lipschitz constant where its field is steeper than a distance's 1
 export const LIPSCHITZ = {
+  // |grad (sin p . cos p.zxy)| peaks at sqrt 3, at the origin
+  sdGyroid: () => Math.sqrt(3),
+  // a normal scaled past unit length steepens it
+  sdPlane: ({ n }) => Math.max(1, len(n)),
 }
+
+// shapes without a bound whose fields are exact distances or bounds of them
+export const UNBOUNDED_DISTANCES = new Set(['sdInfiniteCylinder', 'sdInfiniteCone', 'sdCone', 'sdConeBound', 'sdOctahedronBound'])
 
 /** a sphere holding both */
 export function merge(a, b) {

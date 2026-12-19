@@ -105,10 +105,16 @@ const global_settings = reactive({
     // Wireframe's lattice spacing, the angle a crease must turn, X-ray, seams between shapes, and whether the SDF and
     // the meshes draw as wires there
     wireframe: { contour: 0.25, crease: 30, xray: true, outlines: true, sdf: true, meshes: true },
+    // Blender's Show Overlays: off hides the grid and the overlay's metric, each keeping its own setting
+    overlays: true,
     show_world_grid: true,
     // the grid over Rendered, which shows the World alone unless asked
     rendered_grid: false,
     rendered_selection: true,
+    // a metric coloured over the view (none, gap, sdf or mesh depth) on a target node, the root while null: its range
+    // and grey band in scene units, fitted to the view while auto; scale is the range slider's span; below and above:
+    // the gap's colours where the mesh lies in front of the SDF and behind it
+    overlay: { metric: "none", target: null, opacity: 0.8, below: [1, 0.55, 0], above: [0, 0.8, 0.75], auto: true, lo: -0.05, hi: 0.05, band: 0.0025, scale: [-0.15, 0.15] },
     disable_animations: false,
     render_only_on_change: false,
     stats: false,
@@ -119,7 +125,9 @@ const global_settings = reactive({
     // refined once still
     optimise: { prune: PATHS.prune, own: PATHS.own, dynamic: true, temporal: true, edges: true, warm: true, ao: true, volume: true, pbr: true, refine: true, ...storage.prefs.get("optimise") },
   },
-  extract: { enabled: false, points: 128 }
+  // the mesh: its grid, or one fitted to the smallest feature; tiles meshed from the view's centre; vertex placement,
+  // normals and simplification as src/sdf/mesh/dual.js takes them
+  extract: { enabled: false, points: 128, fitPoints: false, most: 1024, tileCells: 0, radial: true, placement: "surface", gradient: "analytic", simplify: { iterations: 0, tolerance: 0.25 } }
 })
 const stats = shallowRef(null)
 watch(() => global_settings.display.target_fps, (fps) => storage.prefs.set("target-fps", fps))
@@ -461,7 +469,7 @@ function setupScene(sceneData) {
     if (enabled && !surface) {
       surface = createSurfaceMesh({
         scene: thisScene,
-        points: () => global_settings.extract.points,
+        options: () => global_settings.extract,
         timed: () => global_settings.display.stats,
         shading: () => ({ wireframe: sdfShading(global_settings.display) === "wireframe", xray: global_settings.display.wireframe.xray !== false }),
       })
@@ -480,7 +488,7 @@ function setupScene(sceneData) {
   camera.radius = 11
 
   // for tests and benchmarks
-  watch(() => global_settings.extract.points, () => global_settings.extract.enabled && meshSurface())
+  watch(() => JSON.stringify(global_settings.extract), () => global_settings.extract.enabled && meshSurface())
   // on the CPU device only the mesh is drawn
   if (global_settings.device === "cpu") global_settings.display.mode = DISPLAY_MODES.poly
   // the legend follows the debug view the raymarcher draws, once that view's shaders are ready

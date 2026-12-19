@@ -2,29 +2,34 @@
 // `sdf(x, y, z)`. Passes run in grid order, so lists come out in another order than the GPU's.
 const BRICK = 4
 const ZERO_STEPS = 4
+const SURFACE_STEPS = 2
+const SHARP_COSINE = 0.9
 const f32 = Math.fround
 
-/** Meshes the zero set of `sdf` on a grid of `points` a side from `origin`, `spacing` apart:
- * { positions, normals (xyzw), indices, cells (each vertex's cell index), vertices, triangles }. */
-export function dualContour(sdf, { origin, spacing, points, lipschitz = 1 }) {
-  const grid = { origin: origin.map(f32), spacing: f32(spacing), points, lipschitz }
+/** Meshes the zero set of `sdf` on a grid of `points` a side, `spacing` apart, whose point 0 is point `first` of a
+ * larger grid from `origin`, with the GPU's options: { positions, normals (xyzw), indices, cells (each vertex's cell
+ * index), vertices, triangles }. */
+export function dualContour(sdf, { origin, spacing, points, first = [0, 0, 0], lipschitz = 1, zeroSteps = ZERO_STEPS, fieldChecks = true, placement = 'qef', regularisation = 0.05, normal = differenceNormal(sdf) }) {
+  const grid = { origin: origin.map(f32), spacing: f32(spacing), points, first, lipschitz, zeroSteps, fieldChecks, placement, regularisation, normal }
   const live = findLiveBricks(sdf, grid)
   const { crossings, crossingSamples, activeCells, vertexOfCell } = scanBricks(sdf, grid, live)
   const { crossingPoints, crossingNormals, cellEdgeCrossings } = placeCrossings(sdf, grid, crossings, crossingSamples, vertexOfCell, activeCells.length)
   const { positions, normals } = placeVertices(sdf, grid, activeCells, crossingPoints, crossingNormals, cellEdgeCrossings)
   const indices = joinQuads(sdf, grid, crossings, vertexOfCell, positions)
-  return { positions, normals, indices, cells: activeCells, vertices: activeCells.length, triangles: 2 * crossings.length }
+  return { positions, normals, indices, cells: activeCells, vertices: activeCells.length, triangles: indices.length / 3 }
 }
 
-const pointAt = ({ origin, spacing }, x, y, z, out) => {
-  out[0] = f32(origin[0] + f32(x * spacing))
-  out[1] = f32(origin[1] + f32(y * spacing))
-  out[2] = f32(origin[2] + f32(z * spacing))
+const pointAt = ({ origin, spacing, first }, x, y, z, out) => {
+  out[0] = f32(origin[0] + f32((first[0] + x) * spacing))
+  out[1] = f32(origin[1] + f32((first[1] + y) * spacing))
+  out[2] = f32(origin[2] + f32((first[2] + z) * spacing))
   return out
 }
 const inGrid = (x, y, z, limit) => x >= 0 && y >= 0 && z >= 0 && x < limit && y < limit && z < limit
+// a grid owns the crossings at its inner points
+const owns = (x, y, z, points) => x >= 1 && y >= 1 && z >= 1 && x < points - 1 && y < points - 1 && z < points - 1
 const cellIndex = (n, x, y, z) => x + n * (y + n * z)
-const bricksPerAxis = (points) => Math.floor((points + BRICK - 2) / BRICK)
+const bricksPerAxis = (points) => Math.floor((points + BRICK - 1) / BRICK)
 const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
 const packCrossing = (x, y, z, axis, lowInside) => (x | (y << 9) | (z << 18) | (axis << 27) | ((lowInside ? 1 : 0) << 29)) >>> 0
@@ -67,15 +72,27 @@ function growing(Type) {
   }
 }
 
+// Blocks of 4^k bricks a side from one covering the grid, each refined into its 4x4x4 children that the surface can
+// reach, down to bricks
 function findLiveBricks(sdf, grid) {
   const b = bricksPerAxis(grid.points)
-  const halfDiagonal = 0.5 * Math.sqrt(3) * BRICK * grid.spacing
+  let top = 1
+  while (4 ** top < b) top++
   const centre = new Float64Array(3)
   const live = growing(Uint32Array)
-  for (let i = 0; i < b * b * b; i++) {
-    pointAt(grid, BRICK * (i % b) + 2, BRICK * (Math.floor(i / b) % b) + 2, BRICK * Math.floor(i / (b * b)) + 2, centre)
-    if (Math.abs(sdf(centre[0], centre[1], centre[2])) <= halfDiagonal * grid.lipschitz) live.push(i)
+  const refine = (cx, cy, cz, level) => {
+    const side = 4 ** (level - 1)
+    const span = f32(side * BRICK) * grid.spacing
+    for (let t = 0; t < 64; t++) {
+      const [x, y, z] = [cx + side * (t % 4), cy + side * (Math.floor(t / 4) % 4), cz + side * Math.floor(t / 16)]
+      if (x >= b || y >= b || z >= b) continue
+      pointAt(grid, BRICK * x, BRICK * y, BRICK * z, centre)
+      if (Math.abs(sdf(centre[0] + 0.5 * span, centre[1] + 0.5 * span, centre[2] + 0.5 * span)) > 0.5 * Math.sqrt(3) * span * grid.lipschitz) continue
+      if (level === 1) live.push(x + b * (y + b * z))
+      else refine(x, y, z, level - 1)
+    }
   }
+  refine(0, 0, 0, top)
   return live.done()
 }
 
@@ -116,6 +133,7 @@ function scanBricks(sdf, grid, live) {
         crossings.push(packCrossing(x, y, z, axis, d < 0))
         crossingSamples.push(d)
         crossingSamples.push(next)
+        if (!owns(x, y, z, n)) continue
         cellsAround(x, y, z, axis, around)
         for (let k = 0; k < 12; k += 3) claimCell(around[k], around[k + 1], around[k + 2])
       }
@@ -124,9 +142,9 @@ function scanBricks(sdf, grid, live) {
   return { crossings: crossings.done(), crossingSamples: crossingSamples.done(), activeCells: activeCells.done(), vertexOfCell }
 }
 
-// The tetrahedral normal of raymarch's normalAt
+// The tetrahedral normal of raymarch's normalAt, as normal(x, y, z, h, out)
 const TETRAHEDRON = [1, -1, -1, -1, -1, 1, -1, 1, -1, 1, 1, 1]
-function sdfNormal(sdf, x, y, z, h, out) {
+const differenceNormal = (sdf) => (x, y, z, h, out) => {
   out.fill(0)
   for (let k = 0; k < 12; k += 3) {
     const d = sdf(x + TETRAHEDRON[k] * h, y + TETRAHEDRON[k + 1] * h, z + TETRAHEDRON[k + 2] * h)
@@ -189,6 +207,16 @@ export function solveSymmetric(a, b, out) {
   return kept
 }
 
+// a x = b for a symmetric positive definite a (column-major), by its adjugate, into out
+function solveDirect(a, b, out) {
+  const column = (c) => a.subarray(3 * c, 3 * c + 3)
+  const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+  const rows = [cross(column(1), column(2)), cross(column(2), column(0)), cross(column(0), column(1))]
+  const determinant = rows[0].reduce((sum, x, i) => sum + x * column(0)[i], 0)
+  for (let i = 0; i < 3; i++) out[i] = (rows[i][0] * b[0] + rows[i][1] * b[1] + rows[i][2] * b[2]) / determinant
+  return out
+}
+
 // The least-squares solution with each axis whose held is 1 held at its value in at, the others free
 function solveHolding(a, b, held, at, out) {
   const freeOnly = new Float64Array(9)
@@ -246,13 +274,13 @@ export function minimumInBox(a, b, c, low, high, free, out) {
 
 // The zero of the field between a and b, whose samples differ in sign: bisected, then interpolated in the last step.
 // It stays on the grid edge, where a step along the normal near a sharp edge would land on the field's rounded side.
-function zeroBetween(sdf, a, b, dA, dB, out) {
+function zeroBetween(sdf, a, b, dA, dB, steps, out) {
   const along = (t) => {
     for (let i = 0; i < 3; i++) out[i] = a[i] + (b[i] - a[i]) * t
     return out
   }
   let [low, dLow, high, dHigh] = [0, dA, 1, dB]
-  for (let step = 0; step < ZERO_STEPS; step++) {
+  for (let step = 0; step < steps; step++) {
     const middle = 0.5 * (low + high)
     const d = sdf(...along(middle))
     if (d < 0 === dLow < 0) [low, dLow] = [middle, d]
@@ -275,14 +303,14 @@ function placeCrossings(sdf, grid, crossings, crossingSamples, vertexOfCell, cel
     const step = AXES[axis]
     pointAt(grid, x, y, z, low)
     pointAt(grid, x + step[0], y + step[1], z + step[2], high)
-    const p = zeroBetween(sdf, low, high, crossingSamples[2 * at], crossingSamples[2 * at + 1], crossingPoints.subarray(3 * at, 3 * at + 3))
-    sdfNormal(sdf, p[0], p[1], p[2], 0.05 * grid.spacing, normal)
+    const p = zeroBetween(sdf, low, high, crossingSamples[2 * at], crossingSamples[2 * at + 1], grid.zeroSteps, crossingPoints.subarray(3 * at, 3 * at + 3))
+    grid.normal(p[0], p[1], p[2], 0.05 * grid.spacing, normal)
     crossingNormals.set(normal, 3 * at)
     cellsAround(x, y, z, axis, around)
     for (let k = 0; k < 12; k += 3) {
       const [cx, cy, cz] = around.subarray(k, k + 3)
-      if (!inGrid(cx, cy, cz, n - 1)) continue
-      cellEdgeCrossings[12 * vertexOfCell[cellIndex(n, cx, cy, cz)] + cellEdge(axis, x - cx, y - cy, z - cz)] = at
+      const vertex = inGrid(cx, cy, cz, n - 1) ? vertexOfCell[cellIndex(n, cx, cy, cz)] : -1
+      if (vertex >= 0) cellEdgeCrossings[12 * vertex + cellEdge(axis, x - cx, y - cy, z - cz)] = at
     }
   })
   return { crossingPoints, crossingNormals, cellEdgeCrossings }
@@ -298,7 +326,9 @@ function placeVertices(sdf, grid, activeCells, crossingPoints, crossingNormals, 
   const normalSum = new Float64Array(3)
   const ata = new Float64Array(9)
   const atb = new Float64Array(3)
-  const [free, offset] = [new Float64Array(3), new Float64Array(3)]
+  const [free, offset, onSurface] = [new Float64Array(3), new Float64Array(3), new Float64Array(3)]
+  const [normal, stepNormal] = [new Float64Array(3), new Float64Array(3)]
+  const fieldAt = (x) => Math.abs(sdf(mean[0] + x[0], mean[1] + x[1], mean[2] + x[2]))
   activeCells.forEach((cell, vertex) => {
     const edges = cellEdgeCrossings.subarray(12 * vertex, 12 * vertex + 12)
     let count = 0
@@ -332,49 +362,76 @@ function placeVertices(sdf, grid, activeCells, crossingPoints, crossingNormals, 
       low[i] -= mean[i]
       high[i] = low[i] + grid.spacing
     }
-    const kept = solveSymmetric(ata, atb, free)
-    minimumInBox(ata, atb, btb, low, high, free, offset)
-    // A ridge or corner thinner than a cell can stand out of it unsampled: the planes' free minimum is taken there,
-    // within the neighbouring cells, when the field finds it nearer the surface than the cell's own minimum by more
-    // than a thousandth of a cell.
-    const outside = [0, 1, 2].some((i) => free[i] < low[i] || free[i] > high[i])
-    const inReach = [0, 1, 2].every((i) => free[i] >= low[i] - grid.spacing && free[i] <= high[i] + grid.spacing)
-    const fieldAt = (x) => Math.abs(sdf(mean[0] + x[0], mean[1] + x[1], mean[2] + x[2]))
-    if (outside && inReach && fieldAt(free) < fieldAt(offset) - 1e-3 * grid.spacing) offset.set(free)
+    // the normal cone: sharp where two crossings' normals part by more than SHARP_COSINE
+    let cone = 1
+    const listed = edges.filter((c) => c >= 0)
+    listed.forEach((i, at) => listed.slice(at + 1).forEach((j) => {
+      cone = Math.min(cone, [0, 1, 2].reduce((sum, e) => sum + crossingNormals[3 * i + e] * crossingNormals[3 * j + e], 0))
+    }))
+    const sharp = cone < SHARP_COSINE
+    offset.fill(0)
+    if (grid.placement === 'regularised') {
+      const weight = Math.max(grid.regularisation, 1e-4) * count
+      const regularised = Float64Array.from(ata)
+      for (let i = 0; i < 3; i++) regularised[4 * i] += weight
+      solveDirect(regularised, atb, offset)
+      for (let i = 0; i < 3; i++) offset[i] = Math.min(Math.max(offset[i], low[i]), high[i])
+    } else if (grid.placement === 'qef' || grid.placement === 'surface') {
+      solveSymmetric(ata, atb, free)
+      minimumInBox(ata, atb, btb, low, high, free, offset)
+      // A ridge or corner thinner than a cell can stand out of it unsampled: the planes' free minimum is taken there,
+      // within the neighbouring cells, when the field finds it nearer the surface than the cell's own minimum by more
+      // than a thousandth of a cell.
+      const outside = [0, 1, 2].some((i) => free[i] < low[i] || free[i] > high[i])
+      const inReach = [0, 1, 2].every((i) => free[i] >= low[i] - grid.spacing && free[i] <= high[i] + grid.spacing)
+      if (grid.fieldChecks && outside && inReach && fieldAt(free) < fieldAt(offset) - 1e-3 * grid.spacing) offset.set(free)
+    }
+    normal.set(normalSum)
+    normalize(normal)
+    if ((grid.placement === 'projected' || grid.placement === 'surface') && !sharp) {
+      // kept only while it stays within the cells around
+      onSurface.set(offset)
+      for (let step = 0; step < SURFACE_STEPS; step++) {
+        grid.normal(mean[0] + onSurface[0], mean[1] + onSurface[1], mean[2] + onSurface[2], 0.05 * grid.spacing, stepNormal)
+        const d = sdf(mean[0] + onSurface[0], mean[1] + onSurface[1], mean[2] + onSurface[2])
+        for (let i = 0; i < 3; i++) onSurface[i] -= d * stepNormal[i]
+      }
+      if ([0, 1, 2].every((i) => onSurface[i] >= low[i] - grid.spacing && onSurface[i] <= high[i] + grid.spacing)) {
+        offset.set(onSurface)
+        normal.set(stepNormal)
+      }
+    }
     for (let i = 0; i < 3; i++) positions[4 * vertex + i] = mean[i] + offset[i]
     positions[4 * vertex + 3] = 1
-    normals.set(normalize(normalSum), 4 * vertex)
+    normals.set(normal, 4 * vertex)
     // w marks a sharp edge or corner, where one normal cannot shade both sides
-    normals[4 * vertex + 3] = kept >= 2 ? 1 : 0
+    normals[4 * vertex + 3] = sharp ? 1 : 0
   })
   return { positions, normals }
 }
 
-// Each crossing joins the vertices of its 4 cells in a quad facing out, split along the diagonal whose midpoint
-// lies nearer the surface.
+// Each owned crossing joins the vertices of its 4 cells in a quad facing out, split along the diagonal whose midpoint
+// the field finds nearer the surface, or else the shorter.
 function joinQuads(sdf, grid, crossings, vertexOfCell, positions) {
   const n = grid.points
-  const indices = new Uint32Array(6 * crossings.length)
+  const indices = growing(Uint32Array)
   const corner = new Uint32Array(4)
   const around = new Int32Array(12)
-  const gapOf = (a, b) => Math.abs(sdf(
-    0.5 * (positions[4 * a] + positions[4 * b]),
-    0.5 * (positions[4 * a + 1] + positions[4 * b + 1]),
-    0.5 * (positions[4 * a + 2] + positions[4 * b + 2]),
-  ))
-  crossings.forEach((crossing, at) => {
+  const middle = (a, b, i) => f32(0.5 * f32(positions[4 * a + i] + positions[4 * b + i]))
+  const gapOf = (a, b) => Math.abs(sdf(middle(a, b, 0), middle(a, b, 1), middle(a, b, 2)))
+  const lengthOf = (a, b) => Math.hypot(...[0, 1, 2].map((i) => positions[4 * a + i] - positions[4 * b + i]))
+  crossings.forEach((crossing) => {
     const [x, y, z] = crossingStart(crossing)
+    if (!owns(x, y, z, n)) return
     cellsAround(x, y, z, crossingAxis(crossing), around)
     const order = crossingLowInside(crossing) ? [0, 1, 2, 3] : [0, 3, 2, 1]
     for (let k = 0; k < 4; k++) {
       const [cx, cy, cz] = around.subarray(3 * order[k], 3 * order[k] + 3)
-      // a quad reaching past the grid stays zeros, as on the GPU
-      if (!inGrid(cx, cy, cz, n - 1)) return
       corner[k] = vertexOfCell[cellIndex(n, cx, cy, cz)]
     }
-    const split13 = gapOf(corner[1], corner[3]) < gapOf(corner[0], corner[2])
     const [a, b, c, d] = corner
-    indices.set(split13 ? [a, b, d, b, c, d] : [a, b, c, a, c, d], 6 * at)
+    const split13 = grid.fieldChecks ? gapOf(b, d) < gapOf(a, c) : lengthOf(b, d) < lengthOf(a, c)
+    for (const v of split13 ? [a, b, d, b, c, d] : [a, b, c, a, c, d]) indices.push(v)
   })
-  return indices
+  return indices.done()
 }

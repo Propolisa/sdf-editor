@@ -18,8 +18,9 @@
 // Translations, rotations, scales and free transforms in a row fold into one affine warp (opAffine) computed here,
 // so a value edit changes the numbers alone: `structure` changes only when a recompile of a specialised shader is due.
 import { OPS } from './gen/table.js'
-import * as warps from './gen/warps.cpu.js'
-import { BOUNDS, LIPSCHITZ, merge } from './bounds.js'
+import * as rigid from './gen/warps.cpu.js'
+import * as imported from './gen/imported.cpu.js'
+import { BOUNDS, LIPSCHITZ, UNBOUNDED_DISTANCES, merge } from './bounds.js'
 import { shapeValues, slotOf } from './material.js'
 
 export const RIGID = new Set(['opTranslate', 'op90RotateX', 'op90RotateY', 'op90RotateZ', 'opRotateX', 'opRotateY', 'opRotateZ', 'opRotateE', 'opScale', 'opTransform'])
@@ -64,8 +65,26 @@ const tighter = (a, b) => (!a ? b : !b ? a : a[3] <= b[3] ? a : b)
 const NO_BOUND = [0, 0, 0, 3e38]
 export const BOUND_TEXELS = 3
 export const LIPSCHITZ_UNKNOWN = 3e38
-// warps that move no two points further apart; any other leaves a field's Lipschitz constant unknown
-const CONTRACTING = new Set(['opSymmetryX', 'opSymmetryY', 'opSymmetryZ', 'opElongate'])
+// a warp's Lipschitz constant over a ball [x, y, z, r] of the points it takes; none where its field can jump (a
+// repetition's, at its cells' walls), which leaves the constant unknown
+const ONE = () => 1
+// turning by k per unit along an axis stretches by at most 1 + |k| times the way from it (axes i and j across it)
+const turning = (k, ball, i, j) => (ball ? 1 + Math.abs(k) * (Math.hypot(ball[i], ball[j]) + ball[3]) : Infinity)
+const WARP_LIPSCHITZ = {
+  opSymmetryX: ONE,
+  opSymmetryY: ONE,
+  opSymmetryZ: ONE,
+  opElongate: ONE,
+  opScPolarFold: ONE,
+  opTwist: ({ k }, ball) => turning(k, ball, 0, 2),
+  opCheapBend: ({ k }, ball) => turning(k, ball, 0, 1),
+  // a shear of slope a f
+  opScWaveZ: ({ f, a }) => 1 + Math.abs(a * f),
+}
+// warps whose constant depends on where they are asked: a program holding one is compiled for its region
+const REGIONAL = new Set(['opTwist', 'opCheapBend'])
+// the pruner's cells fill the cube around its region's sphere: a ball holding that cube
+const cubeAround = (region) => region && [...region.slice(0, 3), region[3] * Math.sqrt(3)]
 // a combination's Lipschitz constant from its children's
 const combined = (op, a, b) => (op === 'opDisplace' ? a + b : Math.max(a, b))
 const known = (l) => (l < LIPSCHITZ_UNKNOWN ? l : LIPSCHITZ_UNKNOWN)
@@ -84,12 +103,26 @@ const SKIPS = new Set([BOUND, CUT, FIRST])
 // spheres holding a shape's surface where its field is no bound outside them, so they bound no skip
 const SURFACES = { sdEllipsoid: ({ r }) => [0, 0, 0, Math.max(...r.map(Math.abs))] }
 const mirrored = (sphere, axis) => merge(sphere, sphere.map((v, i) => (i === axis ? -v : v)))
-// a sphere holding every point a warp takes into a sphere, for the warps that have one
+const widened = (sphere, by) => [...sphere.slice(0, 3), sphere[3] + by]
+// a sphere turned about its space's z axis, which lies along axis `along` before the warp
+function spun([x, y, z, r], along) {
+  const centre = [0, 0, 0]
+  centre[along] = z
+  return [...centre, Math.hypot(Math.hypot(x, y) + r, r)]
+}
+// a sphere holding every point a warp takes into a sphere, for the warps that have one. Each warp here moves each
+// point by an isometry (a fold, turn or shift) from a set whose inverses take the sphere into its preimage, so a
+// field that bounds the distance to a sphere outside it bounds the distance to the preimage outside that too
 const PREIMAGES = {
   opSymmetryX: (sphere) => mirrored(sphere, 0),
   opSymmetryY: (sphere) => mirrored(sphere, 1),
   opSymmetryZ: (sphere) => mirrored(sphere, 2),
-  opElongate: (sphere, h) => [...sphere.slice(0, 3), sphere[3] + Math.hypot(...h)],
+  opElongate: (sphere, { h }) => widened(sphere, Math.hypot(...h)),
+  opLimArray: (sphere, { c, lim }) => widened(sphere, Math.abs(c) * Math.hypot(...lim)),
+  opScWaveZ: (sphere, { a }) => widened(sphere, Math.abs(a)),
+  opScPolarFold: (sphere) => spun(sphere, 2),
+  opCheapBend: (sphere) => spun(sphere, 2),
+  opTwist: (sphere) => spun(sphere, 1),
 }
 
 // a sphere from a move's local space to the world (the move maps world to local)
@@ -126,10 +159,15 @@ const argumentsOf = (op, args = {}) =>
 // a free transform (16 floats, four columns) as rows of an affine map with its distance scale
 const transformOf = (t) => ({ m: [t[0], t[4], t[8], t[12], t[1], t[5], t[9], t[13], t[2], t[6], t[10], t[14]], scale: 1 / Math.hypot(t[0], t[1], t[2]) })
 const out = new Float64Array(3)
+const WARPS = { ...rigid, ...imported }
+// where a warp takes a point
+const warpOf = (op, values, [x, y, z]) => (WARPS[op](out, x, y, z, ...values), [out[0], out[1], out[2]])
+// where a move takes a point (the move maps world to local)
+const movedPoint = ({ m }, [x, y, z]) => [0, 4, 8].map((r) => m[r] * x + m[r + 1] * y + m[r + 2] * z + m[r + 3])
 // a rigid warp as rows of an affine map with its distance scale, read off the warp itself at the origin and axes
 export function affineOf(op, args) {
   const values = argumentsOf(op, args)
-  const at = (x, y, z) => (warps[op](out, x, y, z, ...values), [out[0], out[1], out[2]])
+  const at = (x, y, z) => warpOf(op, values, [x, y, z])
   const o = at(0, 0, 0)
   const axes = [at(1, 0, 0), at(0, 1, 0), at(0, 0, 1)].map((a) => a.map((v, i) => v - o[i]))
   const m = [0, 1, 2].flatMap((r) => [axes[0][r], axes[1][r], axes[2][r], o[r]])
@@ -151,8 +189,10 @@ export function then(a, b) {
 
 /** scene: { op, args, material, modifiers, children, id } → { texels (Float32Array), length (texels of program),
  * structure (a string that changes only with the shader a program needs), ops (the set it uses), bound (a sphere
- * holding its surface, or null), bounds (how many), nodes (shapes and combinations), lipschitz (its constant) } */
-export function compile(scene) {
+ * holding its surface, or null), bounds (how many), nodes (shapes and combinations), lipschitz (its constant),
+ * regional (whether that constant holds over its bound alone) }. region: the sphere its constant must hold over, by
+ * default its bound where a warp's constant depends on where it is asked */
+export function compile(scene, region = null) {
   if (babylon(scene)) scene = { op: 'opUnion', args: {}, modifiers: [], children: [] }
   const program = []
   const materials = []
@@ -190,7 +230,7 @@ export function compile(scene) {
   }
   // refilling: the texels each refill writes, and whether the scene's numbers alone can be refilled (no warp but
   // rigid moves: what a refill recomputes is the affines and bound spheres)
-  let texels = null, refillable = true, pass = 0
+  let texels = null, refillable = true, pass = 0, regional = false
   const write = (at, values) => { for (let k = 0; k < values.length; k++) texels[at + k] = values[k] }
   // (a node's move recomputed from its moves' arguments as they are, once a pass: a free transform's read off its matrix,
   // the others' as compiled, their arguments fixed)
@@ -200,23 +240,31 @@ export function compile(scene) {
     return () => (at === pass ? value : ((at = pass), (value = then(outer(), fixed ?? transformOf(m.args.transform)))))
   }
 
-  // a node's code; answers { sphere: a world sphere its surface lies in, or null; lipschitz }. Bounds hold in the
-  // world's space, where no warp other than a fold into move has bent it (from is the world point 0). stretch: how
-  // much the warps before move can stretch a distance
+  // a node's code; answers { sphere: a sphere its surface lies in and its field bounds the distance to outside, or
+  // null; holds: a sphere its surface lies in; lipschitz }, both spheres in the space it was given (from; the world's
+  // where from is the world point 0, where bounds can skip). stretch: how much the warps before move can stretch a
+  // distance; ball: a ball in from's space holding the points asked, or null for anywhere
   // (moveOf: the move recomputed for a refill)
-  function node(n, from, move, into, stretch = 1, moveOf = () => IDENTITY) {
+  function node(n, from, move, into, stretch = 1, moveOf = () => IDENTITY, ball = cubeAround(region)) {
     const savedPoints = points
     const warped = []
     for (const m of n.modifiers ?? []) {
       if (RIGID.has(m.op)) (move = then(move, affineOf(m.op, m.args))), (moveOf = moved(moveOf, m))
       else if (OPS[m.op]?.kind === 'warp') {
         refillable = false
-        stretch *= (stretchOf(move) / move.scale) * (CONTRACTING.has(m.op) ? 1 : Infinity)
-        warped.push({ op: m.op, values: argumentsOf(m.op, m.args), move })
+        regional ||= REGIONAL.has(m.op)
+        const values = argumentsOf(m.op, m.args)
+        const reach = stretchOf(move) / move.scale
+        const asked = ball && [...movedPoint(move, ball), ball[3] * reach]
+        const lipschitz = WARP_LIPSCHITZ[m.op]?.(named(m.op, values), asked) ?? Infinity
+        stretch *= reach * lipschitz
+        // a Lipschitz warp takes a ball into one about its centre's image
+        ball = asked && lipschitz < Infinity ? [...warpOf(m.op, values, asked), asked[3] * lipschitz] : null
+        warped.push({ op: m.op, values, move })
         from = place(from, move)
         move = { ...IDENTITY, scale: move.scale }
         const to = claim('point')
-        emit(m.op, to, from, 0, warped.at(-1).values)
+        emit(m.op, to, from, 0, values)
         from = to
       }
     }
@@ -244,13 +292,13 @@ export function compile(scene) {
         return { ...rest, refill: () => { const r = rest.refill(); write(start + 4, r.sphere ?? NO_BOUND); return r } }
       }
       const union = skips && !slack.cut ? bounds : -1
-      const firstChild = () => node(children[0], from, move, into, stretch, moveOf)
+      const firstChild = () => node(children[0], from, move, into, stretch, moveOf, ball)
       const first = skips && !slack.cut ? bounded(firstChild, 'first') : firstChild()
       ;({ sphere: bound, holds, lipschitz } = first)
       const child = (c) =>
         bounded(() => {
           const other = claim('distance')
-          const made = node(c, from, move, other, stretch, moveOf)
+          const made = node(c, from, move, other, stretch, moveOf, ball)
           emit(n.op, into, other, k, [])
           distances--
           lipschitz = combined(n.op, lipschitz, made.lipschitz)
@@ -298,7 +346,8 @@ export function compile(scene) {
         texels[program.length + aligned] = slotWithAxis(slot, axisOf(move))
         return spheres(move)
       }
-      lipschitz = BOUNDS[n.op] ? stretch * stretchOf(move) * (LIPSCHITZ[n.op]?.(named(n.op, values)) ?? 1) : Infinity
+      const own = LIPSCHITZ[n.op]?.(named(n.op, values)) ?? (BOUNDS[n.op] || UNBOUNDED_DISTANCES.has(n.op) ? 1 : Infinity)
+      lipschitz = stretch * stretchOf(move) * own
     } else throw new Error(`no shape or combination ${n.op}`)
     // modifiers of the node's distance, their widths in its scaled units; the surface moves out by at most that width
     for (const m of (n.modifiers ?? []).filter((m) => OPS[m.op]?.kind === 'modify')) {
@@ -311,10 +360,10 @@ export function compile(scene) {
     points = savedPoints
     // back through the warps to the space this node was given
     for (const { op, values, move } of warped.reverse()) {
-      holds = holds && PREIMAGES[op] ? toWorld(PREIMAGES[op]([...holds.slice(0, 3), holds[3] / move.scale], values), move) : null
+      const back = (s) => (s && PREIMAGES[op] ? toWorld(PREIMAGES[op]([...s.slice(0, 3), s[3] / move.scale], named(op, values)), move) : null)
+      ;[bound, holds] = [back(bound), back(holds)]
     }
-    const own = refill
-    return { sphere: from === 0 ? bound : null, holds, lipschitz, refill: () => { const r = own(); return { sphere: from === 0 ? r.sphere : null, holds: r.holds } } }
+    return { sphere: bound, holds, lipschitz, refill }
   }
 
   const top = claim('distance')
@@ -339,7 +388,8 @@ export function compile(scene) {
     i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
   }
   texels = Float32Array.from([...program, ...materials])
-  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, shapes, slots: slots.map((k) => JSON.parse(k)), lipschitz: known(lipschitz), slack }
+  if (regional && !region && bound) return compile(scene, bound)
+  const compiled = { texels, length, structure: structure.join(';'), ops, bound, bounds, nodes, shapes, slots: slots.map((k) => JSON.parse(k)), lipschitz: known(lipschitz), slack, regional }
   // its affines and bound spheres recomputed from its scene's rigid moves as they are now, in place (with any other
   // warp, compiled afresh): the numbers a moved bone changes, with no code made
   compiled.refill = () => {
@@ -374,7 +424,8 @@ export function keptBounds(program, previous) {
     }
     i += 4 * (SKIPS.has(op) ? BOUND_TEXELS - 1 : texelsOf(NAMES[op]))
   }
-  if (program.bound && previous.bound) program.bound = kept(previous.bound, program.bound)
+  // (a regional program's constants hold over its own region alone)
+  if (program.bound && previous.bound && !program.regional) program.bound = kept(previous.bound, program.bound)
   return program
 }
 

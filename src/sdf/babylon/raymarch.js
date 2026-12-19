@@ -60,7 +60,7 @@ const RAY_STEPS = 32
 const LIGHT_DIRECTIONAL = 1
 const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'lipschitz', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 // whether cells built for a program can be patched for the next: the same structure, region and Lipschitz constant
@@ -92,6 +92,7 @@ const ACTIVE = '1.0, 0.667, 0.251'
 const SELECTED = '0.945, 0.345, 0.0'
 // ids a row of the selection's mask holds
 const MASK_WIDTH = 256
+const UNMARKED = {}
 // Temporal upscaling, as a game's: each moving frame's smaller march is jittered within its pixels, and the view's
 // pixels keep a history, reprojected by the depth each shows into the last frame's view and limited to what the
 // samples around it show now, so detail gathers over frames while the view moves. A view pixel takes the new samples
@@ -123,7 +124,7 @@ float tent(float x) {
 }`,
 }
 const RESOLVE_UNIFORMS = ['region', 'view', 'jitter', 'eyeInverse', 'eye', 'eyeForward', 'previous', 'fresh']
-const COMPOSE_UNIFORMS = ['blank', 'selectionShown', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
+const COMPOSE_UNIFORMS = ['blank', 'selectionShown', 'overlay', 'overlayMetric', 'gapBelow', 'gapAbove', 'hiddenOn', 'selected', 'hovered', 'outline', 'debugScale', 'region', 'accumRegion', 'view', 'edges', 'eyeInverse', 'eye', 'eyeForward', 'gridAxis', 'gridBehind', 'grid', 'shading', 'background', 'wire', ...WORLD_SKY]
 const MARCH_SAMPLERS = ['sdfProgram', 'sdfCells', 'sdfBase', 'sdfVolume']
 // the light pass also reads the march's targets and the meshes' depth
 const LIGHT_SAMPLERS = [...MARCH_SAMPLERS, 'sdfHit', 'sdfHitSurface', 'meshDepth']
@@ -411,7 +412,7 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
   sdfRay = origin;
   sdfCone = cone;
   var r = mat4x4f();
-  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
+  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, uniforms.lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
   let m = r[0];
 ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.0));
 }` : `  let mesh = meshAt >= 0.0;
@@ -428,7 +429,7 @@ ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.
   // refining sample's pixel keeps the march's (src/sdf/babylon/pbr.js)
   if (uniforms.pbr > 0.5 && uniforms.refine < 0.5) { shares = secondary(origin + dir * select(m.x, meshAt, mesh), select(r[1].xyz, -dir, mesh), select(s.props.w, 63.0, mesh), &thickness); }
   if (mesh) { return sdfLit(vec4f(0.0, 1.0, 0.0, meshAt), vec4f(0.0), shares, 0.0); }
-  return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, m.x * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, 0.0), shares, thickness);
+  return sdfLit(vec4f(packColour(colour), s.colour.a, s.id, (m.x + r[2].x) * dot(dir, uniforms.camForward)), vec4f(packNormal(r[1].xyz), packColour(vec3f(s.props.y, s.props.z, m.w)), s.props.w, 0.0), shares, thickness);
 }`}`}`,
     accumulate: `varying vUV: vec2f;
 uniform weight: f32;
@@ -538,6 +539,10 @@ uniform selected: f32;
 uniform hovered: f32;
 uniform outline: f32;
 uniform selectionShown: f32;
+uniform overlay: vec4f;
+uniform overlayMetric: f32;
+uniform gapBelow: vec3f;
+uniform gapAbove: vec3f;
 uniform view: vec2f;
 uniform edges: f32;
 uniform blank: f32;
@@ -719,6 +724,25 @@ fn selectedAt(uv: vec2f, primary: bool) -> f32 {
   return mix(mix(p.x, p.y, t.x), mix(p.z, p.w, t.x), t.y);
 }
 // how strongly uv lies on the outline, inside the selected shapes' edge
+// a metric laid over the picture (overlayMetric, 1 to 3; overlay: opacity, white within, nearest and farthest shown):
+// the gap from the meshes back to the SDF over both, grey within the band and rising to gapBelow where a mesh lies in
+// front of it, gapAbove where it lies in front of a mesh, full past the range and where only one shows;
+// or the SDF's or the meshes' depth, near hot; a heat ramp, black through blue, green and yellow to red. The SDF's
+// side counts only the target's shapes (targeted)
+fn targeted(id: f32) -> bool {
+  let i = i32(id);
+  return id > 0.5 && i < i32(textureDimensions(sdfSelection).y) * ${MASK_WIDTH} && textureLoad(sdfSelection, vec2i(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).g > 0.5;
+}
+fn heat(t: f32) -> vec3f { return clamp(vec3f(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), vec3f(0.0), vec3f(1.0)); }
+fn overlayAt(sdfDepth: f32, meshDepth: f32) -> vec4f {
+  let o = uniforms.overlay;
+  let k = uniforms.overlayMetric;
+  let d = select(select(meshDepth - sdfDepth, sdfDepth, k > 1.5), meshDepth, k > 2.5);
+  let hit = select(min(sdfDepth, meshDepth), select(sdfDepth, meshDepth, k > 2.5), k > 1.5) < 1e7;
+  let t = clamp((abs(d) - o.y) / max(select(-o.z, o.w, d > 0.0) - o.y, 1e-9), 0.0, 1.0);
+  let c = select(mix(vec3f(0.5), select(uniforms.gapBelow, uniforms.gapAbove, d > 0.0), t), heat(1.0 - (d - o.z) / max(o.w - o.z, 1e-9)), k > 1.5);
+  return vec4f(c, select(0.0, o.x, k > 0.5 && hit && (k < 1.5 || (d >= o.z && d <= o.w))));
+}
 fn outlineAt(uv: vec2f, primary: bool) -> f32 {
   let inside = selectedAt(uv, primary);
   if (inside <= 0.0) { return 0.0; }
@@ -738,10 +762,10 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
   if (uniforms.edges > 0.5) { exact = textureLoad(sdfEdges, vec2i(input.vUV * uniforms.view), 0); }
   let m = select(marchAt(px), exact, exact.y >= 0.0);
 #ifdef SDF_DEBUG
-  // a count on a log scale from black through blue, green and yellow to red
+  // a count on a log scale on the heat ramp
   let t = clamp(log2(1.0 + m.x) / log2(1.0 + uniforms.debugScale), 0.0, 1.0);
   var shown: FragmentOutputs;
-  shown.color = vec4f(clamp(vec3f(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), vec3f(0.0), vec3f(1.0)) * min(1.0, 4.0 * t), 1.0);
+  shown.color = vec4f(heat(t) * min(1.0, 4.0 * t), 1.0);
   return shown;
 #else
   let floorGrid = gridAt(input.vUV);
@@ -773,6 +797,8 @@ fn main(input: FragmentInputs) -> FragmentOutputs {
     colour = vec4f(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
   }
   if (gridFront) { colour = vec4f(mix(colour.rgb, floorGrid[0].rgb, gridCover), 1.0); }
+  let o = overlayAt(select(3e38, m.w, targeted(m.z)), meshDepth);
+  colour = vec4f(mix(colour.rgb, o.rgb, o.a), 1.0);
   if (shown) {
     if (m.z > 0.5 && m.z == uniforms.hovered) {
       let grey = dot(colour.rgb, vec3f(0.299, 0.587, 0.114));
@@ -1056,7 +1082,7 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
   sdfRay = origin;
   sdfCone = cone;
-  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
 }` : `  if (m.y < 0.5) {
@@ -1066,7 +1092,7 @@ ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
   SdfSurface s = sdfSurface(origin + dir * m.x);
   // Babylon's materials light the surface (pbr): the picture keeps its own colour, unlit; the light pass reads the rest
   vec3 colour = pbr > 0.5 ? s.colour.rgb : shade(s.colour.rgb, r[1], dir, m.w, m.x);
-  sdfOut = floatBitsToUint(vec4(packColour(colour), s.colour.a, s.id, m.x * dot(dir, camForward)));
+  sdfOut = floatBitsToUint(vec4(packColour(colour), s.colour.a, s.id, (m.x + r[2].x) * dot(dir, camForward)));
   sdfSurfaceOut = floatBitsToUint(vec4(packNormal(r[1].xyz), packColour(vec3(s.props.y, s.props.z, m.w)), s.props.w, 0.0));
 }`}`}`}`,
     accumulate: `precision highp float;
@@ -1181,6 +1207,10 @@ uniform float selected;
 uniform float hovered;
 uniform float outline;
 uniform float selectionShown;
+uniform vec4 overlay;
+uniform float overlayMetric;
+uniform vec3 gapBelow;
+uniform vec3 gapAbove;
 uniform vec2 view;
 uniform float edges;
 uniform float blank;
@@ -1355,6 +1385,24 @@ vec4 hiddenOutline(vec2 uv, ivec2 view) {
   if (!rim || !behind || !dash) return vec4(0.0);
   return vec4(picked(h.z, true) > 0.5 ? vec3(${ACTIVE}) : vec3(${SELECTED}), 1.0);
 }
+// a metric laid over the picture (overlayMetric, 1 to 3; overlay: opacity, white within, nearest and farthest shown):
+// the gap from the meshes back to the SDF over both, grey within the band and rising to gapBelow where a mesh lies in
+// front of it, gapAbove where it lies in front of a mesh, full past the range and where only one shows;
+// or the SDF's or the meshes' depth, near hot; a heat ramp, black through blue, green and yellow to red. The SDF's
+// side counts only the target's shapes (targeted)
+bool targeted(float id) {
+  int i = int(id);
+  return id > 0.5 && i < textureSize(sdfSelection, 0).y * ${MASK_WIDTH} && texelFetch(sdfSelection, ivec2(i % ${MASK_WIDTH}, i / ${MASK_WIDTH}), 0).g > 0.5;
+}
+vec3 heat(float t) { return clamp(vec3(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), 0.0, 1.0); }
+vec4 overlayAt(float sdfDepth, float meshDepth) {
+  float k = overlayMetric;
+  float d = k > 2.5 ? meshDepth : k > 1.5 ? sdfDepth : meshDepth - sdfDepth;
+  bool hit = (k > 2.5 ? meshDepth : k > 1.5 ? sdfDepth : min(sdfDepth, meshDepth)) < 1e7;
+  float t = clamp((abs(d) - overlay.y) / max((d > 0.0 ? overlay.w : -overlay.z) - overlay.y, 1e-9), 0.0, 1.0);
+  vec3 c = k > 1.5 ? heat(1.0 - (d - overlay.z) / max(overlay.w - overlay.z, 1e-9)) : mix(vec3(0.5), d > 0.0 ? gapAbove : gapBelow, t);
+  return vec4(c, k > 0.5 && hit && (k < 1.5 || (d >= overlay.z && d <= overlay.w)) ? overlay.x : 0.0);
+}
 float outlineAt(vec2 uv, bool primary) {
   float inside = selectedAt(uv, primary);
   if (inside <= 0.0) return 0.0;
@@ -1373,7 +1421,7 @@ void main(void) {
   vec4 m = exact.y >= 0.0 ? exact : marchAt(px);
 #ifdef SDF_DEBUG
   float t = clamp(log2(1.0 + m.x) / log2(1.0 + debugScale), 0.0, 1.0);
-  gl_FragColor = vec4(clamp(vec3(4.0 * t - 2.0, 2.0 - abs(4.0 * t - 2.0), 2.0 - 4.0 * t), 0.0, 1.0) * min(1.0, 4.0 * t), 1.0);
+  gl_FragColor = vec4(heat(t) * min(1.0, 4.0 * t), 1.0);
 #else
   float gridDepth;
   vec4 floorGrid = gridAt(vUV, gridDepth);
@@ -1405,6 +1453,8 @@ void main(void) {
   if (!gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
   if (shown) colour = vec4(colour.rgb * (1.0 - sdf.a) + sdf.rgb, 1.0);
   if (gridFront) colour = vec4(mix(colour.rgb, floorGrid.rgb, gridCover), 1.0);
+  vec4 o = overlayAt(targeted(m.z) ? m.w : 3e38, meshDepth);
+  colour = vec4(mix(colour.rgb, o.rgb, o.a), 1.0);
   if (shown) {
     if (m.z > 0.5 && m.z == hovered) {
       float grey = dot(colour.rgb, vec3(0.299, 0.587, 0.114));
@@ -1913,6 +1963,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('pixel', s.adaptive_epsilon ? view / passSize().height : 0)
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
+    // a warped field steeper than a distance steps shorter; with no proven constant it steps as a distance
+    e.setFloat('lipschitz', program?.lipschitz < LIPSCHITZ_UNKNOWN ? Math.max(1, program.lipschitz) : 1)
     e.setFloat('aoSamples', s.ao_samples ?? 16)
     // one occlusion sample for each ao_every, at the middle of the ones it stands for and with their weight: the same
     // samples every march, so nothing flickers, and near what all of them give
@@ -2041,7 +2093,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   function march(force = false) {
     if (!program) return
     // made before the frame draws: a texture made while compose draws leaves WebGL's bindings to it, a black frame
-    selectionMask(settings().selection ?? {})
+    selectionMask(settings().selection ?? UNMARKED)
     compose(composing.debug, occluded())
     ensureTarget()
     const seen = shown()
@@ -2170,12 +2222,60 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if ((hidden || receiving) && !depth) {
       depth = scene.enableDepthRenderer(camera, false, true, undefined, true)
       // the SDF's own surfaces (src/sdf/babylon/pbr.js) are no meshes to hide it
-      depth.getDepthMap().renderListPredicate = (m) => !m.metadata?.sdfSurface
+      // while the overlay targets Babylon nodes, only theirs
+      depth.getDepthMap().renderListPredicate = (m) => !m.metadata?.sdfSurface && (overlayMeshes?.has(owner(m)) ?? true)
     }
     if (depth) depth.enabled = enabled && (hidden || receiving)
     if (debug === composing.debug && hidden === !composing.over) return
     composing = { debug, over: !hidden }
     composer.updateEffect(defines(composing))
+  }
+  // the overlay's target's Babylon nodes, as the last frame composed them
+  let overlayMeshes = null
+  const owner = (mesh) => {
+    for (let m = mesh; m; m = m.parent) if (m.metadata?.sdfNode) return m.metadata.sdfNode
+  }
+  // the overlay's metric, opacity, white band and range; while auto the range is fitted to the depths in view
+  const METRICS = ['none', 'gap', 'sdf', 'mesh']
+  let fitAfter = 0
+  function overlayRange(o) {
+    const metric = METRICS.indexOf(o?.metric)
+    if (metric < 1) return [0, 0, 0, 0, 0]
+    if (o.auto && performance.now() > fitAfter) fitOverlay(o)
+    return [metric, o.opacity, metric === 1 ? o.band : 0, o.lo, o.hi]
+  }
+  // reads the march's and the meshes' depths at most four times a second and samples every eighth pixel: the gap's
+  // 95th percentile either side, white within a twentieth of it; a depth's 2nd to 98th percentile. scale is the
+  // range slider's span
+  async function fitOverlay(o) {
+    fitAfter = Infinity
+    try {
+      const metric = o.metric
+      const gap = metric === 'gap'
+      const { width, height } = size()
+      const map = metric !== 'sdf' ? depth?.getDepthMap() : null
+      const [march, mesh] = await Promise.all([read(target.texture, 0, 0, width, height), map?.readPixels()])
+      const { width: mw, height: mh } = map ? map.getSize() : {}
+      const channels = mesh ? mesh.length / (mw * mh) : 0
+      const inTarget = new Set(settings().selection?.target)
+      const values = []
+      for (let y = 0; y < height; y += 8) {
+        for (let x = 0; x < width; x += 8) {
+          const i = 4 * (y * width + x)
+          const sdf = inTarget.has(march?.[i + 2]) ? march[i + 3] : Infinity
+          const meshAt = mesh ? mesh[channels * (Math.floor((y / height) * mh) * mw + Math.floor((x / width) * mw))] : Infinity
+          const v = gap ? Math.abs(meshAt - sdf) : metric === 'sdf' ? sdf : meshAt
+          if (v < 1e7) values.push(v)
+        }
+      }
+      if (!values.length || !o.auto || o.metric !== metric) return
+      values.sort((p, q) => p - q)
+      const at = (q) => values[Math.floor(q * (values.length - 1))]
+      const [lo, hi] = gap ? [-Math.max(at(0.95), 1e-6), Math.max(at(0.95), 1e-6)] : [at(0.02), Math.max(at(0.98), at(0.02) + 1e-6)]
+      Object.assign(o, { lo, hi, band: gap ? hi / 20 : 0, scale: gap ? [3 * lo, 3 * hi] : [Math.max(0, 2 * lo - hi), 2 * hi - lo] })
+    } finally {
+      fitAfter = performance.now() + 250
+    }
   }
   // the count the debug ramp's top colour stands for
   const debugScale = () => settings().max_steps * (composing.debug === 'nodes' ? program.nodes : 1)
@@ -2188,6 +2288,12 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // lit by Babylon, the SDF's colour is drawn in the scene's own pass
     e.setFloat('blank', lit() ? 1 : 0)
     e.setFloat('selectionShown', settings().rendered_selection === false ? 0 : 1)
+    const [metric, ...overlay] = overlayRange(settings().overlay)
+    e.setFloat('overlayMetric', metric)
+    overlayMeshes = metric ? settings().selection?.targetMeshes : null
+    e.setFloat4('overlay', ...overlay)
+    e.setVector3('gapBelow', new Vector3(...(settings().overlay?.below ?? [1, 0.55, 0])))
+    e.setVector3('gapAbove', new Vector3(...(settings().overlay?.above ?? [0, 0.8, 0.75])))
     e.setFloat('edges', edged && ready ? 1 : 0)
     const world = camera.getWorldMatrix()
     e.setMatrix('eyeInverse', camera.getTransformationMatrix().clone().invert())
@@ -2230,17 +2336,19 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       frames = engine.createRawTexture(data, 3 * MASK_WIDTH, rows, Constants.TEXTUREFORMAT_RGBA, false, false, Constants.TEXTURE_NEAREST_SAMPLINGMODE, null, Constants.TEXTURETYPE_FLOAT)
     }
   }
-  // the selection as a mask, a texel each id: 1 selected, 2 active; made again only when the selection changes
+  // the selection as a mask, a texel each id: red 1 selected, 2 active; green 1 in the overlay's target. Made again
+  // only when the marks change, which come as the same object until then
   let mask = null
-  let masked = ''
-  function selectionMask({ ids = [], active = [] }) {
-    const key = `${ids}|${active}`
-    if (mask && key === masked) return mask
-    masked = key
-    const rows = Math.max(1, Math.ceil((Math.max(0, ...ids, ...active) + 1) / MASK_WIDTH))
+  let masked = null
+  function selectionMask(marks) {
+    if (mask && marks === masked) return mask
+    masked = marks
+    const { ids = [], active = [], target = [] } = marks
+    const rows = Math.max(1, Math.ceil((Math.max(0, ...ids, ...active, ...target) + 1) / MASK_WIDTH))
     const data = new Float32Array(4 * MASK_WIDTH * rows)
     for (const id of ids) data[4 * id] = 1
     for (const id of active) data[4 * id] = 2
+    for (const id of target) data[4 * id + 1] = 1
     if (mask?.height === rows) engine.updateRawTexture(mask, data, Constants.TEXTUREFORMAT_RGBA, false, null, Constants.TEXTURETYPE_FLOAT)
     else {
       mask?.dispose()

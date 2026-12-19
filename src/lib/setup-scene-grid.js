@@ -146,7 +146,7 @@ export function setupSceneGrid(scene, { global_settings }) {
   }
 
   // the SDF's view draws its own grid, by depth with the SDF
-  const shown = () => global_settings.display.show_world_grid && global_settings.display.mode === DISPLAY_MODES.poly
+  const shown = () => global_settings.display.overlays !== false && global_settings.display.show_world_grid && global_settings.display.mode === DISPLAY_MODES.poly
   watch(shown, toggleAll, { immediate: true })
 
   // Fade logic per frame

@@ -6,6 +6,7 @@ import { createBabylonWorld } from 'src/sdf/babylon/world.js'
 import { createSceneMeshes } from 'src/sdf/babylon/meshes.js'
 import { createAdaptiveResolution } from './adaptive-resolution.js'
 import { DISPLAY_MODES } from './enums'
+import { B_OPS } from './b-lib.js'
 import { worldUniforms } from 'src/sdf/world.js'
 
 // switches in the address for finding a device's fault: ?prune=0 runs every point through the whole program, ?own=0
@@ -64,6 +65,17 @@ function subtrees(sdf, ids = []) {
   return out
 }
 
+// the overlay's target narrows each side to the target's subtree where that holds its kind: SDF shapes for the SDF,
+// Babylon nodes for the meshes; the root by default
+function overlayTarget(sdf, id) {
+  const all = subtrees(sdf, [sdf.root.id])
+  const ids = id ? subtrees(sdf, [id]) : all
+  const nodes = ids.map((i) => sdf.findNodeById(i))
+  const babylon = nodes.filter((n) => B_OPS[n?.op]).map((n) => n.id)
+  const shapes = nodes.some((n) => n && !B_OPS[n.op] && !n.children?.length)
+  return { target: shapes ? ids : all, targetMeshes: id && babylon.length ? new Set(babylon) : null }
+}
+
 export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state) {
   const engine = scene.getEngine()
   // the Resolution setting is the least the march draws, in its CSS pixels a march pixel
@@ -80,8 +92,9 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
   let marks = null
   let markedFor = ''
   const marked = () => {
-    const key = `${state.selection}|${state.selected_shape_id}`
-    if (!marks || key !== markedFor) marks = { ids: subtrees(sdf, state.selection), active: subtrees(sdf, [state.selected_shape_id]) }
+    const target = global_settings.display.overlay.target
+    const key = `${state.selection}|${state.selected_shape_id}|${target}`
+    if (!marks || key !== markedFor) marks = { ids: subtrees(sdf, state.selection), active: subtrees(sdf, [state.selected_shape_id]), ...overlayTarget(sdf, target) }
     markedFor = key
     return marks
   }
@@ -109,8 +122,9 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       resolution_multiplier: global_settings.display.resolution_multiplier,
       outline: global_settings.display.outline,
       rendered_selection: global_settings.display.rendered_selection,
+      overlay: global_settings.display.overlays !== false ? global_settings.display.overlay : null,
       transforming: !!state.transforming,
-      grid: global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
+      grid: global_settings.display.overlays !== false && global_settings.display.show_world_grid && (global_settings.display.shading !== 'rendered' || global_settings.display.rendered_grid),
       // Wireframe draws the SDF solid where its wires are off
       shading: sdfShading(global_settings.display),
       wireframe: global_settings.display.wireframe,

@@ -99,7 +99,7 @@ void main() {
   vec2 span = clipped(eye, dir, vec4(${b ? [...b.slice(0, 3), b[3] + 0.005].map(glsl.float).join(', ') : '0.0, 0.0, 0.0, 3.0e38'}), 300.0);
   float c = dot(dir, forward);
   mat4 r = mat4(0.0);
-  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 4.0, 0.001, 16.0, 0.1, SUN_DIR, 32.0, 1.0, 0.0);
+  if (span.x < span.y) r = trace(eye, dir, span.x, span.y, 0.005, 0.0, tanHalf / size.y * c * c, 70.0, 1.0, 1.0, 4.0, 0.001, 16.0, 0.1, SUN_DIR, 32.0, 1.0, 0.0);
   if (r[0].y < 0.5) { colour = vec4(filmic(skyColour(dir)), 1.0); return; }
   ${view === 'normals' ? 'colour = vec4(r[1].xyz * 0.5 + 0.5, 1.0);' : 'vec3 lit = pow(max(sdfSurface(eye + dir * r[0].x).colour.rgb, 0.0), vec3(2.2)) * (SUN_COLOUR * max(dot(r[1].xyz, SUN_DIR), 0.0) * r[1].w + AMBIENT * skyLight(r[1].xyz) * r[0].w); colour = vec4(filmic(mix(FOG_COLOUR, lit, exp(-FOG_DENSITY * r[0].x))), 1.0);'}
 }`
