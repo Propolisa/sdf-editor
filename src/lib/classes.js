@@ -290,12 +290,17 @@ class SDFLibraryFunctionRepr {
     this.onChangeDepth = () => { this.scene?.onNeedsRedrawDepthObservable.notifyObservers(true) }
     
     this.def = SD_LIB?.[op] ?? B_OPS[op]
+    // the document's values of args a script's frame hook animates (scene.animating): the view shows the animation, the
+    // document and its undo steps keep these, until an edit sets one
+    this.animated = new Map()
 
     this.args = new Proxy(
       { ...args },
       {
         set: (target, prop, value) => {
           const previous = target[prop]
+          if (!this.scene?.animating) this.animated.delete(prop)
+          else if (!this.animated.has(prop)) this.animated.set(prop, previous)
           if (isEqual(previous, value)) {
             target[prop] = value
             return true
@@ -306,6 +311,11 @@ class SDFLibraryFunctionRepr {
         },
       },
     )
+  }
+
+  /** its args as the document keeps them */
+  storedArgs() {
+    return JSON.parse(JSON.stringify({ ...this.args, ...Object.fromEntries(this.animated) }))
   }
 
   patch(path, value) {
@@ -360,7 +370,7 @@ export class SDFModifier extends SDFLibraryFunctionRepr {
   }
   /** its config: op, args, and hidden when muted */
   config() {
-    return { op: this.op, args: JSON.parse(JSON.stringify(this.args)), ...(this.hidden.viewport || this.hidden.render ? { hidden: { ...this.hidden } } : {}) }
+    return { op: this.op, args: this.storedArgs(), ...(this.hidden.viewport || this.hidden.render ? { hidden: { ...this.hidden } } : {}) }
   }
 }
 
@@ -486,7 +496,7 @@ export class SDFNode extends SDFLibraryFunctionRepr {
 
     let cfg = {
       op: this.op,
-      args: { ...this.args },
+      args: this.storedArgs(),
       material: { ...this.material },
       modifiers: this.modifiers.map((m) => m.config()),
       // only emit children if deep-cloning
@@ -665,6 +675,9 @@ export class SDFScene {
     this.world = worldOf(sceneJson.world)
     // Babylon's own meshes beside the SDF (src/sdf/babylon/meshes.js), as plain data
     this.meshes = sceneJson.meshes ?? []
+    // the scene's scripts ([{ name, source, assets }]) and their property groups' values by script name (src/lib/scripts)
+    this.scripts = sceneJson.scripts ?? []
+    this.properties = sceneJson.properties ?? {}
     this.onWorldChangedObservable = new Observable()
     this.onNeedsRedrawObservable = new Observable()
     this.onNeedsRedrawDepthObservable = new Observable()
@@ -686,12 +699,21 @@ export class SDFScene {
     this._setRoot(snapshot)
     this.setWorld(snapshot.world, false)
     this.meshes = snapshot.meshes ?? []
+    this.scripts = snapshot.scripts ?? []
+    this.properties = snapshot.properties ?? {}
     this.updateAdapters()
   }
 
-  /** The whole scene as its document: the tree with ids, and its world */
+  /** The whole scene as its document: the tree with ids, its world, and its meshes, scripts and their values if any */
   snapshot() {
-    return { ...this.root.snapshot(), world: JSON.parse(JSON.stringify(this.world)), ...(this.meshes.length ? { meshes: JSON.parse(JSON.stringify(this.meshes)) } : {}) }
+    const copy = (v) => JSON.parse(JSON.stringify(v))
+    return {
+      ...this.root.snapshot(),
+      world: copy(this.world),
+      ...(this.meshes.length ? { meshes: copy(this.meshes) } : {}),
+      ...(this.scripts.length ? { scripts: copy(this.scripts) } : {}),
+      ...(Object.keys(this.properties).length ? { properties: copy(this.properties) } : {}),
+    }
   }
 
   /** Replaces the world (filled to the schema), redrawing unless told not to */

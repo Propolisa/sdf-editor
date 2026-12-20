@@ -1,5 +1,7 @@
 import { library } from './scenes/library.js'
 import { gallery } from './scenes/gallery.js'
+import { spinner } from './scenes/spinner.js'
+import { pool, poolScripts } from './scenes/pool.js'
 export const FISH = {
   op: 'opUnion',
   args: {},
@@ -2138,4 +2140,6 @@ const FishBase3 = {
 }
 
 const DEFAULT = FishBase3
-export const SCENES = {FISH, Axis3D, BLOBBY, Tree, Tricolor, DEFAULT, FishBase2, LIBRARY: library(), PBR_GALLERY: gallery()}
+export const SCENES = {FISH, Axis3D, BLOBBY, Tree, Tricolor, DEFAULT, FishBase2, LIBRARY: library(), PBR_GALLERY: gallery(), SPINNER: spinner(), POOL: pool()}
+// templates whose scripts load when they open, kept out of the tree so it loads anywhere
+export const SCENE_SCRIPTS = { POOL: poolScripts }

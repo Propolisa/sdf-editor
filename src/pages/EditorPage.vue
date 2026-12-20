@@ -15,6 +15,7 @@
         <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" :modifying="state.modify ?? 0" />
         <SelectGesture />
         <SelectGroupedMenu :request="state.selectGrouped ?? 0" />
+        <ScriptConsent />
       </EditorOverlay>
     </q-layout>
   </q-page>
@@ -33,7 +34,7 @@ import {
   provide,
   toRef,
   shallowReactive, shallowRef, effectScope } from "vue"
-import { loaded, startStorage, storage, attachEditor, saveProject, ui } from "src/stores/scenes"
+import { loaded, startStorage, storage, attachEditor, saveProject, status, ui } from "src/stores/scenes"
 import { report as reportError } from "src/lib/errors.js"
 import EditorOverlay from "src/components/EditorOverlay.vue"
 import {
@@ -63,6 +64,7 @@ import { ReactiveSDFScene } from "src/lib/reactive-classes"
 import { createHistory } from "src/lib/history.js"
 import {DISPLAY_MODES} from "src/lib/enums.js"
 import { createSurfaceMesh } from "src/sdf/babylon/surface-mesh.js"
+import "src/sdf/babylon/slow-links.js"
 import { createStats } from "src/lib/stats.js"
 import StatsOverlay from "src/components/StatsOverlay.vue"
 import ShadingPie from "src/components/ShadingPie.vue"
@@ -83,6 +85,10 @@ import { presentOnce } from "src/lib/present.js"
 import { nextFrameThumbnail } from "src/lib/thumbnail.js"
 import { nodesClipboard } from "src/lib/nodes-clipboard.js"
 import DebugLegend from "src/components/DebugLegend.vue"
+import ScriptConsent from "src/components/ScriptConsent.vue"
+import { openScripts } from "src/lib/scripts/session.js"
+import { routePointer } from "src/lib/scripts/pointer.js"
+import { clipRegion } from "src/lib/clip-region.js"
 
 // 1) ALL REFS & STORE
 const canvas = ref(null)
@@ -325,6 +331,8 @@ async function initializeScene() {
 
 function setupScene(sceneData) {
   const thisScene = scene.value
+  // the scene's scripts once they run (src/lib/scripts)
+  let scripts = null
 
   // apply resolution immediately
   // the view draws at the device's pixels; the march picks its own share of them
@@ -387,9 +395,12 @@ function setupScene(sceneData) {
   // any edit: one through the reactive tree (a typed name, a restored view) changes its watched snapshot; an undo
   // step and the store's copy follow once it settles
   const edited = () => {
+    // (a script's frame hook animates the view, which is no edit)
+    if (sdfObj.animating) return
     history.edited()
     clearTimeout(settling)
     settling = setTimeout(flushEdit, 300)
+    scripts?.emit("edit")
   }
   const stopEdits = watch(() => JSON.stringify(reactiveScene.snapshot()), edited)
   const stopLayout = watch(() => layoutSaving.on && JSON.stringify(savedLayout()), edited)
@@ -468,6 +479,9 @@ function setupScene(sceneData) {
     return r.width / Math.max(1, r.height)
   }
   const holder = createHandle(scene.value, state, sdf)
+  // scripts see the pointer over a view before the view's own controls, which listen after this
+  const stopPointer = routePointer((e) => viewports.owner(e) ?? null, (type, e) => !!scripts?.pointer(type, e))
+  thisScene.onDisposeObservable.add(stopPointer)
   const gestures = createSelectGestures({ region: () => active()?.element ?? canvas.value, state, picture: async () => raymarcher() && bjs.paint(await raymarcher().idPicture(), camera()) })
   scene.value.onDisposeObservable.add(gestures.stop)
   // whether Wireframe draws the scene's meshes as wires
@@ -503,13 +517,13 @@ function setupScene(sceneData) {
   let controls = null
   thisScene.onDisposeObservable.add(() => {
     controls?.dispose()
-    Object.assign(view3d, { controls: null, frameAll: null, localView: null })
+    Object.assign(view3d, { controls: null, frameAll: null, localView: null, clipRegion: null })
   })
   viewports.onActive((view) => {
     if (!view || thisScene.isDisposed) return
     controls ??= setupEditorView(thisScene, view.camera, activeSettings, state, sdf, pickNearest, holder, gestures)
     controls.use(view.camera)
-    Object.assign(view3d, { controls, frameAll: () => frame(0), localView: toggleLocalView })
+    Object.assign(view3d, { controls, frameAll: () => frame(0), localView: toggleLocalView, clipRegion: () => active() && clipRegion(active()) })
     activeOwn.value = view.own?.display ? view.own : null
     overlayHost.value = narrow.value ? canvas.value?.parentElement : view.element
   })
@@ -651,6 +665,25 @@ function setupScene(sceneData) {
     }
   }
   watch(() => [...viewRegions.entries()], syncViews, { immediate: true })
+
+  scripts = openScripts({
+    sdf: sdfObj,
+    doc: reactiveScene,
+    scene: thisScene,
+    engine: engine.value,
+    settings: global_settings,
+    state,
+    views: () => [...viewports.views].map(([id, v]) => ({ id, camera: v.camera, element: v.element, raymarcher: v.raymarcher, settings: v.settings })),
+    redraw: () => (state.trigger_redraw = Math.max(state.trigger_redraw, 1)),
+    report: reportError,
+  }, status.value.project?.id ?? "untitled")
+  thisScene.onDisposeObservable.add(() => scripts.dispose())
+  watch(() => [state.selected_shape_id, state.selection.join()], () => scripts.emit("select", { active: state.selected_shape_id, selection: [...state.selection] }))
+  const frameHook = (hook, dt) => {
+    sdfObj.animating = true
+    scripts.emit(hook, dt)
+    sdfObj.animating = false
+  }
   thisScene.onDisposeObservable.add(() => {
     touch.dispose()
     gizmo.dispose()
@@ -674,7 +707,7 @@ function setupScene(sceneData) {
     for (const type of ["pointermove", "pointerdown", "wheel"]) window.removeEventListener(type, noteInput, true)
   })
 
-  window.__editor = { scene: scene.value, get camera() { return camera() }, get raymarcher() { return raymarcher() }, viewports, ui: blenderUi, layoutSaving, snapshot, global_settings, surface: () => surface, sdf: () => sdf_scene.value, frame, pacing, state }
+  window.__editor = { scripts, scene: scene.value, get camera() { return camera() }, get raymarcher() { return raymarcher() }, viewports, ui: blenderUi, layoutSaving, snapshot, global_settings, surface: () => surface, sdf: () => sdf_scene.value, frame, pacing, state }
 
   const paced = pacing
   // one frame on the GPU at a time, so input never waits behind queued frames. A frame that waits draws nothing, so
@@ -682,13 +715,16 @@ function setupScene(sceneData) {
   eng.runRenderLoop(() => {
     // (nothing to draw until a viewport shows)
     if (paced.busy() || !thisScene.activeCameras.length) return
-    easeInset(eng.getDeltaTime())
+    const dt = eng.getDeltaTime()
+    frameHook("beforeFrame", dt / 1000)
+    easeInset(dt)
     for (const c of thisScene.activeCameras) c.update()
     if (!global_settings.display.render_only_on_change || state.trigger_redraw >= 0) {
       thisScene.render(false, true)
       paced.submitted()
     }
     state.trigger_redraw--
+    frameHook("afterFrame", dt / 1000)
   })
 }
 

@@ -40,20 +40,14 @@ export class SDFBabylonAdapter {
       }
     })
     // Dispose meshes & gizmos whose nodes have been removed
+    const inScene = new Set()
+    this.sdfScene.traverse((n) => inScene.add(n))
     for (let [node, mesh] of this.nodeMap) {
-      if (!this._nodeStillInScene(node)) {
+      if (!inScene.has(node)) {
         mesh.dispose()
         this.nodeMap.delete(node)
       }
     }
-  }
-
-  _nodeStillInScene(node) {
-    let found = false
-    this.sdfScene.traverse((n) => {
-      if (n === node) found = true
-    })
-    return found
   }
 
   _getNodeById(id) {

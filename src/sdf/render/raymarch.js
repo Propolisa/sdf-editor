@@ -17,8 +17,9 @@ const sdfAt = external(f32, vec3, f32)
  * one sample of every every, from the phase'th, each where and as weighty as in the whole set, so frames of differing
  * phases average to it; the normal's taps ask the fine distance, so shading is the program's own; shadows: the steps of a
  * march toward light, keeping the least of k times each distance over the way gone (Quilez's soft shadow), 1 in full
- * light, given in r[1].w. */
-export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, lipschitz = f32, taps = f32, h = f32, samples = f32, reach = f32, light = vec3, shadows = f32, every = f32, phase = f32) {
+ * light, given in r[1].w. through over 0.5 passes through a solid the ray starts in (a clip region's cut), stepping on
+ * the distance's size until clear of the surface, then marches on as from there. */
+export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f32, radius = f32, spread = f32, steps = f32, relax = f32, lipschitz = f32, taps = f32, h = f32, samples = f32, reach = f32, light = vec3, shadows = f32, every = f32, phase = f32, through = f32) {
   // the occlusion's samples taken
   const occluding = floor((max(samples - phase, 0.0) + max(every, 1.0) - 1.0) / max(every, 1.0))
   let t = near
@@ -40,6 +41,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
   // how far short of the surface the march stopped: occlusion and shadow are measured from the surface, else the stop's
   // distance, which steps with the march, reads as occlusion and shadow in bands
   let shortfall = 0.0
+  let passing = through
   for (let i = 0.0; i < steps + taps + occluding + shadows; i += 1.0) {
     const y = sign(k - 1.5)
     const z = fract(k * 0.5) * 4.0 - 1.0
@@ -54,7 +56,13 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
     const safe = d / lipschitz
     if (k < 0.0) {
       taken = i + 1.0
-      if (d < max(eps, radius + spread * t)) {
+      const tolerance = max(eps, radius + spread * t)
+      if (passing > 0.5 && d < tolerance) {
+        t = t + max(abs(d) / lipschitz, 4.0 * tolerance)
+        if (t > far || taken >= steps) {
+          break
+        }
+      } else if (d < tolerance) {
         hit = 1.0
         at = q
         shortfall = d
@@ -63,6 +71,7 @@ export function trace(origin = vec3, dir = vec3, near = f32, far = f32, eps = f3
           break
         }
       } else {
+        passing = 0.0
         const overshot = omega > 1.0 && safe + previous < stride
         if (overshot) {
           stride = stride - omega * stride

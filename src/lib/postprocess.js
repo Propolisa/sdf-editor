@@ -137,6 +137,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       world,
       samples: optimise().refine ? SAMPLES : 0,
       debug: global_settings.display.debug,
+      clip: global_settings.display.clip,
       selected: state.selected_shape_id,
       selection: marked(),
       hidden: () => hidden(),
@@ -156,7 +157,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
       light: lightDir,
       own: () => optimise().own,
       refines: false,
-      settings: () => ({ ...global_settings.display.raymarch, occluded: false, selected: 0, samples: 0, debug: 'none', shading: 'solid', grid: false }),
+      settings: () => ({ ...global_settings.display.raymarch, occluded: false, selected: 0, samples: 0, debug: 'none', shading: 'solid', grid: false, clip: global_settings.display.clip }),
     })
     // marched only, never drawn on the view
     marcher.setEnabled(false)

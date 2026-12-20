@@ -60,7 +60,7 @@ const RAY_STEPS = 32
 const LIGHT_DIRECTIONAL = 1
 const RAY_LIGHTS = new Set([0, LIGHT_DIRECTIONAL, 2])
 // copied where given to Babylon, which adds its own names to the list
-const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'lipschitz', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', ...WORLD_LIGHT]
+const MARCH_UNIFORMS = ['camInverse', 'camPosition', 'camForward', 'camRight', 'camUp', 'ortho', 'orthoHalf', 'near', 'far', 'eps', 'pixel', 'steps', 'relax', 'lipschitz', 'aoSamples', 'aoEvery', 'aoPhase', 'light', 'bound', 'slice', 'jitter', 'refine', 'warm', 'volume', 'volumeBox', 'region', 'baseRegion', 'shading', 'shadows', 'rim', 'pbr', 'thick', 'rays', 'raySizes', 'raySteps', 'meshShadow', 'clipA', 'clipB', ...WORLD_LIGHT]
 // ms the driver may take to make a structure's own shader; past it the interpreter draws on (on D3D one of 350 texels
 // takes 40 s, one of 1000 never finishes)
 // whether cells built for a program can be patched for the next: the same structure, region and Lipschitz constant
@@ -146,6 +146,7 @@ const VOLUME_ROWS = VOLUME_N / VOLUME_TILES
 const volumeSize = (webgpu) => ({ width: (VOLUME_TILES * VOLUME_N) / (webgpu ? 1 : 4), height: (VOLUME_N / VOLUME_TILES) * VOLUME_N })
 // the slice view's plane when none is set: z = 0
 const NO_SLICE = [0, 0, 1, 0]
+const NO_CLIP = new Array(24).fill(0)
 // the picture a structure's own shader and the interpreter both draw before the own one is trusted, and the share of
 // its pixels that may differ
 const CHECK_SIZE = { width: 48, height: 48 }
@@ -187,7 +188,7 @@ const GLUE = {
     library: libraryW,
     raymarch: raymarchW.CODE,
     march: (sdf, debug, bake = false) => `varying vUV: vec2f;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', rays: 'mat4x4f', raySizes: 'vec4f', orthoHalf: 'vec2f', bound: 'vec4f', volumeBox: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${u}: ${VEC3.has(u) ? 'vec3f' : { camInverse: 'mat4x4f', rays: 'mat4x4f', clipA: 'mat4x4f', clipB: 'mat4x4f', raySizes: 'vec4f', orthoHalf: 'vec2f', bound: 'vec4f', volumeBox: 'vec4f', slice: 'vec4f', jitter: 'vec2f', region: 'vec2f', baseRegion: 'vec2f' }[u] ?? 'f32'};`).join('\n')}
 var sdfProgram: texture_2d<f32>;
 var sdfCells: texture_2d<u32>;
 var sdfBase: texture_2d<f32>;
@@ -223,6 +224,21 @@ fn entering(origin: vec3f, dir: vec3f, bound: vec4f) -> f32 {
   let oc = origin - bound.xyz;
   let b = dot(oc, dir);
   return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
+// a span cut to the side of a clip region's plane (n, w) where dot(n, p) + w >= 0; a zero plane cuts nothing
+fn clipCut(span: vec2f, plane: vec4f, origin: vec3f, dir: vec3f) -> vec2f {
+  let facing = dot(plane.xyz, dir);
+  let at = dot(plane.xyz, origin) + plane.w;
+  if (dot(plane.xyz, plane.xyz) == 0.0 || (facing == 0.0 && at >= 0.0)) { return span; }
+  if (facing == 0.0) { return vec2f(1.0, 0.0); }
+  let t = -at / facing;
+  return select(vec2f(span.x, min(span.y, t)), vec2f(max(span.x, t), span.y), facing > 0.0);
+}
+fn clipSpan(span: vec2f, origin: vec3f, dir: vec3f) -> vec2f {
+  var s = span;
+  for (var i = 0; i < 4; i++) { s = clipCut(s, uniforms.clipA[i], origin, dir); }
+  for (var i = 0; i < 2; i++) { s = clipCut(s, uniforms.clipB[i], origin, dir); }
+  return s;
 }
 // a pixel's cone along dir: [radius at the origin, growth per unit]. pixel is a pixel's width in ortho, else its
 // angle at the view's centre, which narrows by cos² off axis
@@ -404,15 +420,21 @@ ${debug === 'slice' ? `  // the distance where the ray meets the slice's plane
   var span = clipped(origin, dir, uniforms.bound, uniforms.far);
   // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
   if (uniforms.ortho > 0.5 && span.x < span.y) { span.x = max(entering(origin, dir, uniforms.bound), uniforms.near); }
+  // the clip region's cut: a ray it starts within a solid passes through it, unless a warm start moved on from there
+  let entry = span.x;
+  span = clipSpan(span, origin, dir);
+  var through = select(0.0, 1.0, span.x > entry);
+  let cut = span.x;
   if (uniforms.refine > 0.5 && uniforms.warm > 0.5) {
     let nearest = nearestAround(vec2i(input.vUV * uniforms.baseRegion));
     span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, uniforms.camForward));
   }
+  if (span.x > cut) { through = 0.0; }
   let cone = pixelCone(dir);
   sdfRay = origin;
   sdfCone = cone;
   var r = mat4x4f();
-  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, uniforms.lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase); }
+  if (span.x < span.y && meshAt < 0.0) { r = trace(origin, dir, span.x, span.y, uniforms.eps, cone.x, cone.y, uniforms.steps, uniforms.relax, uniforms.lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'uniforms.aoSamples'}, 0.1, uniforms.sunDirection, ${debug ? '0.0' : 'uniforms.shadows'}, uniforms.aoEvery, uniforms.aoPhase, through); }
   let m = r[0];
 ${debug ? `  return sdfOut(vec4f(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0), vec4f(0.0));
 }` : `  let mesh = meshAt >= 0.0;
@@ -836,7 +858,7 @@ precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
 varying vec2 vUV;
-${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', rays: 'mat4', raySizes: 'vec4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
+${[...new Set(MARCH_UNIFORMS)].map((u) => `uniform ${VEC3.has(u) ? 'vec3' : { camInverse: 'mat4', rays: 'mat4', clipA: 'mat4', clipB: 'mat4', raySizes: 'vec4', orthoHalf: 'vec2', bound: 'vec4', volumeBox: 'vec4', slice: 'vec4', jitter: 'vec2', region: 'vec2', baseRegion: 'vec2' }[u] ?? 'float'} ${u};`).join('\n')}
 uniform highp usampler2D sdfBase;
 uniform highp usampler2D sdfVolume;
 ${light ? `// the march's two targets, and the view depth of Babylon's meshes for the SDF's shadows on them (meshShadow)
@@ -852,6 +874,20 @@ float entering(vec3 origin, vec3 dir, vec4 bound) {
   vec3 oc = origin - bound.xyz;
   float b = dot(oc, dir);
   return -b - sqrt(max(b * b - dot(oc, oc) + bound.w * bound.w, 0.0));
+}
+// a span cut to the side of a clip region's plane (n, w) where dot(n, p) + w >= 0; a zero plane cuts nothing
+vec2 clipCut(vec2 span, vec4 plane, vec3 origin, vec3 dir) {
+  float facing = dot(plane.xyz, dir);
+  float at = dot(plane.xyz, origin) + plane.w;
+  if (dot(plane.xyz, plane.xyz) == 0.0 || (facing == 0.0 && at >= 0.0)) return span;
+  if (facing == 0.0) return vec2(1.0, 0.0);
+  float t = -at / facing;
+  return facing > 0.0 ? vec2(max(span.x, t), span.y) : vec2(span.x, min(span.y, t));
+}
+vec2 clipSpan(vec2 span, vec3 origin, vec3 dir) {
+  for (int i = 0; i < 4; i++) span = clipCut(span, clipA[i], origin, dir);
+  for (int i = 0; i < 2; i++) span = clipCut(span, clipB[i], origin, dir);
+  return span;
 }
 // the volume's distance at a voxel: four of a row a texel, its slices tiled VOLUME_TILES a row
 float voxel(ivec3 i) {
@@ -1074,15 +1110,21 @@ ${debug === 'slice' ? `  vec3 n = slice.xyz;
 }` : `  vec2 span = clipped(origin, dir, bound, far);
   // an orthographic view's rays run from its near plane, before the eye as Blender's: depths are the eye's
   if (ortho > 0.5 && span.x < span.y) span.x = max(entering(origin, dir, bound), near);
+  // the clip region's cut: a ray it starts within a solid passes through it, unless a warm start moved on from there
+  float entry = span.x;
+  span = clipSpan(span, origin, dir);
+  float through = span.x > entry ? 1.0 : 0.0;
+  float cut = span.x;
   if (refine > 0.5 && warm > 0.5) {
     float nearest = nearestAround(ivec2(vUV * baseRegion));
     span.x = max(span.x, (nearest - 0.05 * abs(nearest)) / dot(dir, camForward));
   }
+  if (span.x > cut) through = 0.0;
   float c = dot(dir, camForward);
   vec2 cone = ortho > 0.5 ? vec2(0.5 * pixel, 0.0) : vec2(0.0, 0.5 * pixel * c * c);
   sdfRay = origin;
   sdfCone = cone;
-  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase) : mat4(0.0);
+  mat4 r = span.x < span.y ? trace(origin, dir, span.x, span.y, eps, cone.x, cone.y, steps, relax, lipschitz, ${debug ? '0.0' : '4.0'}, 0.001, ${debug ? '0.0' : 'aoSamples'}, 0.1, sunDirection, ${debug ? '0.0' : 'shadows'}, aoEvery, aoPhase, through) : mat4(0.0);
   vec4 m = r[0];
 ${debug ? `  SDF_OUT(vec4(${DEBUG_VALUE[debug]}, 1.0, 1.0, 0.0));
 }` : `  if (m.y < 0.5) {
@@ -1875,7 +1917,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // must not read as a move, or it never settles
   const shown = () => {
     const s = settings()
-    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name, lit() ? shadowLights().map(lightKey).join(';') : ''].join('|')
+    return [camera.getViewMatrix().asArray().join(), camera.getProjectionMatrix().asArray().join(), s.epsilon, s.adaptive_epsilon, s.max_steps, s.max_dist, s.relax, s.debug, s.slice, JSON.stringify(s.clip ?? null), s.shading, JSON.stringify(s.world), light.asArray().join(), drawer()?.name, lit() ? shadowLights().map(lightKey).join(';') : ''].join('|')
   }
   const viewState = () => `${shown()}|${settings().ao_samples}|${settings().ao_every ?? 1}|${volumed()}|${lit()}`
 
@@ -1962,6 +2004,10 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('ortho', camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? 1 : 0)
     e.setFloat2('orthoHalf', ((camera.orthoRight ?? 0) - (camera.orthoLeft ?? 0)) / 2, ((camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0)) / 2)
     e.setFloat('near', camera.minZ)
+    // the view's clip region: up to six world planes [nx, ny, nz, w], kept where dot(n, p) + w >= 0
+    const clip = [...(s.clip ?? []).flat(), ...NO_CLIP].slice(0, 24)
+    e.setMatrix('clipA', Matrix.FromArray(clip, 0))
+    e.setMatrix('clipB', Matrix.FromArray(clip, 16))
     e.setFloat('far', s.max_dist)
     e.setFloat('eps', s.epsilon)
     const view = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0) : 2 / (eye ?? viewEye()).lens[5]
@@ -2381,6 +2427,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // once the meshes' depth is drawn, before they are: the SDF's shadows where they show, again only when the view, its
   // lights or a receiving mesh moved
   const shadeMeshes = scene.onAfterRenderTargetsRenderObservable.add(() => {
+    if (scene.activeCamera !== camera) return
     const on = receivers()
     if (!enabled || !on.length || !depth?.enabled || !marched || !target || !drawn) return
     const key = `${marches}|${on.map((m) => m.getWorldMatrix().asArray().join()).join(';')}`

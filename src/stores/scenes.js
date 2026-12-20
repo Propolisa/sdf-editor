@@ -6,7 +6,7 @@ import localforage from "localforage"
 import { createProjectStorage } from "@propolisa/project-storage"
 import { B_OPS } from "src/lib/b-lib.js"
 import { addAsset, assetsOf, fromDataUrls, loadAssets } from "src/lib/assets.js"
-import { SCENES } from "src/lib/scenes.js"
+import { SCENES, SCENE_SCRIPTS } from "src/lib/scenes.js"
 import { IMPORTED } from "src/lib/scenes/imported/index.js"
 import { OPS } from "src/sdf/gen/table.js"
 import { report } from "src/lib/errors.js"
@@ -19,7 +19,7 @@ const TITLES = {
   Axis3D: "Axes", FishBase2: "Fish body", LpTest: "Blob", LpTrees: "Trees", LpMonument: "Monument", LpMolecule: "Molecule",
   ScSphere: "Sphere", ScSpheres: "Spheres", ScBox: "Box", ScCylinder: "Cylinder", ScCad1: "Bracket", ScCad2: "Flange",
   ScTeapot: "Teapot", AkaiSkeleton: "Akai's skeleton", AkaiBones: "Akai on bones",
-  SophieSculpted: "Sophie sculpted",
+  SophieSculpted: "Sophie sculpted", SPINNER: "Spinner (script)", POOL: "Pool (water)",
 }
 const titled = (key) => TITLES[key] ?? TEMPLATES[key].name ?? key.charAt(0) + key.slice(1).replace(/[A-Z]{2,}/, (w) => w.toLowerCase())
 export const EXAMPLES = Object.keys(TEMPLATES)
@@ -101,6 +101,7 @@ export async function newScene(from = FIRST, name = "") {
   settled()
   if (!(await mayReplace())) return
   const doc = typeof from === "string" ? structuredClone(TEMPLATES[from] ?? TEMPLATES[FIRST]) : from
+  if (typeof from === "string" && SCENE_SCRIPTS[from]) doc.scripts = structuredClone(await SCENE_SCRIPTS[from]())
   ui.suggested = name || (typeof from === "string" ? titled(from) : "")
   return load(await storage.untitled(doc))
 }

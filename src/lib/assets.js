@@ -26,11 +26,22 @@ export function assetUrl(url) {
   return urls.get(name) ?? null
 }
 
-// the asset names a scene's tree holds
+// the urls of a scene's scripts' assets ({ name: url } each)
+const scriptUrls = (doc) => (doc.scripts ?? []).flatMap((s) => Object.values(s.assets ?? {}))
+
+// the asset names a scene's tree and scripts hold
 function namesIn(node, out = new Set()) {
-  if (node.args?.url?.startsWith?.(PREFIX)) out.add(node.args.url.slice(PREFIX.length))
+  for (const url of [node.args?.url, ...scriptUrls(node)]) if (url?.startsWith?.(PREFIX)) out.add(url.slice(PREFIX.length))
   for (const c of node.children ?? []) namesIn(c, out)
   return out
+}
+
+// a data URL's bytes, and the extension its type gives
+function decoded(url) {
+  const binary = atob(url.slice(url.indexOf(',') + 1))
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return { bytes, ext: url.slice(5, url.indexOf(';')).split('/')[1]?.replace('+json', '') || 'bin' }
 }
 
 /** the scene's assets by name, as project blobs */
@@ -45,15 +56,16 @@ export async function loadAssets(doc, blob) {
   return doc
 }
 
-/** a scene saved with its models inside, as data URLs, given them as assets instead */
+/** a scene saved with its models and its scripts' files inside, as data URLs, given them as assets instead */
 export function fromDataUrls(node) {
   const url = node.args?.url
-  if (typeof url === 'string' && url.startsWith('data:')) {
-    const binary = atob(url.slice(url.indexOf(',') + 1))
-    const bytes = new Uint8Array(binary.length)
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
-    node.args.url = addAsset(bytes, url.includes('gltf+json') ? 'gltf' : 'glb')
-  }
+  if (typeof url === 'string' && url.startsWith('data:')) node.args.url = addAsset(decoded(url).bytes, url.includes('gltf+json') ? 'gltf' : 'glb')
+  for (const script of node.scripts ?? [])
+    for (const [name, file] of Object.entries(script.assets ?? {}))
+      if (file?.startsWith?.('data:')) {
+        const { bytes, ext } = decoded(file)
+        script.assets[name] = addAsset(bytes, ext)
+      }
   for (const c of node.children ?? []) fromDataUrls(c)
   return node
 }

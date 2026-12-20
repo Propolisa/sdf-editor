@@ -19,6 +19,21 @@ import { Matrix, Vector2 } from '@babylonjs/core/Maths/math.vector'
 import { materialOf } from '../material.js'
 import { environmentBRDF } from './brdf.js'
 import { SOFT, SOFT_CALL, SOFT_SAMPLERS, softLevels } from './softShadow.js'
+import { createLightTermPass } from './light-terms.js'
+
+// the march's pixel at a fragment: the view fills the viewport bound as its camera draws, all of a post-process's input
+// or the camera's rect of the target, and the march covers the view alone. Returns [origin, scale] for
+// (fragment position - origin) * scale, the viewport placed as Babylon places it (top down on WebGPU's canvas)
+const marchMapping = (engine, camera, [w, h], [sx, sy]) => {
+  const [tw, th] = [engine.getRenderWidth(), engine.getRenderHeight()]
+  const bound = engine._currentRenderTarget
+  const full = !!bound && bound === camera._postProcesses?.find(Boolean)?.inputTexture
+  const { x, y, width, height } = full ? { x: 0, y: 0, width: 1, height: 1 } : camera.viewport
+  const [vw, vh] = [Math.floor(width * tw), Math.floor(height * th)]
+  const bottom = Math.floor(y * th)
+  const top = engine.isWebGPU && !bound ? th - bottom - vh : bottom
+  return [[Math.floor(x * tw), top], [(w * sx) / vw, (h * sy) / vh]]
+}
 
 // each target's texture as a material binds one, made once
 const thin = new WeakMap()
@@ -63,6 +78,8 @@ var sdfE0: texture_2d<f32>;
 var sdfE1: texture_2d<f32>;
 var sdfG2: texture_2d<f32>;
 var sdfG3: texture_2d<f32>;
+// the light scripts add (src/sdf/babylon/light-terms.js), at the march's size
+var sdfTerms: texture_2d<f32>;
 var<private> sdfPositionW: vec3f;
 var<private> sdfNormalW: vec3f;
 var<private> sdfAlbedo: vec3f;
@@ -107,7 +124,8 @@ fn sdfOctahedral(v: f32) -> vec3f {
   if (n.z < 0.0) { n = vec3f((1.0 - abs(n.yx)) * select(vec2f(-1.0), vec2f(1.0), n.xy >= vec2f(0.0)), n.z); }
   return normalize(n);
 }`,
-  CUSTOM_FRAGMENT_MAIN_BEGIN: `let sdfPixel = vec2i(fragmentInputs.position.xy * uniforms.sdfScale);
+  CUSTOM_FRAGMENT_MAIN_BEGIN: `let sdfPixel = vec2i((fragmentInputs.position.xy - uniforms.sdfOrigin) * uniforms.sdfScale);
+let sdfEdgePixel = vec2i((fragmentInputs.position.xy - uniforms.sdfOrigin) * uniforms.sdfEdgeScale);
 var sdfA = textureLoad(sdfG0, sdfPixel, 0);
 var sdfB = textureLoad(sdfG1, sdfPixel, 0);
 // the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
@@ -115,10 +133,10 @@ sdfShares = textureLoad(sdfG2, sdfPixel, 0);
 sdfThickness = textureLoad(sdfG3, sdfPixel, 0).x / 1000.0;
 // a pixel by an edge was marched at the view's own size
 if (uniforms.sdfEdged > 0.5) {
-  let sdfEdge = textureLoad(sdfE0, vec2i(fragmentInputs.position.xy), 0);
+  let sdfEdge = textureLoad(sdfE0, sdfEdgePixel, 0);
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
-    sdfB = textureLoad(sdfE1, vec2i(fragmentInputs.position.xy), 0);
+    sdfB = textureLoad(sdfE1, sdfEdgePixel, 0);
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - uniforms.sdfSlot) > 0.5) { discard; }
@@ -135,6 +153,9 @@ let sdfClip = scene.viewProjection * vec4f(sdfPositionW, 1.0);
 fragmentOutputs.fragDepth = clamp(sdfClip.z / sdfClip.w, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2f(sdfMaterial.x, sdfMaterial.y);',
+  CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `#ifdef SDF_TERMS
+finalDiffuse += textureLoad(sdfTerms, sdfPixel, 0).rgb * surfaceAlbedo;
+#endif`,
   '!cotangent_frame\\(normalW,(input|fragmentInputs)\\.vPositionW,TBNUV, vec2f\\(1\\.,1\\.\\)\\);': 'sdfFrame(normalW);',
   '!\\b(input|fragmentInputs)\\.vPositionW\\b': 'sdfPositionW',
   ...SHARES.wgsl,
@@ -154,6 +175,9 @@ uniform highp usampler2D sdfE0;
 uniform highp usampler2D sdfE1;
 uniform highp usampler2D sdfG2;
 uniform highp usampler2D sdfG3;
+#ifdef SDF_TERMS
+uniform sampler2D sdfTerms;
+#endif
 vec3 sdfPositionW;
 vec3 sdfNormalW;
 // every later use of the mesh's varyings reads the SDF's (a regex key would also rename their declarations)
@@ -200,7 +224,8 @@ vec3 sdfOctahedral(float v) {
   if (n.z < 0.0) n.xy = (1.0 - abs(n.yx)) * vec2(n.x >= 0.0 ? 1.0 : -1.0, n.y >= 0.0 ? 1.0 : -1.0);
   return normalize(n);
 }`,
-  CUSTOM_FRAGMENT_MAIN_BEGIN: `ivec2 sdfPixel = ivec2(gl_FragCoord.xy * sdfScale);
+  CUSTOM_FRAGMENT_MAIN_BEGIN: `ivec2 sdfPixel = ivec2((gl_FragCoord.xy - sdfOrigin) * sdfScale);
+ivec2 sdfEdgePixel = ivec2((gl_FragCoord.xy - sdfOrigin) * sdfEdgeScale);
 vec4 sdfA = uintBitsToFloat(texelFetch(sdfG0, sdfPixel, 0));
 vec4 sdfB = uintBitsToFloat(texelFetch(sdfG1, sdfPixel, 0));
 // the light pass's soft shadows and thickness, at the march's size, which an edge's pixel keeps too
@@ -208,10 +233,10 @@ sdfShares = uintBitsToFloat(texelFetch(sdfG2, sdfPixel, 0));
 sdfThickness = uintBitsToFloat(texelFetch(sdfG3, sdfPixel, 0)).x / 1000.0;
 // a pixel by an edge was marched at the view's own size
 if (sdfEdged > 0.5) {
-  vec4 sdfEdge = uintBitsToFloat(texelFetch(sdfE0, ivec2(gl_FragCoord.xy), 0));
+  vec4 sdfEdge = uintBitsToFloat(texelFetch(sdfE0, sdfEdgePixel, 0));
   if (sdfEdge.y >= 0.0) {
     sdfA = sdfEdge;
-    sdfB = uintBitsToFloat(texelFetch(sdfE1, ivec2(gl_FragCoord.xy), 0));
+    sdfB = uintBitsToFloat(texelFetch(sdfE1, sdfEdgePixel, 0));
   }
 }
 if (sdfA.y < 0.5 || abs(sdfSlotOf(sdfB.z) - sdfSlot) > 0.5) discard;
@@ -227,6 +252,9 @@ vec4 sdfClip = viewProjection * vec4(sdfPositionW, 1.0);
 gl_FragDepth = clamp(sdfClip.z / sdfClip.w * 0.5 + 0.5, 0.0, 1.0);`,
   CUSTOM_FRAGMENT_UPDATE_ALBEDO: 'surfaceAlbedo = sdfAlbedo;',
   CUSTOM_FRAGMENT_UPDATE_METALLICROUGHNESS: 'metallicRoughness = vec2(sdfMaterial.x, sdfMaterial.y);',
+  CUSTOM_FRAGMENT_BEFORE_FINALCOLORCOMPOSITION: `#ifdef SDF_TERMS
+finalDiffuse += texelFetch(sdfTerms, sdfPixel, 0).rgb * surfaceAlbedo;
+#endif`,
   '!cotangent_frame\\(normalW,\\s*vPositionW,\\s*TBNUV,\\s*vec2\\(1\\.,\\s*1\\.\\)\\);': 'sdfFrame(normalW);',
   ...SHARES.glsl,
   '!float anisotropy=vAnisotropy\\.b;': 'float anisotropy=vAnisotropy.b*sdfRound;',
@@ -258,12 +286,15 @@ const SURFACE_CALL = {
 }
 const SURFACE_SOFT = { wgsl: withSoft(WGSL, 'wgsl', SURFACE_CALL), glsl: withSoft(GLSL, 'glsl') }
 
-/** surface: the raymarcher's surface() (src/sdf/babylon/raymarch.js), read as each frame binds */
+/** surface: the raymarcher's surface() (src/sdf/babylon/raymarch.js), read as each frame binds; terms(): the light terms'
+ * texture, null while none adds light */
 export class SdfSurfacePlugin extends MaterialPluginBase {
-  constructor(material, surface, slot) {
-    super(material, 'SdfSurface', 300, { SDF_SURFACE: false }, true, true)
+  constructor(material, surface, slot, terms = () => null) {
+    super(material, 'SdfSurface', 300, { SDF_SURFACE: false, SDF_TERMS: false }, true, true)
     this.surface = surface
     this.slot = slot
+    this.terms = terms
+    this.termed = false
     // the environment's irradiance per pixel: the quad's vertices know nothing of the surface
     material.forceIrradianceInFragment = true
   }
@@ -275,6 +306,13 @@ export class SdfSurfacePlugin extends MaterialPluginBase {
   }
   prepareDefines(defines) {
     defines.SDF_SURFACE = true
+    defines.SDF_TERMS = this.termed
+  }
+  /** whether the light terms add to this material: a change compiles it again */
+  setTermed(on) {
+    if (on === this.termed) return
+    this.termed = on
+    this.markAllDefinesAsDirty()
   }
   getUniforms() {
     return {
@@ -282,6 +320,8 @@ export class SdfSurfacePlugin extends MaterialPluginBase {
         { name: 'sdfInvView', size: 16, type: 'mat4' },
         { name: 'sdfInvProjection', size: 16, type: 'mat4' },
         { name: 'sdfScale', size: 2, type: 'vec2' },
+        { name: 'sdfOrigin', size: 2, type: 'vec2' },
+        { name: 'sdfEdgeScale', size: 2, type: 'vec2' },
         { name: 'sdfView', size: 2, type: 'vec2' },
         { name: 'sdfSlot', size: 1, type: 'float' },
         { name: 'sdfOrtho', size: 1, type: 'float' },
@@ -291,6 +331,8 @@ export class SdfSurfacePlugin extends MaterialPluginBase {
       fragment: `uniform mat4 sdfInvView;
 uniform mat4 sdfInvProjection;
 uniform vec2 sdfScale;
+uniform vec2 sdfOrigin;
+uniform vec2 sdfEdgeScale;
 uniform vec2 sdfView;
 uniform float sdfSlot;
 uniform float sdfOrtho;
@@ -299,17 +341,19 @@ uniform vec4 sdfLights;`,
     }
   }
   getSamplers(samplers) {
-    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfG3', 'sdfE0', 'sdfE1', ...SOFT_SAMPLERS)
+    samplers.push('sdfG0', 'sdfG1', 'sdfG2', 'sdfG3', 'sdfE0', 'sdfE1', 'sdfTerms', ...SOFT_SAMPLERS)
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
     const camera = scene.activeCamera
     const { march, shares, edges, scale, view, lights } = this.surface()
-    const [sx, sy] = scale
-    const [w, h] = view
     ubo.updateMatrix('sdfInvView', Matrix.Invert(camera.getViewMatrix()))
     ubo.updateMatrix('sdfInvProjection', Matrix.Invert(camera.getProjectionMatrix()))
-    ubo.updateFloat2('sdfScale', sx, sy)
-    ubo.updateFloat2('sdfView', w, h)
+    const [origin, pixels] = marchMapping(engine, camera, view, scale)
+    ubo.updateFloat2('sdfScale', ...pixels)
+    ubo.updateFloat2('sdfOrigin', ...origin)
+    // the edges are the view's size
+    ubo.updateFloat2('sdfEdgeScale', ...marchMapping(engine, camera, view, [1, 1])[1])
+    ubo.updateFloat2('sdfView', ...view)
     ubo.updateFloat('sdfSlot', this.slot)
     ubo.updateFloat('sdfOrtho', camera.mode === 1 ? 1 : 0)
     ubo.updateFloat('sdfEdged', edges ? 1 : 0)
@@ -323,6 +367,8 @@ uniform vec4 sdfLights;`,
     ubo.setTexture('sdfE1', asTexture((edges ?? march)[1]))
     ubo.setTexture('sdfG2', asTexture((shares ?? march)[0]))
     ubo.setTexture('sdfG3', asTexture((shares ?? march)[1]))
+    // (unread while no term adds light)
+    ubo.setTexture('sdfTerms', asTexture(this.terms() ?? (shares ?? march)[0]))
     bindSoft(ubo, scene)
   }
   getCustomCode(shaderType, language) {
@@ -340,7 +386,7 @@ const MESH = {
 var<private> sdfShares: vec4f = vec4f(1.0);
 var<private> sdfLightShare: f32 = 1.0;
 ${WGSL_SHADE}`,
-    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (uniforms.sdfOn > 0.5) { sdfShares = textureLoad(sdfMeshShares, vec2i(fragmentInputs.position.xy * uniforms.sdfScale), 0); }`,
+    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (uniforms.sdfOn > 0.5) { sdfShares = textureLoad(sdfMeshShares, vec2i((fragmentInputs.position.xy - uniforms.sdfOrigin) * uniforms.sdfScale), 0); }`,
     ...SHARES.wgsl,
   },
   glsl: {
@@ -348,7 +394,7 @@ ${WGSL_SHADE}`,
 vec4 sdfShares = vec4(1.0);
 float sdfLightShare = 1.0;
 ${GLSL_SHADE}`,
-    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (sdfOn > 0.5) sdfShares = uintBitsToFloat(texelFetch(sdfMeshShares, ivec2(gl_FragCoord.xy * sdfScale), 0));`,
+    CUSTOM_FRAGMENT_MAIN_BEGIN: `if (sdfOn > 0.5) sdfShares = uintBitsToFloat(texelFetch(sdfMeshShares, ivec2((gl_FragCoord.xy - sdfOrigin) * sdfScale), 0));`,
     ...SHARES.glsl,
   },
 }
@@ -372,10 +418,12 @@ export class SdfShadowPlugin extends MaterialPluginBase {
     return {
       ubo: [
         { name: 'sdfScale', size: 2, type: 'vec2' },
+        { name: 'sdfOrigin', size: 2, type: 'vec2' },
         { name: 'sdfOn', size: 1, type: 'float' },
         { name: 'sdfLights', size: 4, type: 'vec4' },
       ],
       fragment: `uniform vec2 sdfScale;
+uniform vec2 sdfOrigin;
 uniform float sdfOn;
 uniform vec4 sdfLights;`,
     }
@@ -384,8 +432,10 @@ uniform vec4 sdfLights;`,
     samplers.push('sdfMeshShares', ...SOFT_SAMPLERS)
   }
   bindForSubMesh(ubo, scene, engine, subMesh) {
-    const { march, shares, meshes, scale, lights } = this.surface()
-    ubo.updateFloat2('sdfScale', ...scale)
+    const { march, shares, meshes, scale, view, lights } = this.surface()
+    const [origin, pixels] = marchMapping(engine, scene.activeCamera, view, scale)
+    ubo.updateFloat2('sdfScale', ...pixels)
+    ubo.updateFloat2('sdfOrigin', ...origin)
     ubo.updateFloat('sdfOn', meshes ? 1 : 0)
     const sources = subMesh.getMesh().lightSources
     ubo.updateFloat4('sdfLights', ...[0, 1, 2, 3].map((i) => (lights[i] ? sources.indexOf(lights[i]) : -1)))
@@ -427,6 +477,7 @@ export function babylonMaterial(scene, name, material) {
  * its surface is on (Rendered, lit by Babylon). Returns { materials(): each slot's PBRMaterial, dispose() } */
 export function createSdfMaterials({ scene, raymarcher, settled = () => true }) {
   const quads = []
+  const terms = createLightTermPass(scene)
   // the program's slots at the last sync
   let shown = 0
   const quad = (slot) => {
@@ -441,20 +492,24 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
     const material = new PBRMaterial(`sdfSurface${slot}`, scene)
     // the metallic workflow, its numbers the G-buffer's
     Object.assign(material, { metallic: 0, roughness: 0.5, backFaceCulling: false })
-    new SdfSurfacePlugin(material, raymarcher.surface, slot)
+    const plugin = new SdfSurfacePlugin(material, raymarcher.surface, slot, terms.texture)
     mesh.material = material
-    return { mesh, material, key: null }
+    return { mesh, material, plugin, key: null }
   }
   const sync = () => {
-    const { wanted, slots, march } = raymarcher.surface()
+    const { on, wanted, slots, march } = raymarcher.surface()
     shown = slots.length
     // every mesh that receives shadows takes the SDF's too
     if (wanted && march.length)
       for (const m of scene.meshes)
         if (m.receiveShadows && m.material && !m.metadata?.sdfSurface && !m.material.pluginManager?.getPlugin('SdfShadow')) new SdfShadowPlugin(m.material, raymarcher.surface)
     while (quads.length < slots.length) quads.push(quad(quads.length))
+    const termed = on && terms.active() && !!terms.texture()
     quads.forEach((q, i) => {
+      q.plugin.setTermed(termed)
       q.mesh.setEnabled(wanted && settled() && i < slots.length)
+      // made while wanted, drawn once lit: until the light pass is ready the march shades the SDF itself
+      q.mesh.isVisible = on
       const key = i < slots.length ? JSON.stringify(slots[i]) : null
       if (key && key !== q.key) {
         assign(q.material, slots[i])
@@ -464,12 +519,23 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
   }
   // before each camera's draw: views shade apart, one Rendered and another Solid
   const observer = scene.onBeforeCameraRenderObservable.add(sync)
+  // the light terms over the camera's march, once its render targets are drawn and before its own draw
+  const termsObserver = scene.onAfterRenderTargetsRenderObservable.add(() => {
+    const surface = raymarcher.surface()
+    if (!surface.on || !terms.active() || !surface.march.length) return
+    terms.render(scene.activeCamera, surface)
+    // the camera's own framebuffer and viewport back for its draw, as Babylon rebinds after its render targets
+    scene._bindFrameBuffer(scene.activeCamera, false)
+  })
   return {
     materials: () => quads.map((q) => q.material),
     // every slot's material made, so the SDF can hand its shading over
-    ready: () => shown > 0 && quads.slice(0, shown).every((q) => q.mesh.isEnabled() && q.material.isReady(q.mesh)),
+    // whichever view drew last (another may be Solid) left the quads enabled or not: only their materials count
+    ready: () => shown > 0 && quads.slice(0, shown).every((q) => q.material.isReady(q.mesh)),
     dispose() {
       scene.onBeforeCameraRenderObservable.remove(observer)
+      scene.onAfterRenderTargetsRenderObservable.remove(termsObserver)
+      terms.dispose()
       for (const q of quads) q.mesh.dispose(false, true)
     },
   }

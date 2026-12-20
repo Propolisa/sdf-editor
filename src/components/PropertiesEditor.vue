@@ -22,6 +22,10 @@
         <WorldPanel />
       </q-tab-panel>
 
+      <q-tab-panel name="scene" class="q-pa-none">
+        <PanelRegion editor="PROPERTIES" region="WINDOW" />
+      </q-tab-panel>
+
       <q-tab-panel name="object">
         <q-form dense dark v-if="selected">
           <!-- Basic fields -->
@@ -94,8 +98,8 @@
 </template>
 
 <script>
-// The Properties editor: the selected node, its material and its modifiers, and with scene set Blender's Render and
-// World tabs before them.
+// The Properties editor: the selected node, its material and its modifiers, and with scene set Blender's Render, World
+// and Scene tabs before them; the Scene tab holds the Properties panels defined through blender-ui (scripts' too).
 import { markRaw } from "vue"
 import { Monitor, MonitorOff, Camera, CameraOff, GripVertical, Trash2 } from "lucide-vue-next"
 import PropertyField from "./PropertyField.vue"
@@ -105,6 +109,7 @@ import WorldPanel from "./WorldPanel.vue"
 import GlobalSettingsPane from "./GlobalSettings.vue"
 import { KINDS, opIcon } from "src/lib/op-icons.js"
 import { OPS } from "src/sdf/gen/table.js"
+import { PanelRegion } from "@propolisa/blender-ui"
 
 const NODE_TABS = [
   { name: "object", icon: "mdi-cube-outline", label: "Node" },
@@ -114,11 +119,12 @@ const NODE_TABS = [
 const SCENE_TABS = [
   { name: "render", icon: "mdi-camera-iris", label: "Render" },
   { name: "world", icon: "mdi-earth", label: "World" },
+  { name: "scene", icon: "mdi-script-text-outline", label: "Scene" },
 ]
 
 export default {
   name: "PropertiesEditor",
-  components: { PropertyField, NodePreview, MaterialPanel, WorldPanel, GlobalSettingsPane, GripVertical, Trash2 },
+  components: { PropertyField, NodePreview, MaterialPanel, WorldPanel, GlobalSettingsPane, PanelRegion, GripVertical, Trash2 },
   inject: ["sdf_scene", "state"],
   props: { narrow: Boolean, scene: Boolean },
   data: () => ({

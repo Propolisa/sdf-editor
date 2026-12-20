@@ -4,7 +4,7 @@
 import { reactive } from "vue"
 
 // the display keys each viewport keeps for itself
-export const VIEW_KEYS = ["shading", "wireframe", "overlays", "show_world_grid", "rendered_grid", "rendered_selection", "overlay", "outline", "debug"]
+export const VIEW_KEYS = ["shading", "wireframe", "overlays", "show_world_grid", "rendered_grid", "rendered_selection", "overlay", "outline", "debug", "clip"]
 
 // a camera as Blender's View3D keeps it: projection, lens, clipping (its start automatic while null, its end as far as
 // the grid reaches) and where it looks from

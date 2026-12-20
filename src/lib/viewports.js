@@ -101,15 +101,21 @@ export function createViewports({ scene, root, raymarch, global_settings, redraw
     const view = owner(e)
     if (view) activate(view)
   }
+  let pressedView = null
   const press = (e) => {
     const view = owner(e)
+    pressedView = view ?? null
     if (view) activate(view)
     drive(view ?? null)
   }
+  // Babylon captures every press on its input element; one outside the views stays with what it pressed, so a panel's
+  // buttons and tabs get their clicks (heard after Babylon's own listener)
+  const release = (e) => !pressedView && element.hasPointerCapture(e.pointerId) && element.releasePointerCapture(e.pointerId)
   const element = root()
   element.addEventListener("pointermove", follow, { capture: true, passive: true })
   element.addEventListener("pointerdown", press, { capture: true })
   element.addEventListener("wheel", press, { capture: true, passive: true })
+  element.addEventListener("pointerdown", release)
 
   return {
     add,
@@ -126,6 +132,7 @@ export function createViewports({ scene, root, raymarch, global_settings, redraw
       element.removeEventListener("pointermove", follow, { capture: true })
       element.removeEventListener("pointerdown", press, { capture: true })
       element.removeEventListener("wheel", press, { capture: true })
+      element.removeEventListener("pointerdown", release)
       for (const id of [...views.keys()]) remove(id)
     },
   }

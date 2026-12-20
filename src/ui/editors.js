@@ -1,10 +1,10 @@
 // The SDF editor's interface as Blender's (@propolisa/blender-ui): its editors, the 3D Viewport's sidebar panels, its
 // operators and the Layout workspace. A viewport's header and sidebar read its own settings: they are drawn under
 // ViewSettings, which provides global_settings as that viewport's (src/lib/view-settings.js).
-import { computed, defineComponent, h, inject, provide } from "vue"
+import { computed, defineComponent, h, inject, markRaw, provide } from "vue"
 import { z } from "zod"
 import { Box, ListTree, SlidersHorizontal } from "@lucide/vue"
-import { configure, defineEditor, defineKeymap, defineMenu, defineOperator, definePanel, defineWorkspace, useArea } from "@propolisa/blender-ui"
+import { configure, defineEditor, defineIcon, defineKeymap, defineMenu, defineOperator, definePanel, defineWorkspace, useArea } from "@propolisa/blender-ui"
 import { viewSettings } from "src/lib/view-settings"
 import { saveProject } from "src/stores/scenes"
 import View3D from "src/components/View3D.vue"
@@ -13,6 +13,9 @@ import ViewportSettings from "src/components/ViewportSettings.vue"
 import ShadingSwitch from "src/components/ShadingSwitch.vue"
 import SceneOutliner from "src/components/SceneOutliner.vue"
 import PropertiesEditor from "src/components/PropertiesEditor.vue"
+import ScriptsPanel from "src/components/ScriptsPanel.vue"
+import { OPS } from "src/sdf/gen/table.js"
+import { opIcon } from "src/lib/op-icons.js"
 
 /** Provides global_settings as a viewport's own (own: its { display, camera }), or the editor's given none. */
 export const ViewSettings = defineComponent({
@@ -34,10 +37,13 @@ defineEditor({ id: "OUTLINER", name: "Outliner", icon: ListTree, group: "Data", 
 defineEditor({ id: "PROPERTIES", name: "Properties", icon: SlidersHorizontal, group: "Data", WINDOW: Properties })
 
 definePanel({ bl_idname: "VIEW3D_PT_view", bl_space_type: "VIEW_3D", bl_region_type: "UI", bl_category: "View", bl_label: "View", draw: ViewPanel })
+definePanel({ bl_idname: "SCENE_PT_scripts", bl_space_type: "PROPERTIES", bl_region_type: "WINDOW", bl_label: "Scripts", draw: ScriptsPanel })
+// every op's picture as an icon by its name ("sdSphere"), for menus and enum options, a script's too
+for (const op of Object.keys(OPS)) defineIcon(op, markRaw({ render: () => h("img", { ...opIcon(op, true), class: "bui-i", alt: "" }) }))
 definePanel({ bl_idname: "VIEW3D_PT_viewport", bl_space_type: "VIEW_3D", bl_region_type: "UI", bl_category: "View", bl_label: "Viewport", draw: inView(ViewportSettings) })
 
 // the 3D View's commands, through the scene's view (src/lib/editor-controls.js and the page): set while a scene shows
-export const view3d = { controls: null, frameAll: null, localView: null }
+export const view3d = { controls: null, frameAll: null, localView: null, clipRegion: null }
 const viewing = () => !!view3d.controls
 const AXES = z.enum(["FRONT", "BACK", "RIGHT", "LEFT", "TOP", "BOTTOM"])
 const STEPS = z.enum(["UP", "DOWN", "LEFT", "RIGHT"])
@@ -47,6 +53,7 @@ defineOperator({ bl_idname: "view3d.view_pan", bl_label: "Pan View", bl_descript
 defineOperator({ bl_idname: "view3d.view_persportho", bl_label: "Perspective/Orthographic", bl_description: "Switch the view's projection", properties: z.object({}), poll: viewing, execute: () => view3d.controls.toggleOrtho() })
 defineOperator({ bl_idname: "view3d.view_selected", bl_label: "Frame Selected", bl_description: "Frame the selection", properties: z.object({}), poll: viewing, execute: () => view3d.controls.frameSelected() })
 defineOperator({ bl_idname: "view3d.view_all", bl_label: "Frame All", bl_description: "Frame the whole scene", properties: z.object({}), poll: viewing, execute: () => view3d.frameAll() })
+defineOperator({ bl_idname: "view3d.clip_border", bl_label: "Clipping Region", bl_description: "Drag a rectangle to see only what lies within it; again shows everything", properties: z.object({}), poll: viewing, execute: () => view3d.clipRegion?.() })
 defineOperator({ bl_idname: "view3d.localview", bl_label: "Local View", bl_description: "Show the selection alone, framed; again shows everything", properties: z.object({}), poll: viewing, execute: () => view3d.localView() })
 // over a 3D Viewport only, as Blender's 3D View keymap; Preferences > Keymap rebinds them
 defineKeymap("3D View", [
@@ -62,6 +69,7 @@ defineKeymap("3D View", [
   ["HOME", "view3d.view_all"],
   ["NUMPAD_SLASH", "view3d.localview"],
   ["SLASH", "view3d.localview"],
+  ["alt B", "view3d.clip_border"],
 ], { space_type: "VIEW_3D" })
 
 defineMenu({
