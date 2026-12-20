@@ -18,7 +18,7 @@ const STEP = 0.08
 /** engine: the Babylon engine; floor(): the least share of the view's pixels on a side; frameTime(refresh): the target
  * in ms, given the display's refresh interval. Call frame(changes) once a frame with the raymarcher's count of view
  * changes; size() is the march's size */
-export function createAdaptiveResolution({ engine, floor, frameTime }) {
+export function createAdaptiveResolution({ engine, floor, frameTime, view = () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }) }) {
   let measure = null
   let share = floor()
   // the share drawn: it falls with share at once and rises a STEP at a time
@@ -101,8 +101,8 @@ export function createAdaptiveResolution({ engine, floor, frameTime }) {
     /** the share of the view's pixels drawn on a side */
     share: current,
     size() {
-      const s = current()
-      return { width: Math.max(1, Math.round(engine.getRenderWidth(true) * s)), height: Math.max(1, Math.round(engine.getRenderHeight(true) * s)) }
+      const s = current(), { width, height } = view()
+      return { width: Math.max(1, Math.round(width * s)), height: Math.max(1, Math.round(height * s)) }
     },
   }
 }

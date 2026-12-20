@@ -1251,6 +1251,8 @@ vec4 premultiplied(vec4 m) {
   float a = m.z > 0.5 ? m.y : 0.0;
   return vec4(unpackColour(m.x) * a, a);
 }
+// (defined below, used first here)
+vec4 marchAt(ivec2 px);
 // the surface's view depth at uv: the march's four nearest samples on m's shape blended, so a march smaller than the
 // view gives the Wireframe lattice a smooth surface rather than steps that shift as the view moves
 float depthAt(vec2 uv, vec4 m) {
@@ -1490,7 +1492,8 @@ void main(void) {
  * resolution_multiplier, occluded, debug, slice }, occluded (true unless false): whether the scene's meshes hide what is
  * behind them, from their depth, or the SDF draws over them; debug 'slice' draws the distance on the plane slice
  * ([normal, offset]); light: a direction; ops: the ops the interpreter starts with (every op by default), grown by any a
- * tree uses beyond them; fewer compile quicker; size(): the picture's { width, height }, the engine's by default; own
+ * tree uses beyond them; fewer compile quicker; viewSize(): the view's { width, height } in pixels, the camera's viewport
+ * of the engine's by default; size(): the picture's, the view's by default; own
  * (true unless false, or a function read each frame): whether a structure gets a shader of its own; refines (true unless false): whether a march
  * smaller than the view refines its edges, for a march only read; edges(): whether it does this frame, as the frame
  * budget allows; temporal(): whether a march smaller than the view is upscaled over frames (RESOLVE_COMMON).
@@ -1498,12 +1501,13 @@ void main(void) {
  * setTree takes the scene tree ({ op, args, material, modifiers, children, id }) after any edit. With prune false it
  * builds no cells, for a tree whose values change every frame.
  */
-export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, own = true, refines = true, edges = () => true, temporal = () => false, warm = () => false, volume = () => false, pbr = () => false, pbrReady = () => true }) {
+export function createRaymarcher({ B, scene, camera, settings, light = new B.Vector3(0, 1, 0), ops = Object.keys(OPS), size, viewSize, own = true, refines = true, edges = () => true, temporal = () => false, warm = () => false, volume = () => false, pbr = () => false, pbrReady = () => true }) {
   const { Matrix, EffectRenderer, EffectWrapper, PostProcess, ShaderStore, ShaderLanguage, Constants, Camera, Vector3, Viewport } = B
   const engine = scene.getEngine()
   const glue = GLUE[engine.isWebGPU ? 'wgsl' : 'glsl']
   const shaderLanguage = engine.isWebGPU ? ShaderLanguage.WGSL : ShaderLanguage.GLSL
   const renderer = new EffectRenderer(engine)
+  viewSize ??= () => ({ width: Math.round(camera.viewport.width * engine.getRenderWidth(true)), height: Math.round(camera.viewport.height * engine.getRenderHeight(true)) })
   // the part of a target a pass draws: the picture's size within the targets, which are made at the largest size
   const fullView = new Viewport(0, 0, 1, 1)
   let view = fullView
@@ -1817,7 +1821,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     changes++
   }
 
-  size ??= () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
+  size ??= viewSize
   // a long program marched whole while its cells are built keeps to the work of LONG texels at every pixel, which the
   // GPU's watchdog allows, in fewer pixels
   const sized = size
@@ -1831,8 +1835,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const { width: w, height: h } = size()
     if (target && target.width >= w && target.height >= h) return
     // a view's march also refines its edges at the view's own size
-    const width = Math.max(w, refines ? engine.getRenderWidth(true) : 0, target?.width ?? 0)
-    const height = Math.max(h, refines ? engine.getRenderHeight(true) : 0, target?.height ?? 0)
+    const own = viewSize()
+    const width = Math.max(w, refines ? own.width : 0, target?.width ?? 0)
+    const height = Math.max(h, refines ? own.height : 0, target?.height ?? 0)
     for (const t of [target, sampleTarget, edgeTarget, shadeTarget, lightTarget, ...accums, ...histories]) t?.dispose()
     shadeTarget = lightTarget = null
     const make = () => engine.createRenderTargetTexture({ width, height }, targetOptions())
@@ -1959,7 +1964,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat('near', camera.minZ)
     e.setFloat('far', s.max_dist)
     e.setFloat('eps', s.epsilon)
-    const view = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0) : 2 * Math.tan(camera.fov / 2)
+    const view = camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop ?? 0) - (camera.orthoBottom ?? 0) : 2 / (eye ?? viewEye()).lens[5]
     e.setFloat('pixel', s.adaptive_epsilon ? view / passSize().height : 0)
     e.setFloat('steps', s.max_steps)
     e.setFloat('relax', s.relax ?? 1)
@@ -1990,6 +1995,9 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     e.setFloat4('raySizes', ...sizes)
     e.setFloat('raySteps', RAY_STEPS)
     e.setFloat('meshShadow', shading ? 1 : 0)
+    // ANGLE links for the first output alone and compiles again for more: the surface is drawn only while read
+    const outputs = engine._currentRenderTarget?._attachments
+    if (split && outputs) engine.bindAttachments(lighting || lit() ? outputs : outputs.slice(0, 1))
     if (lighting) {
       e._bindTexture('sdfHit', target.textures[0])
       e._bindTexture('sdfHitSurface', target.textures[1])
@@ -2113,7 +2121,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     marched = made
     bake()
     compose(settings().debug ?? 'none', occluded())
-    const full = { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) }
+    const full = viewSize()
     const smaller = width < full.width || height < full.height
     const upscaling = refines && smaller && temporal() && (settings().debug ?? 'none') === 'none' && resolver.effect.isReady()
     // anything but the camera changed: the history shows another scene
@@ -2176,7 +2184,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     const e = resolver.effect
     const now = camera.getTransformationMatrix()
     e.setFloat2('region', size().width, size().height)
-    e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
+    e.setFloat2('view', viewSize().width, viewSize().height)
     e.setFloat2('jitter', ...resolving)
     e.setMatrix('eyeInverse', now.clone().invert())
     e.setVector3('eye', camera.globalPosition)
@@ -2189,7 +2197,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
   // the view's pixels from this march and the last ones', reprojected (RESOLVE_COMMON)
   function resolve(jittered) {
     resolving = jittered
-    drawInto(resolver, histories[1], true, { width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
+    drawInto(resolver, histories[1], true, viewSize())
     histories.reverse()
     before = camera.getTransformationMatrix().clone()
     fresh = false
@@ -2283,8 +2291,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     if (composing.debug !== 'none') e.setFloat('debugScale', debugScale())
     e.setFloat('selected', settings().selected ?? 0)
     e.setFloat2('region', size().width, size().height)
-    e.setFloat2('view', engine.getRenderWidth(true), engine.getRenderHeight(true))
-    e.setFloat2('accumRegion', ...(resolved ? [engine.getRenderWidth(true), engine.getRenderHeight(true)] : [size().width, size().height]))
+    e.setFloat2('view', viewSize().width, viewSize().height)
+    e.setFloat2('accumRegion', ...(resolved ? [viewSize().width, viewSize().height] : [size().width, size().height]))
     // lit by Babylon, the SDF's colour is drawn in the scene's own pass
     e.setFloat('blank', lit() ? 1 : 0)
     e.setFloat('selectionShown', settings().rendered_selection === false ? 0 : 1)
@@ -2440,15 +2448,22 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
       reading = false
     }
   }
-  // the shape id at a point in CSS pixels of the canvas, 0 for none, undefined if it could not be read
+  // the camera's viewport in CSS pixels of the canvas, from its top left
+  const cssViewport = () => {
+    const canvas = engine.getRenderingCanvas(), vp = camera.viewport
+    return { left: vp.x * canvas.clientWidth, top: (1 - vp.y - vp.height) * canvas.clientHeight, width: vp.width * canvas.clientWidth, height: vp.height * canvas.clientHeight }
+  }
+  // the shape id at a point in CSS pixels of the canvas, 0 for none, undefined if it could not be read or lies outside the view
   const pickAt = async (px, py) => (await hitAt(px, py))?.id
   // the shape id and view depth at a point in CSS pixels, or undefined
   async function hitAt(px, py) {
     if (!target) return undefined
     const { width, height } = size()
-    const canvas = engine.getRenderingCanvas()
-    const x = Math.min(width - 1, Math.max(0, Math.floor((px * width) / canvas.clientWidth)))
-    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - (py * height) / canvas.clientHeight)))
+    const box = cssViewport()
+    const [u, v] = [(px - box.left) / box.width, (py - box.top) / box.height]
+    if (u < 0 || u > 1 || v < 0 || v > 1) return undefined
+    const x = Math.min(width - 1, Math.max(0, Math.floor(u * width)))
+    const y = Math.min(height - 1, Math.max(0, Math.floor(height - 1 - v * height)))
     const texel = await read(target.texture, x, y, 1, 1)
     return texel && { id: texel[2], depth: texel[3] }
   }
@@ -2481,6 +2496,8 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     testVariants,
     /** the march's picture, a texel for each of its pixels from the corner */
     marched: () => target?.texture ?? null,
+    /** the view in CSS pixels of the canvas: { left, top, width, height } */
+    cssViewport,
     /** the march's picture size */
     size: () => size(),
     /** whether the scene's meshes hide the SDF behind them */
@@ -2525,7 +2542,7 @@ export function createRaymarcher({ B, scene, camera, settings, light = new B.Vec
     // its edges when it marched them, the march's size per view pixel, the view's size, and the program's slots
     surface: () => {
       const { width, height } = size()
-      const [w, h] = [engine.getRenderWidth(true), engine.getRenderHeight(true)]
+      const { width: w, height: h } = viewSize()
       return {
         on: lit() && !!target?.textures && (!split || !!lightTarget),
         wanted: enabled && wantsPbr() && !!target?.textures,

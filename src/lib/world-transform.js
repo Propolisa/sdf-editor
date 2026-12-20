@@ -1,4 +1,5 @@
 import { Matrix, Quaternion, Vector2, Vector3 } from '@babylonjs/core'
+import { screenViewport } from './view-camera.js'
 
 // G, R and S as Blender's, in world space whatever the nodes' parents do: each node's mesh holds its local transform,
 // so its world is that times its ancestors'; a move is a world change about the pivot (the median of the nodes'
@@ -36,9 +37,9 @@ export function worldTransform({ scene, camera, nodes }) {
     return { mesh, local, parentInverse: parent.clone().invert(), world: local.multiply(parent) }
   }).filter(Boolean)
   const pivot = targets.reduce((sum, t) => sum.addInPlace(t.world.getTranslation()), Vector3.Zero()).scaleInPlace(1 / Math.max(1, targets.length))
-  const viewport = () => camera.viewport.toGlobal(engine.getRenderWidth(), engine.getRenderHeight())
-  const project = (p) => { const s = Vector3.Project(p, Matrix.Identity(), scene.getTransformMatrix(), viewport()); return new Vector3(s.x, s.y, s.z) }
-  const unproject = (x, y, z) => Vector3.Unproject(new Vector3(x, y, z), engine.getRenderWidth(), engine.getRenderHeight(), Matrix.Identity(), camera.getViewMatrix(), camera.getProjectionMatrix())
+  const viewport = () => screenViewport(camera, engine.getRenderWidth(), engine.getRenderHeight())
+  const project = (p) => { const s = Vector3.Project(p, Matrix.Identity(), camera.getTransformationMatrix(), viewport()); return new Vector3(s.x, s.y, s.z) }
+  const unproject = (x, y, z) => { const v = viewport(); return Vector3.Unproject(new Vector3(x - v.x, y - v.y, z), v.width, v.height, Matrix.Identity(), camera.getViewMatrix(), camera.getProjectionMatrix()) }
   const centre = project(pivot)
   const flat = (v) => new Vector2(v.x, v.y)
 

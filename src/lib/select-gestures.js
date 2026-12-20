@@ -18,9 +18,9 @@ function inLasso(points, x, y) {
   return inside
 }
 
-/** canvas: the viewport's; state: the editor's selection; picture(): the march's ids, { width, height, ids } rows
+/** region(): the element of the viewport the gestures act in; state: the editor's selection; picture(): the march's ids, { width, height, ids } rows
  * from the top, or null. Returns { box(), circle(), stop() } */
-export function createSelectGestures({ canvas, state, picture }) {
+export function createSelectGestures({ region, state, picture }) {
   let pointer = { x: 0, y: 0 }, active = null
   const at = (e) => ({ x: e.clientX, y: e.clientY })
 
@@ -28,7 +28,7 @@ export function createSelectGestures({ canvas, state, picture }) {
   function hits(read, { x0, y0, x1, y1 }, test) {
     const found = new Set()
     if (!read) return found
-    const r = canvas.getBoundingClientRect(), sx = read.width / r.width, sy = read.height / r.height
+    const r = region().getBoundingClientRect(), sx = read.width / r.width, sy = read.height / r.height
     const left = Math.max(0, Math.floor((x0 - r.left) * sx)), right = Math.min(read.width, Math.ceil((x1 - r.left) * sx))
     const top = Math.max(0, Math.floor((y0 - r.top) * sy)), bottom = Math.min(read.height, Math.ceil((y1 - r.top) * sy))
     for (let y = top; y < bottom; y++)
@@ -40,7 +40,7 @@ export function createSelectGestures({ canvas, state, picture }) {
   }
   // the gesture drawn clipped to the view; a circle or the waiting cross only while the pointer is over it
   const show = (g) => {
-    const r = canvas.getBoundingClientRect(), over = pointer.x >= r.left && pointer.x < r.right && pointer.y >= r.top && pointer.y < r.bottom
+    const r = region().getBoundingClientRect(), over = pointer.x >= r.left && pointer.x < r.right && pointer.y >= r.top && pointer.y < r.bottom
     gesture.value = over || g.kind === 'box' || g.kind === 'lasso' ? { ...g, area: [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left] } : null
   }
   const select = (ids) => {
@@ -130,7 +130,7 @@ export function createSelectGestures({ canvas, state, picture }) {
 
   // Ctrl right drag on the view: a lasso from the press
   async function lasso(e) {
-    if (active || e.button !== 2 || !(e.ctrlKey || e.metaKey) || e.target !== canvas) return
+    if (active || e.button !== 2 || !(e.ctrlKey || e.metaKey) || !region().contains(e.target)) return
     e.preventDefault()
     e.stopPropagation()
     pointer = at(e)

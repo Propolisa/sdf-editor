@@ -1,6 +1,6 @@
 // A frame drawn offscreen and shown with one copy, so a canvas drawn without compositing (desynchronized WebGL)
 // never shows a frame half drawn: the scene, its post-processes and overlays such as the gizmos all go to the
-// camera's output target, and the canvas gets a single full-screen draw at the end of the frame.
+// cameras' output target, each in its viewport, and the canvas gets a single full-screen draw at the end of the frame.
 import { RenderTargetTexture } from '@babylonjs/core/Materials/Textures/renderTargetTexture'
 import { EffectRenderer, EffectWrapper } from '@babylonjs/core/Materials/effectRenderer'
 import { Constants } from '@babylonjs/core/Engines/constants'
@@ -11,17 +11,18 @@ void main(void) {
   gl_FragColor = texture2D(frame, vUV);
 }`
 
-/** scene, camera: the view. Returns { dispose } */
-export function presentOnce(scene, camera) {
+/** scene, cameras(): the views' cameras. Returns { dispose } */
+export function presentOnce(scene, cameras) {
   const engine = scene.getEngine()
   let target = null
   const ensure = () => {
     const width = engine.getRenderWidth()
     const height = engine.getRenderHeight()
-    if (target?.getSize().width === width && target.getSize().height === height) return
-    target?.dispose()
-    target = new RenderTargetTexture('present', { width, height }, scene, { generateMipMaps: false, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE })
-    camera.outputRenderTarget = target
+    if (target?.getSize().width !== width || target.getSize().height !== height) {
+      target?.dispose()
+      target = new RenderTargetTexture('present', { width, height }, scene, { generateMipMaps: false, samplingMode: Constants.TEXTURE_NEAREST_SAMPLINGMODE })
+    }
+    for (const camera of cameras()) camera.outputRenderTarget = target
   }
   ensure()
   const renderer = new EffectRenderer(engine)
@@ -38,7 +39,7 @@ export function presentOnce(scene, camera) {
     dispose() {
       scene.onBeforeRenderObservable.remove(before)
       scene.onAfterRenderObservable.remove(after)
-      camera.outputRenderTarget = null
+      for (const camera of cameras()) camera.outputRenderTarget = null
       target?.dispose()
       copy.dispose()
       renderer.dispose()

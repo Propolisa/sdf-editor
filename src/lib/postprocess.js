@@ -1,5 +1,5 @@
 // The editor's SDF view: the raymarcher (src/sdf/babylon/raymarch.js) fed the scene tree and the editor's settings.
-import { watch, toRef } from 'vue'
+import { effectScope, watch, toRef } from 'vue'
 import { createRaymarcher } from 'src/sdf/babylon/index.js'
 import { createSdfMaterials } from 'src/sdf/babylon/pbr.js'
 import { createBabylonWorld } from 'src/sdf/babylon/world.js'
@@ -76,12 +76,20 @@ function overlayTarget(sdf, id) {
   return { target: shapes ? ids : all, targetMeshes: id && babylon.length ? new Set(babylon) : null }
 }
 
-export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state) {
+/** One view's SDF raymarcher, under camera with the view's settings (view-settings.js); active() while the pointer is
+ * in its view, so its hover is the editor's. dispose() takes it away with everything it watches. */
+export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings, state, active = () => true) {
   const engine = scene.getEngine()
+  const watching = effectScope()
+  const observers = []
+  const each = (observable, fn) => observers.push([observable, observable.add(fn)])
+  // the camera's part of the canvas in pixels
+  const full = () => ({ width: Math.round(camera.viewport.width * engine.getRenderWidth(true)), height: Math.round(camera.viewport.height * engine.getRenderHeight(true)) })
   // the Resolution setting is the least the march draws, in its CSS pixels a march pixel
   const adaptive = createAdaptiveResolution({
     engine,
     floor: () => Math.min(1, 1 / global_settings.display.resolution_multiplier / nativeRatio()),
+    view: full,
     frameTime: (refresh) => (global_settings.display.target_fps === 'display' ? refresh : 1000 / global_settings.display.target_fps),
   })
   // the World as the shaders read it, made again only when it changes
@@ -99,21 +107,19 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     return marks
   }
   const optimise = () => global_settings.display.optimise
-  // Babylon's materials for the SDF (src/sdf/babylon/pbr.js), made once the raymarcher is
-  let sdfMaterials = null
-  const full = () => ({ width: engine.getRenderWidth(true), height: engine.getRenderHeight(true) })
   const raymarcher = createRaymarcher({
     size: PATHS.share
-      ? () => ({ width: Math.ceil(engine.getRenderWidth(true) * PATHS.share), height: Math.ceil(engine.getRenderHeight(true) * PATHS.share) })
+      ? () => ({ width: Math.ceil(full().width * PATHS.share), height: Math.ceil(full().height * PATHS.share) })
       : () => (optimise().dynamic ? adaptive.size() : full()),
     edges: () => optimise().edges && (PATHS.share || adaptive.edges()),
     temporal: () => optimise().temporal,
     warm: () => optimise().warm,
     volume: () => optimise().volume,
     pbr: () => optimise().pbr,
-    pbrReady: () => !!sdfMaterials?.ready(),
+    pbrReady: () => !!sceneShading.get(scene)?.materials.ready(),
     scene,
     camera,
+    viewSize: full,
     light: lightDir,
     own: () => optimise().own,
     settings: () => ({
@@ -165,7 +171,7 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     }
     outlined = key
   }
-  scene.onBeforeRenderObservable.add(() => {
+  each(scene.onBeforeRenderObservable, () => {
     outline()
     if (outlined) selectionOnly.march()
   })
@@ -175,34 +181,51 @@ export function setupRaymarchingPp(scene, camera, lightDir, sdf, global_settings
     raymarcher.setTree(state.preview_tree ?? shownTree(sdf, state.local_view, hiddenIn()), { prune: optimise().prune })
     outlined = null
   }
-  show()
-  scene.onAfterRenderObservable.add(() => adaptive.frame(raymarcher.changes()))
+  each(scene.onAfterRenderObservable, () => adaptive.frame(raymarcher.changes()))
   raymarcher.adaptive = adaptive
-  sdf.onNeedsRedrawObservable.add(show)
-  watch(toRef(state, 'local_view'), show)
-  watch(() => [state.preview_tree, hiddenIn()], show)
-  watch(() => optimise().prune, show)
-  scene.onAfterRenderObservable.add(() => {
-    state.selected_shape_id_buffer = raymarcher.hovered()
+  each(sdf.onNeedsRedrawObservable, show)
+  each(scene.onAfterRenderObservable, () => active() && (state.selected_shape_id_buffer = raymarcher.hovered()))
+  watching.run(() => {
+    watch(toRef(state, 'local_view'), show)
+    watch(() => [state.preview_tree, hiddenIn()], show)
+    watch(() => optimise().prune, show)
+    watch(
+      () => global_settings.display.mode,
+      (mode) => {
+        raymarcher.setEnabled(mode !== DISPLAY_MODES.poly)
+        global_settings.extract.enabled = mode !== DISPLAY_MODES.raymarched
+      },
+      { immediate: true },
+    )
   })
-  watch(
-    toRef(global_settings.display, 'mode'),
-    (mode) => {
-      raymarcher.setEnabled(mode !== DISPLAY_MODES.poly)
-      global_settings.extract.enabled = mode !== DISPLAY_MODES.raymarched
-    },
-    { immediate: true },
-  )
-  scene.onDisposeObservable.add(() => {
-    raymarcher.dispose()
+  show()
+  // once, whether the view closes or the scene goes first
+  const dispose = raymarcher.dispose
+  let disposed = false
+  raymarcher.dispose = () => {
+    if (disposed) return
+    disposed = true
+    watching.stop()
+    for (const [observable, observer] of observers) observable.remove(observer)
+    dispose()
     adaptive.dispose()
     selectionOnly?.dispose()
-  })
-  // Rendered lights the SDF with Babylon's own materials, under the World as Babylon's lights and environment
+  }
+  scene.onDisposeObservable.add(() => raymarcher.dispose())
+  return raymarcher
+}
+
+// each scene's World lighting, meshes and SDF materials, which every view shares
+const sceneShading = new WeakMap()
+
+/** The scene's shading shared by its views: Rendered lights the SDF with Babylon's own materials under the World, each
+ * camera's draw reading the surface its own view marched. marcherOf(camera): that view's raymarcher. */
+export function setupSceneShading(scene, sdf, marcherOf) {
+  const current = () => marcherOf(scene.activeCamera)
   const lighting = createBabylonWorld({ scene, world: () => sdf.world })
   // Babylon's materials compile once the World is in place and the SDF's own shaders are done
-  const settled = () => lighting.settled() && raymarcher.compiled()
-  sdfMaterials = createSdfMaterials({ scene, raymarcher, settled })
+  const settled = () => lighting.settled() && !!current()?.compiled()
+  const materials = createSdfMaterials({ scene, raymarcher: { surface: () => current().surface() }, settled })
   createSceneMeshes({ scene, meshes: () => sdf.meshes, settled })
-  return raymarcher
+  sceneShading.set(scene, { materials })
 }

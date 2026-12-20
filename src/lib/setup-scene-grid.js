@@ -74,12 +74,11 @@ function gridMaterial(name, scene) {
 }
 
 export function setupSceneGrid(scene, { global_settings }) {
-  const camera = scene.activeCamera
+  // the grid reaches the views' clip end (view-settings.js), fading out on the way
   const gridSize = 20000
   scene.fogMode = Scene.FOGMODE_LINEAR
   scene.fogStart = 20.0
   scene.fogEnd = gridSize
-  camera.maxZ = gridSize
 
   const baseOpacity = 0.25
 

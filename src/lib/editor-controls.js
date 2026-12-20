@@ -20,9 +20,11 @@ import { HW_SCALING } from './defaults'
 import { nextTick, toRef, watch } from 'vue'
 
 /** pick(x, y): the shape id at a point in CSS pixels of the canvas, 0 for none, as a promise; holder: the selection's
- * handle (selection.js createHandle) */
-export function setupEditorView(scene, camera, global_settings, state, sdf_scene, pick, holder, gestures) {
+ * handle (selection.js createHandle). The view's camera is the one given until use(camera) gives another, as the
+ * pointer moves to another viewport: Blender's window manager sends input to the region under the pointer. */
+export function setupEditorView(scene, firstCamera, global_settings, state, sdf_scene, pick, holder, gestures) {
   const engine = scene.getEngine()
+  let camera = firstCamera
   // --- Transform State Machine Integration with Realtime Preview ---
   // We'll work with sphereGlass as the selected mesh.
   var selectedMesh = null
@@ -246,16 +248,21 @@ export function setupEditorView(scene, camera, global_settings, state, sdf_scene
 
 
   const canvasEl = engine.getRenderingCanvas()
-  // assume canvasEl, scene, sdf_scene, state, transformState, TransformState, toRef, PointerEventTypes are all in scope
+  // the element Babylon takes input on: the canvas, or the screen the viewports lie in, the canvas's box
+  const inputEl = engine.getInputElement()
+  // a viewport's own surface, not a panel, header, button or overlay over it
+  const inView = (e) => e.target === canvasEl || !!e.target.hasAttribute?.('data-view3d')
 
 // 1) define your handlers
 // a click selects what is under it then, not what the last hover found; a drag (an orbit) selects nothing
 let pressedAt = null
 const press = (e) => (pressedAt = [e.clientX, e.clientY])
 async function handleCanvasClick(event) {
+  if (!inView(event)) return
   const dragged = pressedAt && Math.hypot(event.clientX - pressedAt[0], event.clientY - pressedAt[1]) > 4
   if (!transformState.mode && !dragged) {
-    const id = await pick(event.offsetX, event.offsetY)
+    const r = canvasEl.getBoundingClientRect()
+    const id = await pick(event.clientX - r.left, event.clientY - r.top)
     if (id !== undefined) (event.shiftKey ? toggle : selectOnly)(state, id)
   }
   if (transformState.mode) {
@@ -265,21 +272,21 @@ async function handleCanvasClick(event) {
 }
 
 
-// 2) attach to the canvas element
-canvasEl.addEventListener('click', handleCanvasClick);
-canvasEl.addEventListener('pointerdown', press);
+inputEl.addEventListener('click', handleCanvasClick);
+inputEl.addEventListener('pointerdown', press);
 // the view takes the keys as the pointer enters it, as Blender's areas do, unless a field is being typed in
-const focusView = () => document.activeElement?.closest?.('input, textarea, [contenteditable]') || canvasEl.focus({ preventScroll: true })
-canvasEl.addEventListener('pointerenter', focusView);
+const focusView = () => document.activeElement?.closest?.('input, textarea, [contenteditable]') || inputEl.focus({ preventScroll: true })
+inputEl.addEventListener('pointerenter', focusView);
+// the input element outlives the scene: its listeners go with the view
+const release = () => {
+  inputEl.removeEventListener('click', handleCanvasClick);
+  inputEl.removeEventListener('pointerdown', press);
+  inputEl.removeEventListener('pointerenter', focusView);
+  inputEl.removeEventListener('wheel', wheel);
+};
+scene.onDisposeObservable.add(release);
 
-// 3) remove them when the scene is disposed
-scene.onDisposeObservable.add(() => {
-  canvasEl.removeEventListener('click', handleCanvasClick);
-  canvasEl.removeEventListener('pointerdown', press);
-  canvasEl.removeEventListener('pointerenter', focusView);
-});
-
-  canvasEl.tabIndex = 0
+  inputEl.tabIndex = 0
 
   // scene.onPointerObservable.add((pointerInfo) => {
   //   if (pointerInfo.type === PointerEventTypes.POINTERTAP) {
@@ -311,7 +318,9 @@ scene.onDisposeObservable.add(() => {
 
   // ─── Blender-style numpad navigation ───
   // (place this *inside* setupEditorView, just before its closing `}`)
-  const cameraState = {
+  // each camera's view before a numpad view, and the view Home returns to
+  const cameraStates = new WeakMap()
+  const stateOf = (camera) => cameraStates.get(camera) ?? cameraStates.set(camera, {
     initial: {
       alpha: camera.alpha,
       beta: camera.beta,
@@ -321,7 +330,8 @@ scene.onDisposeObservable.add(() => {
     },
     backup: null,
     lastView: null,
-  }
+  }).get(camera)
+  let cameraState = stateOf(camera)
 
   function backupCamera() {
     cameraState.backup = {
@@ -344,14 +354,8 @@ scene.onDisposeObservable.add(() => {
     setMode(cameraState.backup.mode)
   }
 
-  // the near clip of a perspective view: Blender's 1 cm at a 2 m orbit, in step with the orbit, so a mesh near the eye
-  // is drawn as the SDF is and depth keeps its precision far out
-  const perspectiveNear = () => Math.min(Math.max(camera.radius * 0.005, 1e-4), 1)
-  // as Blender's, an orthographic view clips as far before the eye as half its reach beyond
-  const setMode = (mode) => {
-    camera.mode = mode
-    camera.minZ = mode === Camera.ORTHOGRAPHIC_CAMERA ? -camera.maxZ / 2 : perspectiveNear()
-  }
+  // clipping follows the projection each frame (view-camera.js fitCamera)
+  const setMode = (mode) => (camera.mode = mode)
   function toggleView(view) {
     if (cameraState.lastView === view) {
       restoreCamera()
@@ -402,21 +406,8 @@ scene.onDisposeObservable.add(() => {
     }
   }
 
-  function toggleOrtho() {
-    if (camera.mode === Camera.PERSPECTIVE_CAMERA) {
-      const H = Math.tan(camera.fov / 2) * camera.radius
-      const aspect = scene.getEngine().getAspectRatio(camera, true)
-      setMode(Camera.ORTHOGRAPHIC_CAMERA)
-      camera.orthoLeft = -H * aspect
-      camera.orthoRight = H * aspect
-      camera.orthoTop = H
-      camera.orthoBottom = -H
-    } else {
-      const H = camera.orthoTop
-      camera.radius = H / Math.tan(camera.fov / 2)
-      setMode(Camera.PERSPECTIVE_CAMERA)
-    }
-  }
+  // the view keeps its framing either way: an orthographic view frames what the lens does at the target (view-camera.js)
+  const toggleOrtho = () => setMode(camera.mode === Camera.PERSPECTIVE_CAMERA ? Camera.ORTHOGRAPHIC_CAMERA : Camera.PERSPECTIVE_CAMERA)
 
   function rotateView(dir) {
     const step = Tools.ToRadians(15)
@@ -483,11 +474,12 @@ scene.onDisposeObservable.add(() => {
   }
 
   scene.actionManager.registerAction(
-    new ExecuteCodeAction(ActionManager.OnKeyUpTrigger, function (evt) {
+    // the numpad's views, where the 3D View keymap (src/ui/editors.js) has not taken the key first: a phone's view
+    new ExecuteCodeAction(ActionManager.OnKeyDownTrigger, function (evt) {
       const k = evt.sourceEvent.key.toLowerCase()
       const ctrl = evt.sourceEvent.ctrlKey
       const alt = evt.sourceEvent.altKey
-      if (transformState.mode) {
+      if (transformState.mode || evt.sourceEvent.repeat) {
         return
       }
       camera.inertialAlphaOffset = 0
@@ -536,7 +528,15 @@ scene.onDisposeObservable.add(() => {
 
   // The wheel as Blender's: a notch zooms by a fixed factor, eased over a few frames with no glide; Ctrl+wheel pans
   // across and Shift+wheel up and down. A trackpad's pinch comes as Ctrl+wheel in fractions of a notch, and zooms.
-  camera.inputs.removeByType('ArcRotateCameraMouseWheelInput')
+  // a camera the view drives: its wheel is the view's, its pan has no glide
+  const prepared = new WeakSet()
+  const prepare = (c) => {
+    if (prepared.has(c)) return
+    prepared.add(c)
+    c.inputs.removeByType('ArcRotateCameraMouseWheelInput')
+    c.panningInertia = 0
+  }
+  prepare(camera)
   // a mouse's notch comes as a large delta (100 to 150 as the display scales), a trackpad's motion as many small ones
   const NOTCH = 120
   const SMOOTH = 50
@@ -552,19 +552,15 @@ scene.onDisposeObservable.add(() => {
   }
   const pinching = (e) => e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaY) < SMOOTH
   // half the view's height at its target, in world units
-  const halfHeight = () => (camera.mode === Camera.ORTHOGRAPHIC_CAMERA ? (camera.orthoTop - camera.orthoBottom) / 2 : camera.radius * Math.tan(camera.fov / 2))
-  function zoomBy(factor) {
-    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) return (camera.radius = Math.max(camera.lowerRadiusLimit ?? 0, camera.radius * factor))
-    camera.orthoLeft *= factor
-    camera.orthoRight *= factor
-    camera.orthoTop *= factor
-    camera.orthoBottom *= factor
+  const halfHeight = () => {
+    if (camera.mode === Camera.ORTHOGRAPHIC_CAMERA) return (camera.orthoTop - camera.orthoBottom) / 2
+    return camera.radius / camera.getProjectionMatrix().m[5]
   }
-  // a drag pans the point under the pointer, at the target's depth, along with it, as Blender's: no glide
-  camera.panningInertia = 0
+  // an orthographic view frames what the lens would at the target, so both zoom by the distance (view-camera.js)
+  const zoomBy = (factor) => (camera.radius = Math.max(camera.lowerRadiusLimit ?? 0, camera.radius * factor))
+  // a drag pans the point under the pointer, at the target's depth, along with it, as Blender's
   scene.onBeforeRenderObservable.add(() => {
-    camera.panningSensibility = canvasEl.clientHeight / (2 * halfHeight())
-    if (camera.mode !== Camera.ORTHOGRAPHIC_CAMERA) camera.minZ = perspectiveNear()
+    camera.panningSensibility = (canvasEl.clientHeight * camera.viewport.height) / (2 * halfHeight())
   })
   function panBy(x, y) {
     const step = halfHeight() * PAN_STEP
@@ -573,18 +569,16 @@ scene.onDisposeObservable.add(() => {
     // in place: assigning a target turns the camera to face it from where it stands
     camera.target.addInPlace(right.scale(x * step).addInPlace(up.scale(y * step)))
   }
-  canvasEl.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault()
-      const n = notchesOf(e.deltaY, e.deltaMode)
-      state.trigger_redraw = Math.max(state.trigger_redraw, 3)
-      if (pinching(e) || !(e.ctrlKey || e.shiftKey)) zoomLeft += Math.log(ZOOM_STEP) * n
-      else if (e.ctrlKey) panBy(n, 0)
-      else panBy(0, -(e.deltaY ? n : notchesOf(e.deltaX, e.deltaMode)))
-    },
-    { passive: false },
-  )
+  const wheel = (e) => {
+    if (!inView(e)) return
+    e.preventDefault()
+    const n = notchesOf(e.deltaY, e.deltaMode)
+    state.trigger_redraw = Math.max(state.trigger_redraw, 3)
+    if (pinching(e) || !(e.ctrlKey || e.shiftKey)) zoomLeft += Math.log(ZOOM_STEP) * n
+    else if (e.ctrlKey) panBy(n, 0)
+    else panBy(0, -(e.deltaY ? n : notchesOf(e.deltaX, e.deltaMode)))
+  }
+  inputEl.addEventListener('wheel', wheel, { passive: false })
   // eased by the clock: the engine's frame time leaves out frames skipped while the GPU is busy
   let easedAt = 0
   scene.onBeforeRenderObservable.add(() => {
@@ -596,4 +590,21 @@ scene.onDisposeObservable.add(() => {
     zoomBy(Math.exp(step))
     zoomLeft -= step
   })
+  return {
+    /** the camera the view drives from now on */
+    use(next) {
+      if (next === camera) return
+      prepare(next)
+      camera = next
+      cameraState = stateOf(next)
+      zoomLeft = 0
+    },
+    dispose: release,
+    // the view's commands, for the 3D View's operators
+    view: toggleView,
+    orbit: rotateView,
+    pan: panView,
+    toggleOrtho,
+    frameSelected: zoomOnSelection,
+  }
 }

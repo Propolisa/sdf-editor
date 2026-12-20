@@ -5,6 +5,7 @@
 // and pen go to the camera as before.
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core'
 import { selectOnly, toggle } from './selection.js'
+import { screenViewport, verticalFov } from './view-camera.js'
 
 // px a finger may stray and still tap; ms of a long press; ms and px between the taps of a double tap
 const SLOP = 8
@@ -31,7 +32,7 @@ const snap = (v, step, near) => {
   return Math.abs(v - nearest) < near ? nearest : v
 }
 
-/** canvas, scene, camera: the view; pick(x, y): the id under a CSS point, async; state: the editor's (selected_shape_id);
+/** canvas, scene, camera(): the view and the camera it drives now; pick(x, y): the id under a CSS point, async; state: the editor's (selected_shape_id);
  * redraw(): after the selection moves; frame(id): frames a node, or everything given 0; tool(): the one-finger tool
  * on the selection ('move', 'rotate' or 'scale') */
 export function setupTouch({ canvas, scene, camera, pick, state, holder, redraw, frame, tool = () => 'move', onHandle = () => false }) {
@@ -54,23 +55,23 @@ export function setupTouch({ canvas, scene, camera, pick, state, holder, redraw,
     return { length: Math.hypot(b.x - a.x, b.y - a.y), angle: Math.atan2(b.y - a.y, b.x - a.x) }
   }
   // world units a CSS pixel spans at the camera's target
-  const unit = () => (2 * camera.radius * Math.tan(camera.fov / 2)) / canvas.clientHeight
+  const unit = () => (2 * camera().radius * Math.tan(verticalFov(camera()) / 2)) / canvas.clientHeight
 
   function pan(dx, dy) {
-    const right = camera.getDirection(Vector3.Right())
-    const up = camera.getDirection(Vector3.Up())
-    camera.target.addInPlace(right.scale(-dx * unit())).addInPlace(up.scale(dy * unit()))
+    const right = camera().getDirection(Vector3.Right())
+    const up = camera().getDirection(Vector3.Up())
+    camera().target.addInPlace(right.scale(-dx * unit())).addInPlace(up.scale(dy * unit()))
   }
   function orbit(dx, dy) {
-    camera.alpha -= dx * ORBIT
-    camera.beta = Math.min(Math.PI - 0.01, Math.max(0.01, camera.beta - dy * ORBIT))
+    camera().alpha -= dx * ORBIT
+    camera().beta = Math.min(Math.PI - 0.01, Math.max(0.01, camera().beta - dy * ORBIT))
   }
   // zooms by ratio toward the point under (x, y) on the target's plane, so it stays under the fingers
   function zoom(ratio, x, y) {
-    const toward = camera.getDirection(Vector3.Right()).scale((x - canvas.clientWidth / 2) * unit())
-    toward.addInPlace(camera.getDirection(Vector3.Up()).scale(-(y - canvas.clientHeight / 2) * unit()))
-    camera.target.addInPlace(toward.scale(1 - 1 / ratio))
-    camera.radius = Math.max(camera.lowerRadiusLimit ?? 0.01, camera.radius / ratio)
+    const toward = camera().getDirection(Vector3.Right()).scale((x - canvas.clientWidth / 2) * unit())
+    toward.addInPlace(camera().getDirection(Vector3.Up()).scale(-(y - canvas.clientHeight / 2) * unit()))
+    camera().target.addInPlace(toward.scale(1 - 1 / ratio))
+    camera().radius = Math.max(camera().lowerRadiusLimit ?? 0.01, camera().radius / ratio)
   }
 
   // the selection's handle and its transform as the gesture found it
@@ -82,17 +83,17 @@ export function setupTouch({ canvas, scene, camera, pick, state, holder, redraw,
     const rotation = new Quaternion()
     const position = new Vector3()
     mesh.getWorldMatrix().decompose(scale, rotation, position)
-    const screen = Vector3.Project(position, Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(canvas.clientWidth, canvas.clientHeight))
+    const screen = Vector3.Project(position, Matrix.Identity(), camera().getTransformationMatrix(), screenViewport(camera(), canvas.clientWidth, canvas.clientHeight))
     return { mesh, scale, rotation, position, screen }
   }
   // places the selection: moved by (dx, dy) CSS px in the view's plane, turned by angle about the view's axis, scaled
   function place(held, { dx = 0, dy = 0, angle = 0, factor = 1 }) {
     const { mesh } = held
-    const along = held.position.subtract(camera.position).length() / camera.radius
-    const move = camera.getDirection(Vector3.Right()).scale(dx * unit() * along).add(camera.getDirection(Vector3.Up()).scale(-dy * unit() * along))
+    const along = held.position.subtract(camera().position).length() / camera().radius
+    const move = camera().getDirection(Vector3.Right()).scale(dx * unit() * along).add(camera().getDirection(Vector3.Up()).scale(-dy * unit() * along))
     const at = held.position.add(move)
     if (dx || dy) at.set(snap(at.x, MOVE_STEP, MOVE_NEAR), snap(at.y, MOVE_STEP, MOVE_NEAR), snap(at.z, MOVE_STEP, MOVE_NEAR))
-    const turn = Quaternion.RotationAxis(camera.getDirection(Vector3.Forward()), -snap(angle, ROTATE_STEP, ROTATE_NEAR))
+    const turn = Quaternion.RotationAxis(camera().getDirection(Vector3.Forward()), -snap(angle, ROTATE_STEP, ROTATE_NEAR))
     mesh.rotationQuaternion ??= Quaternion.FromEulerVector(mesh.rotation)
     mesh.rotationQuaternion.copyFrom(turn.multiply(held.rotation))
     mesh.scaling.copyFrom(held.scale.scale(snap(factor, SCALE_STEP, SCALE_NEAR)))

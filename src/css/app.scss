@@ -259,3 +259,13 @@
 .notice-lines .q-notification__message {
   white-space: pre-line;
 }
+
+// a 3D Viewport's area lets the canvas under the screen show through its main region (src/ui/editors.js)
+.bui-area[data-editor="VIEW_3D"],
+.bui-area[data-editor="VIEW_3D"] .bui-area-main {
+  background: transparent;
+}
+.editor-scroll {
+  height: 100%;
+  overflow: auto;
+}

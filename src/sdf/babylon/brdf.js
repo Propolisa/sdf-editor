@@ -29,7 +29,8 @@ async function decode() {
     for (let c = 0; c < 3; c++) out[i + c] = (rgbd[i + c] / 255) ** 2.2 / a
     out[i + 3] = 1
   }
-  return out
+  // as their bits, which WebGL takes for half floats
+  return new Uint16Array(out.buffer)
 }
 
 // an 8-bit RGBA PNG's pixels: its IDAT chunks inflated, then each row unfiltered

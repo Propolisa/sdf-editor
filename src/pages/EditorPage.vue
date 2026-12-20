@@ -2,16 +2,19 @@
   <q-page class="relative">
     <q-layout class="fill">
       <EditorOverlay ref="vue_overlay" id="vue_overlay">
-        <canvas id="canvas" ref="canvas" :key="canvasKey" class="fit viewport-canvas"></canvas>
-        <StatsOverlay v-if="stats" :stats="stats" />
+        <template #canvas><canvas id="canvas" ref="canvas" :key="canvasKey" class="fit viewport-canvas"></canvas></template>
+        <!-- what lies over the view: over the viewport the pointer is in, or the canvas on a phone -->
+        <Teleport :to="overlayHost" :disabled="!overlayHost" defer>
+          <StatsOverlay v-if="stats" :stats="stats" />
+          <DebugLegend v-if="legend" v-bind="legend" />
+          <div v-if="notice" class="view-notice">{{ notice }}</div>
+          <div v-if="state.transform_header" class="transform-header" data-transform-header>{{ state.transform_header }}</div>
+        </Teleport>
         <DiagnosticsOverlay v-if="diagnosing && engine" :diagnose="report" :test-variants="testVariants" @close="diagnosing = false" />
-        <DebugLegend v-if="legend" v-bind="legend" />
-        <ShadingPie :request="state.pie ?? 0" />
+        <ViewSettings :own="activeOwn"><ShadingPie :request="state.pie ?? 0" /></ViewSettings>
         <AddMenu :request="state.add ?? 0" :grouping="state.group ?? 0" :modifying="state.modify ?? 0" />
         <SelectGesture />
         <SelectGroupedMenu :request="state.selectGrouped ?? 0" />
-        <div v-if="notice" class="view-notice">{{ notice }}</div>
-        <div v-if="state.transform_header" class="transform-header" data-transform-header>{{ state.transform_header }}</div>
       </EditorOverlay>
     </q-layout>
   </q-page>
@@ -42,13 +45,18 @@ import {
   MeshBuilder,
   Color3,
   Color4,
-  ArcRotateCamera,
   Camera,
-  Tools
 } from "@babylonjs/core"
 import { generateSceneAndBabylonAdapter } from "src/lib/sdf-object-mesh-adapter"
 import { setupEditorView } from "src/lib/editor-controls"
-import { setupRaymarchingPp } from "src/lib/postprocess"
+import { setupRaymarchingPp, setupSceneShading } from "src/lib/postprocess"
+import { createViewports } from "src/lib/viewports.js"
+import { cameraOf, goTo } from "src/lib/view-camera.js"
+import { defaultCamera } from "src/lib/view-settings.js"
+import { ViewSettings, view3d } from "src/ui/editors.js"
+import * as blenderUi from "@propolisa/blender-ui"
+import { configure, exportLayout, importLayout } from "@propolisa/blender-ui"
+import { useMediaQuery } from "@vueuse/core"
 import { setupSceneGrid } from "src/lib/setup-scene-grid"
 import { SDFScene } from "src/lib/classes"
 import { ReactiveSDFScene } from "src/lib/reactive-classes"
@@ -153,6 +161,32 @@ const report = () => ({
 const legend = shallowRef(null)
 const canvasKey = ref(0)
 
+// the 3D Viewports' surfaces by area, each with its own { display, camera } (View3D.vue); on a phone the canvas is the one
+// view, showing the editor's settings
+const viewRegions = shallowReactive(new Map())
+provide("viewRegions", viewRegions)
+provide("defaultView", () => sdf_scene.value?.root.view ?? null)
+const narrow = useMediaQuery("(max-width: 900px)")
+const phoneCamera = reactive(defaultCamera())
+watch([narrow, canvas], ([phone, el]) => (phone && el ? viewRegions.set("phone", { element: el, own: { camera: phoneCamera } }) : viewRegions.delete("phone")))
+// the viewport the pointer is in: its settings, and where the view's overlays go
+const activeOwn = shallowRef(null)
+const overlayHost = shallowRef(null)
+// the layout saved with the scene, and whether with its camera views: off until the scene has one
+const layoutSaving = reactive({ on: false, cameras: true })
+provide("layoutSaving", layoutSaving)
+// the layout as the scene saves it: each viewport's camera without where it looks from, unless its views are kept
+const PLACEMENT = ["alpha", "beta", "radius", "target", "home"]
+function savedLayout() {
+  const workspace = exportLayout()
+  if (!layoutSaving.cameras)
+    for (const area of Object.values(workspace.areas ?? {})) {
+      const camera = area.settings?.VIEW_3D?.camera
+      if (camera) for (const key of PLACEMENT) delete camera[key]
+    }
+  return { workspace, cameras: layoutSaving.cameras }
+}
+
 const state = reactive({
   selected_shape_id: 0,
   selected_shape_id_buffer: 0,
@@ -245,7 +279,6 @@ async function release(oldScene, oldEngine) {
 }
 
 async function resetBabylon() {
-  if (viewed) view = { alpha: viewed.alpha, beta: viewed.beta, radius: viewed.radius, target: viewed.target.clone() }
   await release(scene.value, engine.value)
   // a canvas keeps the first kind of context it gave, so each engine takes a new one
   canvasKey.value++
@@ -262,45 +295,17 @@ async function resetBabylon() {
   }
   started.add(engine.value)
   watchLoss(engine.value)
+  // input is taken on the screen of areas the canvas fills, so a viewport's surface over the canvas passes it on
+  engine.value.inputElement = canvas.value.closest("[data-screen]") ?? canvas.value
 
   scene.value = new Scene(engine.value)
   // scene.value.useRightHandedSystem = true
 }
 
-function setupCamera(scene, canvas) {
-  // the gallery pictures' view: three quarters round from the front, 25 degrees above the ground
-  const camera = new ArcRotateCamera(
-    "camera1",
-    Tools.ToRadians(35 - 90),
-    Tools.ToRadians(90 - 25),
-    2,
-    Vector3.Zero(),
-    scene
-  )
-  shiftLens(camera)
-  camera.attachControl(canvas, true)
-  // a pinch keeps the scene under the fingers, never zooming through the target
-  camera.useNaturalPinchZoom = true
-  camera.lowerRadiusLimit = 0.1
-  // camera.wheelPrecision = 50;
-
-  camera.onViewMatrixChangedObservable.add(() => {
-    state.trigger_redraw = 3
-  })
-
-  camera.onProjectionMatrixChangedObservable.add(() => {
-    state.trigger_redraw = 3
-  })
-
-  return camera
-}
-
 // starts run one after another: two at once would build on an engine the other disposed
 let starting = Promise.resolve()
-// the view a rebuild keeps, and the load it was framed for: an opened scene is framed whole once
-let view = null
+// the load the views were placed for: an opened scene starts from its default view, or framed whole, once
 let framedFor = null
-let viewed = null
 function restartScene() {
   starting = starting.then(initializeScene, initializeScene)
 }
@@ -329,8 +334,6 @@ function setupScene(sceneData) {
   scene.value.clearColor = new Color4(0x39 / 255, 0x39 / 255, 0x39 / 255, 0)
   // a frame the page shows before the first draw is the scene's colour, never the page's
   canvas.value.style.background = scene.value.clearColor.toHexString().slice(0, 7)
-
-  let camera = setupCamera(scene.value, canvas.value)
 
   // // sample geometry
   // const sphere = MeshBuilder.CreateSphere(
@@ -363,8 +366,14 @@ function setupScene(sceneData) {
   sdf_scene.value = reactiveScene
 
   const history = createHistory(reactiveScene)
-  // an edit reaches the project store once it settles; notifications that leave the tree as it was are none
-  const snapshot = () => reactiveScene.snapshot()
+  // a scene opened with a layout shows it; its saving stays on for the scene
+  if (loaded.value !== framedFor) {
+    Object.assign(layoutSaving, { on: !!sceneData.layout, cameras: sceneData.layout?.cameras ?? true })
+    if (sceneData.layout && !narrow.value) importLayout(sceneData.layout.workspace)
+  }
+  // an edit reaches the project store once it settles; notifications that leave the tree as it was are none. The layout
+  // goes with the scene's document but not its undo steps
+  const snapshot = () => ({ ...reactiveScene.snapshot(), ...(layoutSaving.on && !narrow.value ? { layout: savedLayout() } : {}) })
   let kept = JSON.stringify(snapshot())
   let settling = null
   const flushEdit = () => {
@@ -383,7 +392,8 @@ function setupScene(sceneData) {
     settling = setTimeout(flushEdit, 300)
   }
   const stopEdits = watch(() => JSON.stringify(reactiveScene.snapshot()), edited)
-  thisScene.onDisposeObservable.add(stopEdits)
+  const stopLayout = watch(() => layoutSaving.on && JSON.stringify(savedLayout()), edited)
+  thisScene.onDisposeObservable.add(() => (stopEdits(), stopLayout()))
   // the view's own writes (a move's, from its meshes) reach the tree past Vue, and say so by asking for a redraw
   sdfObj.onNeedsRedrawObservable.add(edited)
   const stopClipboard = nodesClipboard(state, () => reactiveScene)
@@ -431,9 +441,34 @@ function setupScene(sceneData) {
   adapter.value = markRaw(bazAdapter)
   sdf.registerAdapter(bazAdapter)
 
-  const raymarcher = setupRaymarchingPp(scene.value, camera, new Vector3(0, 1, 0), sdf, global_settings, state)
+  // a raymarcher and camera for each 3D Viewport, drawn on the one canvas; the World and meshes the views share
+  const light = new Vector3(0, 1, 0)
+  const viewports = createViewports({
+    scene: thisScene,
+    root: () => engine.value.getInputElement(),
+    global_settings,
+    redraw: () => (state.trigger_redraw = 3),
+    raymarch(camera, settings, active) {
+      shiftLens(camera)
+      const marcher = setupRaymarchingPp(thisScene, camera, light, sdf, settings, state, active)
+      marcher.adaptive.measureBy(() => marcher.gpuTime() ?? pacing?.gpuTime())
+      return marcher
+    },
+  })
+  thisScene.onDisposeObservable.add(() => viewports.dispose())
+  const viewOfCamera = (c) => [...viewports.views.values()].find((v) => v.camera === c)
+  setupSceneShading(thisScene, sdf, (c) => (viewOfCamera(c) ?? viewports.active())?.raymarcher)
+  // the viewport the pointer is in, its camera, raymarcher and settings
+  const active = () => viewports.active()
+  const camera = () => active()?.camera
+  const raymarcher = () => active()?.raymarcher
+  const activeSettings = { get display() { return (active()?.settings ?? global_settings).display } }
+  const aspectOf = (view) => {
+    const r = view.element.getBoundingClientRect()
+    return r.width / Math.max(1, r.height)
+  }
   const holder = createHandle(scene.value, state, sdf)
-  const gestures = createSelectGestures({ canvas: engine.value.getRenderingCanvas(), state, picture: async () => bjs.paint(await raymarcher.idPicture()) })
+  const gestures = createSelectGestures({ region: () => active()?.element ?? canvas.value, state, picture: async () => raymarcher() && bjs.paint(await raymarcher().idPicture(), camera()) })
   scene.value.onDisposeObservable.add(gestures.stop)
   // whether Wireframe draws the scene's meshes as wires
   const meshWires = () => global_settings.display.shading === "wireframe" && global_settings.display.wireframe.meshes !== false
@@ -456,13 +491,28 @@ function setupScene(sceneData) {
   const stopOutlines = watch(() => [state.selection, state.selected_shape_id, global_settings.display.shading], bjs.sync)
   scene.value.onDisposeObservable.add(stopOutlines)
   const pickNearest = async (x, y) => {
-    const sdfHit = await raymarcher.hitAt(x, y)
-    const hit = scene.value.pick(x, y, (m) => m.isEnabled() && !!bjs.nodeAt(m))
+    const eye = camera()
+    if (!eye) return
+    const sdfHit = await raymarcher().hitAt(x, y)
+    const hit = scene.value.pick(x, y, (m) => m.isEnabled() && !!bjs.nodeAt(m), false, eye)
     if (!hit?.hit) return sdfHit?.id
-    const depth = Vector3.Dot(hit.pickedPoint.subtract(camera.globalPosition), camera.getDirection(Vector3.Forward()))
+    const depth = Vector3.Dot(hit.pickedPoint.subtract(eye.globalPosition), eye.getDirection(Vector3.Forward()))
     return sdfHit?.id && sdfHit.depth < depth ? sdfHit.id : bjs.nodeAt(hit.pickedMesh)
   }
-  setupEditorView(scene.value, camera, global_settings, state, sdf, pickNearest, holder, gestures)
+  // the controls drive the viewport the pointer is in; the view's overlays and shading pie follow it
+  let controls = null
+  thisScene.onDisposeObservable.add(() => {
+    controls?.dispose()
+    Object.assign(view3d, { controls: null, frameAll: null, localView: null })
+  })
+  viewports.onActive((view) => {
+    if (!view || thisScene.isDisposed) return
+    controls ??= setupEditorView(thisScene, view.camera, activeSettings, state, sdf, pickNearest, holder, gestures)
+    controls.use(view.camera)
+    Object.assign(view3d, { controls, frameAll: () => frame(0), localView: toggleLocalView })
+    activeOwn.value = view.own?.display ? view.own : null
+    overlayHost.value = narrow.value ? canvas.value?.parentElement : view.element
+  })
   let surface = null
   const meshSurface = () => surface?.setTree(shownTree(sdf, null, global_settings.display.shading === "rendered" ? "render" : "viewport"))
   watch(toRef(global_settings.extract, "enabled"), (enabled) => {
@@ -483,17 +533,13 @@ function setupScene(sceneData) {
     if (global_settings.extract.enabled) meshSurface()
   })
 
-  camera.beta = 1.3
-  camera.alpha = Tools.ToRadians(135)
-  camera.radius = 11
-
   // for tests and benchmarks
   watch(() => JSON.stringify(global_settings.extract), () => global_settings.extract.enabled && meshSurface())
   // on the CPU device only the mesh is drawn
   if (global_settings.device === "cpu") global_settings.display.mode = DISPLAY_MODES.poly
   // the legend follows the debug view the raymarcher draws, once that view's shaders are ready
   thisScene.onAfterRenderObservable.add(() => {
-    const shown = global_settings.display.debug === "none" ? null : raymarcher.debugView()
+    const shown = activeSettings.display.debug === "none" ? null : raymarcher()?.debugView()
     const next = shown?.view === "none" ? null : shown
     if (next?.view !== legend.value?.view || next?.scale !== legend.value?.scale) legend.value = next
   })
@@ -502,7 +548,7 @@ function setupScene(sceneData) {
     stats.value?.dispose()
     stats.value = on ? markRaw(createStats({
       scene: thisScene,
-      raymarcher,
+      raymarcher: { stats: () => raymarcher()?.stats() ?? { marches: 0 } },
       surface: () => surface,
       settings: () => ({ marching: global_settings.display.mode !== DISPLAY_MODES.poly, meshing: global_settings.extract.enabled }),
     })) : null
@@ -512,36 +558,36 @@ function setupScene(sceneData) {
     stats.value = null
   })
 
-  // Blender's local view: the selection alone, framed; leaving it puts the view back
+  // Blender's local view: the selection alone, framed in the viewport the pointer is in; leaving it puts that view back
   let viewBefore = null
   const toggleLocalView = () => {
+    const view = active()
+    if (!view) return
     if (state.local_view || !state.selected_shape_id) {
       state.local_view = 0
-      if (viewBefore) {
-        camera.setTarget(viewBefore.target)
-        Object.assign(camera, { alpha: viewBefore.alpha, beta: viewBefore.beta, radius: viewBefore.radius })
-      }
+      if (viewBefore) goTo(viewBefore.camera, viewBefore.view)
       viewBefore = null
       return
     }
-    viewBefore = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.clone() }
+    viewBefore = { camera: view.camera, view: cameraOf(view.camera) }
     state.local_view = state.selected_shape_id
-    frameTree(camera, shownTree(sdf, state.local_view), canvas.value.clientWidth / canvas.value.clientHeight, inset)
+    frameTree(view.camera, shownTree(sdf, state.local_view), aspectOf(view), inset)
   }
 
-  // frames a node by its handle, or the whole scene given 0
-  const frame = (id) => {
+  // frames a node by its handle, or the whole scene given 0, in a viewport (the active one by default)
+  const frame = (id, view = active()) => {
+    if (!view) return
     const mesh = id && thisScene.getMeshByName("node_" + id)
-    if (!mesh) return frameTree(camera, sdf.root, canvas.value.clientWidth / canvas.value.clientHeight, inset)
+    if (!mesh) return frameTree(view.camera, sdf.root, aspectOf(view), inset)
     const sphere = mesh.getBoundingInfo().boundingSphere
-    camera.setTarget(sphere.centerWorld.clone())
-    camera.radius = sphere.radiusWorld * 3
+    view.camera.setTarget(sphere.centerWorld.clone())
+    view.camera.radius = sphere.radiusWorld * 3
   }
   const touch = setupTouch({
     canvas: canvas.value,
     scene: thisScene,
     camera,
-    pick: (x, y) => raymarcher.pickAt(x, y),
+    pick: (x, y) => raymarcher().pickAt(x, y),
     state,
     holder,
     redraw: () => sdf.onNeedsRedrawObservable.notifyObservers(true),
@@ -557,31 +603,54 @@ function setupScene(sceneData) {
   })
   // handles show on touch screens only, beside the gestures
   if (matchMedia("(pointer: coarse)").matches) watch(() => [state.selected_shape_id, state.selection, viewport.tool], gizmo.update, { immediate: true })
-  // the scene's default view: kept on its root, saved with it, where an opened scene starts
-  const toView = (v) => {
-    camera.setTarget(Vector3.FromArray(v.target))
-    Object.assign(camera, { alpha: v.alpha, beta: v.beta, radius: v.radius })
+  // a viewport's default view: its own, else the scene's (kept on its root, saved with it), else the scene framed
+  const viewFromDefault = (view) => {
+    const home = view.kept.home ?? sdf.root.view
+    if (home) goTo(view.camera, home)
+    else frame(0, view)
+  }
+  const byArea = (id) => viewports.views.get(id) ?? active()
+  const setSceneDefault = (view = active()) => {
+    const { alpha, beta, radius, target } = cameraOf(view.camera)
+    sdf.root.view = { alpha, beta, radius, target }
+    sdf.root.onChange()
   }
   const defaultView = {
     has: () => !!sdf.root.view,
-    set() {
-      sdf.root.view = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: camera.target.asArray() }
-      sdf.root.onChange()
-    },
-    go: () => sdf.root.view && toView(sdf.root.view),
+    set: () => setSceneDefault(),
+    go: () => active() && viewFromDefault(active()),
     clear() {
       sdf.root.view = null
       sdf.root.onChange()
     },
   }
-  Object.assign(viewport, { frame, defaultView, undo: () => history.undo(), redo: () => history.redo() })
-  if (loaded.value.opened && loaded.value !== framedFor) sdf.root.view ? toView(sdf.root.view) : frame(0)
-  else if (view) {
-    camera.setTarget(view.target)
-    Object.assign(camera, { alpha: view.alpha, beta: view.beta, radius: view.radius })
-  }
+  Object.assign(viewport, {
+    frame,
+    defaultView,
+    viewOf: (id) => cameraOf(byArea(id).camera),
+    viewFromDefault: (id) => viewFromDefault(byArea(id)),
+    setSceneDefault: (id) => setSceneDefault(byArea(id)),
+    undo: () => history.undo(),
+    redo: () => history.redo(),
+  })
+  configure({ history: { undo: () => history.undo(), redo: () => history.redo(), done: history.done, undone: history.undone, position: history.position } })
+
+  // views come and go with the areas showing a 3D Viewport. A scene just opened starts each from its default view,
+  // unless its layout keeps their cameras, until the first input
+  let placing = loaded.value.opened && loaded.value !== framedFor && !sceneData.layout?.cameras
   framedFor = loaded.value
-  viewed = camera
+  const placed = () => (placing = false)
+  for (const type of ["pointerdown", "wheel", "keydown"]) window.addEventListener(type, placed, { capture: true, once: true })
+  const syncViews = () => {
+    for (const id of [...viewports.views.keys()]) if (!viewRegions.has(id)) viewports.remove(id)
+    for (const [id, { element, own }] of viewRegions) {
+      const view = viewports.views.get(id)
+      if (view?.element === element && view.own === own) continue
+      const added = viewports.add(id, element, own)
+      if (placing) viewFromDefault(added)
+    }
+  }
+  watch(() => [...viewRegions.entries()], syncViews, { immediate: true })
   thisScene.onDisposeObservable.add(() => {
     touch.dispose()
     gizmo.dispose()
@@ -594,10 +663,9 @@ function setupScene(sceneData) {
   // the GPU's own timestamps where it keeps them: the round trip from submission to done also counts queue and
   // compositor waits, which on a fast GPU hold the march smaller than it need be
   if (eng.isWebGPU && eng.getCaps().timerQuery) eng.enableGPUTimingMeasurements = true
-  raymarcher.adaptive.measureBy(() => raymarcher.gpuTime() ?? pacing.gpuTime())
   // a canvas shown without compositing gets each frame whole, in one draw
   if (!eng.isWebGPU && global_settings.display.low_latency) {
-    const presenting = presentOnce(thisScene, camera)
+    const presenting = presentOnce(thisScene, () => thisScene.activeCameras)
     thisScene.onDisposeObservable.add(() => presenting.dispose())
   }
   const noteInput = (e) => pacing.input(e.timeStamp)
@@ -606,15 +674,16 @@ function setupScene(sceneData) {
     for (const type of ["pointermove", "pointerdown", "wheel"]) window.removeEventListener(type, noteInput, true)
   })
 
-  window.__editor = { scene: scene.value, camera, global_settings, raymarcher, surface: () => surface, sdf: () => sdf_scene.value, frame, pacing, state }
+  window.__editor = { scene: scene.value, get camera() { return camera() }, get raymarcher() { return raymarcher() }, viewports, ui: blenderUi, layoutSaving, snapshot, global_settings, surface: () => surface, sdf: () => sdf_scene.value, frame, pacing, state }
 
   const paced = pacing
   // one frame on the GPU at a time, so input never waits behind queued frames. A frame that waits draws nothing, so
   // the page keeps showing the last one
   eng.runRenderLoop(() => {
-    if (paced.busy()) return
+    // (nothing to draw until a viewport shows)
+    if (paced.busy() || !thisScene.activeCameras.length) return
     easeInset(eng.getDeltaTime())
-    camera.update()
+    for (const c of thisScene.activeCameras) c.update()
     if (!global_settings.display.render_only_on_change || state.trigger_redraw >= 0) {
       thisScene.render(false, true)
       paced.submitted()
@@ -628,9 +697,14 @@ function setupScene(sceneData) {
 const sized = new ResizeObserver(() => onResize())
 onMounted(() => {
   window.addEventListener("resize", onResize)
-  watch(canvas, (el) => {
+  // the canvas moves between the phone's layout and the window's as a new element, which the scene starts on again;
+  // a new key is a start's own new canvas
+  let keyed = canvasKey.value
+  watch(canvas, (el, was) => {
     sized.disconnect()
     if (el) sized.observe(el)
+    if (el && was && loaded.value && keyed === canvasKey.value) restartScene()
+    keyed = canvasKey.value
   }, { immediate: true })
 
   // the open project, once the page has painted so it shows styled while Babylon starts

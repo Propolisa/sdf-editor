@@ -4,6 +4,7 @@
 // then on the measured one if the view has not moved since.
 import { surfaceBox } from './surface-box.js'
 import { compile } from 'src/sdf/program.js'
+import { verticalFov } from './view-camera.js'
 
 const FILL = 0.8
 
@@ -12,7 +13,7 @@ const FILL = 0.8
 export function frameTree(camera, tree, aspect, inset = 0) {
   const place = (box) => {
     camera.setTarget(camera.target.copyFromFloats(...box.centre))
-    camera.radius = distanceToFit(camera, box, aspect / (1 - inset), FILL * (1 - inset))
+    camera.radius = distanceToFit({ alpha: camera.alpha, beta: camera.beta, fov: verticalFov(camera) }, box, aspect / (1 - inset), FILL * (1 - inset))
     return poseOf(camera)
   }
   const placed = place(surfaceBox(compile(tree), (box) => poseOf(camera) === placed && place(box)))

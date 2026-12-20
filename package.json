@@ -29,6 +29,7 @@
     "@babylonjs/gui": "^8.6.1",
     "@babylonjs/loaders": "^8.6.1",
     "@babylonjs/materials": "^8.8.4",
+    "@propolisa/blender-ui": "file:../blender-ui",
     "@propolisa/project-storage": "file:../project-storage",
     "@quasar/extras": "^1.16.4",
     "@types/localforage": "^0.0.34",

@@ -44,6 +44,10 @@ export function createHistory(scene, { limit = 200, settle = 300 } = {}) {
       restore(past.at(-1))
       return true
     },
+    // the steps as Blender's undo history lists them, for the interface's Edit menu (@propolisa/blender-ui)
+    done: () => past.slice(1).map(() => "Edit"),
+    undone: () => future.map(() => "Edit"),
+    position: () => past.length - 1,
     dispose() {
       clearTimeout(pending)
     },

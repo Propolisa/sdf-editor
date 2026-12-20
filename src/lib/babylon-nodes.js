@@ -76,11 +76,9 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline, 
   }
 
   // an outline as wide on screen as the SDF's, and light icons a fixed size: a pixel's size at each one's distance, in
-  // its own units
-  const widen = scene.onBeforeRenderObservable.add(() => {
-    const camera = scene.activeCamera
-    if (!camera) return
-    const pixel = (2 * Math.tan(camera.fov / 2)) / scene.getEngine().getRenderHeight()
+  // its own units, for each view's camera as it draws
+  const widen = scene.onBeforeCameraRenderObservable.add((camera) => {
+    const pixel = (2 / camera.getProjectionMatrix().m[5]) / (scene.getEngine().getRenderHeight() * camera.viewport.height)
     for (const one of made.values())
       for (const icon of one.root.getChildTransformNodes(true)) {
         if (!icon.metadata?.screen) continue
@@ -97,11 +95,11 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline, 
   })
 
   /** picture ({width, height, ids}, the SDF's ids by pixel) with the shown Babylon meshes' triangles painted in by
-   * their node's id, for box, circle and lasso select */
-  function paint(picture) {
+   * their node's id, for box, circle and lasso select, as camera sees them */
+  function paint(picture, camera = scene.activeCamera) {
     if (!picture) return picture
     const { width, height, ids } = picture
-    const transform = scene.getTransformMatrix(), viewport = { x: 0, y: 0, width, height }
+    const transform = camera.getTransformationMatrix(), viewport = { x: 0, y: 0, width, height }
     const at = new Vector3()
     for (const one of made.values()) {
       if (!one.root.isEnabled()) continue
@@ -130,7 +128,7 @@ export function babylonNodes({ scene, sdf, hiddenIn, selected, active, outline, 
     sync,
     dispose() {
       sdf.onNeedsRedrawObservable.remove(changed)
-      scene.onBeforeRenderObservable.remove(widen)
+      scene.onBeforeCameraRenderObservable.remove(widen)
       for (const one of made.values()) one.root.dispose()
     },
   }

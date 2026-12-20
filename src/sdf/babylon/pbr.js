@@ -462,13 +462,14 @@ export function createSdfMaterials({ scene, raymarcher, settled = () => true }) 
       }
     })
   }
-  const observer = scene.onBeforeRenderObservable.add(sync)
+  // before each camera's draw: views shade apart, one Rendered and another Solid
+  const observer = scene.onBeforeCameraRenderObservable.add(sync)
   return {
     materials: () => quads.map((q) => q.material),
     // every slot's material made, so the SDF can hand its shading over
     ready: () => shown > 0 && quads.slice(0, shown).every((q) => q.mesh.isEnabled() && q.material.isReady(q.mesh)),
     dispose() {
-      scene.onBeforeRenderObservable.remove(observer)
+      scene.onBeforeCameraRenderObservable.remove(observer)
       for (const q of quads) q.mesh.dispose(false, true)
     },
   }
