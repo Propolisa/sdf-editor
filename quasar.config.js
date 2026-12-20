@@ -56,7 +56,7 @@ export default defineConfig((/* ctx */) => {
       extendViteConf (viteConf) {
         viteConf.base = "/sdf-editor/"
         // one Vue for the app and the linked interface package (ext/blender-ui)
-        viteConf.resolve = { ...viteConf.resolve, dedupe: [...(viteConf.resolve?.dedupe ?? []), "vue"] }
+        viteConf.resolve = { ...viteConf.resolve, dedupe: [...(viteConf.resolve?.dedupe ?? []), "vue", "zod"] }
       },
       // viteVuePluginOptions: {},
 
