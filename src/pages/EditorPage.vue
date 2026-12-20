@@ -637,7 +637,7 @@ function setupScene(sceneData) {
 
   // views come and go with the areas showing a 3D Viewport. A scene just opened starts each from its default view,
   // unless its layout keeps their cameras, until the first input
-  let placing = loaded.value.opened && loaded.value !== framedFor && !sceneData.layout?.cameras
+  let placing = loaded.value !== framedFor && !sceneData.layout?.cameras
   framedFor = loaded.value
   const placed = () => (placing = false)
   for (const type of ["pointerdown", "wheel", "keydown"]) window.addEventListener(type, placed, { capture: true, once: true })
