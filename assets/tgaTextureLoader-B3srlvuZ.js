@@ -1,0 +1,1 @@
+import{aJ as s,aK as n}from"./scenes-dKNyJQSp.js";import"./index-C3FD5l5v.js";import"./errors-B6uUBjd5.js";class h{constructor(){this.supportCascades=!1}loadCubeData(){throw".env not supported in Cube."}loadData(e,t,r){const a=new Uint8Array(e.buffer,e.byteOffset,e.byteLength),o=s(a);r(o.width,o.height,t.generateMipMaps,!1,()=>{n(t,a)})}}export{h as _TGATextureLoader};
